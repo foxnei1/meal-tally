@@ -1,0 +1,269 @@
+day,adult,slot,recipe,ingredient,amount,unit,food_state,fdc_id
+Sunday,A,Meal 1,mushroom_oats,egg,2,each,raw,171287
+Sunday,A,Meal 1,mushroom_oats,garlic,4,g,raw,169230
+Sunday,A,Meal 1,mushroom_oats,mushroom,150,g,raw,169251
+Sunday,A,Meal 1,mushroom_oats,oats,70,g,as sold,173904
+Sunday,A,Meal 1,mushroom_oats,oil,1,tsp,as sold,171413
+Sunday,A,Meal 1,mushroom_oats,orange,140,g,raw,169097
+Sunday,A,Meal 1,mushroom_oats,parmesan,20,g,as sold,170848
+Sunday,A,Meal 1,mushroom_oats,spinach,75,g,raw,168462
+Sunday,A,Snack,pear_cottage,cinnamon,1,g,as sold,171320
+Sunday,A,Snack,pear_cottage,cottage,200,g,as sold,172182
+Sunday,A,Snack,pear_cottage,pear,150,g,raw,169118
+Sunday,A,Snack,pear_cottage,walnuts,15,g,as sold,170187
+Sunday,A,Dinner,steak_tahini,bulgur,300,g,cooked,170287
+Sunday,A,Dinner,steak_tahini,lemon,20,g,raw,167747
+Sunday,A,Dinner,steak_tahini,mushroom,150,g,raw,169251
+Sunday,A,Dinner,steak_tahini,oil,2,tsp,as sold,171413
+Sunday,A,Dinner,steak_tahini,onion,60,g,raw,170000
+Sunday,A,Dinner,steak_tahini,parsley,10,g,raw,170416
+Sunday,A,Dinner,steak_tahini,steak,6,oz,cooked,174693
+Sunday,A,Dinner,steak_tahini,tahini,20,g,as sold,170189
+Tuesday,A,Meal 1,tortilla,beans,150,g,cooked,175203
+Tuesday,A,Meal 1,tortilla,bread,2,slice,as sold,172688
+Tuesday,A,Meal 1,tortilla,egg,3,each,raw,171287
+Tuesday,A,Meal 1,tortilla,garlic,5,g,raw,169230
+Tuesday,A,Meal 1,tortilla,oil,3,tsp,as sold,171413
+Tuesday,A,Meal 1,tortilla,onion,60,g,raw,170000
+Tuesday,A,Meal 1,tortilla,paprika,2,g,as sold,171329
+Tuesday,A,Meal 1,tortilla,potato,250,g,raw,170026
+Tuesday,A,Meal 1,tortilla,spinach,75,g,raw,168462
+Tuesday,A,Snack,tahini_oats,banana,1,each,raw,173944
+Tuesday,A,Snack,tahini_oats,chia,10,g,as sold,170554
+Tuesday,A,Snack,tahini_oats,cinnamon,1,g,as sold,171320
+Tuesday,A,Snack,tahini_oats,oats,60,g,as sold,173904
+Tuesday,A,Snack,tahini_oats,strawberries,100,g,raw,167762
+Tuesday,A,Snack,tahini_oats,tahini,20,g,as sold,170189
+Tuesday,A,Dinner,salmon_citrus,bulgur,200,g,cooked,170287
+Tuesday,A,Dinner,salmon_citrus,lemon,15,g,raw,167747
+Tuesday,A,Dinner,salmon_citrus,oil,2,tsp,as sold,171413
+Tuesday,A,Dinner,salmon_citrus,orange,140,g,raw,169097
+Tuesday,A,Dinner,salmon_citrus,pistachios,20,g,raw,170184
+Tuesday,A,Dinner,salmon_citrus,salmon,5.5,oz,cooked,175168
+Tuesday,A,Dinner,salmon_citrus,spinach,75,g,raw,168462
+Wednesday,A,Meal 1,orange_chia,chia,15,g,as sold,170554
+Wednesday,A,Meal 1,orange_chia,date,25,g,as sold,168191
+Wednesday,A,Meal 1,orange_chia,oats,60,g,as sold,173904
+Wednesday,A,Meal 1,orange_chia,orange,160,g,raw,169097
+Wednesday,A,Meal 1,orange_chia,pistachios,20,g,raw,170184
+Wednesday,A,Meal 1,orange_chia,yogurt,275,g,as sold,170894
+Wednesday,A,Snack,date_boats,date,45,g,as sold,168191
+Wednesday,A,Snack,date_boats,orange,120,g,raw,169097
+Wednesday,A,Snack,date_boats,ricotta,120,g,as sold,171248
+Wednesday,A,Snack,date_boats,walnuts,15,g,as sold,170187
+Wednesday,A,Dinner,steak_tagliata,lemon,15,g,raw,167747
+Wednesday,A,Dinner,steak_tagliata,oil,2,tsp,as sold,171413
+Wednesday,A,Dinner,steak_tagliata,oregano,1,g,as sold,171328
+Wednesday,A,Dinner,steak_tagliata,parmesan,20,g,as sold,170848
+Wednesday,A,Dinner,steak_tagliata,potato,250,g,raw,170026
+Wednesday,A,Dinner,steak_tagliata,spinach,65,g,raw,168462
+Wednesday,A,Dinner,steak_tagliata,steak,5,oz,cooked,174693
+Wednesday,A,Dinner,steak_tagliata,tomato,125,g,raw,170457
+Thursday,A,Meal 1,tuna_toast,beans,150,g,cooked,175203
+Thursday,A,Meal 1,tuna_toast,bread,2,slice,as sold,172688
+Thursday,A,Meal 1,tuna_toast,lemon,15,g,raw,167747
+Thursday,A,Meal 1,tuna_toast,oil,2,tsp,as sold,171413
+Thursday,A,Meal 1,tuna_toast,parsley,8,g,raw,170416
+Thursday,A,Meal 1,tuna_toast,tomato,100,g,raw,170457
+Thursday,A,Meal 1,tuna_toast,tuna,110,g,drained,171986
+Thursday,A,Snack,orange_crunch,almonds,20,g,as sold,170567
+Thursday,A,Snack,orange_crunch,date,30,g,as sold,168191
+Thursday,A,Snack,orange_crunch,oats,35,g,as sold,173904
+Thursday,A,Snack,orange_crunch,orange,180,g,raw,169097
+Thursday,A,Snack,orange_crunch,yogurt,250,g,as sold,170894
+Thursday,A,Dinner,shawarma,bulgur,150,g,cooked,170287
+Thursday,A,Dinner,shawarma,chicken,6,oz,cooked,171477
+Thursday,A,Dinner,shawarma,cucumber,110,g,raw,168409
+Thursday,A,Dinner,shawarma,cumin,2,g,as sold,170923
+Thursday,A,Dinner,shawarma,lemon,20,g,raw,167747
+Thursday,A,Dinner,shawarma,oil,2,tsp,as sold,171413
+Thursday,A,Dinner,shawarma,paprika,2,g,as sold,171329
+Thursday,A,Dinner,shawarma,parsley,20,g,raw,170416
+Thursday,A,Dinner,shawarma,tahini,15,g,as sold,170189
+Thursday,A,Dinner,shawarma,tomato,110,g,raw,170457
+Friday,A,Meal 1,mushroom_oats,egg,2,each,raw,171287
+Friday,A,Meal 1,mushroom_oats,garlic,4,g,raw,169230
+Friday,A,Meal 1,mushroom_oats,mushroom,150,g,raw,169251
+Friday,A,Meal 1,mushroom_oats,oats,70,g,as sold,173904
+Friday,A,Meal 1,mushroom_oats,oil,1,tsp,as sold,171413
+Friday,A,Meal 1,mushroom_oats,orange,140,g,raw,169097
+Friday,A,Meal 1,mushroom_oats,parmesan,20,g,as sold,170848
+Friday,A,Meal 1,mushroom_oats,spinach,75,g,raw,168462
+Friday,A,Snack,olive_cottage,bread,1,slice,as sold,172688
+Friday,A,Snack,olive_cottage,cottage,200,g,as sold,172182
+Friday,A,Snack,olive_cottage,cucumber,75,g,raw,168409
+Friday,A,Snack,olive_cottage,olives,30,g,drained,169094
+Friday,A,Snack,olive_cottage,oregano,1,g,as sold,171328
+Friday,A,Snack,olive_cottage,tomato,100,g,raw,170457
+Friday,A,Dinner,bean_skillet,beans,275,g,cooked,175203
+Friday,A,Dinner,bean_skillet,bread,2,slice,as sold,172688
+Friday,A,Dinner,bean_skillet,cumin,1,g,as sold,170923
+Friday,A,Dinner,bean_skillet,egg,2,each,raw,171287
+Friday,A,Dinner,bean_skillet,garlic,5,g,raw,169230
+Friday,A,Dinner,bean_skillet,oil,2.5,tsp,as sold,171413
+Friday,A,Dinner,bean_skillet,spinach,80,g,raw,168462
+Friday,A,Dinner,bean_skillet,tomato,150,g,raw,170457
+Saturday,A,Meal 1,strawberry_toast,banana,1,each,raw,173944
+Saturday,A,Meal 1,strawberry_toast,bread,3,slice,as sold,172688
+Saturday,A,Meal 1,strawberry_toast,cinnamon,1,g,as sold,171320
+Saturday,A,Meal 1,strawberry_toast,egg,2,each,raw,171287
+Saturday,A,Meal 1,strawberry_toast,oil,1,tsp,as sold,171413
+Saturday,A,Meal 1,strawberry_toast,pistachios,25,g,raw,170184
+Saturday,A,Meal 1,strawberry_toast,ricotta,200,g,as sold,171248
+Saturday,A,Meal 1,strawberry_toast,strawberries,175,g,raw,167762
+Saturday,A,Snack,oat_snack,almonds,20,g,as sold,170567
+Saturday,A,Snack,oat_snack,banana,1,each,raw,173944
+Saturday,A,Snack,oat_snack,chia,10,g,as sold,170554
+Saturday,A,Snack,oat_snack,oats,50,g,as sold,173904
+Saturday,A,Snack,oat_snack,yogurt,300,g,as sold,170894
+Saturday,A,Dinner,salmon_potato,beans,90,g,cooked,175203
+Saturday,A,Dinner,salmon_potato,cucumber,100,g,raw,168409
+Saturday,A,Dinner,salmon_potato,lemon,20,g,raw,167747
+Saturday,A,Dinner,salmon_potato,oil,3,tsp,as sold,171413
+Saturday,A,Dinner,salmon_potato,olives,25,g,drained,169094
+Saturday,A,Dinner,salmon_potato,parsley,10,g,raw,170416
+Saturday,A,Dinner,salmon_potato,potato,250,g,raw,170026
+Saturday,A,Dinner,salmon_potato,salmon,5.5,oz,cooked,175168
+Sunday,B,Meal 1,mushroom_oats,egg,2,each,raw,171287
+Sunday,B,Meal 1,mushroom_oats,garlic,4,g,raw,169230
+Sunday,B,Meal 1,mushroom_oats,mushroom,150,g,raw,169251
+Sunday,B,Meal 1,mushroom_oats,oats,80,g,as sold,173904
+Sunday,B,Meal 1,mushroom_oats,oil,1,tsp,as sold,171413
+Sunday,B,Meal 1,mushroom_oats,orange,140,g,raw,169097
+Sunday,B,Meal 1,mushroom_oats,parmesan,20,g,as sold,170848
+Sunday,B,Meal 1,mushroom_oats,spinach,75,g,raw,168462
+Sunday,B,Snack,pear_cottage,cinnamon,1,g,as sold,171320
+Sunday,B,Snack,pear_cottage,cottage,200,g,as sold,172182
+Sunday,B,Snack,pear_cottage,pear,150,g,raw,169118
+Sunday,B,Snack,pear_cottage,walnuts,20,g,as sold,170187
+Sunday,B,Dinner,steak_tahini,bulgur,350,g,cooked,170287
+Sunday,B,Dinner,steak_tahini,lemon,20,g,raw,167747
+Sunday,B,Dinner,steak_tahini,mushroom,150,g,raw,169251
+Sunday,B,Dinner,steak_tahini,oil,3,tsp,as sold,171413
+Sunday,B,Dinner,steak_tahini,onion,60,g,raw,170000
+Sunday,B,Dinner,steak_tahini,parsley,10,g,raw,170416
+Sunday,B,Dinner,steak_tahini,steak,7,oz,cooked,174693
+Sunday,B,Dinner,steak_tahini,tahini,20,g,as sold,170189
+Monday,B,Meal 1,pear_oats,cinnamon,1,g,as sold,171320
+Monday,B,Meal 1,pear_oats,oats,80,g,as sold,173904
+Monday,B,Meal 1,pear_oats,pear,160,g,raw,169118
+Monday,B,Meal 1,pear_oats,ricotta,150,g,as sold,171248
+Monday,B,Meal 1,pear_oats,walnuts,15,g,as sold,170187
+Monday,B,Snack,ricotta_berries,cinnamon,1,g,as sold,171320
+Monday,B,Snack,ricotta_berries,pistachios,25,g,raw,170184
+Monday,B,Snack,ricotta_berries,ricotta,150,g,as sold,171248
+Monday,B,Snack,ricotta_berries,strawberries,150,g,raw,167762
+Monday,B,Dinner,chicken_tray,chicken,8.5,oz,cooked,171477
+Monday,B,Dinner,chicken_tray,garlic,4,g,raw,169230
+Monday,B,Dinner,chicken_tray,lemon,20,g,raw,167747
+Monday,B,Dinner,chicken_tray,oil,3,tsp,as sold,171413
+Monday,B,Dinner,chicken_tray,onion,60,g,raw,170000
+Monday,B,Dinner,chicken_tray,paprika,2,g,as sold,171329
+Monday,B,Dinner,chicken_tray,parsley,8,g,raw,170416
+Monday,B,Dinner,chicken_tray,pepper,125,g,raw,170108
+Monday,B,Dinner,chicken_tray,potato,400,g,raw,170026
+Tuesday,B,Meal 1,tortilla,beans,150,g,cooked,175203
+Tuesday,B,Meal 1,tortilla,bread,2,slice,as sold,172688
+Tuesday,B,Meal 1,tortilla,egg,3,each,raw,171287
+Tuesday,B,Meal 1,tortilla,garlic,5,g,raw,169230
+Tuesday,B,Meal 1,tortilla,oil,3,tsp,as sold,171413
+Tuesday,B,Meal 1,tortilla,onion,60,g,raw,170000
+Tuesday,B,Meal 1,tortilla,paprika,2,g,as sold,171329
+Tuesday,B,Meal 1,tortilla,potato,250,g,raw,170026
+Tuesday,B,Meal 1,tortilla,spinach,75,g,raw,168462
+Tuesday,B,Snack,tahini_oats,banana,1,each,raw,173944
+Tuesday,B,Snack,tahini_oats,chia,10,g,as sold,170554
+Tuesday,B,Snack,tahini_oats,cinnamon,1,g,as sold,171320
+Tuesday,B,Snack,tahini_oats,oats,70,g,as sold,173904
+Tuesday,B,Snack,tahini_oats,strawberries,100,g,raw,167762
+Tuesday,B,Snack,tahini_oats,tahini,20,g,as sold,170189
+Tuesday,B,Dinner,salmon_citrus,bulgur,350,g,cooked,170287
+Tuesday,B,Dinner,salmon_citrus,lemon,15,g,raw,167747
+Tuesday,B,Dinner,salmon_citrus,oil,2,tsp,as sold,171413
+Tuesday,B,Dinner,salmon_citrus,orange,140,g,raw,169097
+Tuesday,B,Dinner,salmon_citrus,pistachios,20,g,raw,170184
+Tuesday,B,Dinner,salmon_citrus,salmon,7,oz,cooked,175168
+Tuesday,B,Dinner,salmon_citrus,spinach,75,g,raw,168462
+Wednesday,B,Meal 1,orange_chia,chia,15,g,as sold,170554
+Wednesday,B,Meal 1,orange_chia,date,25,g,as sold,168191
+Wednesday,B,Meal 1,orange_chia,oats,70,g,as sold,173904
+Wednesday,B,Meal 1,orange_chia,orange,160,g,raw,169097
+Wednesday,B,Meal 1,orange_chia,pistachios,20,g,raw,170184
+Wednesday,B,Meal 1,orange_chia,yogurt,275,g,as sold,170894
+Wednesday,B,Snack,date_boats,date,45,g,as sold,168191
+Wednesday,B,Snack,date_boats,orange,120,g,raw,169097
+Wednesday,B,Snack,date_boats,ricotta,120,g,as sold,171248
+Wednesday,B,Snack,date_boats,walnuts,25,g,as sold,170187
+Wednesday,B,Dinner,steak_tagliata,lemon,15,g,raw,167747
+Wednesday,B,Dinner,steak_tagliata,oil,2,tsp,as sold,171413
+Wednesday,B,Dinner,steak_tagliata,oregano,1,g,as sold,171328
+Wednesday,B,Dinner,steak_tagliata,parmesan,20,g,as sold,170848
+Wednesday,B,Dinner,steak_tagliata,potato,250,g,raw,170026
+Wednesday,B,Dinner,steak_tagliata,spinach,65,g,raw,168462
+Wednesday,B,Dinner,steak_tagliata,steak,7,oz,cooked,174693
+Wednesday,B,Dinner,steak_tagliata,tomato,125,g,raw,170457
+Thursday,B,Meal 1,tuna_toast,beans,150,g,cooked,175203
+Thursday,B,Meal 1,tuna_toast,bread,2,slice,as sold,172688
+Thursday,B,Meal 1,tuna_toast,lemon,15,g,raw,167747
+Thursday,B,Meal 1,tuna_toast,oil,2,tsp,as sold,171413
+Thursday,B,Meal 1,tuna_toast,parsley,8,g,raw,170416
+Thursday,B,Meal 1,tuna_toast,tomato,100,g,raw,170457
+Thursday,B,Meal 1,tuna_toast,tuna,110,g,drained,171986
+Thursday,B,Snack,orange_crunch,almonds,25,g,as sold,170567
+Thursday,B,Snack,orange_crunch,date,30,g,as sold,168191
+Thursday,B,Snack,orange_crunch,oats,35,g,as sold,173904
+Thursday,B,Snack,orange_crunch,orange,180,g,raw,169097
+Thursday,B,Snack,orange_crunch,yogurt,250,g,as sold,170894
+Thursday,B,Dinner,shawarma,bulgur,300,g,cooked,170287
+Thursday,B,Dinner,shawarma,chicken,7,oz,cooked,171477
+Thursday,B,Dinner,shawarma,cucumber,110,g,raw,168409
+Thursday,B,Dinner,shawarma,cumin,2,g,as sold,170923
+Thursday,B,Dinner,shawarma,lemon,20,g,raw,167747
+Thursday,B,Dinner,shawarma,oil,2,tsp,as sold,171413
+Thursday,B,Dinner,shawarma,paprika,2,g,as sold,171329
+Thursday,B,Dinner,shawarma,parsley,20,g,raw,170416
+Thursday,B,Dinner,shawarma,tahini,15,g,as sold,170189
+Thursday,B,Dinner,shawarma,tomato,110,g,raw,170457
+Friday,B,Meal 1,mushroom_oats,egg,2,each,raw,171287
+Friday,B,Meal 1,mushroom_oats,garlic,4,g,raw,169230
+Friday,B,Meal 1,mushroom_oats,mushroom,150,g,raw,169251
+Friday,B,Meal 1,mushroom_oats,oats,80,g,as sold,173904
+Friday,B,Meal 1,mushroom_oats,oil,1,tsp,as sold,171413
+Friday,B,Meal 1,mushroom_oats,orange,140,g,raw,169097
+Friday,B,Meal 1,mushroom_oats,parmesan,20,g,as sold,170848
+Friday,B,Meal 1,mushroom_oats,spinach,75,g,raw,168462
+Friday,B,Snack,olive_cottage,bread,1,slice,as sold,172688
+Friday,B,Snack,olive_cottage,cottage,275,g,as sold,172182
+Friday,B,Snack,olive_cottage,cucumber,75,g,raw,168409
+Friday,B,Snack,olive_cottage,olives,30,g,drained,169094
+Friday,B,Snack,olive_cottage,oregano,1,g,as sold,171328
+Friday,B,Snack,olive_cottage,tomato,100,g,raw,170457
+Friday,B,Dinner,bean_skillet,beans,275,g,cooked,175203
+Friday,B,Dinner,bean_skillet,bread,3,slice,as sold,172688
+Friday,B,Dinner,bean_skillet,cumin,1,g,as sold,170923
+Friday,B,Dinner,bean_skillet,egg,2,each,raw,171287
+Friday,B,Dinner,bean_skillet,garlic,5,g,raw,169230
+Friday,B,Dinner,bean_skillet,oil,3,tsp,as sold,171413
+Friday,B,Dinner,bean_skillet,spinach,80,g,raw,168462
+Friday,B,Dinner,bean_skillet,tomato,150,g,raw,170457
+Saturday,B,Meal 1,strawberry_toast,banana,1,each,raw,173944
+Saturday,B,Meal 1,strawberry_toast,bread,3,slice,as sold,172688
+Saturday,B,Meal 1,strawberry_toast,cinnamon,1,g,as sold,171320
+Saturday,B,Meal 1,strawberry_toast,egg,2,each,raw,171287
+Saturday,B,Meal 1,strawberry_toast,oil,1,tsp,as sold,171413
+Saturday,B,Meal 1,strawberry_toast,pistachios,25,g,raw,170184
+Saturday,B,Meal 1,strawberry_toast,ricotta,225,g,as sold,171248
+Saturday,B,Meal 1,strawberry_toast,strawberries,175,g,raw,167762
+Saturday,B,Snack,oat_snack,almonds,40,g,as sold,170567
+Saturday,B,Snack,oat_snack,banana,1,each,raw,173944
+Saturday,B,Snack,oat_snack,chia,10,g,as sold,170554
+Saturday,B,Snack,oat_snack,oats,50,g,as sold,173904
+Saturday,B,Snack,oat_snack,yogurt,300,g,as sold,170894
+Saturday,B,Dinner,salmon_potato,beans,90,g,cooked,175203
+Saturday,B,Dinner,salmon_potato,cucumber,100,g,raw,168409
+Saturday,B,Dinner,salmon_potato,lemon,20,g,raw,167747
+Saturday,B,Dinner,salmon_potato,oil,2.5,tsp,as sold,171413
+Saturday,B,Dinner,salmon_potato,olives,25,g,drained,169094
+Saturday,B,Dinner,salmon_potato,parsley,10,g,raw,170416
+Saturday,B,Dinner,salmon_potato,potato,400,g,raw,170026
+Saturday,B,Dinner,salmon_potato,salmon,9,oz,cooked,175168

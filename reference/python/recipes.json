@@ -1,0 +1,443 @@
+{
+  "version": "1.0",
+  "status": "draft",
+  "recipes": {
+    "berry": {
+      "mealVersion": 1,
+      "tools": "Bowl and spoon",
+      "steps": [
+        {"uses": ["oats", "chia", "yogurt"], "text": "Weigh the oats dry. Prepare with water as directed on the package and let the steam subside. Stir the chia into the yogurt, breaking up any clumps."},
+        {"uses": ["blueberries", "walnuts"], "text": "Fold in the oats. If the mixture is stiff, loosen with a spoonful of water. Scatter blueberries and coarsely chopped walnuts on top."}
+      ]
+    },
+    "pita": {
+      "mealVersion": 1,
+      "tools": "Skillet and fork",
+      "steps": [
+        {"uses": ["chickpeas", "tomato", "feta"], "text": "Mash the cooked chickpeas with a splash of water until most hold together. Dice the tomato and crumble the feta."},
+        {"uses": ["egg", "oil", "spinach"], "text": "Wilt the spinach in the measured oil. Beat the eggs, pour over the spinach and gently fold with a spatula until firm throughout."},
+        {"uses": ["pita"], "text": "Warm the pita, halve it and gently open the pockets. Spread chickpeas inside, then add the eggs, tomato and feta. Serve any overflow alongside."}
+      ]
+    },
+    "lentil": {
+      "mealVersion": 1,
+      "tools": "Mixing bowl and fork",
+      "steps": [
+        {"uses": ["lentils", "lemon", "oil"], "text": "Whisk lemon juice and oil in the bowl. Drain the cooked lentils well and stir them into the dressing while you prepare the vegetables."},
+        {"uses": ["tomato", "cucumber", "feta"], "text": "Cut the tomato and cucumber into lentil-sized dice. Fold them in gently and crumble feta on top."},
+        {"uses": ["egg", "pita"], "text": "Peel and quarter fully hard-cooked eggs. Arrange over the salad and serve with warm pita wedges."}
+      ]
+    },
+    "brunch": {
+      "mealVersion": 1,
+      "tools": "Nonstick skillet and toaster",
+      "steps": [
+        {"uses": ["yogurt", "blueberries"], "text": "Spoon the yogurt into a small bowl and top with blueberries. Set aside for the side dish."},
+        {"uses": ["pita", "avocado", "tomato"], "text": "Cut the pita into triangles and toast until the edges crisp. Slice the avocado and tomato and fan them across a plate."},
+        {"uses": ["egg", "oil", "spinach"], "text": "Wilt the spinach in the oil. Add beaten eggs and slowly draw a spatula across the pan, folding the curds until firm throughout. Serve with the pita and yogurt."}
+      ]
+    },
+    "tuna_toast": {
+      "mealVersion": 1,
+      "tools": "Toaster, bowl and fork",
+      "steps": [
+        {"uses": ["beans", "lemon", "oil"], "text": "Drain the cooked beans. Mash half with the lemon juice and oil, pressing them against the bowl until spreadable."},
+        {"uses": ["tuna", "tomato", "parsley"], "text": "Flake the drained tuna into large pieces. Dice and drain the tomato. Fold both into the whole beans with chopped parsley."},
+        {"uses": ["bread"], "text": "Toast the bread until crisp. Spread it with mashed beans before adding the tuna mixture so the toast holds its crunch. Serve extra topping on the side."}
+      ]
+    },
+    "shakshuka": {
+      "mealVersion": 1,
+      "tools": "Small lidded skillet and spoon",
+      "steps": [
+        {"uses": ["onion", "pepper", "oil"], "text": "Dice onion and sweet pepper small. Soften in the oil, stirring until the onion looks translucent and the pepper bends under a spoon."},
+        {"uses": ["cumin", "paprika", "tomato"], "text": "Crush the cumin seeds with the bottom of a mug. Stir in the cumin and paprika, then add chopped tomatoes and their juice. Simmer uncovered, crushing the pieces."},
+        {"uses": ["chickpeas"], "text": "When a spoon leaves a trail in the sauce, stir in the cooked chickpeas. Add a splash of water if the sauce starts catching on the pan."},
+        {"uses": ["egg", "pita"], "text": "Make a shallow well for each egg. Crack one into each well, cover and cook until both whites and yolks are firm. Scoop up the sauce with warm pita."}
+      ]
+    },
+    "pear_oats": {
+      "mealVersion": 1,
+      "tools": "Small saucepan and spoon",
+      "steps": [
+        {"uses": ["oats", "cinnamon"], "text": "Measure the dry oats and prepare with water following the package. Stir in the cinnamon while the oats are still warm."},
+        {"uses": ["pear", "ricotta"], "text": "Core the pear. Grate half into the oats and dice the rest. Fold in the ricotta just enough to leave creamy streaks."},
+        {"uses": ["walnuts"], "text": "Spoon into a bowl and finish with the diced pear and roughly chopped walnuts."}
+      ]
+    },
+    "mushroom_oats": {
+      "mealVersion": 1,
+      "tools": "Saucepan and skillet",
+      "steps": [
+        {"uses": ["oats", "parmesan"], "text": "Weigh the oats dry and prepare with water as directed on the package. Stir in grated Parmesan until the oats look creamy."},
+        {"uses": ["mushroom", "oil", "garlic", "spinach"], "text": "Slice mushrooms and spread in a single layer in the oiled skillet. Let the liquid evaporate and the edges brown. Stir in minced garlic, then wilt the spinach."},
+        {"uses": ["egg", "orange"], "text": "Fold the vegetables into the oats. Cook the eggs in the same nonstick pan until the whites and yolks are firm. Slide onto the oats and serve with orange wedges."}
+      ]
+    },
+    "frittata": {
+      "mealVersion": 1,
+      "tools": "Small nonstick skillet with lid",
+      "steps": [
+        {"uses": ["tomato", "lentils"], "text": "Dice the tomato over a bowl to catch the juices. Stir in the drained cooked lentils. Keep this salad separate from the eggs."},
+        {"uses": ["zucchini", "onion", "oil"], "text": "Slice the zucchini into thin half-moons and dice the onion. Soften both in the oil until no puddles remain. Spread evenly across the skillet."},
+        {"uses": ["egg", "feta"], "text": "Beat the eggs and stir in crumbled feta. Pour over the vegetables, cover and cook gently. Check the center with a food thermometer using the egg dish guidance."},
+        {"uses": ["pita"], "text": "Slide the frittata onto a clean plate. Cut into wedges and serve with the tomato lentils and warm pita."}
+      ]
+    },
+    "mezze": {
+      "mealVersion": 1,
+      "tools": "Blender or sturdy fork",
+      "steps": [
+        {"uses": ["tahini", "lemon", "chickpeas"], "text": "Stir tahini and lemon juice together. It may tighten into a paste. Beat in water a spoonful at a time until smooth, then blend or mash in the cooked chickpeas."},
+        {"uses": ["cucumber", "pepper"], "text": "Cut the cucumber into spears and the sweet pepper into wide strips. Keep them thick enough to scoop up the dip."},
+        {"uses": ["pita", "cottage"], "text": "Spread the dip across a plate with the back of a spoon. Arrange warm pita wedges and vegetables around it. Serve the cottage cheese separately."}
+      ]
+    },
+    "basil_toast": {
+      "mealVersion": 1,
+      "tools": "Toaster and skillet",
+      "steps": [
+        {"uses": ["oil", "garlic", "spinach", "lentils"], "text": "Warm the oil in the skillet. Add minced garlic, stir until fragrant and add the spinach before the garlic browns. Fold in cooked lentils as the leaves wilt."},
+        {"uses": ["tomato", "basil"], "text": "Dice the tomato and let excess juice drain into the lentils. Tear basil leaves into small pieces and mix with the tomato."},
+        {"uses": ["bread", "ricotta"], "text": "Toast the bread until the edges are crisp. Spread with ricotta and spoon on the tomatoes just before serving. Add the lentils alongside."}
+      ]
+    },
+    "orange_chia": {
+      "mealVersion": 1,
+      "tools": "Mixing bowl and spoon",
+      "steps": [
+        {"uses": ["oats", "chia", "yogurt"], "text": "Measure oats dry and prepare with water according to the package. Let the steam subside, then mix with yogurt and chia. Stir again to disperse any clumps."},
+        {"uses": ["orange", "date"], "text": "Peel the orange over the bowl to catch the juice. Cut the segments into small chunks. Pit and chop the dates."},
+        {"uses": ["pistachios"], "text": "Fold in half the orange and the chopped dates. Top with the remaining fruit and crushed pistachios."}
+      ]
+    },
+    "tortilla": {
+      "mealVersion": 1,
+      "tools": "Saucepan and small lidded skillet",
+      "steps": [
+        {"uses": ["potato", "onion", "oil"], "text": "Weigh potatoes raw and slice into thin coins. Simmer in water until a fork slips through. Drain well. Soften thinly sliced onion in half the oil in the skillet."},
+        {"uses": ["egg"], "text": "Layer the potatoes over the onion. Pour in beaten eggs, tilting to fill the gaps. Cover and cook gently. Check the center with a food thermometer using the egg dish guidance."},
+        {"uses": ["garlic", "spinach", "beans", "paprika"], "text": "Slide the tortilla onto a clean plate. In the remaining oil, soften minced garlic and wilt the spinach. Fold in the cooked white beans and paprika."},
+        {"uses": ["bread"], "text": "Cut the potato omelet into wedges. Serve with the beans, greens and toasted bread."}
+      ]
+    },
+    "strawberry_toast": {
+      "mealVersion": 1,
+      "tools": "Shallow dish and nonstick skillet",
+      "steps": [
+        {"uses": ["ricotta", "strawberries", "banana", "pistachios"], "text": "Whisk the ricotta with a splash of water until spreadable. Slice the fruit and chop the pistachios. Set aside on a clean plate."},
+        {"uses": ["egg", "cinnamon", "bread"], "text": "Beat the eggs with cinnamon in a shallow dish. Turn each bread slice in the mixture, dividing the coating evenly between slices."},
+        {"uses": ["oil"], "text": "Brush the skillet with the measured oil. Cook in a single layer, turning to brown both sides. Check the center with a food thermometer using the egg dish guidance."},
+        {"uses": [], "text": "Transfer to a clean plate. Layer the toast with ricotta, strawberries and banana. Scatter the pistachios over the top."}
+      ]
+    },
+    "tuna_pita": {
+      "mealVersion": 1,
+      "tools": "Two bowls and fork",
+      "steps": [
+        {"uses": ["tuna", "avocado", "cucumber", "lemon"], "text": "Drain the tuna, then flake it. Mash avocado with half the lemon juice and fold in the tuna. Slice the cucumber into thin rounds."},
+        {"uses": ["tahini", "chickpeas", "parsley", "tomato"], "text": "Whisk tahini with the remaining lemon and a splash of water until pourable. Toss with cooked chickpeas, chopped parsley and diced tomato."},
+        {"uses": ["pita"], "text": "Warm and halve the pitas. Ease open the pockets and fill with the tuna mixture and cucumber. Spoon the chickpea salad alongside."}
+      ]
+    },
+    "banana": {
+      "mealVersion": 1,
+      "tools": "Bowl and knife",
+      "steps": [
+        {"uses": ["banana", "cottage"], "text": "Spoon cottage cheese into a bowl. Peel the banana and slice it into coins directly over the bowl."},
+        {"uses": ["almonds"], "text": "Chop the almonds into small pieces. Scatter them across the banana just before eating so they stay crisp."}
+      ]
+    },
+    "raspberry": {
+      "mealVersion": 1,
+      "tools": "Bowl and fork",
+      "steps": [
+        {"uses": ["raspberries", "yogurt"], "text": "Reserve a few whole berries. Crush the rest against the side of the bowl with a fork. Add yogurt and fold once or twice to leave bright streaks."},
+        {"uses": ["walnuts"], "text": "Chop the walnuts. Spoon the remaining whole berries over the yogurt and finish with walnuts."}
+      ]
+    },
+    "oat_snack": {
+      "mealVersion": 1,
+      "tools": "Small saucepan and glass",
+      "steps": [
+        {"uses": ["oats", "chia", "yogurt"], "text": "Measure oats dry and prepare with water as directed on the package. Let the steam subside. Stir the chia into yogurt until evenly dispersed."},
+        {"uses": ["banana", "almonds"], "text": "Slice the banana. Alternate spoonfuls of oats, yogurt and banana in a wide glass. Finish with chopped almonds."}
+      ]
+    },
+    "ricotta_berries": {
+      "mealVersion": 1,
+      "tools": "Bowl and whisk",
+      "steps": [
+        {"uses": ["ricotta", "cinnamon"], "text": "Whisk the ricotta with cinnamon, adding a splash of water if needed, until light enough to mound on a spoon."},
+        {"uses": ["strawberries", "pistachios"], "text": "Remove the strawberry tops and quarter the berries. Fold half into the ricotta. Top with the remaining berries and chopped shelled pistachios."}
+      ]
+    },
+    "pea_dip": {
+      "mealVersion": 1,
+      "tools": "Bowl and sturdy fork",
+      "steps": [
+        {"uses": ["tahini", "lemon", "cumin"], "text": "Crush the cumin seeds with the base of a mug. Beat tahini, lemon and cumin together. Add water a spoonful at a time until the paste loosens."},
+        {"uses": ["chickpeas"], "text": "Drain the cooked chickpeas and mash them into the tahini. Press the mixture against the bowl to break up any whole chickpeas."},
+        {"uses": ["cucumber", "pita"], "text": "Cut the cucumber into thick diagonal slices. Warm the pita and cut into triangles. Serve both around the hummus for dipping."}
+      ]
+    },
+    "olive_cottage": {
+      "mealVersion": 1,
+      "tools": "Toaster and bowl",
+      "steps": [
+        {"uses": ["cucumber", "tomato", "olives"], "text": "Dice the cucumber and tomato. Drain the olives, remove any pits and slice into rings. Tip off excess liquid so the bowl stays creamy."},
+        {"uses": ["cottage", "oregano", "bread"], "text": "Spoon the vegetables and olives over the cottage cheese. Rub the oregano between your fingers over the bowl. Serve with crisp toast."}
+      ]
+    },
+    "date_boats": {
+      "mealVersion": 1,
+      "tools": "Paring knife and teaspoon",
+      "steps": [
+        {"uses": ["date"], "text": "Slit each date down one long side. Remove the pit before weighing. Open the dates like little boats, keeping the opposite side intact."},
+        {"uses": ["ricotta", "walnuts"], "text": "Stir the ricotta until smooth. Spoon a little into each date and press chopped walnut pieces into the filling."},
+        {"uses": ["orange"], "text": "Peel and slice the orange. Serve with the dates and any ricotta or walnuts that would not fit inside."}
+      ]
+    },
+    "egg_toast": {
+      "mealVersion": 1,
+      "tools": "Toaster and fork",
+      "steps": [
+        {"uses": ["bread", "avocado", "lemon"], "text": "Toast the bread. Mash the avocado with the lemon juice, leaving a few small chunks. Spread all the way to the edges."},
+        {"uses": ["egg", "paprika", "parsley"], "text": "Peel fully hard-cooked eggs and cut into rounds. Overlap the rounds on the avocado. Dust with paprika and sprinkle with chopped parsley."}
+      ]
+    },
+    "pear_cottage": {
+      "mealVersion": 1,
+      "tools": "Knife and bowl",
+      "steps": [
+        {"uses": ["pear", "cinnamon"], "text": "Quarter and core the pear. Slice thinly and toss in a bowl with cinnamon until the cut sides are lightly coated."},
+        {"uses": ["cottage", "walnuts"], "text": "Spoon cottage cheese next to the pear. Crush the walnuts into bite-size pieces and scatter over both."}
+      ]
+    },
+    "bean_dip": {
+      "mealVersion": 1,
+      "tools": "Bowl, grater and fork",
+      "steps": [
+        {"uses": ["garlic", "lemon", "beans", "oil"], "text": "Grate the garlic into the lemon juice. Add drained cooked beans and olive oil. Mash against the side of the bowl, adding a splash of water if stiff."},
+        {"uses": ["basil", "parmesan"], "text": "Finely slice the basil and grate the Parmesan. Fold both into the bean mixture. Leave a few coarse pieces for texture."},
+        {"uses": ["pepper"], "text": "Remove the seeds and white ribs from the pepper. Cut into wide strips and use them to scoop up the dip."}
+      ]
+    },
+    "tahini_oats": {
+      "mealVersion": 1,
+      "tools": "Bowl and fork",
+      "steps": [
+        {"uses": ["oats"], "text": "Measure the oats dry. Prepare with water following the package, using the thickest suggested consistency. Let the steam subside."},
+        {"uses": ["banana", "tahini", "cinnamon", "chia"], "text": "Mash the banana with tahini and cinnamon. Stir in the oats and chia until the seeds are evenly distributed. Let the mixture thicken in the refrigerator."},
+        {"uses": ["strawberries"], "text": "Scoop small mounds with two spoons. If they slump, serve in a bowl instead of adding extra oats. Hull and slice strawberries to serve alongside."}
+      ]
+    },
+    "orange_crunch": {
+      "mealVersion": 1,
+      "tools": "Bowl and knife",
+      "steps": [
+        {"uses": ["oats", "yogurt"], "text": "Weigh the oats dry, prepare with water as directed on the package and let the steam subside. Spoon the oats over half the yogurt."},
+        {"uses": ["orange", "date"], "text": "Peel the orange and cut segments into small chunks. Pit and chop the dates. Separate any sticky pieces and layer the fruit over the oats."},
+        {"uses": ["almonds"], "text": "Add the remaining yogurt and top with coarsely chopped almonds just before serving."}
+      ]
+    },
+    "lemon": {
+      "mealVersion": 1,
+      "tools": "Steamer or lidded skillet and bowl",
+      "steps": [
+        {"uses": ["broccoli"], "text": "Cut the broccoli into small, even florets. Peel and slice the stem. Steam both until bright green and just tender when pierced with a fork. Drain well."},
+        {"uses": ["garlic", "oil", "lemon"], "text": "Finely grate the garlic. Soften it in the measured oil until fragrant. Take off the heat and whisk in the lemon juice."},
+        {"uses": ["chicken", "rice"], "text": "Spoon cooked rice into each bowl. Slice the cooked chicken and add it beside the broccoli. Drizzle each portion with its share of lemon dressing."}
+      ]
+    },
+    "pepper": {
+      "mealVersion": 1,
+      "tools": "Skillet and sharp knife",
+      "steps": [
+        {"uses": ["pepper", "oil"], "text": "Remove seeds and white ribs from the pepper and cut into thin strips. Soften in the oil, stirring until the strips bend and the edges begin to brown."},
+        {"uses": ["garlic", "spinach"], "text": "Add minced garlic and stir until fragrant. Add spinach by the handful, turning it through the peppers until the leaves collapse."},
+        {"uses": ["steak", "quinoa"], "text": "Find the parallel fibers in the cooked sirloin. Cut thin slices across those lines for a tender bite. Fan over cooked quinoa and spoon the vegetables on top."}
+      ]
+    },
+    "greek": {
+      "mealVersion": 1,
+      "tools": "Mixing bowl and whisk",
+      "steps": [
+        {"uses": ["oregano", "lemon", "oil"], "text": "Rub dried oregano between your fingers into the lemon juice. Slowly whisk in the measured oil until the dressing looks cloudy."},
+        {"uses": ["tomato", "cucumber"], "text": "Dice tomato and cucumber into similar pieces. Toss with half the dressing. Let the vegetables release a little juice while you plate the grain."},
+        {"uses": ["quinoa", "chicken", "feta"], "text": "Fluff cooked quinoa with a fork. Top with sliced cooked chicken and vegetables, including their juices. Crumble over the feta and finish with the remaining dressing."}
+      ]
+    },
+    "shrimp": {
+      "mealVersion": 1,
+      "tools": "Wide skillet and bowl",
+      "steps": [
+        {"uses": ["pepper", "garlic", "oil"], "text": "Slice the sweet pepper into fine strips. Soften in the oil until flexible. Add minced garlic and stir until fragrant without browning it."},
+        {"uses": ["spinach", "lemon"], "text": "Turn spinach through the peppers until wilted. Remove from the heat and stir in the lemon juice, scraping up the browned bits."},
+        {"uses": ["shrimp", "rice"], "text": "Weigh the cooked peeled shrimp. Spoon cooked rice into bowls and add the shrimp. Pour the garlicky peppers, spinach and pan juices over each portion."}
+      ]
+    },
+    "salmon": {
+      "mealVersion": 1,
+      "tools": "Steamer or lidded skillet",
+      "steps": [
+        {"uses": ["broccoli", "spinach"], "text": "Cut broccoli into small florets and thinly slice the peeled stalk. Steam until just fork-tender. Lay spinach on top to wilt, then drain well."},
+        {"uses": ["lemon", "oil"], "text": "Whisk lemon juice with olive oil until cloudy. Toss half of each person's dressing with their greens."},
+        {"uses": ["salmon", "rice"], "text": "Spoon cooked rice onto the plates and nestle the greens alongside. Set each cooked salmon portion on top and finish with the remaining dressing."}
+      ]
+    },
+    "steak": {
+      "mealVersion": 1,
+      "tools": "Skillet and sharp knife",
+      "steps": [
+        {"uses": ["pepper", "oil", "chickpeas", "oregano"], "text": "Dice the pepper, discarding seeds and ribs. Soften in the oil until lightly browned. Stir in drained cooked chickpeas and crumbled oregano."},
+        {"uses": ["steak", "rice"], "text": "Slice the cooked sirloin thinly across the visible muscle fibers. Spoon cooked rice onto each plate, then lay the steak along one edge."},
+        {"uses": ["feta"], "text": "Add the warm chickpea and pepper mixture beside the meat. Crumble feta over the vegetables so it catches in the gaps."}
+      ]
+    },
+    "herb": {
+      "mealVersion": 1,
+      "tools": "Mixing bowl and spoon",
+      "steps": [
+        {"uses": ["tomato", "oregano", "oil"], "text": "Dice the tomatoes over the bowl to keep the juices. Rub oregano between your fingers, add to the tomatoes with the oil and toss well."},
+        {"uses": ["chicken", "rice", "spinach"], "text": "Slice the cooked chicken. Divide cooked rice and chicken by weight. Toss the spinach in the juicy tomato dressing just before serving."},
+        {"uses": ["feta"], "text": "Pile the salad on top of each bowl. Spoon the remaining juices over the rice and crumble the feta over the greens."}
+      ]
+    },
+    "shawarma": {
+      "mealVersion": 1,
+      "tools": "Mixing bowls, fork and whisk",
+      "steps": [
+        {"uses": ["bulgur", "parsley", "cucumber", "tomato", "lemon"], "text": "Fluff the cooked bulgur with a fork. Finely chop the parsley, dice the cucumber and tomato small, then toss with the bulgur and half the lemon juice."},
+        {"uses": ["tahini"], "text": "Stir the remaining lemon into the tahini. If it seizes into a paste, whisk in water one spoonful at a time until it falls in ribbons."},
+        {"uses": ["cumin", "paprika", "oil"], "text": "Crush the cumin seeds with the base of a mug. Stir with paprika in the measured oil in a small pan just until fragrant. Take off the heat."},
+        {"uses": ["chicken"], "text": "Slice the cooked chicken thinly and toss in the spiced oil. Lay it over each portion of tabbouleh and drizzle with the tahini sauce."}
+      ]
+    },
+    "chicken_pasta": {
+      "mealVersion": 1,
+      "tools": "Wide skillet and grater",
+      "steps": [
+        {"uses": ["zucchini", "oil", "garlic"], "text": "Halve the zucchini lengthwise and slice into thin half-moons. Brown them in the oil in a single layer. Stir in finely chopped garlic until fragrant."},
+        {"uses": ["tomato", "basil"], "text": "Add chopped tomatoes with their juice and half the torn basil. Simmer uncovered, pressing the tomatoes with a spoon until they form a loose sauce."},
+        {"uses": ["pasta", "chicken"], "text": "Weigh cooked pasta and sliced cooked chicken separately for each plate. Toss each portion with its sauce, adding a splash of water if needed to coat the pasta."},
+        {"uses": ["parmesan"], "text": "Grate Parmesan over each serving. Tear the remaining basil over the top just before serving."}
+      ]
+    },
+    "chicken_tray": {
+      "mealVersion": 1,
+      "tools": "Sheet pan and mixing bowl",
+      "steps": [
+        {"uses": ["potato", "paprika", "oil"], "text": "Weigh potatoes raw. Cut into narrow, even wedges and toss with paprika and most of the oil. Spread cut sides down on a sheet pan and roast until the undersides start to color."},
+        {"uses": ["pepper", "onion", "garlic"], "text": "Cut the pepper and onion into strips. Mix with the remaining oil and minced garlic. Turn the potatoes and add the vegetables to the tray."},
+        {"uses": [], "text": "Continue roasting until the peppers soften and a fork slips easily into the thickest potato wedge. Keep each person's wedges grouped on the tray."},
+        {"uses": ["chicken", "parsley", "lemon"], "text": "Slice the cooked chicken over the vegetables. Stir chopped parsley into the lemon juice and spoon it over the chicken and potatoes."}
+      ]
+    },
+    "chicken_caponata": {
+      "mealVersion": 1,
+      "tools": "Wide skillet with lid",
+      "steps": [
+        {"uses": ["eggplant", "onion", "oil"], "text": "Cut the eggplant into small, even cubes. Dice the onion. Soften both in the measured oil, adding a splash of water and covering if the pan dries out."},
+        {"uses": ["tomato", "olives"], "text": "When the eggplant gives under a spoon, add chopped tomatoes and sliced pitted olives. Simmer uncovered until the mixture turns glossy and holds a mound."},
+        {"uses": ["lemon", "basil"], "text": "Take the pan off the heat. Stir in lemon juice and torn basil. The relish should have some chunks of eggplant left."},
+        {"uses": ["chicken", "quinoa"], "text": "Fluff and weigh the cooked quinoa. Lay sliced cooked chicken on top and spoon over the caponata, including the juices."}
+      ]
+    },
+    "salmon_citrus": {
+      "mealVersion": 1,
+      "tools": "Mixing bowl and fork",
+      "steps": [
+        {"uses": ["orange", "lemon", "oil"], "text": "Peel and section the orange over a bowl to catch the juice. Set aside the segments. Whisk the collected juice with lemon and the measured oil."},
+        {"uses": ["bulgur", "spinach"], "text": "Fluff cooked bulgur. Tear large spinach leaves into bite-size pieces. Toss each portion with half its dressing and mound in a bowl."},
+        {"uses": ["salmon", "pistachios"], "text": "Break cooked salmon into large flakes, checking for bones. Tuck orange segments between the flakes and finish with chopped pistachios and the remaining dressing."}
+      ]
+    },
+    "salmon_potato": {
+      "mealVersion": 1,
+      "tools": "Saucepan, colander and bowl",
+      "steps": [
+        {"uses": ["potato"], "text": "Weigh potatoes raw, keeping each person's portion separate. Cut into even bite-size chunks. Cover with water and simmer until a fork slides through. Drain well."},
+        {"uses": ["lemon", "oil", "parsley", "beans"], "text": "Whisk lemon juice, oil and finely chopped parsley. Gently fold in the warm potatoes and drained cooked beans so they absorb the dressing."},
+        {"uses": ["cucumber", "olives"], "text": "Dice cucumber and slice the drained pitted olives. Fold them in last so the cucumber stays crisp."},
+        {"uses": ["salmon"], "text": "Check the cooked salmon for bones and lay each portion over its potato salad. Spoon any dressing left in the bowl over the fish."}
+      ]
+    },
+    "shrimp_saganaki": {
+      "mealVersion": 1,
+      "tools": "Wide skillet and wooden spoon",
+      "steps": [
+        {"uses": ["onion", "oil", "garlic", "oregano"], "text": "Dice the onion finely and soften it in the measured oil until translucent. Stir in minced garlic and crushed oregano just until fragrant."},
+        {"uses": ["tomato"], "text": "Add chopped tomatoes with all their juice. Simmer uncovered, pressing the pieces with a spoon. When you drag the spoon through, the trail should close slowly."},
+        {"uses": ["bulgur", "shrimp"], "text": "Fluff and portion the cooked bulgur. Nestle the cooked peeled shrimp in the finished sauce off the heat, turning just to coat them."},
+        {"uses": ["feta"], "text": "Spoon the sauced shrimp over the bulgur. Break the feta into rough chunks over the sauce so some edges soften and some stay crumbly."}
+      ]
+    },
+    "shrimp_pasta": {
+      "mealVersion": 1,
+      "tools": "Vegetable peeler and wide skillet",
+      "steps": [
+        {"uses": ["almonds", "zucchini"], "text": "Toast chopped almonds in a dry skillet until fragrant, then tip onto a plate. Use a peeler to shave long ribbons down the zucchini, slicing the core thinly."},
+        {"uses": ["oil", "garlic", "lemon"], "text": "Soften minced garlic in the measured oil. Add the zucchini and toss just until the ribbons bend. Take off the heat and stir in the lemon juice."},
+        {"uses": ["pasta", "shrimp", "parsley"], "text": "Toss each portion of cooked pasta and cooked shrimp with the ribbons. Add a splash of water if the strands stick. Finish with chopped parsley and the toasted almonds."}
+      ]
+    },
+    "steak_tagliata": {
+      "mealVersion": 1,
+      "tools": "Sheet pan, peeler and sharp knife",
+      "steps": [
+        {"uses": ["potato", "oregano", "oil"], "text": "Weigh potatoes raw and cut into thin wedges. Toss each portion with oregano and half its oil. Roast in separate groups, turning when golden, until fork-tender."},
+        {"uses": ["spinach", "tomato", "lemon"], "text": "Slice the tomatoes and fan over the spinach. Whisk lemon juice with the rest of the oil. Spoon half the dressing over the greens."},
+        {"uses": ["steak", "parmesan"], "text": "Cut the cooked sirloin thinly across the muscle fibers. Lay the slices over the salad, drizzle with the rest of the dressing and shave Parmesan on top. Serve with the wedges."}
+      ]
+    },
+    "steak_tahini": {
+      "mealVersion": 1,
+      "tools": "Wide skillet and small whisk",
+      "steps": [
+        {"uses": ["tahini", "lemon"], "text": "Stir lemon juice into the tahini. It will thicken at first. Whisk in water a spoonful at a time until the sauce runs off the whisk in a ribbon."},
+        {"uses": ["mushroom", "onion", "oil"], "text": "Slice the mushrooms and onion. Brown mushrooms in a single layer in the measured oil. When their liquid has evaporated, stir in the onion and soften until golden."},
+        {"uses": ["steak", "bulgur", "parsley"], "text": "Slice the cooked sirloin across the muscle fibers. Spoon the mushrooms over fluffed cooked bulgur, add the steak and finish with tahini sauce and chopped parsley."}
+      ]
+    },
+    "tuna_pasta": {
+      "mealVersion": 1,
+      "tools": "Skillet and fork",
+      "steps": [
+        {"uses": ["garlic", "oil", "tomato", "olives"], "text": "Soften minced garlic in the oil without browning it. Add diced tomatoes with their juice and sliced pitted olives. Simmer until the tomato pieces start to collapse."},
+        {"uses": ["pasta"], "text": "Weigh the cooked pasta. Coat each serving with its share of sauce, adding a splash of water if the sauce clings in patches."},
+        {"uses": ["tuna", "parsley", "lemon"], "text": "Drain and weigh the tuna. Break it into large flakes and gently fold into the pasta off the heat. Finish with chopped parsley and lemon juice."}
+      ]
+    },
+    "stuffed_pepper": {
+      "mealVersion": 1,
+      "tools": "Lidded skillet and shallow baking dish",
+      "steps": [
+        {"uses": ["pepper"], "text": "Halve each pepper from stem to base and remove the seeds and white ribs. Steam cut side down in a covered skillet with a little water until the walls just start to bend."},
+        {"uses": ["tomato", "garlic", "oil", "oregano"], "text": "Drain the peppers. Soften minced garlic in the oil, then add diced tomato and oregano. Simmer until almost all the loose tomato juice is gone."},
+        {"uses": ["lentils", "quinoa"], "text": "In separate bowls, fold each person's cooked lentils and quinoa into their share of the tomato mixture. Stand the pepper halves cut side up in the dish and fill loosely."},
+        {"uses": ["feta"], "text": "Spoon extra filling alongside each pepper. Crumble the measured feta over both. Broil in a broiler-safe dish until the cheese starts to color, watching closely."}
+      ]
+    },
+    "eggplant_pasta": {
+      "mealVersion": 1,
+      "tools": "Sheet pan and small baking dishes",
+      "steps": [
+        {"uses": ["eggplant", "oil"], "text": "Cut eggplant into small cubes. Toss with the measured oil and spread out on a sheet pan. Roast, turning when the edges brown, until soft in the center."},
+        {"uses": ["tomato", "spinach", "basil"], "text": "Simmer diced tomato in a skillet until thick enough to coat a spoon. Fold in spinach to wilt, then stir in torn basil."},
+        {"uses": ["pasta", "ricotta"], "text": "Use a separate dish per diner. Toss each cooked pasta portion with sauce and eggplant. Layer half in the dish, dot with half the ricotta, then repeat."},
+        {"uses": ["parmesan"], "text": "Sprinkle grated Parmesan over the top. Bake until the sauce bubbles at the edges and the cheese turns golden. Follow the casserole guidance for the center."}
+      ]
+    },
+    "bean_skillet": {
+      "mealVersion": 1,
+      "tools": "Small lidded skillet and toaster",
+      "steps": [
+        {"uses": ["cumin", "garlic", "oil", "tomato"], "text": "Crush cumin seeds with the base of a mug. Stir with minced garlic in the measured oil until fragrant. Add chopped tomato and simmer until pulpy."},
+        {"uses": ["beans", "spinach"], "text": "Fold in the cooked white beans. Mash a spoonful against the skillet to thicken the sauce. Stir in spinach until wilted."},
+        {"uses": ["egg"], "text": "Make shallow hollows in the beans. Crack an egg into each hollow, cover and cook until both whites and yolks are firm."},
+        {"uses": ["bread"], "text": "Toast the bread and cut into wide strips. Serve with the skillet beans, using the toast to scoop up sauce."}
+      ]
+    }
+  }
+}

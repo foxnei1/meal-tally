@@ -1,0 +1,31 @@
+aisle,ingredient,unit,buy_state,required,buy,surplus,A_share,B_share,pack_size,yield
+Pantry,almonds,g,as sold,215,215,0,90.0,125.0,,
+Produce,avocado,g,raw,200,200,0,100.0,100.0,,
+Produce,banana,each,raw,8,8,0,4.0,4.0,1,
+Produce,blueberries,g,raw,700,700,0,350.0,350.0,,
+Produce,broccoli,g,raw,600,600,0,300.0,300.0,,
+Pantry,chia,g,as sold,100,100,0,50.0,50.0,,
+Protein,chicken,oz,raw,50.5,52,1.5,25.264444,25.235556,4,0.80
+Grains + pulses,chickpeas,g,cooked,525,720,195,200.0,325.0,240,
+Dairy + eggs,cottage,g,as sold,800,900,100,400.0,400.0,450,
+Produce,cucumber,g,raw,600,600,0,300.0,300.0,,
+Dairy + eggs,egg,each,raw,23,24,1,10.0,13.0,6,
+Dairy + eggs,feta,g,as sold,440,450,10,205.0,235.0,150,
+Produce,garlic,g,raw,25,25,0,10.0,15.0,,
+Produce,lemon,g,raw,180,180,0,90.0,90.0,,
+Grains + pulses,lentils,g,cooked,800,1000,200,375.0,425.0,250,
+Grains + pulses,oats,g,as sold,500,500,0,250.0,250.0,,
+Pantry,oil,tsp,as sold,39,39,0,16.5,22.5,,
+Pantry,oregano,g,as sold,6,6,0,3.0,3.0,,
+Produce,pepper,g,raw,590,590,0,220.0,370.0,,
+Grains + pulses,pita,each,as sold,11,12,1,5.0,6.0,6,
+Grains + pulses,quinoa,g,cooked,1000,1000,0,300.0,700.0,250,
+Produce,raspberries,g,raw,625,625,0,250.0,375.0,,
+Grains + pulses,rice,g,cooked,2750,2750,0,1050.0,1700.0,250,
+Protein,salmon,oz,raw,17.5,20,2.5,7.5,10.0,4,0.82
+Protein,shrimp,oz,raw,17,20,3,8.5,8.5,4,0.78
+Produce,spinach,g,raw,700,700,0,300.0,400.0,,
+Protein,steak,oz,raw,26,28,2,7.615385,18.384615,4,0.80
+Produce,tomato,g,raw,1540,1540,0,720.0,820.0,,
+Pantry,walnuts,g,as sold,160,160,0,65.0,95.0,,
+Dairy + eggs,yogurt,g,as sold,4100,4500,400,1900.0,2200.0,900,

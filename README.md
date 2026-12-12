@@ -1,0 +1,121 @@
+# Meal Tally
+
+**Selected design · [Cove](docs/design/README.md)** · [Interactive studies](docs/design/meal-tally.html) · [Screen comparison PDF](docs/design/design-studies.pdf)
+
+## Recipes and serving instructions
+
+[Open the Cove library](docs/library/meal-library.html) · [Print the recipe booklet](docs/library/recipes.pdf)
+
+Choose a dish and select **How to make it**. For a planned dinner, use **Three weeks**, choose the week and dish, then **Print recipe**. The single sheet uses the displayed portions. For example, **Week 2 → Sunday → Lentil and feta stuffed peppers** gives A and B separate quantities of lentils, quinoa and feta. Keep the two fillings separate and serve any extra beside the peppers. The 25-page booklet uses one base serving per dish and the same numbers as the weekly guide.
+
+These 48 methods are kitchen drafts. Each [recipe](reference/python/recipes.json) references its meal version. Each ingredient appears in the step where it is first used. The library checks that every item is accounted for, including oil. Water is the only unlisted addition. The step amounts come from the selected portion. Start with fully cooked meat, chicken and seafood. The shopping list records the raw weights for bags. No bag schedules or timers have been verified. Refer to [FDA safe handling](https://www.fda.gov/food/buy-store-serve-safe-food/safe-food-handling), [FDA egg guidance](https://www.fda.gov/food/buy-store-serve-safe-food/what-you-need-know-about-egg-safety) and the [FoodSafety.gov thermometer chart](https://www.foodsafety.gov/food-safety-charts/safe-minimum-internal-temperatures) for doneness and reheating.
+
+## Milestone 1B · Personal energy targets
+
+[One-page comparison](docs/energy/energy-preview.pdf) · [Fictional profiles](reference/python/personalized_week.json) · [Energy calculations](reference/python/energy.py) · [Reference tests](reference/python/tests/test_energy.py)
+
+The Python reference uses the week 1 menu with two new fictional profiles. A sets a seven-day average of 1,700 kcal and a direct protein floor. B selects a loss rate and supplies a goal weight and grams of protein per pound. The example uses Sunday 2026-12-13. Both profiles have a Tuesday refeed and Saturday feast. Only A has a Monday fast. The solver meets each daily target exactly for this example, including weekly totals of 11,900 and 15,426 kcal. The three original library weeks retain their approved inputs and portions.
+
+Run the target preview, full calculation and example report from the project directory.
+
+```powershell
+.\.venv\Scripts\python.exe reference\python\meal_engine.py reference\python\personalized_week.json --targets-only
+.\.venv\Scripts\python.exe reference\python\meal_engine.py reference\python\personalized_week.json
+.\.venv\Scripts\python.exe docs\energy\build.py
+```
+
+For a private run, copy the example to `week.local.json` and use that path with the first two commands. The PDF generator only reads the fictional fixture. Local files are unencrypted. The app's profile editor comes later.
+
+* Set `week_start` to a Sunday. For each adult, `biometrics` requires an equation (`female` or `male`), age in years, one of `weight_lb` and `weight_kg`, one of `height_in` and `height_cm`, and an activity factor of 1.2, 1.375, 1.55 or 1.725. Omit `tdee` for these profiles.
+* Set `goal_mode` to `manual_average` with `average`, or `loss_rate` with `loss_lb_per_week`. Only the active goal is used. The estimate uses the [Mifflin–St Jeor equation](https://pubmed.ncbi.nlm.nih.gov/2305711/) and the assumptions in §4.1. [NIDDK explains the limits of the linear weight-change approximation](https://www.niddk.nih.gov/health-information/professionals/diabetes-discoveries-practice/nih-body-weight-planner). These are planning examples, not predictions of an individual's results.
+* Set `protein` to grams or to an object containing `goal_weight_lb` and `grams_per_lb`. Omitted `fiber` defaults to 25 g. The optional `feast_kcal` applies only with an active feast. Fast and feast are independent weekday choices for each person, with `null` meaning off. The reference covers full-day allocation. Clock times, fasting interval checks and intake-based calibration remain separate work.
+* The calculation uses exact rational values until rounding the weekly budget and distributing whole kcal. It checks both adults' inputs before searching. Each result retains target warnings even if portions are infeasible. Successful previews also check resolved daily totals and weekly averages. Warnings include the member, stage, dates, value, threshold and units. Numerical success gives no clinical assurance. The older supplied-TDEE examples lack the inputs for biometric warning checks.
+
+## Milestone 1A · Mediterranean meal library
+
+[Browse 48 meals offline](docs/library/meal-library.html) · [Print the 14-page meal guide](docs/library/meal-guide.pdf) · [Review all 315 swaps](docs/library/swaps.csv)
+
+The [catalog](reference/python/catalog.json) now has 54 ingredients, 15 first meals, 12 snacks and 21 dinners. Every meal appears in at least one of the three sample weeks. Each week uses the same fictional profiles and meets the strict calorie, protein and fiber tolerances. The household eats a different dinner each night for 21 days.
+
+| Week | Weekly kcal, A / B | Shopping items | Raw bags | Cooking and shopping records |
+| --- | --- | ---: | ---: | --- |
+| 1 · Original menu | 11,900 / 15,400 | 30 | 7 | [Original packet](docs/milestone-0/week-for-two.pdf) |
+| 2 · Pasta and mezze | 11,900 / 15,399 | 42 | 4 | [Portions](docs/library/week-2/portions.csv) · [Shopping](docs/library/week-2/shopping.csv) · [Bags](docs/library/week-2/bags.csv) · [Days](docs/library/week-2/days.csv) |
+| 3 · Bulgur and citrus | 11,900 / 15,401 | 39 | 6 | [Portions](docs/library/week-3/portions.csv) · [Shopping](docs/library/week-3/shopping.csv) · [Bags](docs/library/week-3/bags.csv) · [Days](docs/library/week-3/days.csv) |
+
+### Try a swap
+
+Open **Library**, choose **Dinners**, select **Swap · Wednesday**, then pick **Greek chicken**. The detail panel shows each person's new portion and the resulting changes to the week's purchases. The day selector tests each alternative as a single replacement in week 1. **Three weeks** shows the solved menus, portions and shopping lists for all three weeks. This is an offline review tool. It does not save selections or combine multiple edits.
+
+Of 315 replacements, 269 fit the strict targets, 9 require review and 37 have no feasible portions. All 48 meals have at least one strict swap. Saturday's higher targets rule out 29 of its 45 candidates, so filter by day before relying on a swap. The tag filter hides listed ingredients from the browser. It does not certify a recipe against allergens or change the household's saved exclusions.
+
+The catalog uses tiers A and B for everyday and hearty first meals, C for snacks and D for dinners. Tiers help filter by meal type. The engine still checks actual portion limits, exclusions and the whole week. Meal cards show base quantities. Adult A and B columns show the scaled amounts. Bread uses 32 g per slice, tuna uses drained grams, and bulk pasta and bulgur use cooked grams.
+
+### Reproduce the library
+
+The [extra menus](reference/python/rotations.json) inherit the schedule and targets in [example_week.json](reference/python/example_week.json). The first command previews one slot. The second checks all 315 single replacements and rebuilds the PDF, HTML and audit files.
+
+```powershell
+.\.venv\Scripts\python.exe reference\python\meal_library.py Wednesday dinner
+.\.venv\Scripts\python.exe docs\library\build.py
+```
+
+Use `--tier A` with a first meal, `--rotation 2` for the second week, or `--week week.local.json` for a private input. The large profile matrix remains separate work in 1C.
+
+## Milestone 0 · One week for two
+
+[Open the six-page sample week](docs/milestone-0/week-for-two.pdf) · [Read the technical specification](meal_tally_technical_specification.md)
+
+The menu and targets in the walkthrough were reviewed and accepted as a starting point. The sample uses fictional adults and manual targets from §4.9. Fast and feast days are now optional and independently configurable for each person.
+
+| Check | Result |
+| --- | --- |
+| Synthetic reference week | 79 oz cooked. Seven shared-mode bags need 99 oz raw, or 100 oz purchased. Thirteen individual bags need 102 oz raw, or 104 oz purchased. |
+| Failure behavior | A 4½ oz Sunday cap produces an approximate plan. A 4 oz cap produces an infeasible plan with a protein-limit explanation and no shopping list. |
+| Mediterranean sample | 14 templates and 30 ingredients. A totals 11,900 kcal and B totals 15,400 kcal. All 13 eating days meet their protein and fiber floors. |
+| Bag reconciliation | 87.5 oz cooked across both adults, 111 oz raw across seven bags, 120 oz purchased in the assumed store increments. |
+| Solo dinner | A has no Monday meals. B still gets the selected pepper sirloin dinner with a 9.5 oz raw bag and 7.5 oz cooked target. |
+| Shared swap | Replacing Wednesday salmon with Greek chicken increases the chicken purchase from 52 to 68 oz. B's snack gains 5 g of walnuts. The other six days stay fixed. |
+
+### Household walkthrough
+
+Start with the sample to spot practical issues, then compare against one week both adults would actually eat. Page 1 shows the weekly totals. Pages 2–3 give both sets of portions. Page 4 is the shopping checklist. Print page 5 single-sided at actual size for cut-out labels. Page 6 shows a swap and provides room for each person's notes. The swap is a separate preview. The list and labels match the original menu.
+
+Three observations to check with the household are the 350 g cooked rice servings, the 4.1 kg of yogurt and the eleven 250 g rice packs. The numbers pass the calculation checks. The walkthrough should establish whether the servings, packaging and frequency work for both people. Confirm exclusions before using any menu.
+
+**Remaining exit criterion** — record each tester's feedback on the solo dinner, shared swap and any impractical quantity. Rerun the actual household choices and reconcile any changes before closing Milestone 0. Keep personal data and notes in a private location. The included fixtures should remain fictional.
+
+### Check the arithmetic
+
+* [Daily totals](docs/milestone-0/days.csv) include all 14 person-days with targets, actuals and floors.
+* [Portion ledger](docs/milestone-0/portions.csv) contains the 224 ingredient entries, their preparation state and FoodData Central IDs.
+* [Bag ledger](docs/milestone-0/bags.csv) connects each raw bag with the two cooked portions.
+* [Shopping ledger](docs/milestone-0/shopping.csv) separates required, purchase and surplus quantities. Member shares include proportional bag rounding and are displayed to six decimal places. Calculations retain exact fractions.
+
+For Sunday, 6.5 oz and 6 oz cooked chicken require 15.625 oz raw at an assumed 80% yield. The bag rounds up to 16 oz. Tuesday and Friday add 17.5 and 17 oz. The three bags total 50.5 oz, so the illustrative 4 oz increment gives a 52 oz purchase. The extra 1.5 oz stays out of the nutrition calculation.
+
+### Run locally
+
+The existing project environment is in `.venv`. From a fresh checkout with Python 3.11 or later, create it with `python -m venv .venv` and install dependencies with `.\.venv\Scripts\python.exe -m pip install -r requirements.txt`. Run these PowerShell commands from this directory.
+
+```powershell
+.\.venv\Scripts\python.exe -m pytest -q
+.\.venv\Scripts\python.exe reference\python\meal_engine.py
+.\.venv\Scripts\python.exe reference\python\print_week.py
+```
+
+The engine uses the Python standard library. The print script uses ReportLab and rebuilds only the six-page example and four CSVs. Its page layout and review prompts are specific to the sample schedule. The tests exercise the [worked fixture](reference/python/tests/test_milestone0.py) and the [expanded catalog](reference/python/tests/test_catalog.py) with the same engine.
+
+For a separate local calculation, copy [example_week.json](reference/python/example_week.json) to `week.local.json`, edit the copy, then run `.\.venv\Scripts\python.exe reference\python\meal_engine.py week.local.json`. This writes the result to the terminal only. The project ignores `*.local.json` and `private/` in Git. They are ordinary unencrypted files.
+
+* Days use Sunday = 0 through Saturday = 6. Each menu row selects three recipe IDs in meal, snack and dinner order. All seven rows remain populated when the lead skips a day.
+* The original fixture supplies estimated expenditure (`tdee`), a seven-day daily average, protein and fiber floors in grams, and excluded ingredient IDs or allergen tags. Set `fast` and `feast` separately to a weekday number or `null` for off. Set `refeed` to any unused day within that profile. Its default is Tuesday. A previous household-level feast applies only to members without a `feast` field. For calculated expenditure, use the 1B example above.
+* `household` uses all shared slots. For `dinner_only` or `independent`, include the member's own seven-row `menu`. A different `dinner_time` splits otherwise shared bags. `bagging` accepts `shared_dinner` or `individual`.
+
+### Data and limits
+
+The catalog records the [USDA FoodData Central SR Legacy data](https://fdc.nal.usda.gov/download-datasets/) from April 2018. Each ingredient has a FoodData Central ID and its source description. Values are energy in kcal, protein in grams and total dietary fiber in grams per 100 g of edible food. USDA nutrient IDs are 1008, 1003 and 1079. Catalog portions use 50 g per large egg, 64 g per pita, 118 g per medium banana and 4.5 g per teaspoon of olive oil. Each ounce is 28.349523125 g.
+
+Rice, quinoa and pulses are purchased cooked in this example. Produce is edible weight without trim allowance. Store increments and the original spec's yields (chicken and sirloin 80%, salmon 82%, shrimp 78%) are illustrative. Check package sizes and actual cooked weights. The appliance, cut and cooking method can affect results. Allergen tags support the test cases and cannot establish absence of cross-contact.
+
+The fish notice follows [FDA Food Code §3-501.13(E)](https://www.fda.gov/media/194741/download#page=98). No cooking temperatures, times or supplement doses are provided. The reference proof covers selected menus, portions, shared shopping and labels. The larger stress matrix, full goal and schedule validation, web UI, cloud sync and Android delivery remain on the roadmap.

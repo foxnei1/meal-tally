@@ -1,0 +1,64 @@
+{
+  "title": "Sample household",
+  "bagging": "shared_dinner",
+  "lead": "A",
+  "menu": [
+    [
+      "berry",
+      "banana",
+      "lemon"
+    ],
+    [
+      "pita",
+      "raspberry",
+      "pepper"
+    ],
+    [
+      "lentil",
+      "oat_snack",
+      "greek"
+    ],
+    [
+      "pita",
+      "raspberry",
+      "salmon"
+    ],
+    [
+      "berry",
+      "banana",
+      "shrimp"
+    ],
+    [
+      "lentil",
+      "raspberry",
+      "herb"
+    ],
+    [
+      "brunch",
+      "oat_snack",
+      "steak"
+    ]
+  ],
+  "members": {
+    "A": {
+      "tdee": 2450,
+      "average": 1700,
+      "protein": 110,
+      "fiber": 25,
+      "fast": 1,
+      "feast": 6,
+      "mode": "household",
+      "exclude": []
+    },
+    "B": {
+      "tdee": 2900,
+      "average": 2200,
+      "protein": 126,
+      "fiber": 25,
+      "fast": null,
+      "feast": 6,
+      "mode": "household",
+      "exclude": []
+    }
+  }
+}

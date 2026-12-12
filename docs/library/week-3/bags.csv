@@ -1,0 +1,7 @@
+day,recipe,ingredient,raw_oz,A_cooked_oz,B_cooked_oz,fish_warning
+Sunday,steak_tahini,steak,16.5,6,7,False
+Monday,chicken_tray,chicken,11,0,8.5,False
+Tuesday,salmon_citrus,salmon,15.5,5.5,7,True
+Wednesday,steak_tagliata,steak,15,5,7,False
+Thursday,shawarma,chicken,16.5,6,7,False
+Saturday,salmon_potato,salmon,18,5.5,9,True

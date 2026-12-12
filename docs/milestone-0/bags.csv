@@ -1,0 +1,8 @@
+day,recipe,ingredient,raw_oz,A_cooked_oz,B_cooked_oz,fish_warning
+Sunday,lemon,chicken,16,6.5,6,False
+Monday,pepper,steak,9.5,0,7.5,False
+Tuesday,greek,chicken,17.5,6,8,False
+Wednesday,salmon,salmon,17.5,6,8,True
+Thursday,shrimp,shrimp,17,6.5,6.5,False
+Friday,herb,chicken,17,7.5,6,False
+Saturday,steak,steak,16.5,6,7,False

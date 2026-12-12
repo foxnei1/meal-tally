@@ -1,0 +1,225 @@
+day,adult,slot,recipe,ingredient,amount,unit,food_state,fdc_id
+Sunday,A,Meal 1,berry,blueberries,125,g,raw,171711
+Sunday,A,Meal 1,berry,chia,15,g,as sold,170554
+Sunday,A,Meal 1,berry,oats,70,g,as sold,173904
+Sunday,A,Meal 1,berry,walnuts,15,g,as sold,170187
+Sunday,A,Meal 1,berry,yogurt,300,g,as sold,170894
+Sunday,A,Snack,banana,almonds,20,g,as sold,170567
+Sunday,A,Snack,banana,banana,1,each,raw,173944
+Sunday,A,Snack,banana,cottage,200,g,as sold,172182
+Sunday,A,Dinner,lemon,broccoli,150,g,raw,170379
+Sunday,A,Dinner,lemon,chicken,6.5,oz,cooked,171477
+Sunday,A,Dinner,lemon,garlic,5,g,raw,169230
+Sunday,A,Dinner,lemon,lemon,15,g,raw,167747
+Sunday,A,Dinner,lemon,oil,1.5,tsp,as sold,171413
+Sunday,A,Dinner,lemon,rice,250,g,cooked,169704
+Tuesday,A,Meal 1,lentil,cucumber,100,g,raw,168409
+Tuesday,A,Meal 1,lentil,egg,2,each,raw,171287
+Tuesday,A,Meal 1,lentil,feta,40,g,as sold,173420
+Tuesday,A,Meal 1,lentil,lemon,15,g,raw,167747
+Tuesday,A,Meal 1,lentil,lentils,200,g,cooked,172421
+Tuesday,A,Meal 1,lentil,oil,1,tsp,as sold,171413
+Tuesday,A,Meal 1,lentil,pita,1,each,as sold,174916
+Tuesday,A,Meal 1,lentil,tomato,125,g,raw,170457
+Tuesday,A,Snack,oat_snack,almonds,20,g,as sold,170567
+Tuesday,A,Snack,oat_snack,banana,1,each,raw,173944
+Tuesday,A,Snack,oat_snack,chia,10,g,as sold,170554
+Tuesday,A,Snack,oat_snack,oats,50,g,as sold,173904
+Tuesday,A,Snack,oat_snack,yogurt,300,g,as sold,170894
+Tuesday,A,Dinner,greek,chicken,6,oz,cooked,171477
+Tuesday,A,Dinner,greek,cucumber,100,g,raw,168409
+Tuesday,A,Dinner,greek,feta,40,g,as sold,173420
+Tuesday,A,Dinner,greek,lemon,15,g,raw,167747
+Tuesday,A,Dinner,greek,oil,2.5,tsp,as sold,171413
+Tuesday,A,Dinner,greek,oregano,1,g,as sold,171328
+Tuesday,A,Dinner,greek,quinoa,300,g,cooked,168917
+Tuesday,A,Dinner,greek,tomato,100,g,raw,170457
+Wednesday,A,Meal 1,pita,chickpeas,100,g,cooked,173757
+Wednesday,A,Meal 1,pita,egg,3,each,raw,171287
+Wednesday,A,Meal 1,pita,feta,30,g,as sold,173420
+Wednesday,A,Meal 1,pita,oil,1,tsp,as sold,171413
+Wednesday,A,Meal 1,pita,pita,1,each,as sold,174916
+Wednesday,A,Meal 1,pita,spinach,50,g,raw,168462
+Wednesday,A,Meal 1,pita,tomato,100,g,raw,170457
+Wednesday,A,Snack,raspberry,raspberries,125,g,raw,167755
+Wednesday,A,Snack,raspberry,walnuts,20,g,as sold,170187
+Wednesday,A,Snack,raspberry,yogurt,250,g,as sold,170894
+Wednesday,A,Dinner,salmon,broccoli,150,g,raw,170379
+Wednesday,A,Dinner,salmon,lemon,15,g,raw,167747
+Wednesday,A,Dinner,salmon,oil,2.5,tsp,as sold,171413
+Wednesday,A,Dinner,salmon,rice,200,g,cooked,169704
+Wednesday,A,Dinner,salmon,salmon,6,oz,cooked,175168
+Wednesday,A,Dinner,salmon,spinach,50,g,raw,168462
+Thursday,A,Meal 1,berry,blueberries,125,g,raw,171711
+Thursday,A,Meal 1,berry,chia,15,g,as sold,170554
+Thursday,A,Meal 1,berry,oats,80,g,as sold,173904
+Thursday,A,Meal 1,berry,walnuts,15,g,as sold,170187
+Thursday,A,Meal 1,berry,yogurt,300,g,as sold,170894
+Thursday,A,Snack,banana,almonds,25,g,as sold,170567
+Thursday,A,Snack,banana,banana,1,each,raw,173944
+Thursday,A,Snack,banana,cottage,200,g,as sold,172182
+Thursday,A,Dinner,shrimp,garlic,5,g,raw,169230
+Thursday,A,Dinner,shrimp,lemon,15,g,raw,167747
+Thursday,A,Dinner,shrimp,oil,2,tsp,as sold,171413
+Thursday,A,Dinner,shrimp,pepper,120,g,raw,170108
+Thursday,A,Dinner,shrimp,rice,250,g,cooked,169704
+Thursday,A,Dinner,shrimp,shrimp,6.5,oz,cooked,171971
+Thursday,A,Dinner,shrimp,spinach,75,g,raw,168462
+Friday,A,Meal 1,lentil,cucumber,100,g,raw,168409
+Friday,A,Meal 1,lentil,egg,2,each,raw,171287
+Friday,A,Meal 1,lentil,feta,40,g,as sold,173420
+Friday,A,Meal 1,lentil,lemon,15,g,raw,167747
+Friday,A,Meal 1,lentil,lentils,175,g,cooked,172421
+Friday,A,Meal 1,lentil,oil,1,tsp,as sold,171413
+Friday,A,Meal 1,lentil,pita,1,each,as sold,174916
+Friday,A,Meal 1,lentil,tomato,125,g,raw,170457
+Friday,A,Snack,raspberry,raspberries,125,g,raw,167755
+Friday,A,Snack,raspberry,walnuts,15,g,as sold,170187
+Friday,A,Snack,raspberry,yogurt,250,g,as sold,170894
+Friday,A,Dinner,herb,chicken,7.5,oz,cooked,171477
+Friday,A,Dinner,herb,feta,25,g,as sold,173420
+Friday,A,Dinner,herb,oil,2,tsp,as sold,171413
+Friday,A,Dinner,herb,oregano,1,g,as sold,171328
+Friday,A,Dinner,herb,rice,200,g,cooked,169704
+Friday,A,Dinner,herb,spinach,75,g,raw,168462
+Friday,A,Dinner,herb,tomato,150,g,raw,170457
+Saturday,A,Meal 1,brunch,avocado,100,g,raw,171705
+Saturday,A,Meal 1,brunch,blueberries,100,g,raw,171711
+Saturday,A,Meal 1,brunch,egg,3,each,raw,171287
+Saturday,A,Meal 1,brunch,oil,1,tsp,as sold,171413
+Saturday,A,Meal 1,brunch,pita,2,each,as sold,174916
+Saturday,A,Meal 1,brunch,spinach,50,g,raw,168462
+Saturday,A,Meal 1,brunch,tomato,120,g,raw,170457
+Saturday,A,Meal 1,brunch,yogurt,200,g,as sold,170894
+Saturday,A,Snack,oat_snack,almonds,25,g,as sold,170567
+Saturday,A,Snack,oat_snack,banana,1,each,raw,173944
+Saturday,A,Snack,oat_snack,chia,10,g,as sold,170554
+Saturday,A,Snack,oat_snack,oats,50,g,as sold,173904
+Saturday,A,Snack,oat_snack,yogurt,300,g,as sold,170894
+Saturday,A,Dinner,steak,chickpeas,100,g,cooked,173757
+Saturday,A,Dinner,steak,feta,30,g,as sold,173420
+Saturday,A,Dinner,steak,oil,2,tsp,as sold,171413
+Saturday,A,Dinner,steak,oregano,1,g,as sold,171328
+Saturday,A,Dinner,steak,pepper,100,g,raw,170108
+Saturday,A,Dinner,steak,rice,150,g,cooked,169704
+Saturday,A,Dinner,steak,steak,6,oz,cooked,174693
+Sunday,B,Meal 1,berry,blueberries,125,g,raw,171711
+Sunday,B,Meal 1,berry,chia,15,g,as sold,170554
+Sunday,B,Meal 1,berry,oats,60,g,as sold,173904
+Sunday,B,Meal 1,berry,walnuts,15,g,as sold,170187
+Sunday,B,Meal 1,berry,yogurt,300,g,as sold,170894
+Sunday,B,Snack,banana,almonds,30,g,as sold,170567
+Sunday,B,Snack,banana,banana,1,each,raw,173944
+Sunday,B,Snack,banana,cottage,200,g,as sold,172182
+Sunday,B,Dinner,lemon,broccoli,150,g,raw,170379
+Sunday,B,Dinner,lemon,chicken,6,oz,cooked,171477
+Sunday,B,Dinner,lemon,garlic,5,g,raw,169230
+Sunday,B,Dinner,lemon,lemon,15,g,raw,167747
+Sunday,B,Dinner,lemon,oil,3.5,tsp,as sold,171413
+Sunday,B,Dinner,lemon,rice,350,g,cooked,169704
+Monday,B,Meal 1,pita,chickpeas,125,g,cooked,173757
+Monday,B,Meal 1,pita,egg,3,each,raw,171287
+Monday,B,Meal 1,pita,feta,30,g,as sold,173420
+Monday,B,Meal 1,pita,oil,1,tsp,as sold,171413
+Monday,B,Meal 1,pita,pita,1,each,as sold,174916
+Monday,B,Meal 1,pita,spinach,50,g,raw,168462
+Monday,B,Meal 1,pita,tomato,100,g,raw,170457
+Monday,B,Snack,raspberry,raspberries,125,g,raw,167755
+Monday,B,Snack,raspberry,walnuts,20,g,as sold,170187
+Monday,B,Snack,raspberry,yogurt,250,g,as sold,170894
+Monday,B,Dinner,pepper,garlic,5,g,raw,169230
+Monday,B,Dinner,pepper,oil,2,tsp,as sold,171413
+Monday,B,Dinner,pepper,pepper,150,g,raw,170108
+Monday,B,Dinner,pepper,quinoa,350,g,cooked,168917
+Monday,B,Dinner,pepper,spinach,50,g,raw,168462
+Monday,B,Dinner,pepper,steak,7.5,oz,cooked,174693
+Tuesday,B,Meal 1,lentil,cucumber,100,g,raw,168409
+Tuesday,B,Meal 1,lentil,egg,2,each,raw,171287
+Tuesday,B,Meal 1,lentil,feta,40,g,as sold,173420
+Tuesday,B,Meal 1,lentil,lemon,15,g,raw,167747
+Tuesday,B,Meal 1,lentil,lentils,250,g,cooked,172421
+Tuesday,B,Meal 1,lentil,oil,1,tsp,as sold,171413
+Tuesday,B,Meal 1,lentil,pita,1,each,as sold,174916
+Tuesday,B,Meal 1,lentil,tomato,125,g,raw,170457
+Tuesday,B,Snack,oat_snack,almonds,30,g,as sold,170567
+Tuesday,B,Snack,oat_snack,banana,1,each,raw,173944
+Tuesday,B,Snack,oat_snack,chia,10,g,as sold,170554
+Tuesday,B,Snack,oat_snack,oats,50,g,as sold,173904
+Tuesday,B,Snack,oat_snack,yogurt,300,g,as sold,170894
+Tuesday,B,Dinner,greek,chicken,8,oz,cooked,171477
+Tuesday,B,Dinner,greek,cucumber,100,g,raw,168409
+Tuesday,B,Dinner,greek,feta,40,g,as sold,173420
+Tuesday,B,Dinner,greek,lemon,15,g,raw,167747
+Tuesday,B,Dinner,greek,oil,2,tsp,as sold,171413
+Tuesday,B,Dinner,greek,oregano,1,g,as sold,171328
+Tuesday,B,Dinner,greek,quinoa,350,g,cooked,168917
+Tuesday,B,Dinner,greek,tomato,100,g,raw,170457
+Wednesday,B,Meal 1,pita,chickpeas,100,g,cooked,173757
+Wednesday,B,Meal 1,pita,egg,3,each,raw,171287
+Wednesday,B,Meal 1,pita,feta,30,g,as sold,173420
+Wednesday,B,Meal 1,pita,oil,1,tsp,as sold,171413
+Wednesday,B,Meal 1,pita,pita,1,each,as sold,174916
+Wednesday,B,Meal 1,pita,spinach,50,g,raw,168462
+Wednesday,B,Meal 1,pita,tomato,100,g,raw,170457
+Wednesday,B,Snack,raspberry,raspberries,125,g,raw,167755
+Wednesday,B,Snack,raspberry,walnuts,20,g,as sold,170187
+Wednesday,B,Snack,raspberry,yogurt,250,g,as sold,170894
+Wednesday,B,Dinner,salmon,broccoli,150,g,raw,170379
+Wednesday,B,Dinner,salmon,lemon,15,g,raw,167747
+Wednesday,B,Dinner,salmon,oil,1.5,tsp,as sold,171413
+Wednesday,B,Dinner,salmon,rice,300,g,cooked,169704
+Wednesday,B,Dinner,salmon,salmon,8,oz,cooked,175168
+Wednesday,B,Dinner,salmon,spinach,50,g,raw,168462
+Thursday,B,Meal 1,berry,blueberries,125,g,raw,171711
+Thursday,B,Meal 1,berry,chia,15,g,as sold,170554
+Thursday,B,Meal 1,berry,oats,90,g,as sold,173904
+Thursday,B,Meal 1,berry,walnuts,15,g,as sold,170187
+Thursday,B,Meal 1,berry,yogurt,300,g,as sold,170894
+Thursday,B,Snack,banana,almonds,25,g,as sold,170567
+Thursday,B,Snack,banana,banana,1,each,raw,173944
+Thursday,B,Snack,banana,cottage,200,g,as sold,172182
+Thursday,B,Dinner,shrimp,garlic,5,g,raw,169230
+Thursday,B,Dinner,shrimp,lemon,15,g,raw,167747
+Thursday,B,Dinner,shrimp,oil,3,tsp,as sold,171413
+Thursday,B,Dinner,shrimp,pepper,120,g,raw,170108
+Thursday,B,Dinner,shrimp,rice,350,g,cooked,169704
+Thursday,B,Dinner,shrimp,shrimp,6.5,oz,cooked,171971
+Thursday,B,Dinner,shrimp,spinach,75,g,raw,168462
+Friday,B,Meal 1,lentil,cucumber,100,g,raw,168409
+Friday,B,Meal 1,lentil,egg,2,each,raw,171287
+Friday,B,Meal 1,lentil,feta,40,g,as sold,173420
+Friday,B,Meal 1,lentil,lemon,15,g,raw,167747
+Friday,B,Meal 1,lentil,lentils,175,g,cooked,172421
+Friday,B,Meal 1,lentil,oil,1,tsp,as sold,171413
+Friday,B,Meal 1,lentil,pita,1,each,as sold,174916
+Friday,B,Meal 1,lentil,tomato,125,g,raw,170457
+Friday,B,Snack,raspberry,raspberries,125,g,raw,167755
+Friday,B,Snack,raspberry,walnuts,25,g,as sold,170187
+Friday,B,Snack,raspberry,yogurt,250,g,as sold,170894
+Friday,B,Dinner,herb,chicken,6,oz,cooked,171477
+Friday,B,Dinner,herb,feta,25,g,as sold,173420
+Friday,B,Dinner,herb,oil,2.5,tsp,as sold,171413
+Friday,B,Dinner,herb,oregano,1,g,as sold,171328
+Friday,B,Dinner,herb,rice,350,g,cooked,169704
+Friday,B,Dinner,herb,spinach,75,g,raw,168462
+Friday,B,Dinner,herb,tomato,150,g,raw,170457
+Saturday,B,Meal 1,brunch,avocado,100,g,raw,171705
+Saturday,B,Meal 1,brunch,blueberries,100,g,raw,171711
+Saturday,B,Meal 1,brunch,egg,3,each,raw,171287
+Saturday,B,Meal 1,brunch,oil,1,tsp,as sold,171413
+Saturday,B,Meal 1,brunch,pita,2,each,as sold,174916
+Saturday,B,Meal 1,brunch,spinach,50,g,raw,168462
+Saturday,B,Meal 1,brunch,tomato,120,g,raw,170457
+Saturday,B,Meal 1,brunch,yogurt,250,g,as sold,170894
+Saturday,B,Snack,oat_snack,almonds,40,g,as sold,170567
+Saturday,B,Snack,oat_snack,banana,1,each,raw,173944
+Saturday,B,Snack,oat_snack,chia,10,g,as sold,170554
+Saturday,B,Snack,oat_snack,oats,50,g,as sold,173904
+Saturday,B,Snack,oat_snack,yogurt,300,g,as sold,170894
+Saturday,B,Dinner,steak,chickpeas,100,g,cooked,173757
+Saturday,B,Dinner,steak,feta,30,g,as sold,173420
+Saturday,B,Dinner,steak,oil,3,tsp,as sold,171413
+Saturday,B,Dinner,steak,oregano,1,g,as sold,171328
+Saturday,B,Dinner,steak,pepper,100,g,raw,170108
+Saturday,B,Dinner,steak,rice,350,g,cooked,169704
+Saturday,B,Dinner,steak,steak,7,oz,cooked,174693

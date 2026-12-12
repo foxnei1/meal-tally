@@ -1,0 +1,40 @@
+{
+  "title": "Two fictional adults with different goal modes",
+  "week_start": "2026-12-13",
+  "lead": "A",
+  "bagging": "shared_dinner",
+  "menu": [
+    ["berry", "banana", "lemon"],
+    ["pita", "raspberry", "pepper"],
+    ["lentil", "oat_snack", "greek"],
+    ["pita", "raspberry", "salmon"],
+    ["berry", "banana", "shrimp"],
+    ["lentil", "raspberry", "herb"],
+    ["brunch", "oat_snack", "steak"]
+  ],
+  "members": {
+    "A": {
+      "biometrics": {
+        "equation": "female", "age": 36,
+        "weight_kg": 100, "height_cm": 180, "activity": 1.375
+      },
+      "goal_mode": "manual_average",
+      "average": 1700,
+      "protein": 110, "fiber": 25,
+      "fast": 1, "refeed": 2, "feast": 6,
+      "mode": "household", "exclude": []
+    },
+    "B": {
+      "biometrics": {
+        "equation": "male", "age": 40,
+        "weight_lb": 204, "height_in": 72, "activity": 1.55
+      },
+      "goal_mode": "loss_rate",
+      "loss_lb_per_week": 1.4,
+      "protein": {"goal_weight_lb": 180, "grams_per_lb": 0.7},
+      "fiber": 25,
+      "fast": null, "refeed": 2, "feast": 6,
+      "mode": "household", "exclude": []
+    }
+  }
+}

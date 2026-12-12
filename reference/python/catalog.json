@@ -1,0 +1,2133 @@
+{
+  "version": "m1a.1",
+  "source": "USDA FoodData Central, SR Legacy, April 2018",
+  "url": "https://fdc.nal.usda.gov/fdc-datasets/FoodData_Central_sr_legacy_food_csv_2018-04.zip",
+  "yieldSource": "Meal Tally v1.0 section 4.5, pilot assumptions only",
+  "packSource": "Illustrative pilot store increments. Check labels and drained weights.",
+  "ingredients": {
+    "chicken": {
+      "name": "Chicken breast",
+      "fdc": 171477,
+      "description": "Chicken, broilers or fryers, breast, meat only, cooked, roasted",
+      "aisle": "Protein",
+      "state": "cooked",
+      "unit": "oz",
+      "gPerUnit": "28.349523125",
+      "kcal": "165",
+      "protein": "31.02",
+      "fiber": "0",
+      "tags": [],
+      "yield": "0.80",
+      "pack": 4,
+      "version": 1
+    },
+    "salmon": {
+      "name": "Salmon fillet",
+      "fdc": 175168,
+      "description": "Fish, salmon, Atlantic, farmed, cooked, dry heat",
+      "aisle": "Protein",
+      "state": "cooked",
+      "unit": "oz",
+      "gPerUnit": "28.349523125",
+      "kcal": "206",
+      "protein": "22.1",
+      "fiber": "0",
+      "tags": [
+        "fish"
+      ],
+      "yield": "0.82",
+      "pack": 4,
+      "version": 1
+    },
+    "steak": {
+      "name": "Lean sirloin",
+      "fdc": 174693,
+      "description": "Beef, loin, top sirloin filet, boneless, separable lean only, trimmed to 0\" fat, all grades, cooked, grilled",
+      "aisle": "Protein",
+      "state": "cooked",
+      "unit": "oz",
+      "gPerUnit": "28.349523125",
+      "kcal": "171",
+      "protein": "30.58",
+      "fiber": "0",
+      "tags": [],
+      "yield": "0.80",
+      "pack": 4,
+      "version": 1
+    },
+    "shrimp": {
+      "name": "Peeled shrimp",
+      "fdc": 171971,
+      "description": "Crustaceans, shrimp, mixed species, cooked, moist heat (may contain additives to retain moisture)",
+      "aisle": "Protein",
+      "state": "cooked",
+      "unit": "oz",
+      "gPerUnit": "28.349523125",
+      "kcal": "119",
+      "protein": "22.78",
+      "fiber": "0",
+      "tags": [
+        "shellfish"
+      ],
+      "yield": "0.78",
+      "pack": 4,
+      "version": 1
+    },
+    "rice": {
+      "name": "Brown rice",
+      "fdc": 169704,
+      "description": "Rice, brown, long-grain, cooked (Includes foods for USDA's Food Distribution Program)",
+      "aisle": "Grains + pulses",
+      "state": "cooked",
+      "unit": "g",
+      "gPerUnit": 1,
+      "kcal": "123",
+      "protein": "2.74",
+      "fiber": "1.6",
+      "tags": [],
+      "pack": 250,
+      "version": 1
+    },
+    "quinoa": {
+      "name": "Quinoa",
+      "fdc": 168917,
+      "description": "Quinoa, cooked",
+      "aisle": "Grains + pulses",
+      "state": "cooked",
+      "unit": "g",
+      "gPerUnit": 1,
+      "kcal": "120",
+      "protein": "4.4",
+      "fiber": "2.8",
+      "tags": [],
+      "pack": 250,
+      "version": 1
+    },
+    "oats": {
+      "name": "Rolled oats",
+      "fdc": 173904,
+      "description": "Cereals, oats, regular and quick, not fortified, dry",
+      "aisle": "Grains + pulses",
+      "state": "as sold",
+      "unit": "g",
+      "gPerUnit": 1,
+      "kcal": "379",
+      "protein": "13.15",
+      "fiber": "10.1",
+      "tags": [],
+      "version": 1
+    },
+    "lentils": {
+      "name": "Lentils",
+      "fdc": 172421,
+      "description": "Lentils, mature seeds, cooked, boiled, without salt",
+      "aisle": "Grains + pulses",
+      "state": "cooked",
+      "unit": "g",
+      "gPerUnit": 1,
+      "kcal": "116",
+      "protein": "9.02",
+      "fiber": "7.9",
+      "tags": [],
+      "pack": 250,
+      "version": 1
+    },
+    "chickpeas": {
+      "name": "Chickpeas",
+      "fdc": 173757,
+      "description": "Chickpeas (garbanzo beans, bengal gram), mature seeds, cooked, boiled, without salt",
+      "aisle": "Grains + pulses",
+      "state": "cooked",
+      "unit": "g",
+      "gPerUnit": 1,
+      "kcal": "164",
+      "protein": "8.86",
+      "fiber": "7.6",
+      "tags": [],
+      "pack": 240,
+      "version": 1
+    },
+    "tomato": {
+      "name": "Tomatoes",
+      "fdc": 170457,
+      "description": "Tomatoes, red, ripe, raw, year round average",
+      "aisle": "Produce",
+      "state": "raw",
+      "unit": "g",
+      "gPerUnit": 1,
+      "kcal": "18",
+      "protein": "0.88",
+      "fiber": "1.2",
+      "tags": [],
+      "version": 1
+    },
+    "cucumber": {
+      "name": "Cucumber",
+      "fdc": 168409,
+      "description": "Cucumber, with peel, raw",
+      "aisle": "Produce",
+      "state": "raw",
+      "unit": "g",
+      "gPerUnit": 1,
+      "kcal": "15",
+      "protein": "0.65",
+      "fiber": "0.5",
+      "tags": [],
+      "version": 1
+    },
+    "spinach": {
+      "name": "Spinach",
+      "fdc": 168462,
+      "description": "Spinach, raw",
+      "aisle": "Produce",
+      "state": "raw",
+      "unit": "g",
+      "gPerUnit": 1,
+      "kcal": "23",
+      "protein": "2.86",
+      "fiber": "2.2",
+      "tags": [],
+      "version": 1
+    },
+    "pepper": {
+      "name": "Red peppers",
+      "fdc": 170108,
+      "description": "Peppers, sweet, red, raw",
+      "aisle": "Produce",
+      "state": "raw",
+      "unit": "g",
+      "gPerUnit": 1,
+      "kcal": "26",
+      "protein": "0.99",
+      "fiber": "2.1",
+      "tags": [],
+      "version": 1
+    },
+    "broccoli": {
+      "name": "Broccoli",
+      "fdc": 170379,
+      "description": "Broccoli, raw",
+      "aisle": "Produce",
+      "state": "raw",
+      "unit": "g",
+      "gPerUnit": 1,
+      "kcal": "34",
+      "protein": "2.82",
+      "fiber": "2.6",
+      "tags": [],
+      "version": 1
+    },
+    "garlic": {
+      "name": "Garlic",
+      "fdc": 169230,
+      "description": "Garlic, raw",
+      "aisle": "Produce",
+      "state": "raw",
+      "unit": "g",
+      "gPerUnit": 1,
+      "kcal": "149",
+      "protein": "6.36",
+      "fiber": "2.1",
+      "tags": [],
+      "version": 1
+    },
+    "lemon": {
+      "name": "Lemon juice",
+      "fdc": 167747,
+      "description": "Lemon juice, raw",
+      "aisle": "Produce",
+      "state": "raw",
+      "unit": "g",
+      "gPerUnit": 1,
+      "kcal": "22",
+      "protein": "0.35",
+      "fiber": "0.3",
+      "tags": [],
+      "version": 1
+    },
+    "banana": {
+      "name": "Medium banana",
+      "fdc": 173944,
+      "description": "Bananas, raw",
+      "aisle": "Produce",
+      "state": "raw",
+      "unit": "each",
+      "gPerUnit": 118,
+      "kcal": "89",
+      "protein": "1.09",
+      "fiber": "2.6",
+      "tags": [],
+      "pack": 1,
+      "version": 1
+    },
+    "blueberries": {
+      "name": "Blueberries",
+      "fdc": 171711,
+      "description": "Blueberries, raw",
+      "aisle": "Produce",
+      "state": "raw",
+      "unit": "g",
+      "gPerUnit": 1,
+      "kcal": "57",
+      "protein": "0.74",
+      "fiber": "2.4",
+      "tags": [],
+      "version": 1
+    },
+    "raspberries": {
+      "name": "Raspberries",
+      "fdc": 167755,
+      "description": "Raspberries, raw",
+      "aisle": "Produce",
+      "state": "raw",
+      "unit": "g",
+      "gPerUnit": 1,
+      "kcal": "52",
+      "protein": "1.2",
+      "fiber": "6.5",
+      "tags": [],
+      "version": 1
+    },
+    "walnuts": {
+      "name": "Walnuts",
+      "fdc": 170187,
+      "description": "Nuts, walnuts, english",
+      "aisle": "Pantry",
+      "state": "as sold",
+      "unit": "g",
+      "gPerUnit": 1,
+      "kcal": "654",
+      "protein": "15.23",
+      "fiber": "6.7",
+      "tags": [
+        "tree_nuts"
+      ],
+      "version": 1
+    },
+    "almonds": {
+      "name": "Almonds",
+      "fdc": 170567,
+      "description": "Nuts, almonds",
+      "aisle": "Pantry",
+      "state": "as sold",
+      "unit": "g",
+      "gPerUnit": 1,
+      "kcal": "579",
+      "protein": "21.15",
+      "fiber": "12.5",
+      "tags": [
+        "tree_nuts"
+      ],
+      "version": 1
+    },
+    "chia": {
+      "name": "Chia seeds",
+      "fdc": 170554,
+      "description": "Seeds, chia seeds, dried",
+      "aisle": "Pantry",
+      "state": "as sold",
+      "unit": "g",
+      "gPerUnit": 1,
+      "kcal": "486",
+      "protein": "16.54",
+      "fiber": "34.4",
+      "tags": [],
+      "version": 1
+    },
+    "oil": {
+      "name": "Olive oil",
+      "fdc": 171413,
+      "description": "Oil, olive, salad or cooking",
+      "aisle": "Pantry",
+      "state": "as sold",
+      "unit": "tsp",
+      "gPerUnit": "4.5",
+      "kcal": "884",
+      "protein": "0",
+      "fiber": "0",
+      "tags": [],
+      "version": 1
+    },
+    "egg": {
+      "name": "Large egg",
+      "fdc": 171287,
+      "description": "Egg, whole, raw, fresh",
+      "aisle": "Dairy + eggs",
+      "state": "raw",
+      "unit": "each",
+      "gPerUnit": 50,
+      "kcal": "143",
+      "protein": "12.56",
+      "fiber": "0",
+      "tags": [
+        "egg"
+      ],
+      "pack": 6,
+      "version": 1
+    },
+    "pita": {
+      "name": "Whole wheat pita",
+      "fdc": 174916,
+      "description": "Bread, pita, whole-wheat",
+      "aisle": "Grains + pulses",
+      "state": "as sold",
+      "unit": "each",
+      "gPerUnit": 64,
+      "kcal": "262",
+      "protein": "9.8",
+      "fiber": "6.1",
+      "tags": [
+        "wheat"
+      ],
+      "pack": 6,
+      "version": 1
+    },
+    "feta": {
+      "name": "Feta",
+      "fdc": 173420,
+      "description": "Cheese, feta",
+      "aisle": "Dairy + eggs",
+      "state": "as sold",
+      "unit": "g",
+      "gPerUnit": 1,
+      "kcal": "265",
+      "protein": "14.21",
+      "fiber": "0",
+      "tags": [
+        "milk"
+      ],
+      "pack": 150,
+      "version": 1
+    },
+    "yogurt": {
+      "name": "Plain Greek yogurt",
+      "fdc": 170894,
+      "description": "Yogurt, Greek, plain, nonfat (Includes foods for USDA's Food Distribution Program)",
+      "aisle": "Dairy + eggs",
+      "state": "as sold",
+      "unit": "g",
+      "gPerUnit": 1,
+      "kcal": "59",
+      "protein": "10.19",
+      "fiber": "0",
+      "tags": [
+        "milk"
+      ],
+      "pack": 900,
+      "version": 1
+    },
+    "cottage": {
+      "name": "Cottage cheese",
+      "fdc": 172182,
+      "description": "Cheese, cottage, lowfat, 2% milkfat",
+      "aisle": "Dairy + eggs",
+      "state": "as sold",
+      "unit": "g",
+      "gPerUnit": 1,
+      "kcal": "81",
+      "protein": "10.45",
+      "fiber": "0",
+      "tags": [
+        "milk"
+      ],
+      "pack": 450,
+      "version": 1
+    },
+    "avocado": {
+      "name": "Avocado",
+      "fdc": 171705,
+      "description": "Avocados, raw, all commercial varieties",
+      "aisle": "Produce",
+      "state": "raw",
+      "unit": "g",
+      "gPerUnit": 1,
+      "kcal": "160",
+      "protein": "2",
+      "fiber": "6.7",
+      "tags": [],
+      "version": 1
+    },
+    "oregano": {
+      "name": "Dried oregano",
+      "fdc": 171328,
+      "description": "Spices, oregano, dried",
+      "aisle": "Pantry",
+      "state": "as sold",
+      "unit": "g",
+      "gPerUnit": 1,
+      "kcal": "265",
+      "protein": "9",
+      "fiber": "42.5",
+      "tags": [],
+      "version": 1
+    },
+    "beans": {
+      "name": "White beans",
+      "fdc": 175203,
+      "description": "Beans, white, mature seeds, cooked, boiled, without salt",
+      "aisle": "Grains + pulses",
+      "state": "cooked",
+      "unit": "g",
+      "gPerUnit": 1,
+      "kcal": "139",
+      "protein": "9.73",
+      "fiber": "6.3",
+      "tags": [],
+      "pack": 250,
+      "version": 1
+    },
+    "bulgur": {
+      "name": "Bulgur",
+      "fdc": 170287,
+      "description": "Bulgur, cooked",
+      "aisle": "Grains + pulses",
+      "state": "cooked",
+      "unit": "g",
+      "gPerUnit": 1,
+      "kcal": "83",
+      "protein": "3.08",
+      "fiber": "4.5",
+      "tags": [
+        "wheat"
+      ],
+      "version": 1
+    },
+    "pasta": {
+      "name": "Whole wheat pasta",
+      "fdc": 168910,
+      "description": "Pasta, whole-wheat, cooked (Includes foods for USDA's Food Distribution Program)",
+      "aisle": "Grains + pulses",
+      "state": "cooked",
+      "unit": "g",
+      "gPerUnit": 1,
+      "kcal": "149",
+      "protein": "5.99",
+      "fiber": "3.9",
+      "tags": [
+        "wheat"
+      ],
+      "version": 1
+    },
+    "bread": {
+      "name": "Whole wheat bread",
+      "fdc": 172688,
+      "description": "Bread, whole-wheat, commercially prepared",
+      "aisle": "Grains + pulses",
+      "state": "as sold",
+      "unit": "slice",
+      "gPerUnit": 32,
+      "kcal": "252",
+      "protein": "12.45",
+      "fiber": "6",
+      "tags": [
+        "wheat"
+      ],
+      "version": 1
+    },
+    "tuna": {
+      "name": "Tuna in water, unsalted",
+      "fdc": 171986,
+      "description": "Fish, tuna, light, canned in water, without salt, drained solids",
+      "aisle": "Protein",
+      "state": "drained",
+      "unit": "g",
+      "gPerUnit": 1,
+      "kcal": "116",
+      "protein": "25.51",
+      "fiber": "0",
+      "tags": [
+        "fish"
+      ],
+      "pack": 110,
+      "version": 1
+    },
+    "ricotta": {
+      "name": "Part-skim ricotta",
+      "fdc": 171248,
+      "description": "Cheese, ricotta, part skim milk",
+      "aisle": "Dairy + eggs",
+      "state": "as sold",
+      "unit": "g",
+      "gPerUnit": 1,
+      "kcal": "138",
+      "protein": "11.39",
+      "fiber": "0",
+      "tags": [
+        "milk"
+      ],
+      "pack": 425,
+      "version": 1
+    },
+    "parmesan": {
+      "name": "Parmesan",
+      "fdc": 170848,
+      "description": "Cheese, parmesan, hard",
+      "aisle": "Dairy + eggs",
+      "state": "as sold",
+      "unit": "g",
+      "gPerUnit": 1,
+      "kcal": "392",
+      "protein": "35.75",
+      "fiber": "0",
+      "tags": [
+        "milk"
+      ],
+      "version": 1
+    },
+    "tahini": {
+      "name": "Tahini",
+      "fdc": 170189,
+      "description": "Seeds, sesame butter, tahini, from roasted and toasted kernels (most common type)",
+      "aisle": "Pantry",
+      "state": "as sold",
+      "unit": "g",
+      "gPerUnit": 1,
+      "kcal": "595",
+      "protein": "17",
+      "fiber": "9.3",
+      "tags": [
+        "sesame"
+      ],
+      "version": 1
+    },
+    "pistachios": {
+      "name": "Shelled pistachios",
+      "fdc": 170184,
+      "description": "Nuts, pistachio nuts, raw",
+      "aisle": "Pantry",
+      "state": "raw",
+      "unit": "g",
+      "gPerUnit": 1,
+      "kcal": "560",
+      "protein": "20.16",
+      "fiber": "10.6",
+      "tags": [
+        "tree_nuts"
+      ],
+      "version": 1
+    },
+    "cinnamon": {
+      "name": "Ground cinnamon",
+      "fdc": 171320,
+      "description": "Spices, cinnamon, ground",
+      "aisle": "Pantry",
+      "state": "as sold",
+      "unit": "g",
+      "gPerUnit": 1,
+      "kcal": "247",
+      "protein": "3.99",
+      "fiber": "53.1",
+      "tags": [],
+      "version": 1
+    },
+    "paprika": {
+      "name": "Paprika",
+      "fdc": 171329,
+      "description": "Spices, paprika",
+      "aisle": "Pantry",
+      "state": "as sold",
+      "unit": "g",
+      "gPerUnit": 1,
+      "kcal": "282",
+      "protein": "14.14",
+      "fiber": "34.9",
+      "tags": [],
+      "version": 1
+    },
+    "cumin": {
+      "name": "Cumin seed",
+      "fdc": 170923,
+      "description": "Spices, cumin seed",
+      "aisle": "Pantry",
+      "state": "as sold",
+      "unit": "g",
+      "gPerUnit": 1,
+      "kcal": "375",
+      "protein": "17.81",
+      "fiber": "10.5",
+      "tags": [],
+      "version": 1
+    },
+    "parsley": {
+      "name": "Parsley",
+      "fdc": 170416,
+      "description": "Parsley, fresh",
+      "aisle": "Produce",
+      "state": "raw",
+      "unit": "g",
+      "gPerUnit": 1,
+      "kcal": "36",
+      "protein": "2.97",
+      "fiber": "3.3",
+      "tags": [],
+      "version": 1
+    },
+    "basil": {
+      "name": "Basil",
+      "fdc": 172232,
+      "description": "Basil, fresh",
+      "aisle": "Produce",
+      "state": "raw",
+      "unit": "g",
+      "gPerUnit": 1,
+      "kcal": "23",
+      "protein": "3.15",
+      "fiber": "1.6",
+      "tags": [],
+      "version": 1
+    },
+    "onion": {
+      "name": "Onion",
+      "fdc": 170000,
+      "description": "Onions, raw",
+      "aisle": "Produce",
+      "state": "raw",
+      "unit": "g",
+      "gPerUnit": 1,
+      "kcal": "40",
+      "protein": "1.1",
+      "fiber": "1.7",
+      "tags": [],
+      "version": 1
+    },
+    "eggplant": {
+      "name": "Eggplant",
+      "fdc": 169228,
+      "description": "Eggplant, raw",
+      "aisle": "Produce",
+      "state": "raw",
+      "unit": "g",
+      "gPerUnit": 1,
+      "kcal": "25",
+      "protein": "0.98",
+      "fiber": "3",
+      "tags": [],
+      "version": 1
+    },
+    "zucchini": {
+      "name": "Zucchini",
+      "fdc": 169291,
+      "description": "Squash, summer, zucchini, includes skin, raw",
+      "aisle": "Produce",
+      "state": "raw",
+      "unit": "g",
+      "gPerUnit": 1,
+      "kcal": "17",
+      "protein": "1.21",
+      "fiber": "1",
+      "tags": [],
+      "version": 1
+    },
+    "mushroom": {
+      "name": "White mushrooms",
+      "fdc": 169251,
+      "description": "Mushrooms, white, raw",
+      "aisle": "Produce",
+      "state": "raw",
+      "unit": "g",
+      "gPerUnit": 1,
+      "kcal": "22",
+      "protein": "3.09",
+      "fiber": "1",
+      "tags": [],
+      "version": 1
+    },
+    "olives": {
+      "name": "Ripe olives",
+      "fdc": 169094,
+      "description": "Olives, ripe, canned (small-extra large)",
+      "aisle": "Pantry",
+      "state": "drained",
+      "unit": "g",
+      "gPerUnit": 1,
+      "kcal": "116",
+      "protein": "0.84",
+      "fiber": "1.6",
+      "tags": [],
+      "version": 1
+    },
+    "potato": {
+      "name": "Potatoes",
+      "fdc": 170026,
+      "description": "Potatoes, flesh and skin, raw",
+      "aisle": "Produce",
+      "state": "raw",
+      "unit": "g",
+      "gPerUnit": 1,
+      "kcal": "77",
+      "protein": "2.05",
+      "fiber": "2.1",
+      "tags": [],
+      "version": 1
+    },
+    "pear": {
+      "name": "Pear",
+      "fdc": 169118,
+      "description": "Pears, raw",
+      "aisle": "Produce",
+      "state": "raw",
+      "unit": "g",
+      "gPerUnit": 1,
+      "kcal": "57",
+      "protein": "0.36",
+      "fiber": "3.1",
+      "tags": [],
+      "version": 1
+    },
+    "orange": {
+      "name": "Orange",
+      "fdc": 169097,
+      "description": "Oranges, raw, all commercial varieties",
+      "aisle": "Produce",
+      "state": "raw",
+      "unit": "g",
+      "gPerUnit": 1,
+      "kcal": "47",
+      "protein": "0.94",
+      "fiber": "2.4",
+      "tags": [],
+      "version": 1
+    },
+    "strawberries": {
+      "name": "Strawberries",
+      "fdc": 167762,
+      "description": "Strawberries, raw",
+      "aisle": "Produce",
+      "state": "raw",
+      "unit": "g",
+      "gPerUnit": 1,
+      "kcal": "32",
+      "protein": "0.67",
+      "fiber": "2",
+      "tags": [],
+      "version": 1
+    },
+    "date": {
+      "name": "Medjool dates",
+      "fdc": 168191,
+      "description": "Dates, medjool",
+      "aisle": "Pantry",
+      "state": "as sold",
+      "unit": "g",
+      "gPerUnit": 1,
+      "kcal": "277",
+      "protein": "1.81",
+      "fiber": "6.7",
+      "tags": [],
+      "version": 1
+    }
+  },
+  "meals": {
+    "berry": {
+      "name": "Blueberry oat bowl",
+      "slot": 0,
+      "tier": "A",
+      "lines": {
+        "yogurt": 300,
+        "oats": {
+          "role": "carb_lever",
+          "min": 40,
+          "base": 70,
+          "max": 100,
+          "step": 10
+        },
+        "blueberries": 125,
+        "chia": 15,
+        "walnuts": 15
+      },
+      "version": 1,
+      "serving": "Fold oats and chia into the yogurt. Top with blueberries and chopped walnuts."
+    },
+    "pita": {
+      "name": "Egg + chickpea pita",
+      "slot": 0,
+      "tier": "A",
+      "lines": {
+        "egg": 3,
+        "pita": 1,
+        "chickpeas": {
+          "role": "carb_lever",
+          "min": 50,
+          "base": 100,
+          "max": 150,
+          "step": 25
+        },
+        "spinach": 50,
+        "tomato": 100,
+        "feta": 30,
+        "oil": 1
+      },
+      "version": 1,
+      "serving": "Tuck eggs, mashed chickpeas and spinach into warm pita. Add diced tomato, feta and a drizzle of oil."
+    },
+    "lentil": {
+      "name": "Lentil + feta salad",
+      "slot": 0,
+      "tier": "A",
+      "lines": {
+        "lentils": {
+          "role": "carb_lever",
+          "min": 100,
+          "base": 175,
+          "max": 250,
+          "step": 25
+        },
+        "cucumber": 100,
+        "tomato": 125,
+        "feta": 40,
+        "egg": 2,
+        "pita": 1,
+        "lemon": 15,
+        "oil": 1
+      },
+      "version": 1,
+      "serving": "Dress lentils, tomato and cucumber with lemon and oil. Top with feta and eggs and serve with pita."
+    },
+    "brunch": {
+      "name": "Weekend egg plate",
+      "slot": 0,
+      "tier": "B",
+      "lines": {
+        "egg": 3,
+        "pita": 2,
+        "avocado": 100,
+        "spinach": 50,
+        "tomato": 120,
+        "oil": 1,
+        "yogurt": {
+          "role": "protein_lever",
+          "min": 150,
+          "base": 200,
+          "max": 300,
+          "step": 50
+        },
+        "blueberries": 100
+      },
+      "version": 1,
+      "serving": "Serve eggs and wilted spinach with toasted pita, avocado and tomatoes. Spoon the berries over yogurt."
+    },
+    "banana": {
+      "name": "Banana + cottage cheese",
+      "slot": 1,
+      "tier": "C",
+      "lines": {
+        "banana": 1,
+        "cottage": 200,
+        "almonds": {
+          "role": "fat_lever",
+          "min": 10,
+          "base": 20,
+          "max": 35,
+          "step": 5
+        }
+      },
+      "version": 1,
+      "serving": "Slice the banana over cottage cheese. Finish with crushed almonds."
+    },
+    "raspberry": {
+      "name": "Raspberry yogurt",
+      "slot": 1,
+      "tier": "C",
+      "lines": {
+        "yogurt": 250,
+        "raspberries": 125,
+        "walnuts": {
+          "role": "fat_lever",
+          "min": 10,
+          "base": 20,
+          "max": 35,
+          "step": 5
+        }
+      },
+      "version": 1,
+      "serving": "Swirl crushed raspberries through yogurt and scatter the walnuts on top."
+    },
+    "oat_snack": {
+      "name": "Banana oat parfait",
+      "slot": 1,
+      "tier": "C",
+      "lines": {
+        "yogurt": 300,
+        "banana": 1,
+        "oats": 50,
+        "chia": 10,
+        "almonds": {
+          "role": "fat_lever",
+          "min": 10,
+          "base": 20,
+          "max": 40,
+          "step": 5
+        }
+      },
+      "version": 1,
+      "serving": "Layer oats, yogurt, sliced banana and chia. Add the almonds just before serving."
+    },
+    "lemon": {
+      "name": "Lemon chicken",
+      "slot": 2,
+      "tier": "D",
+      "lines": {
+        "chicken": {
+          "role": "protein_lever",
+          "min": 4,
+          "base": 6,
+          "max": 9,
+          "step": "0.5"
+        },
+        "rice": {
+          "role": "carb_lever",
+          "min": 100,
+          "base": 200,
+          "max": 350,
+          "step": 50
+        },
+        "oil": {
+          "role": "fat_lever",
+          "min": 1,
+          "base": 2,
+          "max": 4,
+          "step": "0.5"
+        },
+        "broccoli": 150,
+        "lemon": 15,
+        "garlic": 5
+      },
+      "version": 1,
+      "serving": "Serve sliced chicken over rice with broccoli. Dress with garlic, lemon juice and olive oil."
+    },
+    "pepper": {
+      "name": "Pepper sirloin",
+      "slot": 2,
+      "tier": "D",
+      "lines": {
+        "steak": {
+          "role": "protein_lever",
+          "min": 4,
+          "base": 6,
+          "max": 9,
+          "step": "0.5"
+        },
+        "quinoa": {
+          "role": "carb_lever",
+          "min": 100,
+          "base": 200,
+          "max": 350,
+          "step": 50
+        },
+        "oil": {
+          "role": "fat_lever",
+          "min": 1,
+          "base": 2,
+          "max": 4,
+          "step": "0.5"
+        },
+        "pepper": 150,
+        "spinach": 50,
+        "garlic": 5
+      },
+      "version": 1,
+      "serving": "Slice the sirloin across the grain. Spoon garlicky peppers and spinach over the steak and quinoa."
+    },
+    "greek": {
+      "name": "Greek chicken",
+      "slot": 2,
+      "tier": "D",
+      "lines": {
+        "chicken": {
+          "role": "protein_lever",
+          "min": 4,
+          "base": 6,
+          "max": 9,
+          "step": "0.5"
+        },
+        "quinoa": {
+          "role": "carb_lever",
+          "min": 100,
+          "base": 200,
+          "max": 350,
+          "step": 50
+        },
+        "oil": {
+          "role": "fat_lever",
+          "min": 1,
+          "base": 2,
+          "max": 4,
+          "step": "0.5"
+        },
+        "cucumber": 100,
+        "tomato": 100,
+        "feta": 40,
+        "oregano": 1,
+        "lemon": 15
+      },
+      "version": 1,
+      "serving": "Arrange the chicken, tomato, cucumber and feta over quinoa. Whisk oregano into the lemon and oil."
+    },
+    "shrimp": {
+      "name": "Garlic shrimp",
+      "slot": 2,
+      "tier": "D",
+      "lines": {
+        "shrimp": {
+          "role": "protein_lever",
+          "min": 4,
+          "base": 6,
+          "max": 9,
+          "step": "0.5"
+        },
+        "rice": {
+          "role": "carb_lever",
+          "min": 100,
+          "base": 200,
+          "max": 350,
+          "step": 50
+        },
+        "oil": {
+          "role": "fat_lever",
+          "min": 1,
+          "base": 2,
+          "max": 4,
+          "step": "0.5"
+        },
+        "pepper": 120,
+        "spinach": 75,
+        "garlic": 5,
+        "lemon": 15
+      },
+      "version": 1,
+      "serving": "Spoon garlic shrimp and sweet peppers over rice. Fold in the spinach and finish with lemon."
+    },
+    "salmon": {
+      "name": "Salmon + greens",
+      "slot": 2,
+      "tier": "D",
+      "lines": {
+        "salmon": {
+          "role": "protein_lever",
+          "min": 4,
+          "base": 6,
+          "max": 9,
+          "step": "0.5"
+        },
+        "rice": {
+          "role": "carb_lever",
+          "min": 100,
+          "base": 200,
+          "max": 350,
+          "step": 50
+        },
+        "oil": {
+          "role": "fat_lever",
+          "min": 1,
+          "base": 2,
+          "max": 4,
+          "step": "0.5"
+        },
+        "broccoli": 150,
+        "spinach": 50,
+        "lemon": 15
+      },
+      "version": 1,
+      "serving": "Serve the salmon on rice with broccoli and spinach. Spoon lemon juice and olive oil over the greens."
+    },
+    "steak": {
+      "name": "Sirloin + chickpeas",
+      "slot": 2,
+      "tier": "D",
+      "lines": {
+        "steak": {
+          "role": "protein_lever",
+          "min": 4,
+          "base": 6,
+          "max": 9,
+          "step": "0.5"
+        },
+        "rice": {
+          "role": "carb_lever",
+          "min": 100,
+          "base": 200,
+          "max": 350,
+          "step": 50
+        },
+        "oil": {
+          "role": "fat_lever",
+          "min": 1,
+          "base": 2,
+          "max": 4,
+          "step": "0.5"
+        },
+        "chickpeas": 100,
+        "pepper": 100,
+        "feta": 30,
+        "oregano": 1
+      },
+      "version": 1,
+      "serving": "Pair sliced sirloin with rice and a warm chickpea and pepper salad. Finish with oregano and feta."
+    },
+    "herb": {
+      "name": "Oregano chicken",
+      "slot": 2,
+      "tier": "D",
+      "lines": {
+        "chicken": {
+          "role": "protein_lever",
+          "min": 4,
+          "base": 6,
+          "max": 9,
+          "step": "0.5"
+        },
+        "rice": {
+          "role": "carb_lever",
+          "min": 100,
+          "base": 200,
+          "max": 350,
+          "step": 50
+        },
+        "oil": {
+          "role": "fat_lever",
+          "min": 1,
+          "base": 2,
+          "max": 4,
+          "step": "0.5"
+        },
+        "tomato": 150,
+        "spinach": 75,
+        "oregano": 1,
+        "feta": 25
+      },
+      "version": 1,
+      "serving": "Toss spinach and tomatoes with oregano and oil. Pile over the chicken and rice with crumbled feta."
+    },
+    "tuna_toast": {
+      "name": "Tuscan tuna toast",
+      "slot": 0,
+      "tier": "A",
+      "version": 1,
+      "serving": "Mash half the beans with lemon and oil on warm toast. Top with flaked tuna, the remaining beans, tomato and parsley.",
+      "lines": {
+        "bread": 2,
+        "tuna": 110,
+        "beans": {
+          "role": "carb_lever",
+          "min": 75,
+          "base": 150,
+          "max": 225,
+          "step": 25
+        },
+        "tomato": 100,
+        "parsley": 8,
+        "lemon": 15,
+        "oil": 2
+      }
+    },
+    "shakshuka": {
+      "name": "Chickpea shakshuka",
+      "slot": 0,
+      "tier": "A",
+      "version": 1,
+      "serving": "Make a thick tomato and pepper sauce with onion, crushed cumin and paprika. Serve the eggs and chickpeas in the sauce with pita.",
+      "lines": {
+        "egg": 3,
+        "pita": 1,
+        "chickpeas": {
+          "role": "carb_lever",
+          "min": 50,
+          "base": 100,
+          "max": 175,
+          "step": 25
+        },
+        "tomato": 180,
+        "pepper": 100,
+        "onion": 40,
+        "cumin": 1,
+        "paprika": 2,
+        "oil": 1
+      }
+    },
+    "pear_oats": {
+      "name": "Pear and ricotta oats",
+      "slot": 0,
+      "tier": "A",
+      "version": 1,
+      "serving": "Stir cinnamon and ricotta into soft oats. Top with diced pear and chopped walnuts.",
+      "lines": {
+        "oats": {
+          "role": "carb_lever",
+          "min": 40,
+          "base": 70,
+          "max": 100,
+          "step": 10
+        },
+        "ricotta": 150,
+        "pear": 160,
+        "cinnamon": 1,
+        "walnuts": 15
+      }
+    },
+    "mushroom_oats": {
+      "name": "Savory mushroom oats",
+      "slot": 0,
+      "tier": "A",
+      "version": 1,
+      "serving": "Fold garlic mushrooms, wilted spinach and Parmesan into warm oats. Add eggs and serve with an orange.",
+      "lines": {
+        "oats": {
+          "role": "carb_lever",
+          "min": 40,
+          "base": 70,
+          "max": 100,
+          "step": 10
+        },
+        "mushroom": 150,
+        "spinach": 75,
+        "parmesan": 20,
+        "egg": 2,
+        "oil": 1,
+        "garlic": 4,
+        "orange": 140
+      }
+    },
+    "frittata": {
+      "name": "Zucchini and feta frittata",
+      "slot": 0,
+      "tier": "A",
+      "version": 1,
+      "serving": "Fold softened zucchini, onion and feta into a frittata. Serve wedges with pita and a tomato and lentil salad.",
+      "lines": {
+        "zucchini": 150,
+        "onion": 40,
+        "egg": 3,
+        "feta": 35,
+        "oil": 1,
+        "pita": 1,
+        "tomato": 100,
+        "lentils": {
+          "role": "carb_lever",
+          "min": 50,
+          "base": 100,
+          "max": 175,
+          "step": 25
+        }
+      }
+    },
+    "mezze": {
+      "name": "Lemon tahini mezze",
+      "slot": 0,
+      "tier": "A",
+      "version": 1,
+      "serving": "Blend the chickpeas with tahini and lemon. Serve with pita wedges, cucumber spears, sweet pepper and cottage cheese.",
+      "lines": {
+        "chickpeas": {
+          "role": "carb_lever",
+          "min": 75,
+          "base": 150,
+          "max": 225,
+          "step": 25
+        },
+        "tahini": 15,
+        "lemon": 20,
+        "pita": 1,
+        "cucumber": 120,
+        "pepper": 100,
+        "cottage": 180
+      }
+    },
+    "basil_toast": {
+      "name": "Tomato and basil crostini",
+      "slot": 0,
+      "tier": "A",
+      "version": 1,
+      "serving": "Spread ricotta on crisp toast. Add tomato and torn basil and serve with peppery garlic lentils and spinach.",
+      "lines": {
+        "bread": 2,
+        "ricotta": 130,
+        "tomato": 150,
+        "basil": 8,
+        "garlic": 3,
+        "oil": 2,
+        "spinach": 50,
+        "lentils": {
+          "role": "carb_lever",
+          "min": 75,
+          "base": 150,
+          "max": 225,
+          "step": 25
+        }
+      }
+    },
+    "orange_chia": {
+      "name": "Orange pistachio muesli",
+      "slot": 0,
+      "tier": "A",
+      "version": 1,
+      "serving": "Combine yogurt with chia and oats. Top with orange segments, chopped dates and pistachios.",
+      "lines": {
+        "yogurt": 275,
+        "chia": 15,
+        "oats": {
+          "role": "carb_lever",
+          "min": 40,
+          "base": 70,
+          "max": 100,
+          "step": 10
+        },
+        "date": 25,
+        "orange": 160,
+        "pistachios": 20
+      }
+    },
+    "tortilla": {
+      "name": "Spanish potato tortilla",
+      "slot": 0,
+      "tier": "B",
+      "version": 1,
+      "serving": "Layer thin potato and onion slices in an egg tortilla. Serve with paprika white beans, garlicky spinach and toast.",
+      "lines": {
+        "egg": 3,
+        "potato": {
+          "role": "carb_lever",
+          "min": 150,
+          "base": 250,
+          "max": 400,
+          "step": 50
+        },
+        "beans": 150,
+        "oil": 3,
+        "spinach": 75,
+        "paprika": 2,
+        "onion": 60,
+        "garlic": 5,
+        "bread": 2
+      }
+    },
+    "strawberry_toast": {
+      "name": "Strawberry ricotta French toast",
+      "slot": 0,
+      "tier": "B",
+      "version": 1,
+      "serving": "Make cinnamon French toast with the bread and eggs. Layer with ricotta and sliced strawberries. Finish with pistachios and banana.",
+      "lines": {
+        "bread": 3,
+        "egg": 2,
+        "ricotta": {
+          "role": "protein_lever",
+          "min": 100,
+          "base": 175,
+          "max": 250,
+          "step": 25
+        },
+        "strawberries": 175,
+        "cinnamon": 1,
+        "pistachios": 25,
+        "banana": 1,
+        "oil": 1
+      }
+    },
+    "tuna_pita": {
+      "name": "Tuna and avocado pita platter",
+      "slot": 0,
+      "tier": "B",
+      "version": 1,
+      "serving": "Fill the pitas with lemony tuna, avocado and cucumber. Serve with a parsley and chickpea salad dressed with tahini.",
+      "lines": {
+        "tuna": 130,
+        "pita": 2,
+        "avocado": 100,
+        "chickpeas": {
+          "role": "carb_lever",
+          "min": 75,
+          "base": 150,
+          "max": 225,
+          "step": 25
+        },
+        "parsley": 8,
+        "cucumber": 100,
+        "tomato": 125,
+        "tahini": 20,
+        "lemon": 20
+      }
+    },
+    "ricotta_berries": {
+      "name": "Strawberry ricotta cup",
+      "slot": 1,
+      "tier": "C",
+      "version": 1,
+      "serving": "Whip ricotta with cinnamon. Spoon in the strawberries and finish with chopped pistachios.",
+      "lines": {
+        "ricotta": 150,
+        "strawberries": 150,
+        "cinnamon": 1,
+        "pistachios": {
+          "role": "fat_lever",
+          "min": 10,
+          "base": 20,
+          "max": 40,
+          "step": 5
+        }
+      }
+    },
+    "pea_dip": {
+      "name": "Lemon hummus and pita",
+      "slot": 1,
+      "tier": "C",
+      "version": 1,
+      "serving": "Mash chickpeas with tahini, lemon and crushed cumin. Scoop with the cucumber and warm pita wedges.",
+      "lines": {
+        "chickpeas": {
+          "role": "carb_lever",
+          "min": 50,
+          "base": 100,
+          "max": 175,
+          "step": 25
+        },
+        "lemon": 15,
+        "tahini": 15,
+        "cumin": 1,
+        "pita": 1,
+        "cucumber": 100
+      }
+    },
+    "olive_cottage": {
+      "name": "Savory cottage cheese bowl",
+      "slot": 1,
+      "tier": "C",
+      "version": 1,
+      "serving": "Spoon cucumber, tomato and olives over cottage cheese. Sprinkle with oregano and serve with toast.",
+      "lines": {
+        "cottage": {
+          "role": "protein_lever",
+          "min": 125,
+          "base": 200,
+          "max": 275,
+          "step": 25
+        },
+        "olives": 30,
+        "cucumber": 75,
+        "tomato": 100,
+        "oregano": 1,
+        "bread": 1
+      }
+    },
+    "date_boats": {
+      "name": "Walnut and date boats",
+      "slot": 1,
+      "tier": "C",
+      "version": 1,
+      "serving": "Split and pit the dates. Fill with ricotta and walnut pieces. Serve any extra filling with orange slices.",
+      "lines": {
+        "date": 45,
+        "ricotta": 120,
+        "walnuts": {
+          "role": "fat_lever",
+          "min": 10,
+          "base": 20,
+          "max": 40,
+          "step": 5
+        },
+        "orange": 120
+      }
+    },
+    "egg_toast": {
+      "name": "Avocado egg toast",
+      "slot": 1,
+      "tier": "C",
+      "version": 1,
+      "serving": "Spread lemony smashed avocado onto toast. Top with sliced egg, paprika and parsley.",
+      "lines": {
+        "bread": 2,
+        "avocado": {
+          "role": "fat_lever",
+          "min": 40,
+          "base": 80,
+          "max": 120,
+          "step": 10
+        },
+        "egg": 2,
+        "paprika": 1,
+        "parsley": 5,
+        "lemon": 10
+      }
+    },
+    "pear_cottage": {
+      "name": "Cinnamon pear cottage cheese",
+      "slot": 1,
+      "tier": "C",
+      "version": 1,
+      "serving": "Toss pear slices with cinnamon. Serve alongside cottage cheese and walnuts.",
+      "lines": {
+        "pear": 150,
+        "cottage": 200,
+        "walnuts": {
+          "role": "fat_lever",
+          "min": 10,
+          "base": 20,
+          "max": 40,
+          "step": 5
+        },
+        "cinnamon": 1
+      }
+    },
+    "bean_dip": {
+      "name": "Basil white bean dip",
+      "slot": 1,
+      "tier": "C",
+      "version": 1,
+      "serving": "Mash white beans with garlic, lemon, basil and oil. Add grated Parmesan and serve with pepper strips.",
+      "lines": {
+        "beans": {
+          "role": "carb_lever",
+          "min": 100,
+          "base": 150,
+          "max": 250,
+          "step": 25
+        },
+        "garlic": 3,
+        "lemon": 15,
+        "basil": 8,
+        "oil": 1,
+        "parmesan": 15,
+        "pepper": 125
+      }
+    },
+    "tahini_oats": {
+      "name": "Banana tahini breakfast bites",
+      "slot": 1,
+      "tier": "C",
+      "version": 1,
+      "serving": "Mash banana with tahini, oats, chia and cinnamon. Shape into small bites and pair with strawberries.",
+      "lines": {
+        "banana": 1,
+        "oats": {
+          "role": "carb_lever",
+          "min": 30,
+          "base": 50,
+          "max": 80,
+          "step": 10
+        },
+        "tahini": 20,
+        "chia": 10,
+        "cinnamon": 1,
+        "strawberries": 100
+      }
+    },
+    "orange_crunch": {
+      "name": "Orange and almond yogurt",
+      "slot": 1,
+      "tier": "C",
+      "version": 1,
+      "serving": "Layer orange segments, oats, yogurt and chopped dates. Add the almonds for crunch.",
+      "lines": {
+        "yogurt": 250,
+        "orange": 180,
+        "almonds": {
+          "role": "fat_lever",
+          "min": 10,
+          "base": 20,
+          "max": 40,
+          "step": 5
+        },
+        "oats": 35,
+        "date": 30
+      }
+    },
+    "shawarma": {
+      "name": "Shawarma chicken tabbouleh",
+      "slot": 2,
+      "tier": "D",
+      "version": 1,
+      "serving": "Toss bulgur with tomato, cucumber, plenty of parsley and lemon. Add sliced chicken seasoned with paprika and crushed cumin. Drizzle with tahini.",
+      "lines": {
+        "chicken": {
+          "role": "protein_lever",
+          "min": 4,
+          "base": 6,
+          "max": 9,
+          "step": "0.5"
+        },
+        "bulgur": {
+          "role": "carb_lever",
+          "min": 100,
+          "base": 200,
+          "max": 350,
+          "step": 50
+        },
+        "oil": {
+          "role": "fat_lever",
+          "min": 1,
+          "base": 2,
+          "max": 4,
+          "step": "0.5"
+        },
+        "tomato": 110,
+        "cucumber": 110,
+        "parsley": 20,
+        "lemon": 20,
+        "cumin": 2,
+        "paprika": 2,
+        "tahini": 15
+      }
+    },
+    "chicken_pasta": {
+      "name": "Chicken and basil pasta",
+      "slot": 2,
+      "tier": "D",
+      "version": 1,
+      "serving": "Coat the pasta in a sauce of tomato, garlic and basil. Toss in chicken and zucchini and finish with Parmesan.",
+      "lines": {
+        "chicken": {
+          "role": "protein_lever",
+          "min": 4,
+          "base": 6,
+          "max": 9,
+          "step": "0.5"
+        },
+        "pasta": {
+          "role": "carb_lever",
+          "min": 100,
+          "base": 175,
+          "max": 275,
+          "step": 25
+        },
+        "oil": {
+          "role": "fat_lever",
+          "min": 1,
+          "base": 2,
+          "max": 4,
+          "step": "0.5"
+        },
+        "tomato": 160,
+        "basil": 10,
+        "garlic": 5,
+        "zucchini": 125,
+        "parmesan": 20
+      }
+    },
+    "chicken_tray": {
+      "name": "Paprika chicken and potatoes",
+      "slot": 2,
+      "tier": "D",
+      "version": 1,
+      "serving": "Roast potato wedges with red peppers, onion, paprika and garlic. Top with chicken and lemony parsley.",
+      "lines": {
+        "chicken": {
+          "role": "protein_lever",
+          "min": 4,
+          "base": 6,
+          "max": 9,
+          "step": "0.5"
+        },
+        "potato": {
+          "role": "carb_lever",
+          "min": 150,
+          "base": 250,
+          "max": 400,
+          "step": 50
+        },
+        "oil": {
+          "role": "fat_lever",
+          "min": 1,
+          "base": 2,
+          "max": 4,
+          "step": "0.5"
+        },
+        "pepper": 125,
+        "onion": 60,
+        "paprika": 2,
+        "garlic": 4,
+        "lemon": 20,
+        "parsley": 8
+      }
+    },
+    "chicken_caponata": {
+      "name": "Chicken with eggplant caponata",
+      "slot": 2,
+      "tier": "D",
+      "version": 1,
+      "serving": "Spoon a warm relish of eggplant, tomato, olives, onion and lemon over the chicken. Serve with quinoa and basil.",
+      "lines": {
+        "chicken": {
+          "role": "protein_lever",
+          "min": 4,
+          "base": 6,
+          "max": 9,
+          "step": "0.5"
+        },
+        "quinoa": {
+          "role": "carb_lever",
+          "min": 100,
+          "base": 200,
+          "max": 350,
+          "step": 50
+        },
+        "oil": {
+          "role": "fat_lever",
+          "min": 1,
+          "base": 2,
+          "max": 4,
+          "step": "0.5"
+        },
+        "eggplant": 150,
+        "tomato": 120,
+        "olives": 25,
+        "onion": 40,
+        "basil": 8,
+        "lemon": 15
+      }
+    },
+    "salmon_citrus": {
+      "name": "Orange and pistachio salmon",
+      "slot": 2,
+      "tier": "D",
+      "version": 1,
+      "serving": "Flake salmon over bulgur and spinach. Add orange segments and chopped pistachios. Dress with lemon and olive oil.",
+      "lines": {
+        "salmon": {
+          "role": "protein_lever",
+          "min": 4,
+          "base": 6,
+          "max": 9,
+          "step": "0.5"
+        },
+        "bulgur": {
+          "role": "carb_lever",
+          "min": 100,
+          "base": 200,
+          "max": 350,
+          "step": 50
+        },
+        "oil": {
+          "role": "fat_lever",
+          "min": 1,
+          "base": 2,
+          "max": 4,
+          "step": "0.5"
+        },
+        "orange": 140,
+        "pistachios": 20,
+        "spinach": 75,
+        "lemon": 15
+      }
+    },
+    "salmon_potato": {
+      "name": "Salmon with lemon potato salad",
+      "slot": 2,
+      "tier": "D",
+      "version": 1,
+      "serving": "Dress warm potatoes and white beans with lemon, oil and parsley. Fold in cucumber and olives. Lay the salmon on top.",
+      "lines": {
+        "salmon": {
+          "role": "protein_lever",
+          "min": 4,
+          "base": 6,
+          "max": 9,
+          "step": "0.5"
+        },
+        "potato": {
+          "role": "carb_lever",
+          "min": 150,
+          "base": 250,
+          "max": 400,
+          "step": 50
+        },
+        "oil": {
+          "role": "fat_lever",
+          "min": 1,
+          "base": 2,
+          "max": 4,
+          "step": "0.5"
+        },
+        "beans": 90,
+        "cucumber": 100,
+        "lemon": 20,
+        "parsley": 10,
+        "olives": 25
+      }
+    },
+    "shrimp_saganaki": {
+      "name": "Shrimp saganaki",
+      "slot": 2,
+      "tier": "D",
+      "version": 1,
+      "serving": "Nestle shrimp in a thick tomato, garlic and oregano sauce. Crumble the feta over the top and serve with bulgur.",
+      "lines": {
+        "shrimp": {
+          "role": "protein_lever",
+          "min": 4,
+          "base": 6,
+          "max": 9,
+          "step": "0.5"
+        },
+        "bulgur": {
+          "role": "carb_lever",
+          "min": 100,
+          "base": 200,
+          "max": 350,
+          "step": 50
+        },
+        "oil": {
+          "role": "fat_lever",
+          "min": 1,
+          "base": 2,
+          "max": 4,
+          "step": "0.5"
+        },
+        "tomato": 200,
+        "garlic": 5,
+        "oregano": 1,
+        "feta": 45,
+        "onion": 40
+      }
+    },
+    "shrimp_pasta": {
+      "name": "Lemon shrimp pasta",
+      "slot": 2,
+      "tier": "D",
+      "version": 1,
+      "serving": "Toss shrimp and whole wheat pasta with long zucchini ribbons, garlic, lemon, parsley and oil. Scatter toasted almonds over the top.",
+      "lines": {
+        "shrimp": {
+          "role": "protein_lever",
+          "min": 4,
+          "base": 6,
+          "max": 9,
+          "step": "0.5"
+        },
+        "pasta": {
+          "role": "carb_lever",
+          "min": 100,
+          "base": 175,
+          "max": 275,
+          "step": 25
+        },
+        "oil": {
+          "role": "fat_lever",
+          "min": 1,
+          "base": 2,
+          "max": 4,
+          "step": "0.5"
+        },
+        "zucchini": 140,
+        "lemon": 20,
+        "garlic": 5,
+        "parsley": 12,
+        "almonds": 15
+      }
+    },
+    "steak_tagliata": {
+      "name": "Sirloin tagliata",
+      "slot": 2,
+      "tier": "D",
+      "version": 1,
+      "serving": "Fan thin slices of sirloin over spinach and tomatoes. Add shaved Parmesan and lemon. Serve with oregano potatoes.",
+      "lines": {
+        "steak": {
+          "role": "protein_lever",
+          "min": 4,
+          "base": 6,
+          "max": 9,
+          "step": "0.5"
+        },
+        "potato": {
+          "role": "carb_lever",
+          "min": 150,
+          "base": 250,
+          "max": 400,
+          "step": 50
+        },
+        "oil": {
+          "role": "fat_lever",
+          "min": 1,
+          "base": 2,
+          "max": 4,
+          "step": "0.5"
+        },
+        "parmesan": 20,
+        "tomato": 125,
+        "spinach": 65,
+        "oregano": 1,
+        "lemon": 15
+      }
+    },
+    "steak_tahini": {
+      "name": "Sirloin with tahini and mushrooms",
+      "slot": 2,
+      "tier": "D",
+      "version": 1,
+      "serving": "Spoon browned mushrooms and onion over bulgur with strips of sirloin. Finish with a lemon tahini sauce and parsley.",
+      "lines": {
+        "steak": {
+          "role": "protein_lever",
+          "min": 4,
+          "base": 6,
+          "max": 9,
+          "step": "0.5"
+        },
+        "bulgur": {
+          "role": "carb_lever",
+          "min": 100,
+          "base": 200,
+          "max": 350,
+          "step": 50
+        },
+        "oil": {
+          "role": "fat_lever",
+          "min": 1,
+          "base": 2,
+          "max": 4,
+          "step": "0.5"
+        },
+        "mushroom": 150,
+        "onion": 60,
+        "tahini": 20,
+        "lemon": 20,
+        "parsley": 10
+      }
+    },
+    "tuna_pasta": {
+      "name": "Sicilian tuna pasta",
+      "slot": 2,
+      "tier": "D",
+      "version": 1,
+      "serving": "Fold the drained tuna into a tomato and olive sauce with garlic and parsley. Toss with pasta and a squeeze of lemon.",
+      "lines": {
+        "tuna": {
+          "role": "protein_lever",
+          "min": 80,
+          "base": 120,
+          "max": 160,
+          "step": 20
+        },
+        "pasta": {
+          "role": "carb_lever",
+          "min": 100,
+          "base": 200,
+          "max": 300,
+          "step": 25
+        },
+        "oil": {
+          "role": "fat_lever",
+          "min": 1,
+          "base": 2,
+          "max": 4,
+          "step": "0.5"
+        },
+        "tomato": 160,
+        "olives": 35,
+        "garlic": 5,
+        "parsley": 8,
+        "lemon": 15
+      }
+    },
+    "stuffed_pepper": {
+      "name": "Lentil and feta stuffed peppers",
+      "slot": 2,
+      "tier": "D",
+      "version": 1,
+      "serving": "Fill sweet peppers with lentils, quinoa, tomatoes, garlic and oregano. Top with feta. Serve any extra filling alongside.",
+      "lines": {
+        "pepper": 180,
+        "lentils": {
+          "role": "protein_lever",
+          "min": 100,
+          "base": 200,
+          "max": 300,
+          "step": 25
+        },
+        "quinoa": {
+          "role": "carb_lever",
+          "min": 100,
+          "base": 175,
+          "max": 250,
+          "step": 25
+        },
+        "feta": {
+          "role": "fat_lever",
+          "min": 30,
+          "base": 50,
+          "max": 80,
+          "step": 10
+        },
+        "tomato": 90,
+        "garlic": 4,
+        "oregano": 1,
+        "oil": 1
+      }
+    },
+    "eggplant_pasta": {
+      "name": "Eggplant and ricotta pasta bake",
+      "slot": 2,
+      "tier": "D",
+      "version": 1,
+      "serving": "Layer pasta with roasted eggplant, wilted spinach, tomato and basil. Dot with ricotta and finish with Parmesan.",
+      "lines": {
+        "pasta": {
+          "role": "carb_lever",
+          "min": 100,
+          "base": 175,
+          "max": 275,
+          "step": 25
+        },
+        "ricotta": {
+          "role": "protein_lever",
+          "min": 100,
+          "base": 150,
+          "max": 250,
+          "step": 25
+        },
+        "eggplant": 120,
+        "spinach": 75,
+        "tomato": 150,
+        "basil": 8,
+        "parmesan": 20,
+        "oil": {
+          "role": "fat_lever",
+          "min": 1,
+          "base": 2,
+          "max": 3,
+          "step": "0.5"
+        }
+      }
+    },
+    "bean_skillet": {
+      "name": "White bean and egg skillet",
+      "slot": 2,
+      "tier": "D",
+      "version": 1,
+      "serving": "Simmer white beans with tomatoes, cumin, garlic and spinach. Add eggs and serve with crisp whole wheat toast.",
+      "lines": {
+        "beans": {
+          "role": "protein_lever",
+          "min": 125,
+          "base": 200,
+          "max": 300,
+          "step": 25
+        },
+        "egg": 2,
+        "bread": {
+          "role": "carb_lever",
+          "min": 1,
+          "base": 2,
+          "max": 3,
+          "step": 1
+        },
+        "tomato": 150,
+        "spinach": 80,
+        "cumin": 1,
+        "garlic": 5,
+        "oil": {
+          "role": "fat_lever",
+          "min": 1,
+          "base": 2,
+          "max": 4,
+          "step": "0.5"
+        }
+      }
+    }
+  },
+  "tiers": {
+    "A": "Everyday first meals",
+    "B": "Hearty first meals",
+    "C": "Snacks",
+    "D": "Dinners"
+  }
+}

@@ -1,0 +1,5 @@
+day,recipe,ingredient,raw_oz,A_cooked_oz,B_cooked_oz,fish_warning
+Monday,shrimp_saganaki,shrimp,10.5,0,8,False
+Thursday,chicken_caponata,chicken,16,5.5,7,False
+Friday,shrimp_pasta,shrimp,15.5,6,6,False
+Saturday,chicken_pasta,chicken,17,6,7.5,False

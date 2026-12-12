@@ -1,0 +1,285 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Meal Tally · Meal library</title>
+<style>
+@font-face{font-family:Manrope;src:url(data:font/woff2;base64,__FONT__);font-weight:200 800}
+:root{--ink:#052c47;--sea:#005a81;--sky:#93ddf1;--paper:#f5f9fc;--sun:#f9d681;--sub:#416479;--line:#d6e6ed;font:550 15px/1.5 Manrope,Arial,sans-serif;color:var(--ink);background:var(--paper);font-variant-numeric:tabular-nums}
+*{box-sizing:border-box}body,h1,h2,p{margin:0}button,select,input{font:inherit;color:inherit;cursor:pointer;background:white;padding:0;border:0}input{cursor:text}
+button:hover{background:#e2f3fb;color:var(--ink)}:focus-visible{outline:3px solid #be6300;outline-offset:2px}
+header{background:linear-gradient(117deg,#054367,#006b91);color:white;position:relative;overflow:hidden}
+.wrapper,main{width:min(1170px,93%);margin:auto;position:relative}
+.top,.logo,.intro,nav,.controls,.tabs,.states,.line,.kicker,.stats,.item,.context,.cols,.summary,.weekday{display:flex;align-items:center}
+.top,.intro,.line,.item,.kicker,.context,.summary,.weekday{justify-content:space-between}
+.logo{font-weight:800;font-size:22px;letter-spacing:-1px;gap:9px}
+nav{gap:3px;padding:4px;background:#10395480;border-radius:15px}
+nav button{padding:9px 17px;border-radius:11px;background:transparent;color:#fff;font-size:14px;font-weight:720}
+nav button[aria-pressed=true]{background:white;color:var(--sea)}
+.top{padding:21px 0 25px}
+.intro{padding:8px 0 35px}
+h1{font-size:39px;letter-spacing:-1.6px;line-height:1.18}
+.intro p{font-size:14px;color:#ddf6ff;margin-top:7px}
+.waves{position:absolute;bottom:-5px;right:0;width:53%;height:142px;opacity:.23}
+.summary{gap:30px;align-self:flex-end}
+.summary div{font-size:12px;color:#ddf5ff;font-weight:650}
+.summary b{display:block;font-size:27px;color:white;line-height:1.25}
+main{padding:23px 0 42px}
+.controls{gap:12px;flex-wrap:wrap;margin-bottom:18px}
+input,select,.reset{height:43px;border-radius:11px;padding:0 14px;border:1px solid #bdd5e0;font-size:14px}
+input{flex:1;min-width:170px}select{padding-right:6px} .reset{color:var(--sea);font-weight:720}
+.tabs{flex-wrap:wrap;gap:5px}
+.tabs button{padding:11px 16px;border:1px solid var(--line);background:white;border-radius:12px;font-size:14px;font-weight:720}
+.tabs button[aria-pressed=true]{color:white;background:var(--sea);border-color:var(--sea)}
+.grid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:23px;align-items:start}
+.box{border:1px solid var(--line);background:white;border-radius:18px;overflow:hidden;box-shadow:0 6px 20px #10385306}
+.context{font-size:13px;padding:0 2px 12px;color:var(--sub);gap:8px}
+.context strong{color:var(--sea);font-size:14px}
+.item{width:100%;text-align:left;gap:13px;padding:14px 18px;border-bottom:1px solid var(--line)}
+.item:last-child{border:0}
+.item[aria-pressed=true]{background:#e4f5fc;box-shadow:inset 4px 0 var(--sea)}
+.item b{display:block;font-size:15px;letter-spacing:-.28px;font-weight:790}
+.item span:nth-child(2){flex:1}
+small{display:block;color:var(--sub);font-size:12px}
+.tier{display:grid;place-items:center;height:34px;width:34px;border-radius:11px;background:#dcf3fc;color:#075575;font-weight:800}
+.tier.B{background:#e8edfa;color:#304481}.tier.C{background:#fdf0cf;color:#804f14}.tier.D{color:white;background:var(--sea)}
+.number{font-size:13px;color:var(--sub);text-align:right}
+.number b{font-size:16px;color:var(--ink)}
+.chev{font-size:20px;color:#537b90}
+.card{padding:22px 23px}
+#detail{position:sticky;top:14px}
+#detail .box{max-height:calc(100vh - 28px);overflow:auto;scrollbar-width:thin}
+.kicker,.micro{font-size:11px;color:var(--sea);font-weight:800;letter-spacing:1.35px;text-transform:uppercase}
+h2{font-size:25px;letter-spacing:-.85px;line-height:1.25;margin:8px 0}
+.card p,.help{font-size:13.5px;line-height:1.65;color:var(--sub)}
+.card .tags{margin:12px 0 0;display:flex;flex-wrap:wrap;gap:5px}
+.tags span,.badge{font-size:12px;color:#164965;padding:4px 9px;background:#e8f4f9;border-radius:7px;font-weight:710}
+.badge{display:inline-block;letter-spacing:0;text-transform:none;white-space:nowrap}
+.badge.approximate,.warn{background:#fff2d4;color:#814511}.badge.infeasible{background:#ffebe3;color:#8d371d}
+.stats{margin:18px 0;background:#f0f7fb;padding:13px 0;border-radius:13px}
+.stats div{text-align:center;flex:1}.stats div+div{border-left:1px solid #c2dce9}
+.stats b{font-size:19px;display:block;letter-spacing:-.4px}.stats small{font-size:11px}
+.line{gap:12px}
+table{width:100%;border-collapse:collapse;margin:12px 0;font-size:13px}
+td,th{border-bottom:1px solid #e2edf2;text-align:right;padding:7px 0 7px 5px}
+td:first-child,th:first-child{text-align:left;padding-left:0}
+th{color:var(--sub);font-weight:730;font-size:12px}td:not(:first-child){font-weight:715}
+details{padding-top:10px;font-size:13px}summary{font-weight:770;cursor:pointer;color:var(--sea)}
+.card small{line-height:1.6}
+.help{padding:15px 0 0}
+.note{background:#eaf5fa;color:#194861;padding:11px 13px;border-radius:10px;font-size:13px;margin:14px 0}
+.note.alert{background:#fff4dc;color:#783e0a}
+.weekday{gap:12px;padding:11px 15px;border-bottom:1px solid var(--line);align-items:flex-start}
+.weekday>strong{font-size:13px;width:74px;margin-top:7px}
+.weekday>div{flex:1}
+.weekday button{display:flex;align-items:center;width:100%;border-radius:6px;min-height:34px;gap:10px;text-align:left;padding:5px 7px;font-size:14px;font-weight:760}
+.weekday button span{color:var(--sub);font-weight:550;font-size:12px;width:50px;flex-shrink:0}
+.weekday button[aria-pressed=true]{background:#def1fa;color:var(--sea)}
+.wide{display:block;width:100%;color:white;background:var(--sea);font-weight:750;min-height:45px;border-radius:12px;margin:0 0 14px}
+.empty{padding:25px}.mobileBack{display:none}
+footer{font-size:12px;line-height:1.6;color:var(--sub);padding:18px 0 0;border-top:1px solid var(--line);margin-top:23px}a{color:var(--sea)}
+@media(max-width:910px){
+ .grid{grid-template-columns:1fr 1fr;gap:12px}.summary{gap:12px}.controls{gap:7px}.tabs button{padding:9px 11px}.item{padding:13px 11px;gap:10px}.card{padding:18px}.weekday{gap:7px}
+}
+@media(max-width:760px){
+ .summary{display:none}.top{padding:16px 0 14px}.intro{padding:5px 0 21px}.logo{font-size:18px;gap:5px}.logo svg{width:26px}nav button{font-size:12px;padding:8px 10px}
+ h1{font-size:30px}.intro p{font-size:13px;max-width:370px}.waves{width:67%;opacity:.13}
+ .grid{display:block}.controls input{flex-basis:100%}.tabs{width:100%;justify-content:space-between}.tabs button{flex:auto;padding-inline:7px;font-size:13px}
+ .controls select{flex:auto;min-width:0;max-width:100%}.controls .reset{width:100%}
+ main{padding-top:14px}.item b{font-size:14px}.weekday button{font-size:13px;gap:3px}.number{font-size:12px}
+ #detail{display:none}.viewing #detail{display:block;position:relative;top:0}.viewing #list,.viewing #filters{display:none}
+ #detail .box{max-height:none}.mobileBack{display:block;color:var(--sea);margin:0 0 14px;font-weight:750;background:none}
+}
+.actions{display:flex;gap:8px;margin:13px 0 0;flex-wrap:wrap}
+.actions button{background:var(--sea);color:white;border-radius:10px;padding:10px 16px;font-size:14px;font-weight:750}
+.actions button+button{background:#eaf5fa;color:var(--sea)}
+.actions button:hover{background:var(--ink);color:white}
+.method{margin-top:18px;border-top:1px solid var(--line);padding-top:16px;scroll-margin:14px}
+.method h3{font-size:20px;letter-spacing:-.5px;margin:0 0 5px}
+.method ol{list-style:none;margin:7px 0 15px;padding:0;counter-reset:step}
+.method li{padding:10px 0 10px 38px;position:relative;line-height:1.6;font-size:15px;counter-increment:step}
+.method li:before{content:counter(step);position:absolute;left:0;background:#e2f4fb;border-radius:50%;width:27px;text-align:center;line-height:27px;font-weight:800;color:var(--sea)}
+.method li small{font-size:12px;color:var(--sea);font-weight:730;margin-top:4px}
+.method .prep{color:#194861;background:#f0f7fb;padding:10px 12px;border-radius:10px;margin:10px 0}
+@media print{
+ @page{margin:13mm}
+ html,body{background:white}header,#list,#filters,footer,.actions,.mobileBack,.tags,.stats,.card details,.method li small,.card h2+p{display:none!important}
+ main{width:100%;padding:0}.grid,#detail,.viewing #detail{display:block;position:static}
+ #detail .box{box-shadow:none;border:none;padding:0;max-height:none;overflow:visible}
+ .card h2{font-size:19pt}.card table{font-size:10pt}.card td,.card th{padding:3pt 0}
+ .card .note,.method .prep{padding:4pt 0;margin:3pt 0}
+ .method{margin-top:9pt;padding-top:8pt}.method li{padding:4pt 0 4pt 26pt;font-size:11pt;line-height:1.4;break-inside:avoid}
+ .method p,.card p{font-size:10pt;line-height:1.35}.method ol{margin:3pt 0}
+}
+</style></head>
+<body><header><svg class="waves" viewBox="0 0 760 145" fill="none" stroke="#93ddf1" preserveAspectRatio="none" aria-hidden="true"></svg>
+<div class="wrapper"><div class="top">
+<div class="logo"><svg width="35" height="34" viewBox="0 0 36 34" aria-hidden="true"><circle cx="18" cy="10" r="8" fill="#f9d681"/><g fill="none" stroke="white" stroke-width="2.2" stroke-linecap="round"><path d="M2 15q4-3 8 0t8 0 8 0 8 0M3 20q4-3 8 0t8 0 8 0 6 0M5 24q13 14 26 0M13 31h10"/></g></svg>Meal Tally</div>
+<nav><button data-view="library" aria-pressed="true">Library</button><button data-view="weeks" aria-pressed="false">Three weeks</button></nav></div>
+<div class="intro"><div><h1>Meal library</h1><p id="sub">Explore one serving or try a swap in the original week.</p></div>
+<div class="summary"><div><b>48</b>Meals</div><div><b>54</b>Ingredients</div><div><b>21</b>Dinners</div></div></div></div></header>
+<main><div id="filters"></div>
+<div class="grid"><div id="list"></div><aside id="detail" aria-label="Meal details"></aside></div>
+<footer>Fictional household · Serving estimates from <a href="https://fdc.nal.usda.gov/download-datasets/">USDA FoodData Central, SR Legacy</a>. Ingredient tags cover the listed foods. Check package labels and cross-contact separately. Remove fish labeled to stay frozen until use from vacuum packaging before refrigerator thawing. <a href="https://www.fda.gov/media/194741/download#page=98">FDA Food Code §3-501.13(E)</a>.</footer>
+</main>
+<script type="text/plain" id="license">__LICENSE__</script>
+<script>
+const data=__DATA__
+const {weeks,meals,foods,swaps}=data
+const days=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday']
+const slots=['First meal','Snack','Dinner']
+const names=['Original menu','Pasta and mezze','Bulgur and citrus']
+const tiers={A:'Everyday first meal',B:'Hearty first meal',C:'Snack',D:'Dinner'}
+const labels={original:'On the menu',optimal:'Fits',approximate:'Review',infeasible:'No fit'}
+const tags={egg:'Egg',fish:'Fish',milk:'Milk',sesame:'Sesame',shellfish:'Shellfish',tree_nuts:'Tree nuts',wheat:'Wheat'}
+const $=sel=>document.querySelector(sel)
+const meal=k=>meals.find(m=>m.key===k)
+const mobile=()=>matchMedia('(max-width:760px)').matches
+const label=k=>({yogurt:'Nonfat Greek yogurt',cottage:'2% cottage cheese'}[k]||foods[k].name)
+const qty=(k,x)=>x==null?'—':x+' '+(foods[k].unit==='slice'&&x!==1?'slices':foods[k].unit)
+const status=x=>'<span class="badge '+x+'">'+labels[x]+'</span>'
+const grid=(headers,rows)=>'<table><thead><tr>'+headers.map(t=>'<th>'+t+'</th>').join('')+'</tr></thead><tbody>'+rows.map(row=>'<tr>'+row.map(value=>'<td>'+value+'</td>').join('')+'</tr>').join('')+'</tbody></table>'
+const amount=(x)=>x.toLocaleString('en-US',{maximumFractionDigits:1})
+const micro=t=>'<span class="micro">'+t+'</span>'
+let view='library', search='', slot=-1, selected='shakshuka', day=-1, exclude='', fit=false, week=1, picked=[0,2]
+const waves=$('.waves')
+waves.innerHTML=Array.from({length:14},(_,i)=>'<path d="M0 '+(125+5*i)+' Q160 '+(10+7*i)+' 360 '+(90+5*i)+' T780 '+(25+9*i)+'"/>').join('')
+function header(){
+ $('h1').textContent=view==='library'?'Meal library':'Three weeks for two'
+ $('#sub').textContent=view==='library'?'Find a recipe, print the steps or try a swap in the original week.':'The same two adults, with a different dinner every night.'
+ document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.view===view))
+}
+function filterbar(){
+ header()
+ if(view==='weeks'){
+ $('#filters').innerHTML='<div class="controls"><div class="tabs">'+names.map((n,i)=>`<button data-week="${i}" aria-pressed="${week===i}">Week ${i+1}</button>`).join('')+'</div></div>'
+ return
+ }
+ $('#filters').innerHTML=`<div class="controls">
+ <div class="tabs">${['All','First meals','Snacks','Dinners'].map((n,i)=>`<button data-slot="${i-1}" aria-pressed="${slot===i-1}">${n}</button>`).join('')}</div>
+ <input id="search" type="search" placeholder="Search meals or ingredients" aria-label="Search meals or ingredients">
+ <select id="exclude" aria-label="Hide a listed allergen tag"><option value="">All ingredients</option>${Object.entries(tags).map(([k,v])=>`<option value="${k}">Hide ${v.toLowerCase()}</option>`).join('')}</select>
+ <select id="day" aria-label="Preview one swap on a day in week one"><option value="-1">Base servings</option>${days.map((n,i)=>`<option value="${i}">Swap · ${n}</option>`).join('')}</select>
+ <button class="reset" data-reset>Reset</button></div>`
+ $('#search').value=search;$('#exclude').value=exclude;$('#day').value=day
+}
+function matches(){
+ return meals.filter(m=>(slot===-1||slot===m.slot)&&(!exclude||!m.tags.includes(exclude))&&
+ [m.name,...Object.keys(m.base).map(k=>label(k))].join(' ').toLowerCase().includes(search.trim().toLowerCase())&&
+ (!fit||day<0||swaps[m.key][day].status==='optimal'))
+ .sort((a,b)=>a.tier.localeCompare(b.tier)||a.name.localeCompare(b.name))
+}
+function listing(){
+ if(view==='weeks')return weekly()
+ const results=matches()
+ if(!results.some(m=>m.key===selected))selected=results[0]?.key
+ let hint=day<0?'Per serving':days[day]+' · week 1'
+ $('#list').innerHTML=`<div class="context"><strong aria-live="polite">${results.length} ${results.length===1?'meal':'meals'} · ${hint}</strong>
+ ${day>=0?`<label><input style="width:16px;min-width:0;height:16px;vertical-align:middle" type="checkbox" id="fit" ${fit?'checked':''}> Fits only</label>`:''}</div>
+ ${day>=0?'<div class="note">Each result replaces just one meal in the original week. Fits meet both schedules. Review means at least one target was missed.</div>':''}
+ <div class="box">${results.map(m=>`<button class="item" aria-pressed="${selected===m.key}" data-meal="${m.key}"><span class="tier ${m.tier}">${m.tier}</span><span><b>${m.name}</b><small>${slots[m.slot]} · ${amount(m.protein)} g protein · ${amount(m.fiber)} g fiber</small></span>
+ ${day<0?`<span class="number"><b>${m.kcal}</b>kcal</span>`:status(swaps[m.key][day].status)}<span class="chev">›</span></button>`).join('')||'<div class="empty">No matches. Try clearing a filter.</div>'}</div>
+ <p class="help">Numbers in this list use each meal’s base serving. Choosing a day tests the whole week with scaled portions. Monday has one diner.</p>`
+ describe()
+}
+const back='<button class="mobileBack" data-back>‹ Back to list</button>'
+function directions(m,serving){
+ const recipe=data.book.recipes[m.key], keys=Object.keys(m.base)
+ const diners=serving?Object.keys(serving).filter(d=>Object.keys(serving[d]).length):[]
+ const prep=[]
+ if(diners.length>1)prep.push('Measure A and B separately before mixing. Keep different portions in separate bowls or pans.')
+ if(diners.length===1)prep.push('Make one portion for Adult '+diners[0]+'.')
+ if(keys.some(k=>foods[k].yield))prep.push('Start with fully cooked meat or seafood. Weigh it cooked. Raw bag weights are for prep only.')
+ if(keys.includes('potato'))prep.push('Measure potatoes before cooking.')
+ const portion=k=>{
+   if(!serving)return qty(k,m.base[k])
+   return diners.map(d=>d+' '+qty(k,serving[d][k])).join(' / ')
+ }
+ const step=s=>'<li>'+s.text+(s.uses.length?'<small>'+s.uses.map(k=>label(k)+' '+portion(k)).join(' · ')+'</small>':'')+'</li>'
+ let safety=''
+ if(keys.includes('egg'))safety+='Follow <a href="https://www.fda.gov/food/buy-store-serve-safe-food/what-you-need-know-about-egg-safety">FDA egg guidance</a>. '
+ if(keys.some(k=>foods[k].yield)||keys.includes('egg')||m.key==='eggplant_pasta'){
+  safety+='Check the <a href="https://www.foodsafety.gov/food-safety-charts/safe-minimum-internal-temperatures">FoodSafety.gov thermometer chart</a> for doneness and reheating. '
+ }
+ if(keys.includes('salmon'))safety+='Remove fish labeled to stay frozen until use from vacuum packaging before refrigerator thawing. '
+ if(keys.some(k=>foods[k].yield))safety+='No verified bag cooking schedule. '
+ return '<section class="method" tabindex="-1"><h3>How to make it</h3><p>'+recipe.tools+'</p>'+
+  (prep.length?'<p class="prep">'+prep.join(' ')+'</p>':'')+'<ol>'+recipe.steps.map(step).join('')+
+  '</ol><small>'+safety+'Recipe draft '+data.book.version+' · Untested in the kitchen.</small></section>'
+}
+function detail(m,preview=null){
+ let keys=Object.keys(m.base)
+ let h=`<div class="box card"><div class="kicker"><span>${m.tier} &nbsp; / &nbsp; ${tiers[m.tier]}</span>${preview?status(preview.status):'Base serving'}</div>
+ <h2>${m.name}</h2><p>${m.serving}</p><div class="tags">${m.tags.map(tag=>'<span>'+tags[tag]+'</span>').join('')}</div>
+ <div class="stats">${[[m.kcal,'Base kcal'],[amount(m.protein)+' g','Protein'],[amount(m.fiber)+' g','Fiber']].map(([n,l])=>'<div><b>'+n+'</b><small>'+l+'</small></div>').join('')}</div>`
+ h+='<div class="actions"><button data-steps>How to make it</button><button data-print>Print recipe</button></div>'
+ if(preview&&view==='library'){
+ const current=meal(weeks[0].menu[day][m.slot]).name
+ h+=`<div class="note ${preview.notes?.length?'alert':''}">${days[day]} · ${preview.status==='original'?'Already scheduled':'Replacing '+current}${preview.notes?.length?'<br>'+preview.notes.join('<br>'):''}</div>`
+ }
+ if(preview&&view==='weeks')h+='<div class="note">Week '+(week+1)+' · '+days[picked[0]]+' · '+slots[picked[1]]+'</div>'
+ const serving=preview?.portions
+ h+=grid(serving?['Ingredient','Adult A','Adult B']:['Ingredient','Base','Range'],keys.map(k=>{
+ let food=foods[k],range=m.ranges[k]
+ let title=label(k)+(food.state==='cooked'?' · cooked':food.state==='drained'?' · drained':'')
+ return serving?[title,qty(k,serving.A[k]),qty(k,serving.B[k])]:[title,qty(k,m.base[k]),range?range.slice(0,2).join('–'):'Fixed']
+ }))
+ if(serving)h+='<small>The table shows scaled portions. A dash indicates no serving. Nutrition estimates use one base serving.</small>'
+ else h+='<small>Ranges use the same units as the base. Fixed ingredients stay constant. Produce amounts use edible weight.</small>'
+ h+=directions(m,serving)
+ if(preview?.changes){
+ const diff=Object.entries(preview.changes)
+ h+=`<details open><summary>${diff.length} changed purchases</summary>${grid(['Ingredient','Before','After'],diff.map(([k,values])=>[label(k)+(foods[k].yield?' · raw':''),...values.map(v=>qty(k,v))]))}<small>Store increments include rounding. Quantities reflect one swap only.</small></details>`
+ }
+ h+='<details><summary>Portion steps and sources</summary>'+grid(['Ingredient','Step','USDA ID'],keys.map(k=>[label(k),m.ranges[k]?qty(k,m.ranges[k][2]):'Fixed',foods[k].fdc]))+'</details></div>'
+ return h
+}
+function describe(){
+ $('#detail').innerHTML=back+(selected?detail(meal(selected),day>=0?swaps[selected][day]:null):'')
+}
+function weekly(){
+ const w=weeks[week]
+ $('#list').innerHTML=`<div class="context"><strong>${names[week]}</strong><span>${w.bags} bags · ${Object.keys(w.shop).length} items</span></div>
+ <button class="wide" data-shop>View shopping list</button><div class="box">${w.menu.map((row,i)=>`<div class="weekday"><strong>${days[i]}${i===1?'<small>B only</small>':''}</strong><div>${row.map((k,j)=>`<button aria-pressed="${picked?.[0]===i&&picked[1]===j}" data-pick="${i},${j}"><span>${slots[j]}</span>${meal(k).name}</button>`).join('')}</div></div>`).join('')}</div>
+ <p class="help">Weekly energy · A ${amount(w.total.A)} kcal · B ${amount(w.total.B)} kcal. Tap any dish to compare portions. Proteins bought cooked or canned have no raw bag.</p>`
+ if(picked){
+ let [i,j]=picked
+ $('#detail').innerHTML=back+detail(meal(w.menu[i][j]),{status:'original',portions:w.quantities[i][j]})
+ }else{
+ let groups=[...new Set(Object.keys(w.shop).map(k=>foods[k].aisle))]
+ $('#detail').innerHTML=back+`<div class="box card">${micro('Week '+(week+1))}<h2>Shopping for two</h2><p>Buy amounts include example pack rounding. Weigh rice, grains, pasta and pulses cooked. Meat and seafood for bags use raw ounces.</p>${groups.sort().map(g=>grid([g,'Need','Buy'],Object.keys(w.shop).filter(k=>foods[k].aisle===g).sort().map(k=>[label(k),...w.shop[k].map(x=>qty(k,x))]))).join('')}</div>`
+ }
+}
+let scrollPos=0
+document.addEventListener('click',e=>{
+ const btn=e.target.closest('button')
+ if(!btn)return
+ const b=btn.dataset
+ if('steps' in b){const method=$('.method');method.focus({preventScroll:true});method.scrollIntoView({block:'start'});return}
+ if('print' in b){window.print();return}
+ if('back' in b){document.body.classList.remove('viewing');window.scrollTo(0,scrollPos);return}
+ if('meal' in b||'pick' in b||'shop' in b){
+ scrollPos=scrollY
+ if('meal' in b){
+ selected=b.meal;document.querySelectorAll('[data-meal]').forEach(el=>el.setAttribute('aria-pressed',el===btn));describe()
+ }else{
+ picked='shop' in b?null:b.pick.split(',').map(Number);weekly()
+ }
+ if(mobile()){document.body.classList.add('viewing');window.scrollTo(0,0)}
+ return
+ }
+ document.body.classList.remove('viewing')
+ if(b.view)view=b.view
+ if('week' in b){week=+b.week;picked=[0,2]}
+ if('slot' in b)slot=+b.slot
+ if('reset' in b){slot=-1;day=-1;exclude='';search='';fit=false;selected='shakshuka'}
+ filterbar();listing()
+})
+document.addEventListener('input',e=>{if(e.target.id==='search'){search=e.target.value;listing()}})
+document.addEventListener('change',e=>{
+ if(e.target.id==='exclude')exclude=e.target.value
+ if(e.target.id==='day')day=+e.target.value
+ if(e.target.id==='fit')fit=e.target.checked
+ listing()
+})
+filterbar();listing()
+</script></body></html>

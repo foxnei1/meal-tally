@@ -1,0 +1,272 @@
+day,adult,slot,recipe,ingredient,amount,unit,food_state,fdc_id
+Sunday,A,Meal 1,berry,blueberries,125,g,raw,171711
+Sunday,A,Meal 1,berry,chia,15,g,as sold,170554
+Sunday,A,Meal 1,berry,oats,80,g,as sold,173904
+Sunday,A,Meal 1,berry,walnuts,15,g,as sold,170187
+Sunday,A,Meal 1,berry,yogurt,300,g,as sold,170894
+Sunday,A,Snack,olive_cottage,bread,1,slice,as sold,172688
+Sunday,A,Snack,olive_cottage,cottage,200,g,as sold,172182
+Sunday,A,Snack,olive_cottage,cucumber,75,g,raw,168409
+Sunday,A,Snack,olive_cottage,olives,30,g,drained,169094
+Sunday,A,Snack,olive_cottage,oregano,1,g,as sold,171328
+Sunday,A,Snack,olive_cottage,tomato,100,g,raw,170457
+Sunday,A,Dinner,stuffed_pepper,feta,70,g,as sold,173420
+Sunday,A,Dinner,stuffed_pepper,garlic,4,g,raw,169230
+Sunday,A,Dinner,stuffed_pepper,lentils,225,g,cooked,172421
+Sunday,A,Dinner,stuffed_pepper,oil,1,tsp,as sold,171413
+Sunday,A,Dinner,stuffed_pepper,oregano,1,g,as sold,171328
+Sunday,A,Dinner,stuffed_pepper,pepper,180,g,raw,170108
+Sunday,A,Dinner,stuffed_pepper,quinoa,175,g,cooked,168917
+Sunday,A,Dinner,stuffed_pepper,tomato,90,g,raw,170457
+Tuesday,A,Meal 1,brunch,avocado,100,g,raw,171705
+Tuesday,A,Meal 1,brunch,blueberries,100,g,raw,171711
+Tuesday,A,Meal 1,brunch,egg,3,each,raw,171287
+Tuesday,A,Meal 1,brunch,oil,1,tsp,as sold,171413
+Tuesday,A,Meal 1,brunch,pita,2,each,as sold,174916
+Tuesday,A,Meal 1,brunch,spinach,50,g,raw,168462
+Tuesday,A,Meal 1,brunch,tomato,120,g,raw,170457
+Tuesday,A,Meal 1,brunch,yogurt,200,g,as sold,170894
+Tuesday,A,Snack,pea_dip,chickpeas,125,g,cooked,173757
+Tuesday,A,Snack,pea_dip,cucumber,100,g,raw,168409
+Tuesday,A,Snack,pea_dip,cumin,1,g,as sold,170923
+Tuesday,A,Snack,pea_dip,lemon,15,g,raw,167747
+Tuesday,A,Snack,pea_dip,pita,1,each,as sold,174916
+Tuesday,A,Snack,pea_dip,tahini,15,g,as sold,170189
+Tuesday,A,Dinner,eggplant_pasta,basil,8,g,raw,172232
+Tuesday,A,Dinner,eggplant_pasta,eggplant,120,g,raw,169228
+Tuesday,A,Dinner,eggplant_pasta,oil,2,tsp,as sold,171413
+Tuesday,A,Dinner,eggplant_pasta,parmesan,20,g,as sold,170848
+Tuesday,A,Dinner,eggplant_pasta,pasta,200,g,cooked,168910
+Tuesday,A,Dinner,eggplant_pasta,ricotta,200,g,as sold,171248
+Tuesday,A,Dinner,eggplant_pasta,spinach,75,g,raw,168462
+Tuesday,A,Dinner,eggplant_pasta,tomato,150,g,raw,170457
+Wednesday,A,Meal 1,basil_toast,basil,8,g,raw,172232
+Wednesday,A,Meal 1,basil_toast,bread,2,slice,as sold,172688
+Wednesday,A,Meal 1,basil_toast,garlic,3,g,raw,169230
+Wednesday,A,Meal 1,basil_toast,lentils,175,g,cooked,172421
+Wednesday,A,Meal 1,basil_toast,oil,2,tsp,as sold,171413
+Wednesday,A,Meal 1,basil_toast,ricotta,130,g,as sold,171248
+Wednesday,A,Meal 1,basil_toast,spinach,50,g,raw,168462
+Wednesday,A,Meal 1,basil_toast,tomato,150,g,raw,170457
+Wednesday,A,Snack,raspberry,raspberries,125,g,raw,167755
+Wednesday,A,Snack,raspberry,walnuts,20,g,as sold,170187
+Wednesday,A,Snack,raspberry,yogurt,250,g,as sold,170894
+Wednesday,A,Dinner,tuna_pasta,garlic,5,g,raw,169230
+Wednesday,A,Dinner,tuna_pasta,lemon,15,g,raw,167747
+Wednesday,A,Dinner,tuna_pasta,oil,3,tsp,as sold,171413
+Wednesday,A,Dinner,tuna_pasta,olives,35,g,drained,169094
+Wednesday,A,Dinner,tuna_pasta,parsley,8,g,raw,170416
+Wednesday,A,Dinner,tuna_pasta,pasta,300,g,cooked,168910
+Wednesday,A,Dinner,tuna_pasta,tomato,160,g,raw,170457
+Wednesday,A,Dinner,tuna_pasta,tuna,120,g,drained,171986
+Thursday,A,Meal 1,mezze,chickpeas,100,g,cooked,173757
+Thursday,A,Meal 1,mezze,cottage,180,g,as sold,172182
+Thursday,A,Meal 1,mezze,cucumber,120,g,raw,168409
+Thursday,A,Meal 1,mezze,lemon,20,g,raw,167747
+Thursday,A,Meal 1,mezze,pepper,100,g,raw,170108
+Thursday,A,Meal 1,mezze,pita,1,each,as sold,174916
+Thursday,A,Meal 1,mezze,tahini,15,g,as sold,170189
+Thursday,A,Snack,egg_toast,avocado,80,g,raw,171705
+Thursday,A,Snack,egg_toast,bread,2,slice,as sold,172688
+Thursday,A,Snack,egg_toast,egg,2,each,raw,171287
+Thursday,A,Snack,egg_toast,lemon,10,g,raw,167747
+Thursday,A,Snack,egg_toast,paprika,1,g,as sold,171329
+Thursday,A,Snack,egg_toast,parsley,5,g,raw,170416
+Thursday,A,Dinner,chicken_caponata,basil,8,g,raw,172232
+Thursday,A,Dinner,chicken_caponata,chicken,5.5,oz,cooked,171477
+Thursday,A,Dinner,chicken_caponata,eggplant,150,g,raw,169228
+Thursday,A,Dinner,chicken_caponata,lemon,15,g,raw,167747
+Thursday,A,Dinner,chicken_caponata,oil,2,tsp,as sold,171413
+Thursday,A,Dinner,chicken_caponata,olives,25,g,drained,169094
+Thursday,A,Dinner,chicken_caponata,onion,40,g,raw,170000
+Thursday,A,Dinner,chicken_caponata,quinoa,250,g,cooked,168917
+Thursday,A,Dinner,chicken_caponata,tomato,120,g,raw,170457
+Friday,A,Meal 1,shakshuka,chickpeas,125,g,cooked,173757
+Friday,A,Meal 1,shakshuka,cumin,1,g,as sold,170923
+Friday,A,Meal 1,shakshuka,egg,3,each,raw,171287
+Friday,A,Meal 1,shakshuka,oil,1,tsp,as sold,171413
+Friday,A,Meal 1,shakshuka,onion,40,g,raw,170000
+Friday,A,Meal 1,shakshuka,paprika,2,g,as sold,171329
+Friday,A,Meal 1,shakshuka,pepper,100,g,raw,170108
+Friday,A,Meal 1,shakshuka,pita,1,each,as sold,174916
+Friday,A,Meal 1,shakshuka,tomato,180,g,raw,170457
+Friday,A,Snack,banana,almonds,20,g,as sold,170567
+Friday,A,Snack,banana,banana,1,each,raw,173944
+Friday,A,Snack,banana,cottage,200,g,as sold,172182
+Friday,A,Dinner,shrimp_pasta,almonds,15,g,as sold,170567
+Friday,A,Dinner,shrimp_pasta,garlic,5,g,raw,169230
+Friday,A,Dinner,shrimp_pasta,lemon,20,g,raw,167747
+Friday,A,Dinner,shrimp_pasta,oil,2,tsp,as sold,171413
+Friday,A,Dinner,shrimp_pasta,parsley,12,g,raw,170416
+Friday,A,Dinner,shrimp_pasta,pasta,200,g,cooked,168910
+Friday,A,Dinner,shrimp_pasta,shrimp,6,oz,cooked,171971
+Friday,A,Dinner,shrimp_pasta,zucchini,140,g,raw,169291
+Saturday,A,Meal 1,tuna_pita,avocado,100,g,raw,171705
+Saturday,A,Meal 1,tuna_pita,chickpeas,125,g,cooked,173757
+Saturday,A,Meal 1,tuna_pita,cucumber,100,g,raw,168409
+Saturday,A,Meal 1,tuna_pita,lemon,20,g,raw,167747
+Saturday,A,Meal 1,tuna_pita,parsley,8,g,raw,170416
+Saturday,A,Meal 1,tuna_pita,pita,2,each,as sold,174916
+Saturday,A,Meal 1,tuna_pita,tahini,20,g,as sold,170189
+Saturday,A,Meal 1,tuna_pita,tomato,125,g,raw,170457
+Saturday,A,Meal 1,tuna_pita,tuna,130,g,drained,171986
+Saturday,A,Snack,oat_snack,almonds,20,g,as sold,170567
+Saturday,A,Snack,oat_snack,banana,1,each,raw,173944
+Saturday,A,Snack,oat_snack,chia,10,g,as sold,170554
+Saturday,A,Snack,oat_snack,oats,50,g,as sold,173904
+Saturday,A,Snack,oat_snack,yogurt,300,g,as sold,170894
+Saturday,A,Dinner,chicken_pasta,basil,10,g,raw,172232
+Saturday,A,Dinner,chicken_pasta,chicken,6,oz,cooked,171477
+Saturday,A,Dinner,chicken_pasta,garlic,5,g,raw,169230
+Saturday,A,Dinner,chicken_pasta,oil,3,tsp,as sold,171413
+Saturday,A,Dinner,chicken_pasta,parmesan,20,g,as sold,170848
+Saturday,A,Dinner,chicken_pasta,pasta,175,g,cooked,168910
+Saturday,A,Dinner,chicken_pasta,tomato,160,g,raw,170457
+Saturday,A,Dinner,chicken_pasta,zucchini,125,g,raw,169291
+Sunday,B,Meal 1,berry,blueberries,125,g,raw,171711
+Sunday,B,Meal 1,berry,chia,15,g,as sold,170554
+Sunday,B,Meal 1,berry,oats,90,g,as sold,173904
+Sunday,B,Meal 1,berry,walnuts,15,g,as sold,170187
+Sunday,B,Meal 1,berry,yogurt,300,g,as sold,170894
+Sunday,B,Snack,olive_cottage,bread,1,slice,as sold,172688
+Sunday,B,Snack,olive_cottage,cottage,250,g,as sold,172182
+Sunday,B,Snack,olive_cottage,cucumber,75,g,raw,168409
+Sunday,B,Snack,olive_cottage,olives,30,g,drained,169094
+Sunday,B,Snack,olive_cottage,oregano,1,g,as sold,171328
+Sunday,B,Snack,olive_cottage,tomato,100,g,raw,170457
+Sunday,B,Dinner,stuffed_pepper,feta,60,g,as sold,173420
+Sunday,B,Dinner,stuffed_pepper,garlic,4,g,raw,169230
+Sunday,B,Dinner,stuffed_pepper,lentils,275,g,cooked,172421
+Sunday,B,Dinner,stuffed_pepper,oil,1,tsp,as sold,171413
+Sunday,B,Dinner,stuffed_pepper,oregano,1,g,as sold,171328
+Sunday,B,Dinner,stuffed_pepper,pepper,180,g,raw,170108
+Sunday,B,Dinner,stuffed_pepper,quinoa,250,g,cooked,168917
+Sunday,B,Dinner,stuffed_pepper,tomato,90,g,raw,170457
+Monday,B,Meal 1,frittata,egg,3,each,raw,171287
+Monday,B,Meal 1,frittata,feta,35,g,as sold,173420
+Monday,B,Meal 1,frittata,lentils,100,g,cooked,172421
+Monday,B,Meal 1,frittata,oil,1,tsp,as sold,171413
+Monday,B,Meal 1,frittata,onion,40,g,raw,170000
+Monday,B,Meal 1,frittata,pita,1,each,as sold,174916
+Monday,B,Meal 1,frittata,tomato,100,g,raw,170457
+Monday,B,Meal 1,frittata,zucchini,150,g,raw,169291
+Monday,B,Snack,bean_dip,basil,8,g,raw,172232
+Monday,B,Snack,bean_dip,beans,250,g,cooked,175203
+Monday,B,Snack,bean_dip,garlic,3,g,raw,169230
+Monday,B,Snack,bean_dip,lemon,15,g,raw,167747
+Monday,B,Snack,bean_dip,oil,1,tsp,as sold,171413
+Monday,B,Snack,bean_dip,parmesan,15,g,as sold,170848
+Monday,B,Snack,bean_dip,pepper,125,g,raw,170108
+Monday,B,Dinner,shrimp_saganaki,bulgur,350,g,cooked,170287
+Monday,B,Dinner,shrimp_saganaki,feta,45,g,as sold,173420
+Monday,B,Dinner,shrimp_saganaki,garlic,5,g,raw,169230
+Monday,B,Dinner,shrimp_saganaki,oil,2,tsp,as sold,171413
+Monday,B,Dinner,shrimp_saganaki,onion,40,g,raw,170000
+Monday,B,Dinner,shrimp_saganaki,oregano,1,g,as sold,171328
+Monday,B,Dinner,shrimp_saganaki,shrimp,8,oz,cooked,171971
+Monday,B,Dinner,shrimp_saganaki,tomato,200,g,raw,170457
+Tuesday,B,Meal 1,brunch,avocado,100,g,raw,171705
+Tuesday,B,Meal 1,brunch,blueberries,100,g,raw,171711
+Tuesday,B,Meal 1,brunch,egg,3,each,raw,171287
+Tuesday,B,Meal 1,brunch,oil,1,tsp,as sold,171413
+Tuesday,B,Meal 1,brunch,pita,2,each,as sold,174916
+Tuesday,B,Meal 1,brunch,spinach,50,g,raw,168462
+Tuesday,B,Meal 1,brunch,tomato,120,g,raw,170457
+Tuesday,B,Meal 1,brunch,yogurt,300,g,as sold,170894
+Tuesday,B,Snack,pea_dip,chickpeas,175,g,cooked,173757
+Tuesday,B,Snack,pea_dip,cucumber,100,g,raw,168409
+Tuesday,B,Snack,pea_dip,cumin,1,g,as sold,170923
+Tuesday,B,Snack,pea_dip,lemon,15,g,raw,167747
+Tuesday,B,Snack,pea_dip,pita,1,each,as sold,174916
+Tuesday,B,Snack,pea_dip,tahini,15,g,as sold,170189
+Tuesday,B,Dinner,eggplant_pasta,basil,8,g,raw,172232
+Tuesday,B,Dinner,eggplant_pasta,eggplant,120,g,raw,169228
+Tuesday,B,Dinner,eggplant_pasta,oil,2,tsp,as sold,171413
+Tuesday,B,Dinner,eggplant_pasta,parmesan,20,g,as sold,170848
+Tuesday,B,Dinner,eggplant_pasta,pasta,250,g,cooked,168910
+Tuesday,B,Dinner,eggplant_pasta,ricotta,225,g,as sold,171248
+Tuesday,B,Dinner,eggplant_pasta,spinach,75,g,raw,168462
+Tuesday,B,Dinner,eggplant_pasta,tomato,150,g,raw,170457
+Wednesday,B,Meal 1,basil_toast,basil,8,g,raw,172232
+Wednesday,B,Meal 1,basil_toast,bread,2,slice,as sold,172688
+Wednesday,B,Meal 1,basil_toast,garlic,3,g,raw,169230
+Wednesday,B,Meal 1,basil_toast,lentils,225,g,cooked,172421
+Wednesday,B,Meal 1,basil_toast,oil,2,tsp,as sold,171413
+Wednesday,B,Meal 1,basil_toast,ricotta,130,g,as sold,171248
+Wednesday,B,Meal 1,basil_toast,spinach,50,g,raw,168462
+Wednesday,B,Meal 1,basil_toast,tomato,150,g,raw,170457
+Wednesday,B,Snack,raspberry,raspberries,125,g,raw,167755
+Wednesday,B,Snack,raspberry,walnuts,35,g,as sold,170187
+Wednesday,B,Snack,raspberry,yogurt,250,g,as sold,170894
+Wednesday,B,Dinner,tuna_pasta,garlic,5,g,raw,169230
+Wednesday,B,Dinner,tuna_pasta,lemon,15,g,raw,167747
+Wednesday,B,Dinner,tuna_pasta,oil,3.5,tsp,as sold,171413
+Wednesday,B,Dinner,tuna_pasta,olives,35,g,drained,169094
+Wednesday,B,Dinner,tuna_pasta,parsley,8,g,raw,170416
+Wednesday,B,Dinner,tuna_pasta,pasta,300,g,cooked,168910
+Wednesday,B,Dinner,tuna_pasta,tomato,160,g,raw,170457
+Wednesday,B,Dinner,tuna_pasta,tuna,140,g,drained,171986
+Thursday,B,Meal 1,mezze,chickpeas,150,g,cooked,173757
+Thursday,B,Meal 1,mezze,cottage,180,g,as sold,172182
+Thursday,B,Meal 1,mezze,cucumber,120,g,raw,168409
+Thursday,B,Meal 1,mezze,lemon,20,g,raw,167747
+Thursday,B,Meal 1,mezze,pepper,100,g,raw,170108
+Thursday,B,Meal 1,mezze,pita,1,each,as sold,174916
+Thursday,B,Meal 1,mezze,tahini,15,g,as sold,170189
+Thursday,B,Snack,egg_toast,avocado,110,g,raw,171705
+Thursday,B,Snack,egg_toast,bread,2,slice,as sold,172688
+Thursday,B,Snack,egg_toast,egg,2,each,raw,171287
+Thursday,B,Snack,egg_toast,lemon,10,g,raw,167747
+Thursday,B,Snack,egg_toast,paprika,1,g,as sold,171329
+Thursday,B,Snack,egg_toast,parsley,5,g,raw,170416
+Thursday,B,Dinner,chicken_caponata,basil,8,g,raw,172232
+Thursday,B,Dinner,chicken_caponata,chicken,7,oz,cooked,171477
+Thursday,B,Dinner,chicken_caponata,eggplant,150,g,raw,169228
+Thursday,B,Dinner,chicken_caponata,lemon,15,g,raw,167747
+Thursday,B,Dinner,chicken_caponata,oil,2,tsp,as sold,171413
+Thursday,B,Dinner,chicken_caponata,olives,25,g,drained,169094
+Thursday,B,Dinner,chicken_caponata,onion,40,g,raw,170000
+Thursday,B,Dinner,chicken_caponata,quinoa,250,g,cooked,168917
+Thursday,B,Dinner,chicken_caponata,tomato,120,g,raw,170457
+Friday,B,Meal 1,shakshuka,chickpeas,175,g,cooked,173757
+Friday,B,Meal 1,shakshuka,cumin,1,g,as sold,170923
+Friday,B,Meal 1,shakshuka,egg,3,each,raw,171287
+Friday,B,Meal 1,shakshuka,oil,1,tsp,as sold,171413
+Friday,B,Meal 1,shakshuka,onion,40,g,raw,170000
+Friday,B,Meal 1,shakshuka,paprika,2,g,as sold,171329
+Friday,B,Meal 1,shakshuka,pepper,100,g,raw,170108
+Friday,B,Meal 1,shakshuka,pita,1,each,as sold,174916
+Friday,B,Meal 1,shakshuka,tomato,180,g,raw,170457
+Friday,B,Snack,banana,almonds,30,g,as sold,170567
+Friday,B,Snack,banana,banana,1,each,raw,173944
+Friday,B,Snack,banana,cottage,200,g,as sold,172182
+Friday,B,Dinner,shrimp_pasta,almonds,15,g,as sold,170567
+Friday,B,Dinner,shrimp_pasta,garlic,5,g,raw,169230
+Friday,B,Dinner,shrimp_pasta,lemon,20,g,raw,167747
+Friday,B,Dinner,shrimp_pasta,oil,3.5,tsp,as sold,171413
+Friday,B,Dinner,shrimp_pasta,parsley,12,g,raw,170416
+Friday,B,Dinner,shrimp_pasta,pasta,200,g,cooked,168910
+Friday,B,Dinner,shrimp_pasta,shrimp,6,oz,cooked,171971
+Friday,B,Dinner,shrimp_pasta,zucchini,140,g,raw,169291
+Saturday,B,Meal 1,tuna_pita,avocado,100,g,raw,171705
+Saturday,B,Meal 1,tuna_pita,chickpeas,225,g,cooked,173757
+Saturday,B,Meal 1,tuna_pita,cucumber,100,g,raw,168409
+Saturday,B,Meal 1,tuna_pita,lemon,20,g,raw,167747
+Saturday,B,Meal 1,tuna_pita,parsley,8,g,raw,170416
+Saturday,B,Meal 1,tuna_pita,pita,2,each,as sold,174916
+Saturday,B,Meal 1,tuna_pita,tahini,20,g,as sold,170189
+Saturday,B,Meal 1,tuna_pita,tomato,125,g,raw,170457
+Saturday,B,Meal 1,tuna_pita,tuna,130,g,drained,171986
+Saturday,B,Snack,oat_snack,almonds,35,g,as sold,170567
+Saturday,B,Snack,oat_snack,banana,1,each,raw,173944
+Saturday,B,Snack,oat_snack,chia,10,g,as sold,170554
+Saturday,B,Snack,oat_snack,oats,50,g,as sold,173904
+Saturday,B,Snack,oat_snack,yogurt,300,g,as sold,170894
+Saturday,B,Dinner,chicken_pasta,basil,10,g,raw,172232
+Saturday,B,Dinner,chicken_pasta,chicken,7.5,oz,cooked,171477
+Saturday,B,Dinner,chicken_pasta,garlic,5,g,raw,169230
+Saturday,B,Dinner,chicken_pasta,oil,2.5,tsp,as sold,171413
+Saturday,B,Dinner,chicken_pasta,parmesan,20,g,as sold,170848
+Saturday,B,Dinner,chicken_pasta,pasta,275,g,cooked,168910
+Saturday,B,Dinner,chicken_pasta,tomato,160,g,raw,170457
+Saturday,B,Dinner,chicken_pasta,zucchini,125,g,raw,169291
