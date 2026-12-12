@@ -1,0 +1,522 @@
+{
+  "expected": {
+    "bags": [],
+    "groceries": {},
+    "plans": {
+      "A": {
+        "dates": [
+          "2026-06-14",
+          "2026-06-15",
+          "2026-06-16",
+          "2026-06-17",
+          "2026-06-18",
+          "2026-06-19",
+          "2026-06-20"
+        ],
+        "days": [
+          {
+            "delta_fiber_mg": 0,
+            "delta_kcal": 0,
+            "delta_protein_mg": 0,
+            "fiber_mg": 25000,
+            "kcal": 1800,
+            "meals": [
+              {
+                "quantities": {
+                  "std": 1
+                },
+                "recipe": "std"
+              },
+              {
+                "quantities": {
+                  "carb": 5
+                },
+                "recipe": "snack"
+              },
+              {
+                "quantities": {
+                  "meat": 5
+                },
+                "recipe": "plate"
+              }
+            ],
+            "protein_mg": 110000
+          },
+          {
+            "delta_fiber_mg": 0,
+            "delta_kcal": 0,
+            "delta_protein_mg": 0,
+            "fiber_mg": 0,
+            "kcal": 0,
+            "meals": [],
+            "protein_mg": 0
+          },
+          {
+            "delta_fiber_mg": 0,
+            "delta_kcal": 0,
+            "delta_protein_mg": 0,
+            "fiber_mg": 25000,
+            "kcal": 2250,
+            "meals": [
+              {
+                "quantities": {
+                  "refeed": 1
+                },
+                "recipe": "refeed"
+              },
+              {
+                "quantities": {
+                  "carb": 5
+                },
+                "recipe": "snack"
+              },
+              {
+                "quantities": {
+                  "meat": 5
+                },
+                "recipe": "plate"
+              }
+            ],
+            "protein_mg": 110000
+          },
+          {
+            "delta_fiber_mg": 0,
+            "delta_kcal": 0,
+            "delta_protein_mg": 0,
+            "fiber_mg": 25000,
+            "kcal": 1800,
+            "meals": [
+              {
+                "quantities": {
+                  "std": 1
+                },
+                "recipe": "std"
+              },
+              {
+                "quantities": {
+                  "carb": 5
+                },
+                "recipe": "snack"
+              },
+              {
+                "quantities": {
+                  "meat": 5
+                },
+                "recipe": "plate"
+              }
+            ],
+            "protein_mg": 110000
+          },
+          {
+            "delta_fiber_mg": 0,
+            "delta_kcal": 0,
+            "delta_protein_mg": 0,
+            "fiber_mg": 25000,
+            "kcal": 1800,
+            "meals": [
+              {
+                "quantities": {
+                  "std": 1
+                },
+                "recipe": "std"
+              },
+              {
+                "quantities": {
+                  "carb": 5
+                },
+                "recipe": "snack"
+              },
+              {
+                "quantities": {
+                  "meat": 5
+                },
+                "recipe": "plate"
+              }
+            ],
+            "protein_mg": 110000
+          },
+          {
+            "delta_fiber_mg": 0,
+            "delta_kcal": 0,
+            "delta_protein_mg": 0,
+            "fiber_mg": 25000,
+            "kcal": 1800,
+            "meals": [
+              {
+                "quantities": {
+                  "std": 1
+                },
+                "recipe": "std"
+              },
+              {
+                "quantities": {
+                  "carb": 5
+                },
+                "recipe": "snack"
+              },
+              {
+                "quantities": {
+                  "meat": 5
+                },
+                "recipe": "plate"
+              }
+            ],
+            "protein_mg": 110000
+          },
+          {
+            "delta_fiber_mg": 0,
+            "delta_kcal": 0,
+            "delta_protein_mg": 0,
+            "fiber_mg": 25000,
+            "kcal": 2450,
+            "meals": [
+              {
+                "quantities": {
+                  "feast": 1
+                },
+                "recipe": "feast"
+              },
+              {
+                "quantities": {
+                  "carb": 5
+                },
+                "recipe": "snack"
+              },
+              {
+                "quantities": {
+                  "meat": 5
+                },
+                "recipe": "plate"
+              }
+            ],
+            "protein_mg": 110000
+          }
+        ],
+        "delta_kcal": 0,
+        "energy": {
+          "average": 1700,
+          "bmr": null,
+          "budget": 11900,
+          "equation": null,
+          "goal_mode": "manual_average",
+          "implied_loss": "3/2",
+          "tdee": 2450,
+          "weight_lb": null
+        },
+        "fiber_floor_mg": 25000,
+        "protein_floor_mg": 110000,
+        "schedule": {
+          "daily_18_6": true,
+          "fast_interval": {
+            "minutes": 2520,
+            "next_meal": "2026-06-16T12:00-05:00",
+            "window_close": "2026-06-14T18:00-05:00"
+          },
+          "meal_times": [
+            [
+              "12:00",
+              "15:00",
+              "17:30"
+            ],
+            [],
+            [
+              "12:00",
+              "15:00",
+              "17:30"
+            ],
+            [
+              "12:00",
+              "15:00",
+              "17:30"
+            ],
+            [
+              "12:00",
+              "15:00",
+              "17:30"
+            ],
+            [
+              "12:00",
+              "15:00",
+              "17:30"
+            ],
+            [
+              "12:00",
+              "15:00",
+              "17:30"
+            ]
+          ],
+          "window": [
+            "12:00",
+            "18:00"
+          ]
+        },
+        "status": "optimal",
+        "targets": [
+          1800,
+          0,
+          2250,
+          1800,
+          1800,
+          1800,
+          2450
+        ],
+        "warnings": [],
+        "weekly_kcal": 11900
+      },
+      "B": {
+        "dates": [
+          "2026-06-14",
+          "2026-06-15",
+          "2026-06-16",
+          "2026-06-17",
+          "2026-06-18",
+          "2026-06-19",
+          "2026-06-20"
+        ],
+        "energy": {
+          "average": 2200,
+          "bmr": null,
+          "budget": 15400,
+          "equation": null,
+          "goal_mode": "manual_average",
+          "implied_loss": "7/5",
+          "tdee": 2900,
+          "weight_lb": null
+        },
+        "fiber_floor_mg": 25000,
+        "protein_floor_mg": 126000,
+        "reason": {
+          "code": "EXCLUSION_CONFLICT",
+          "day": 0,
+          "ingredient": "carb",
+          "slot": 1
+        },
+        "schedule": {
+          "daily_18_6": true,
+          "fast_interval": null,
+          "meal_times": [
+            [
+              "12:00",
+              "15:00",
+              "17:30"
+            ],
+            [
+              "12:00",
+              "15:00",
+              "17:30"
+            ],
+            [
+              "12:00",
+              "15:00",
+              "17:30"
+            ],
+            [
+              "12:00",
+              "15:00",
+              "17:30"
+            ],
+            [
+              "12:00",
+              "15:00",
+              "17:30"
+            ],
+            [
+              "12:00",
+              "15:00",
+              "17:30"
+            ],
+            [
+              "12:00",
+              "15:00",
+              "17:30"
+            ]
+          ],
+          "window": [
+            "12:00",
+            "18:00"
+          ]
+        },
+        "status": "infeasible",
+        "targets": [
+          2000,
+          2000,
+          2500,
+          2000,
+          2000,
+          2000,
+          2900
+        ],
+        "warnings": []
+      }
+    },
+    "status": "infeasible"
+  },
+  "input": {
+    "catalog": {
+      "ingredients": {
+        "carb": {
+          "fiber": 0,
+          "gPerUnit": 100,
+          "kcal": 50,
+          "protein": 0,
+          "state": "cooked",
+          "unit": "step"
+        },
+        "feast": {
+          "fiber": 25,
+          "gPerUnit": 100,
+          "kcal": 1950,
+          "protein": 70,
+          "state": "cooked",
+          "tags": [],
+          "unit": "step"
+        },
+        "meat": {
+          "fiber": 0,
+          "gPerUnit": 100,
+          "kcal": 50,
+          "pack": 4,
+          "protein": 8,
+          "state": "cooked",
+          "tags": [],
+          "unit": "oz",
+          "yield": "0.8"
+        },
+        "refeed": {
+          "fiber": 25,
+          "gPerUnit": 100,
+          "kcal": 1750,
+          "protein": 70,
+          "state": "cooked",
+          "tags": [],
+          "unit": "step"
+        },
+        "std": {
+          "fiber": 25,
+          "gPerUnit": 100,
+          "kcal": 1300,
+          "protein": 70,
+          "state": "cooked",
+          "tags": [],
+          "unit": "step"
+        }
+      },
+      "meals": {
+        "feast": {
+          "lines": {
+            "feast": 1
+          },
+          "slot": 0
+        },
+        "plate": {
+          "lines": {
+            "meat": {
+              "base": 5,
+              "max": 8,
+              "min": 4,
+              "role": "protein_lever",
+              "step": "0.5"
+            }
+          },
+          "slot": 2
+        },
+        "refeed": {
+          "lines": {
+            "refeed": 1
+          },
+          "slot": 0
+        },
+        "snack": {
+          "lines": {
+            "carb": {
+              "base": 0,
+              "max": 12,
+              "min": 0,
+              "role": "carb_lever",
+              "step": 1
+            }
+          },
+          "slot": 1
+        },
+        "std": {
+          "lines": {
+            "std": 1
+          },
+          "slot": 0
+        }
+      }
+    },
+    "week": {
+      "bagging": "shared_dinner",
+      "lead": "A",
+      "members": {
+        "A": {
+          "average": 1700,
+          "daily_18_6": true,
+          "exclude": [],
+          "fast": 1,
+          "feast": 6,
+          "fiber": 25,
+          "mode": "household",
+          "protein": 110,
+          "tdee": 2450,
+          "window_start": "12:00"
+        },
+        "B": {
+          "average": 2200,
+          "daily_18_6": true,
+          "exclude": [
+            "sesame"
+          ],
+          "fast": null,
+          "feast": 6,
+          "fiber": 25,
+          "mode": "household",
+          "protein": 126,
+          "tdee": 2900,
+          "window_start": "12:00"
+        }
+      },
+      "menu": [
+        [
+          "std",
+          "snack",
+          "plate"
+        ],
+        [
+          "std",
+          "snack",
+          "plate"
+        ],
+        [
+          "refeed",
+          "snack",
+          "plate"
+        ],
+        [
+          "std",
+          "snack",
+          "plate"
+        ],
+        [
+          "std",
+          "snack",
+          "plate"
+        ],
+        [
+          "std",
+          "snack",
+          "plate"
+        ],
+        [
+          "feast",
+          "snack",
+          "plate"
+        ]
+      ],
+      "time_zone": "America/Chicago",
+      "title": "Sample household",
+      "week_start": "2026-06-14"
+    }
+  }
+}

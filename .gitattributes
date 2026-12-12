@@ -1,3 +1,4 @@
 *.pdf binary
 *.png binary
 *.woff2 binary
+reference/python/tests/fixtures/*.json text eol=lf

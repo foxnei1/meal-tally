@@ -1,0 +1,260 @@
+{
+  "expected": {
+    "bags": [],
+    "groceries": {},
+    "plans": {
+      "A": {
+        "dates": [
+          "2026-06-14",
+          "2026-06-15",
+          "2026-06-16",
+          "2026-06-17",
+          "2026-06-18",
+          "2026-06-19",
+          "2026-06-20"
+        ],
+        "energy": {
+          "average": 1700,
+          "bmr": null,
+          "budget": 11900,
+          "equation": null,
+          "goal_mode": "manual_average",
+          "implied_loss": "3/2",
+          "tdee": 2450,
+          "weight_lb": null
+        },
+        "fiber_floor_mg": 25000,
+        "protein_floor_mg": 110000,
+        "reason": {
+          "bound_mg": 102000,
+          "code": "PROTEIN_MAX",
+          "day": 0
+        },
+        "schedule": {
+          "daily_18_6": true,
+          "fast_interval": {
+            "minutes": 2520,
+            "next_meal": "2026-06-16T12:00-05:00",
+            "window_close": "2026-06-14T18:00-05:00"
+          },
+          "meal_times": [
+            [
+              "12:00",
+              "15:00",
+              "17:30"
+            ],
+            [],
+            [
+              "12:00",
+              "15:00",
+              "17:30"
+            ],
+            [
+              "12:00",
+              "15:00",
+              "17:30"
+            ],
+            [
+              "12:00",
+              "15:00",
+              "17:30"
+            ],
+            [
+              "12:00",
+              "15:00",
+              "17:30"
+            ],
+            [
+              "12:00",
+              "15:00",
+              "17:30"
+            ]
+          ],
+          "window": [
+            "12:00",
+            "18:00"
+          ]
+        },
+        "status": "infeasible",
+        "targets": [
+          1800,
+          0,
+          2250,
+          1800,
+          1800,
+          1800,
+          2450
+        ],
+        "warnings": []
+      }
+    },
+    "status": "infeasible"
+  },
+  "input": {
+    "catalog": {
+      "ingredients": {
+        "carb": {
+          "fiber": 0,
+          "gPerUnit": 100,
+          "kcal": 50,
+          "protein": 0,
+          "state": "cooked",
+          "tags": [],
+          "unit": "step"
+        },
+        "feast": {
+          "fiber": 25,
+          "gPerUnit": 100,
+          "kcal": 1950,
+          "protein": 70,
+          "state": "cooked",
+          "tags": [],
+          "unit": "step"
+        },
+        "meat": {
+          "fiber": 0,
+          "gPerUnit": 100,
+          "kcal": 50,
+          "pack": 4,
+          "protein": 8,
+          "state": "cooked",
+          "tags": [],
+          "unit": "oz",
+          "yield": "0.8"
+        },
+        "refeed": {
+          "fiber": 25,
+          "gPerUnit": 100,
+          "kcal": 1750,
+          "protein": 70,
+          "state": "cooked",
+          "tags": [],
+          "unit": "step"
+        },
+        "std": {
+          "fiber": 25,
+          "gPerUnit": 100,
+          "kcal": 1300,
+          "protein": 70,
+          "state": "cooked",
+          "tags": [],
+          "unit": "step"
+        }
+      },
+      "meals": {
+        "feast": {
+          "lines": {
+            "feast": 1
+          },
+          "slot": 0
+        },
+        "limited": {
+          "lines": {
+            "meat": {
+              "base": 4,
+              "max": 4,
+              "min": 4,
+              "role": "protein_lever",
+              "step": "0.5"
+            }
+          },
+          "slot": 2
+        },
+        "plate": {
+          "lines": {
+            "meat": {
+              "base": 5,
+              "max": 8,
+              "min": 4,
+              "role": "protein_lever",
+              "step": "0.5"
+            }
+          },
+          "slot": 2
+        },
+        "refeed": {
+          "lines": {
+            "refeed": 1
+          },
+          "slot": 0
+        },
+        "snack": {
+          "lines": {
+            "carb": {
+              "base": 0,
+              "max": 12,
+              "min": 0,
+              "role": "carb_lever",
+              "step": 1
+            }
+          },
+          "slot": 1
+        },
+        "std": {
+          "lines": {
+            "std": 1
+          },
+          "slot": 0
+        }
+      }
+    },
+    "week": {
+      "bagging": "shared_dinner",
+      "lead": "A",
+      "members": {
+        "A": {
+          "average": 1700,
+          "daily_18_6": true,
+          "exclude": [],
+          "fast": 1,
+          "feast": 6,
+          "fiber": 25,
+          "mode": "household",
+          "protein": 110,
+          "tdee": 2450,
+          "window_start": "12:00"
+        }
+      },
+      "menu": [
+        [
+          "std",
+          "snack",
+          "limited"
+        ],
+        [
+          "std",
+          "snack",
+          "plate"
+        ],
+        [
+          "refeed",
+          "snack",
+          "plate"
+        ],
+        [
+          "std",
+          "snack",
+          "plate"
+        ],
+        [
+          "std",
+          "snack",
+          "plate"
+        ],
+        [
+          "std",
+          "snack",
+          "plate"
+        ],
+        [
+          "feast",
+          "snack",
+          "plate"
+        ]
+      ],
+      "time_zone": "America/Chicago",
+      "title": "Sample household",
+      "week_start": "2026-06-14"
+    }
+  }
+}

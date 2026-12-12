@@ -1,0 +1,212 @@
+{
+  "expected": {
+    "plans": {
+      "A": {
+        "dates": [
+          "2026-12-13",
+          "2026-12-14",
+          "2026-12-15",
+          "2026-12-16",
+          "2026-12-17",
+          "2026-12-18",
+          "2026-12-19"
+        ],
+        "energy": {
+          "average": "12003/7",
+          "bmr": 1784,
+          "budget": 12003,
+          "equation": "female",
+          "goal_mode": "manual_average",
+          "implied_loss": "1292/875",
+          "tdee": 2453,
+          "weight_lb": "10000000000/45359237"
+        },
+        "fiber_floor_mg": 25000,
+        "protein_floor_mg": 110000,
+        "schedule": {
+          "daily_18_6": true,
+          "fast_interval": null,
+          "meal_times": [
+            [
+              "12:00",
+              "15:00",
+              "17:30"
+            ],
+            [
+              "12:00",
+              "15:00",
+              "17:30"
+            ],
+            [
+              "12:00",
+              "15:00",
+              "17:30"
+            ],
+            [
+              "12:00",
+              "15:00",
+              "17:30"
+            ],
+            [
+              "12:00",
+              "15:00",
+              "17:30"
+            ],
+            [
+              "12:00",
+              "15:00",
+              "17:30"
+            ],
+            [
+              "12:00",
+              "15:00",
+              "17:30"
+            ]
+          ],
+          "window": [
+            "12:00",
+            "18:00"
+          ]
+        },
+        "targets": [
+          2000,
+          1601,
+          2001,
+          1601,
+          1600,
+          1600,
+          1600
+        ],
+        "warnings": []
+      },
+      "B": {
+        "dates": [
+          "2026-12-13",
+          "2026-12-14",
+          "2026-12-15",
+          "2026-12-16",
+          "2026-12-17",
+          "2026-12-18",
+          "2026-12-19"
+        ],
+        "energy": {
+          "average": "15426/7",
+          "bmr": "4683321087/2500000",
+          "budget": 15426,
+          "equation": "male",
+          "goal_mode": "loss_rate",
+          "implied_loss": "244980675879/175000000000",
+          "tdee": "145182953697/50000000",
+          "weight_lb": 204
+        },
+        "fiber_floor_mg": 25000,
+        "protein_floor_mg": 126000,
+        "schedule": {
+          "daily_18_6": false,
+          "fast_interval": null,
+          "meal_times": [
+            [
+              "12:00",
+              "15:00",
+              "17:30"
+            ],
+            [
+              "12:00",
+              "15:00",
+              "17:30"
+            ],
+            [
+              "12:00",
+              "15:00",
+              "17:30"
+            ],
+            [
+              "12:00",
+              "15:00",
+              "17:30"
+            ],
+            [
+              "12:00",
+              "15:00",
+              "17:30"
+            ],
+            [
+              "12:00",
+              "15:00",
+              "17:30"
+            ],
+            [
+              "12:00",
+              "15:00",
+              "17:30"
+            ]
+          ],
+          "window": null
+        },
+        "targets": [
+          2128,
+          2128,
+          2659,
+          2128,
+          2128,
+          2128,
+          2127
+        ],
+        "warnings": []
+      }
+    },
+    "status": "valid"
+  },
+  "input": {
+    "week": {
+      "members": {
+        "A": {
+          "average": "12003/7",
+          "biometrics": {
+            "activity": "11/8",
+            "age": 36,
+            "equation": "female",
+            "height_cm": 180,
+            "weight_kg": 100
+          },
+          "daily_18_6": true,
+          "exclude": [],
+          "fast": null,
+          "feast": 0,
+          "feast_kcal": "58012/29",
+          "fiber": 25,
+          "goal_mode": "manual_average",
+          "mode": "household",
+          "protein": 110,
+          "refeed": 2,
+          "window_start": "12:00"
+        },
+        "B": {
+          "biometrics": {
+            "activity": "31/20",
+            "age": 40,
+            "equation": "male",
+            "height_in": 72,
+            "weight_lb": 204
+          },
+          "daily_18_6": false,
+          "exclude": [],
+          "fast": null,
+          "feast": null,
+          "fiber": 25,
+          "goal_mode": "loss_rate",
+          "loss_lb_per_week": "7/5",
+          "mode": "household",
+          "protein": {
+            "goal_weight_lb": 180,
+            "grams_per_lb": "7/10"
+          },
+          "refeed": 2,
+          "window_start": "12:00"
+        }
+      },
+      "time_zone": "America/Chicago",
+      "week_start": "2026-12-13"
+    }
+  }
+}

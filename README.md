@@ -2,6 +2,16 @@
 
 **Selected design · [Cove](docs/design/README.md)** · [Interactive studies](docs/design/meal-tally.html) · [Screen comparison PDF](docs/design/design-studies.pdf)
 
+## Milestone 1D · Golden test fixtures
+
+[One-page household walkthrough](docs/fixtures/household-checks.pdf) · [Examples and replay instructions](docs/fixtures/README.md) · [Fixture manifest](reference/python/tests/fixtures/manifest.json)
+
+The Python reference now supplies **39 examples** for the TypeScript pilot. They cover all 48 recipes across 23 household weeks, plus eight target previews and eight intake histories. Each JSON file pairs fictional inputs with the exact result the app should produce. The tests independently recalculate portions, nutrients, prep bags and shopping from the exported quantities.
+
+In the original week, shifting B's dinner to 8 PM splits seven bags into thirteen. Swapping Wednesday's salmon for Greek chicken changes the chicken purchase from 52 oz to 60 oz if only B switches or 68 oz if both switch. Each version keeps A at 11,900 kcal and B at 15,400 kcal.
+
+Run `.\.venv\Scripts\python.exe reference\python\golden.py --check` for a read-only comparison or `.\.venv\Scripts\python.exe -m pytest -q` for the full reference and stress tests.
+
 ## Daily 18:6
 
 [Try Schedule in the offline preview](docs/design/meal-tally.html#schedule) · [View the Cove screen](docs/design/cove-schedule.png) · [Timing rules](reference/python/meal_schedule.py)
@@ -132,4 +142,4 @@ The catalog records the [USDA FoodData Central SR Legacy data](https://fdc.nal.u
 
 Rice, quinoa and pulses are purchased cooked in this example. Produce is edible weight without trim allowance. Store increments and the original spec's yields (chicken and sirloin 80%, salmon 82%, shrimp 78%) are illustrative. Check package sizes and actual cooked weights. The appliance, cut and cooking method can affect results. Allergen tags support the test cases and cannot establish absence of cross-contact.
 
-The fish notice follows [FDA Food Code §3-501.13(E)](https://www.fda.gov/media/194741/download#page=98). No cooking temperatures, times or supplement doses are provided. The reference proof covers selected menus, portions, shared shopping and labels. Intake-based calibration, the web app, cloud sync and Android delivery remain on the roadmap.
+The fish notice follows [FDA Food Code §3-501.13(E)](https://www.fda.gov/media/194741/download#page=98). No cooking temperatures, times or supplement doses are provided. The reference includes [21-day intake calculations](reference/python/calibration.py) for fictional histories. The web app, personal tracking, cloud sync and Android delivery remain on the roadmap.

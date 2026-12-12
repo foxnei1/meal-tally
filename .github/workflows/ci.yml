@@ -1,0 +1,21 @@
+name: Meal Tally checks
+
+on: [push, pull_request]
+
+permissions:
+  contents: read
+
+jobs:
+  reference:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: pip
+      - run: python -m pip install -r requirements.txt
+      - name: Verify committed examples without rewriting them
+        run: python reference/python/golden.py --check
+      - name: Reference tests and full stress matrix
+        run: python -m pytest reference/python/tests -q

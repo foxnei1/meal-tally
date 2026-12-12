@@ -1,0 +1,514 @@
+{
+  "expected": {
+    "bags": [],
+    "groceries": {},
+    "plans": {
+      "A": {
+        "dates": [
+          "2026-06-14",
+          "2026-06-15",
+          "2026-06-16",
+          "2026-06-17",
+          "2026-06-18",
+          "2026-06-19",
+          "2026-06-20"
+        ],
+        "days": [
+          {
+            "delta_fiber_mg": 4853,
+            "delta_kcal": 0,
+            "delta_protein_mg": 30493,
+            "fiber_mg": 29853,
+            "kcal": 1800,
+            "meals": [
+              {
+                "quantities": {
+                  "blueberries": 125,
+                  "chia": 15,
+                  "oats": 70,
+                  "walnuts": 15,
+                  "yogurt": 300
+                },
+                "recipe": "berry"
+              },
+              {
+                "quantities": {
+                  "almonds": 20,
+                  "banana": 1,
+                  "cottage": 200
+                },
+                "recipe": "banana"
+              },
+              {
+                "quantities": {
+                  "broccoli": 150,
+                  "chicken": "13/2",
+                  "garlic": 5,
+                  "lemon": 15,
+                  "oil": "3/2",
+                  "rice": 250
+                },
+                "recipe": "lemon"
+              }
+            ],
+            "protein_mg": 140493
+          },
+          {
+            "delta_fiber_mg": 0,
+            "delta_kcal": 0,
+            "delta_protein_mg": 0,
+            "fiber_mg": 0,
+            "kcal": 0,
+            "meals": [],
+            "protein_mg": 0
+          },
+          {
+            "delta_fiber_mg": 21377,
+            "delta_kcal": 0,
+            "delta_protein_mg": 51994,
+            "fiber_mg": 46377,
+            "kcal": 2250,
+            "meals": [
+              {
+                "quantities": {
+                  "cucumber": 100,
+                  "egg": 2,
+                  "feta": 40,
+                  "lemon": 15,
+                  "lentils": 200,
+                  "oil": 1,
+                  "pita": 1,
+                  "tomato": 125
+                },
+                "recipe": "lentil"
+              },
+              {
+                "quantities": {
+                  "almonds": 20,
+                  "banana": 1,
+                  "chia": 10,
+                  "oats": 50,
+                  "yogurt": 300
+                },
+                "recipe": "oat_snack"
+              },
+              {
+                "quantities": {
+                  "chicken": 6,
+                  "cucumber": 100,
+                  "feta": 40,
+                  "lemon": 15,
+                  "oil": "5/2",
+                  "oregano": 1,
+                  "quinoa": 300,
+                  "tomato": 100
+                },
+                "recipe": "greek"
+              }
+            ],
+            "protein_mg": 161994
+          },
+          {
+            "delta_fiber_mg": 6514,
+            "delta_kcal": 0,
+            "delta_protein_mg": 9350,
+            "fiber_mg": 31514,
+            "kcal": 1800,
+            "meals": [
+              {
+                "quantities": {
+                  "chickpeas": 100,
+                  "egg": 3,
+                  "feta": 30,
+                  "oil": 1,
+                  "pita": 1,
+                  "spinach": 50,
+                  "tomato": 100
+                },
+                "recipe": "pita"
+              },
+              {
+                "quantities": {
+                  "raspberries": 125,
+                  "walnuts": 20,
+                  "yogurt": 250
+                },
+                "recipe": "raspberry"
+              },
+              {
+                "quantities": {
+                  "broccoli": 150,
+                  "lemon": 15,
+                  "oil": "5/2",
+                  "rice": 200,
+                  "salmon": 6,
+                  "spinach": 50
+                },
+                "recipe": "salmon"
+              }
+            ],
+            "protein_mg": 119350
+          },
+          {
+            "delta_fiber_mg": 6758,
+            "delta_kcal": 0,
+            "delta_protein_mg": 16785,
+            "fiber_mg": 31758,
+            "kcal": 1800,
+            "meals": [
+              {
+                "quantities": {
+                  "blueberries": 125,
+                  "chia": 15,
+                  "oats": 80,
+                  "walnuts": 15,
+                  "yogurt": 300
+                },
+                "recipe": "berry"
+              },
+              {
+                "quantities": {
+                  "almonds": 25,
+                  "banana": 1,
+                  "cottage": 200
+                },
+                "recipe": "banana"
+              },
+              {
+                "quantities": {
+                  "garlic": 5,
+                  "lemon": 15,
+                  "oil": 2,
+                  "pepper": 120,
+                  "rice": 250,
+                  "shrimp": "13/2",
+                  "spinach": 75
+                },
+                "recipe": "shrimp"
+              }
+            ],
+            "protein_mg": 126785
+          },
+          {
+            "delta_fiber_mg": 10979,
+            "delta_kcal": 0,
+            "delta_protein_mg": 39906,
+            "fiber_mg": 35979,
+            "kcal": 1800,
+            "meals": [
+              {
+                "quantities": {
+                  "cucumber": 100,
+                  "egg": 2,
+                  "feta": 40,
+                  "lemon": 15,
+                  "lentils": 175,
+                  "oil": 1,
+                  "pita": 1,
+                  "tomato": 125
+                },
+                "recipe": "lentil"
+              },
+              {
+                "quantities": {
+                  "raspberries": 125,
+                  "walnuts": 15,
+                  "yogurt": 250
+                },
+                "recipe": "raspberry"
+              },
+              {
+                "quantities": {
+                  "chicken": "15/2",
+                  "feta": 25,
+                  "oil": 2,
+                  "oregano": 1,
+                  "rice": 200,
+                  "spinach": 75,
+                  "tomato": 150
+                },
+                "recipe": "herb"
+              }
+            ],
+            "protein_mg": 149906
+          },
+          {
+            "delta_fiber_mg": 21656,
+            "delta_kcal": 0,
+            "delta_protein_mg": 62691,
+            "fiber_mg": 46656,
+            "kcal": 2450,
+            "meals": [
+              {
+                "quantities": {
+                  "avocado": 100,
+                  "blueberries": 100,
+                  "egg": 3,
+                  "oil": 1,
+                  "pita": 2,
+                  "spinach": 50,
+                  "tomato": 120,
+                  "yogurt": 200
+                },
+                "recipe": "brunch"
+              },
+              {
+                "quantities": {
+                  "almonds": 25,
+                  "banana": 1,
+                  "chia": 10,
+                  "oats": 50,
+                  "yogurt": 300
+                },
+                "recipe": "oat_snack"
+              },
+              {
+                "quantities": {
+                  "chickpeas": 100,
+                  "feta": 30,
+                  "oil": 2,
+                  "oregano": 1,
+                  "pepper": 100,
+                  "rice": 150,
+                  "steak": 6
+                },
+                "recipe": "steak"
+              }
+            ],
+            "protein_mg": 172691
+          }
+        ],
+        "delta_kcal": 0,
+        "energy": {
+          "average": 1700,
+          "bmr": null,
+          "budget": 11900,
+          "equation": null,
+          "goal_mode": "manual_average",
+          "implied_loss": "3/2",
+          "tdee": 2450,
+          "weight_lb": null
+        },
+        "fiber_floor_mg": 25000,
+        "protein_floor_mg": 110000,
+        "schedule": {
+          "daily_18_6": true,
+          "fast_interval": {
+            "minutes": 2520,
+            "next_meal": "2026-06-16T12:00-05:00",
+            "window_close": "2026-06-14T18:00-05:00"
+          },
+          "meal_times": [
+            [
+              "12:00",
+              "15:00",
+              "17:30"
+            ],
+            [],
+            [
+              "12:00",
+              "15:00",
+              "17:30"
+            ],
+            [
+              "12:00",
+              "15:00",
+              "17:30"
+            ],
+            [
+              "12:00",
+              "15:00",
+              "17:30"
+            ],
+            [
+              "12:00",
+              "15:00",
+              "17:30"
+            ],
+            [
+              "12:00",
+              "15:00",
+              "17:30"
+            ]
+          ],
+          "window": [
+            "12:00",
+            "18:00"
+          ]
+        },
+        "status": "optimal",
+        "targets": [
+          1800,
+          0,
+          2250,
+          1800,
+          1800,
+          1800,
+          2450
+        ],
+        "warnings": [],
+        "weekly_kcal": 11900
+      },
+      "B": {
+        "dates": [
+          "2026-06-14",
+          "2026-06-15",
+          "2026-06-16",
+          "2026-06-17",
+          "2026-06-18",
+          "2026-06-19",
+          "2026-06-20"
+        ],
+        "energy": {
+          "average": 2200,
+          "bmr": null,
+          "budget": 15400,
+          "equation": null,
+          "goal_mode": "manual_average",
+          "implied_loss": "7/5",
+          "tdee": 2900,
+          "weight_lb": null
+        },
+        "fiber_floor_mg": 25000,
+        "protein_floor_mg": 126000,
+        "reason": {
+          "code": "EXCLUSION_CONFLICT",
+          "day": 3,
+          "ingredient": "salmon",
+          "slot": 2
+        },
+        "schedule": {
+          "daily_18_6": true,
+          "fast_interval": null,
+          "meal_times": [
+            [
+              "12:00",
+              "15:00",
+              "17:30"
+            ],
+            [
+              "12:00",
+              "15:00",
+              "17:30"
+            ],
+            [
+              "12:00",
+              "15:00",
+              "17:30"
+            ],
+            [
+              "12:00",
+              "15:00",
+              "17:30"
+            ],
+            [
+              "12:00",
+              "15:00",
+              "17:30"
+            ],
+            [
+              "12:00",
+              "15:00",
+              "17:30"
+            ],
+            [
+              "12:00",
+              "15:00",
+              "17:30"
+            ]
+          ],
+          "window": [
+            "12:00",
+            "18:00"
+          ]
+        },
+        "status": "infeasible",
+        "targets": [
+          2000,
+          2000,
+          2500,
+          2000,
+          2000,
+          2000,
+          2900
+        ],
+        "warnings": []
+      }
+    },
+    "status": "infeasible"
+  },
+  "input": {
+    "week": {
+      "bagging": "shared_dinner",
+      "lead": "A",
+      "members": {
+        "A": {
+          "average": 1700,
+          "daily_18_6": true,
+          "exclude": [],
+          "fast": 1,
+          "feast": 6,
+          "fiber": 25,
+          "mode": "household",
+          "protein": 110,
+          "tdee": 2450,
+          "window_start": "12:00"
+        },
+        "B": {
+          "average": 2200,
+          "daily_18_6": true,
+          "exclude": [
+            "fish"
+          ],
+          "fast": null,
+          "feast": 6,
+          "fiber": 25,
+          "mode": "household",
+          "protein": 126,
+          "tdee": 2900,
+          "window_start": "12:00"
+        }
+      },
+      "menu": [
+        [
+          "berry",
+          "banana",
+          "lemon"
+        ],
+        [
+          "pita",
+          "raspberry",
+          "pepper"
+        ],
+        [
+          "lentil",
+          "oat_snack",
+          "greek"
+        ],
+        [
+          "pita",
+          "raspberry",
+          "salmon"
+        ],
+        [
+          "berry",
+          "banana",
+          "shrimp"
+        ],
+        [
+          "lentil",
+          "raspberry",
+          "herb"
+        ],
+        [
+          "brunch",
+          "oat_snack",
+          "steak"
+        ]
+      ],
+      "time_zone": "America/Chicago",
+      "title": "Sample household",
+      "week_start": "2026-06-14"
+    }
+  }
+}

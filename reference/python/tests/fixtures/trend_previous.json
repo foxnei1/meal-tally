@@ -1,0 +1,175 @@
+{
+  "expected": {
+    "missing_intake": [
+      "2026-07-11"
+    ],
+    "missing_weights": [],
+    "review": null,
+    "window": {
+      "change_lb": -9,
+      "confirmed_kcal": 42000,
+      "end": "2026-07-05",
+      "estimated_kcal_per_day": 3500,
+      "start": "2026-06-14",
+      "weekly_losses_lb": [
+        5,
+        2,
+        2
+      ]
+    }
+  },
+  "input": {
+    "first_weigh_in": "2026-06-14",
+    "goals_lb_per_week": {
+      "2026-06-14": 1,
+      "2026-06-21": 1,
+      "2026-06-28": 1,
+      "2026-07-05": 1
+    },
+    "intake": {
+      "2026-06-14": {
+        "kcal": 2000,
+        "revision": "r1",
+        "status": "as_planned"
+      },
+      "2026-06-15": {
+        "kcal": 2000,
+        "revision": "r1",
+        "status": "as_planned"
+      },
+      "2026-06-16": {
+        "kcal": 2000,
+        "revision": "r1",
+        "status": "as_planned"
+      },
+      "2026-06-17": {
+        "kcal": 2000,
+        "revision": "r1",
+        "status": "as_planned"
+      },
+      "2026-06-18": {
+        "kcal": 2000,
+        "revision": "r1",
+        "status": "as_planned"
+      },
+      "2026-06-19": {
+        "kcal": 2000,
+        "revision": "r1",
+        "status": "as_planned"
+      },
+      "2026-06-20": {
+        "kcal": 2000,
+        "revision": "r1",
+        "status": "as_planned"
+      },
+      "2026-06-21": {
+        "kcal": 2000,
+        "revision": "r1",
+        "status": "as_planned"
+      },
+      "2026-06-22": {
+        "kcal": 2000,
+        "revision": "r1",
+        "status": "as_planned"
+      },
+      "2026-06-23": {
+        "kcal": 2000,
+        "revision": "r1",
+        "status": "as_planned"
+      },
+      "2026-06-24": {
+        "kcal": 2000,
+        "revision": "r1",
+        "status": "as_planned"
+      },
+      "2026-06-25": {
+        "kcal": 2000,
+        "revision": "r1",
+        "status": "as_planned"
+      },
+      "2026-06-26": {
+        "kcal": 2000,
+        "revision": "r1",
+        "status": "as_planned"
+      },
+      "2026-06-27": {
+        "kcal": 2000,
+        "revision": "r1",
+        "status": "as_planned"
+      },
+      "2026-06-28": {
+        "kcal": 2000,
+        "revision": "r1",
+        "status": "as_planned"
+      },
+      "2026-06-29": {
+        "kcal": 2000,
+        "revision": "r1",
+        "status": "as_planned"
+      },
+      "2026-06-30": {
+        "kcal": 2000,
+        "revision": "r1",
+        "status": "as_planned"
+      },
+      "2026-07-01": {
+        "kcal": 2000,
+        "revision": "r1",
+        "status": "as_planned"
+      },
+      "2026-07-02": {
+        "kcal": 2000,
+        "revision": "r1",
+        "status": "as_planned"
+      },
+      "2026-07-03": {
+        "kcal": 2000,
+        "revision": "r1",
+        "status": "as_planned"
+      },
+      "2026-07-04": {
+        "kcal": 2000,
+        "revision": "r1",
+        "status": "as_planned"
+      },
+      "2026-07-05": {
+        "kcal": 2000,
+        "revision": "r1",
+        "status": "as_planned"
+      },
+      "2026-07-06": {
+        "kcal": 2000,
+        "revision": "r1",
+        "status": "as_planned"
+      },
+      "2026-07-07": {
+        "kcal": 2000,
+        "revision": "r1",
+        "status": "as_planned"
+      },
+      "2026-07-08": {
+        "kcal": 2000,
+        "revision": "r1",
+        "status": "as_planned"
+      },
+      "2026-07-09": {
+        "kcal": 2000,
+        "revision": "r1",
+        "status": "as_planned"
+      },
+      "2026-07-10": {
+        "kcal": 2000,
+        "revision": "r1",
+        "status": "as_planned"
+      }
+    },
+    "latest_weigh_in": "2026-07-12",
+    "weights_lb": {
+      "2026-06-14": 185,
+      "2026-06-21": 180,
+      "2026-06-28": 178,
+      "2026-07-05": 176,
+      "2026-07-12": 174
+    }
+  }
+}

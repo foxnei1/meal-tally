@@ -1,0 +1,348 @@
+{
+  "expected": {
+    "bags": [],
+    "groceries": {},
+    "plans": {
+      "A": {
+        "dates": [
+          "2026-12-13",
+          "2026-12-14",
+          "2026-12-15",
+          "2026-12-16",
+          "2026-12-17",
+          "2026-12-18",
+          "2026-12-19"
+        ],
+        "energy": {
+          "average": "7936/7",
+          "bmr": "2306262451/2000000",
+          "budget": 7936,
+          "equation": "female",
+          "goal_mode": "loss_rate",
+          "implied_loss": "8751511471/17500000000",
+          "tdee": "6918787353/5000000",
+          "weight_lb": 115
+        },
+        "fiber_floor_mg": 25000,
+        "protein_floor_mg": 95000,
+        "reason": {
+          "bound_kcal": 1307,
+          "code": "MIN_ENERGY",
+          "day": 0
+        },
+        "schedule": {
+          "daily_18_6": true,
+          "fast_interval": null,
+          "meal_times": [
+            [
+              "12:00",
+              "15:00",
+              "17:30"
+            ],
+            [
+              "12:00",
+              "15:00",
+              "17:30"
+            ],
+            [
+              "12:00",
+              "15:00",
+              "17:30"
+            ],
+            [
+              "12:00",
+              "15:00",
+              "17:30"
+            ],
+            [
+              "12:00",
+              "15:00",
+              "17:30"
+            ],
+            [
+              "12:00",
+              "15:00",
+              "17:30"
+            ],
+            [
+              "12:00",
+              "15:00",
+              "17:30"
+            ]
+          ],
+          "window": [
+            "12:00",
+            "18:00"
+          ]
+        },
+        "status": "infeasible",
+        "targets": [
+          1095,
+          1095,
+          1368,
+          1095,
+          1095,
+          1094,
+          1094
+        ],
+        "warnings": [
+          {
+            "code": "LOW_AVERAGE",
+            "dates": [
+              "2026-12-13",
+              "2026-12-14",
+              "2026-12-15",
+              "2026-12-16",
+              "2026-12-17",
+              "2026-12-18",
+              "2026-12-19"
+            ],
+            "member": "A",
+            "stage": "target",
+            "threshold": 1200,
+            "unit": "kcal/day",
+            "value": "7936/7"
+          },
+          {
+            "code": "LOW_EATING_DAY",
+            "dates": [
+              "2026-12-13"
+            ],
+            "member": "A",
+            "stage": "target",
+            "threshold": 1200,
+            "unit": "kcal/day",
+            "value": 1095
+          },
+          {
+            "code": "LOW_EATING_DAY",
+            "dates": [
+              "2026-12-14"
+            ],
+            "member": "A",
+            "stage": "target",
+            "threshold": 1200,
+            "unit": "kcal/day",
+            "value": 1095
+          },
+          {
+            "code": "LOW_EATING_DAY",
+            "dates": [
+              "2026-12-16"
+            ],
+            "member": "A",
+            "stage": "target",
+            "threshold": 1200,
+            "unit": "kcal/day",
+            "value": 1095
+          },
+          {
+            "code": "LOW_EATING_DAY",
+            "dates": [
+              "2026-12-17"
+            ],
+            "member": "A",
+            "stage": "target",
+            "threshold": 1200,
+            "unit": "kcal/day",
+            "value": 1095
+          },
+          {
+            "code": "LOW_EATING_DAY",
+            "dates": [
+              "2026-12-18"
+            ],
+            "member": "A",
+            "stage": "target",
+            "threshold": 1200,
+            "unit": "kcal/day",
+            "value": 1094
+          },
+          {
+            "code": "LOW_EATING_DAY",
+            "dates": [
+              "2026-12-19"
+            ],
+            "member": "A",
+            "stage": "target",
+            "threshold": 1200,
+            "unit": "kcal/day",
+            "value": 1094
+          }
+        ]
+      },
+      "B": {
+        "dates": [
+          "2026-12-13",
+          "2026-12-14",
+          "2026-12-15",
+          "2026-12-16",
+          "2026-12-17",
+          "2026-12-18",
+          "2026-12-19"
+        ],
+        "energy": {
+          "average": "22822/7",
+          "bmr": "154359099/62500",
+          "budget": 22822,
+          "equation": "male",
+          "goal_mode": "loss_rate",
+          "implied_loss": "17500444817/8750000000",
+          "tdee": "10650777831/2500000",
+          "weight_lb": 320
+        },
+        "fiber_floor_mg": 25000,
+        "protein_floor_mg": 126000,
+        "reason": {
+          "bound_kcal": 2340,
+          "code": "MAX_ENERGY",
+          "day": 0
+        },
+        "schedule": {
+          "daily_18_6": true,
+          "fast_interval": {
+            "minutes": 2520,
+            "next_meal": "2026-12-15T12:00-06:00",
+            "window_close": "2026-12-13T18:00-06:00"
+          },
+          "meal_times": [
+            [
+              "12:00",
+              "15:00",
+              "17:30"
+            ],
+            [],
+            [
+              "12:00",
+              "15:00",
+              "17:30"
+            ],
+            [
+              "12:00",
+              "15:00",
+              "17:30"
+            ],
+            [
+              "12:00",
+              "15:00",
+              "17:30"
+            ],
+            [
+              "12:00",
+              "15:00",
+              "17:30"
+            ],
+            [
+              "12:00",
+              "15:00",
+              "17:30"
+            ]
+          ],
+          "window": [
+            "12:00",
+            "18:00"
+          ]
+        },
+        "status": "infeasible",
+        "targets": [
+          3536,
+          0,
+          4419,
+          3536,
+          3536,
+          3535,
+          4260
+        ],
+        "warnings": []
+      }
+    },
+    "status": "infeasible"
+  },
+  "input": {
+    "week": {
+      "bagging": "shared_dinner",
+      "lead": "A",
+      "members": {
+        "A": {
+          "biometrics": {
+            "activity": "1.2",
+            "age": 32,
+            "equation": "female",
+            "height_in": 60,
+            "weight_lb": 115
+          },
+          "daily_18_6": true,
+          "exclude": [],
+          "fast": null,
+          "feast": null,
+          "fiber": 25,
+          "goal_mode": "loss_rate",
+          "loss_lb_per_week": "0.5",
+          "mode": "household",
+          "protein": 95,
+          "refeed": 2,
+          "window_start": "12:00"
+        },
+        "B": {
+          "biometrics": {
+            "activity": "1.725",
+            "age": 45,
+            "equation": "male",
+            "height_in": 78,
+            "weight_lb": 320
+          },
+          "daily_18_6": true,
+          "exclude": [],
+          "fast": 1,
+          "feast": 6,
+          "fiber": 25,
+          "goal_mode": "loss_rate",
+          "loss_lb_per_week": "2",
+          "mode": "household",
+          "protein": 126,
+          "refeed": 2,
+          "window_start": "12:00"
+        }
+      },
+      "menu": [
+        [
+          "berry",
+          "banana",
+          "lemon"
+        ],
+        [
+          "pita",
+          "raspberry",
+          "pepper"
+        ],
+        [
+          "lentil",
+          "oat_snack",
+          "greek"
+        ],
+        [
+          "pita",
+          "raspberry",
+          "salmon"
+        ],
+        [
+          "berry",
+          "banana",
+          "shrimp"
+        ],
+        [
+          "lentil",
+          "raspberry",
+          "herb"
+        ],
+        [
+          "brunch",
+          "oat_snack",
+          "steak"
+        ]
+      ],
+      "time_zone": "America/Chicago",
+      "week_start": "2026-12-13"
+    }
+  }
+}

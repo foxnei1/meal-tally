@@ -311,6 +311,8 @@ For a synthetic example, 42,000 confirmed kcal and a change from 180 to 177 lb g
 
 Use hand-calculated cases alongside generated stress tests. Both languages consume the same versioned catalog and inputs. Use stable ASCII IDs, integer or rational values, sorted keys and deterministic array order for golden JSON. Exclude runtime timestamps and generated IDs. Fixture updates require an explained diff.
 
+The [version 1 fixture guide](docs/fixtures/README.md) describes the data format, units, replay commands and review process. The [manifest](reference/python/tests/fixtures/manifest.json) identifies each operation and the exact catalog used to calculate the examples.
+
 | Test | Required evidence |
 | --- | --- |
 | Budget | Both goal modes, independent fast and feast switches, all weekday choices, same-person collisions, TDEE cap, override rejection, tied remainders and nonpositive budgets. Zero allocation drift. |

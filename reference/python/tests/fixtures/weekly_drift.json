@@ -1,0 +1,235 @@
+{
+  "expected": {
+    "bags": [],
+    "groceries": {},
+    "plans": {
+      "A": {
+        "dates": [
+          "2026-06-14",
+          "2026-06-15",
+          "2026-06-16",
+          "2026-06-17",
+          "2026-06-18",
+          "2026-06-19",
+          "2026-06-20"
+        ],
+        "energy": {
+          "average": "6960/7",
+          "bmr": null,
+          "budget": 6960,
+          "equation": null,
+          "goal_mode": "manual_average",
+          "implied_loss": "1019/350",
+          "tdee": 2450,
+          "weight_lb": null
+        },
+        "fiber_floor_mg": 25000,
+        "protein_floor_mg": 100000,
+        "reason": {
+          "code": "WEEKLY_DRIFT",
+          "day": null
+        },
+        "schedule": {
+          "daily_18_6": true,
+          "fast_interval": null,
+          "meal_times": [
+            [
+              "12:00",
+              "15:00",
+              "17:30"
+            ],
+            [
+              "12:00",
+              "15:00",
+              "17:30"
+            ],
+            [
+              "12:00",
+              "15:00",
+              "17:30"
+            ],
+            [
+              "12:00",
+              "15:00",
+              "17:30"
+            ],
+            [
+              "12:00",
+              "15:00",
+              "17:30"
+            ],
+            [
+              "12:00",
+              "15:00",
+              "17:30"
+            ],
+            [
+              "12:00",
+              "15:00",
+              "17:30"
+            ]
+          ],
+          "window": [
+            "12:00",
+            "18:00"
+          ]
+        },
+        "status": "infeasible",
+        "targets": [
+          960,
+          960,
+          1200,
+          960,
+          960,
+          960,
+          960
+        ],
+        "warnings": []
+      }
+    },
+    "status": "infeasible"
+  },
+  "input": {
+    "catalog": {
+      "ingredients": {
+        "carb": {
+          "fiber": 0,
+          "gPerUnit": 100,
+          "kcal": 50,
+          "protein": 0,
+          "state": "cooked",
+          "tags": [],
+          "unit": "step"
+        },
+        "feast": {
+          "fiber": 25,
+          "gPerUnit": 100,
+          "kcal": 1950,
+          "protein": 70,
+          "state": "cooked",
+          "tags": [],
+          "unit": "step"
+        },
+        "meat": {
+          "fiber": 0,
+          "gPerUnit": 100,
+          "kcal": 50,
+          "pack": 4,
+          "protein": 8,
+          "state": "cooked",
+          "tags": [],
+          "unit": "oz",
+          "yield": "0.8"
+        },
+        "refeed": {
+          "fiber": 22,
+          "gPerUnit": 100,
+          "kcal": 975,
+          "protein": 63,
+          "state": "cooked",
+          "tags": [],
+          "unit": "step"
+        },
+        "std": {
+          "fiber": 22,
+          "gPerUnit": 100,
+          "kcal": 735,
+          "protein": 63,
+          "state": "cooked",
+          "tags": [],
+          "unit": "step"
+        }
+      },
+      "meals": {
+        "feast": {
+          "lines": {
+            "feast": 1
+          },
+          "slot": 0
+        },
+        "plate": {
+          "lines": {
+            "meat": 4
+          },
+          "slot": 2
+        },
+        "refeed": {
+          "lines": {
+            "refeed": 1
+          },
+          "slot": 0
+        },
+        "snack": {
+          "lines": {
+            "carb": 1
+          },
+          "slot": 1
+        },
+        "std": {
+          "lines": {
+            "std": 1
+          },
+          "slot": 0
+        }
+      }
+    },
+    "week": {
+      "bagging": "shared_dinner",
+      "lead": "A",
+      "members": {
+        "A": {
+          "average": "6960/7",
+          "daily_18_6": true,
+          "exclude": [],
+          "fast": null,
+          "feast": null,
+          "fiber": 25,
+          "mode": "household",
+          "protein": 100,
+          "tdee": 2450,
+          "window_start": "12:00"
+        }
+      },
+      "menu": [
+        [
+          "std",
+          "snack",
+          "plate"
+        ],
+        [
+          "std",
+          "snack",
+          "plate"
+        ],
+        [
+          "refeed",
+          "snack",
+          "plate"
+        ],
+        [
+          "std",
+          "snack",
+          "plate"
+        ],
+        [
+          "std",
+          "snack",
+          "plate"
+        ],
+        [
+          "std",
+          "snack",
+          "plate"
+        ],
+        [
+          "std",
+          "snack",
+          "plate"
+        ]
+      ],
+      "time_zone": "America/Chicago",
+      "title": "Sample household",
+      "week_start": "2026-06-14"
+    }
+  }
+}

@@ -1,0 +1,1272 @@
+{
+  "expected": {
+    "bags": [
+      {
+        "day": 0,
+        "fish_warning": false,
+        "ingredient": "steak",
+        "portions": {
+          "A": 6,
+          "B": 7
+        },
+        "raw": "33/2",
+        "recipe": "steak_tahini",
+        "schedule_status": "NO_VERIFIED_SCHEDULE"
+      },
+      {
+        "day": 1,
+        "fish_warning": false,
+        "ingredient": "chicken",
+        "portions": {
+          "B": "17/2"
+        },
+        "raw": 11,
+        "recipe": "chicken_tray",
+        "schedule_status": "NO_VERIFIED_SCHEDULE"
+      },
+      {
+        "day": 2,
+        "fish_warning": true,
+        "ingredient": "salmon",
+        "portions": {
+          "A": "11/2",
+          "B": 7
+        },
+        "raw": "31/2",
+        "recipe": "salmon_citrus",
+        "schedule_status": "NO_VERIFIED_SCHEDULE"
+      },
+      {
+        "day": 3,
+        "fish_warning": false,
+        "ingredient": "steak",
+        "portions": {
+          "A": 5,
+          "B": 7
+        },
+        "raw": 15,
+        "recipe": "steak_tagliata",
+        "schedule_status": "NO_VERIFIED_SCHEDULE"
+      },
+      {
+        "day": 4,
+        "fish_warning": false,
+        "ingredient": "chicken",
+        "portions": {
+          "A": 6,
+          "B": 7
+        },
+        "raw": "33/2",
+        "recipe": "shawarma",
+        "schedule_status": "NO_VERIFIED_SCHEDULE"
+      },
+      {
+        "day": 6,
+        "fish_warning": true,
+        "ingredient": "salmon",
+        "portions": {
+          "A": "11/2",
+          "B": 9
+        },
+        "raw": 18,
+        "recipe": "salmon_potato",
+        "schedule_status": "NO_VERIFIED_SCHEDULE"
+      }
+    ],
+    "groceries": {
+      "almonds": {
+        "buy": 105,
+        "required": 105,
+        "shares": {
+          "A": 40,
+          "B": 65
+        },
+        "surplus": 0
+      },
+      "banana": {
+        "buy": 6,
+        "required": 6,
+        "shares": {
+          "A": 3,
+          "B": 3
+        },
+        "surplus": 0
+      },
+      "beans": {
+        "buy": 1500,
+        "required": 1330,
+        "shares": {
+          "A": 665,
+          "B": 665
+        },
+        "surplus": 170
+      },
+      "bread": {
+        "buy": 21,
+        "required": 21,
+        "shares": {
+          "A": 10,
+          "B": 11
+        },
+        "surplus": 0
+      },
+      "bulgur": {
+        "buy": 1650,
+        "required": 1650,
+        "shares": {
+          "A": 650,
+          "B": 1000
+        },
+        "surplus": 0
+      },
+      "chia": {
+        "buy": 70,
+        "required": 70,
+        "shares": {
+          "A": 35,
+          "B": 35
+        },
+        "surplus": 0
+      },
+      "chicken": {
+        "buy": 28,
+        "required": "55/2",
+        "shares": {
+          "A": "99/13",
+          "B": "517/26"
+        },
+        "surplus": "1/2"
+      },
+      "cinnamon": {
+        "buy": 8,
+        "required": 8,
+        "shares": {
+          "A": 3,
+          "B": 5
+        },
+        "surplus": 0
+      },
+      "cottage": {
+        "buy": 900,
+        "required": 875,
+        "shares": {
+          "A": 400,
+          "B": 475
+        },
+        "surplus": 25
+      },
+      "cucumber": {
+        "buy": 570,
+        "required": 570,
+        "shares": {
+          "A": 285,
+          "B": 285
+        },
+        "surplus": 0
+      },
+      "cumin": {
+        "buy": 6,
+        "required": 6,
+        "shares": {
+          "A": 3,
+          "B": 3
+        },
+        "surplus": 0
+      },
+      "date": {
+        "buy": 200,
+        "required": 200,
+        "shares": {
+          "A": 100,
+          "B": 100
+        },
+        "surplus": 0
+      },
+      "egg": {
+        "buy": 24,
+        "required": 22,
+        "shares": {
+          "A": 11,
+          "B": 11
+        },
+        "surplus": 2
+      },
+      "garlic": {
+        "buy": 40,
+        "required": 40,
+        "shares": {
+          "A": 18,
+          "B": 22
+        },
+        "surplus": 0
+      },
+      "lemon": {
+        "buy": 230,
+        "required": 230,
+        "shares": {
+          "A": 105,
+          "B": 125
+        },
+        "surplus": 0
+      },
+      "mushroom": {
+        "buy": 900,
+        "required": 900,
+        "shares": {
+          "A": 450,
+          "B": 450
+        },
+        "surplus": 0
+      },
+      "oats": {
+        "buy": 810,
+        "required": 810,
+        "shares": {
+          "A": 345,
+          "B": 465
+        },
+        "surplus": 0
+      },
+      "oil": {
+        "buy": 47,
+        "required": 47,
+        "shares": {
+          "A": "43/2",
+          "B": "51/2"
+        },
+        "surplus": 0
+      },
+      "olives": {
+        "buy": 110,
+        "required": 110,
+        "shares": {
+          "A": 55,
+          "B": 55
+        },
+        "surplus": 0
+      },
+      "onion": {
+        "buy": 300,
+        "required": 300,
+        "shares": {
+          "A": 120,
+          "B": 180
+        },
+        "surplus": 0
+      },
+      "orange": {
+        "buy": 1760,
+        "required": 1760,
+        "shares": {
+          "A": 880,
+          "B": 880
+        },
+        "surplus": 0
+      },
+      "oregano": {
+        "buy": 4,
+        "required": 4,
+        "shares": {
+          "A": 2,
+          "B": 2
+        },
+        "surplus": 0
+      },
+      "paprika": {
+        "buy": 10,
+        "required": 10,
+        "shares": {
+          "A": 4,
+          "B": 6
+        },
+        "surplus": 0
+      },
+      "parmesan": {
+        "buy": 120,
+        "required": 120,
+        "shares": {
+          "A": 60,
+          "B": 60
+        },
+        "surplus": 0
+      },
+      "parsley": {
+        "buy": 104,
+        "required": 104,
+        "shares": {
+          "A": 48,
+          "B": 56
+        },
+        "surplus": 0
+      },
+      "pear": {
+        "buy": 460,
+        "required": 460,
+        "shares": {
+          "A": 150,
+          "B": 310
+        },
+        "surplus": 0
+      },
+      "pepper": {
+        "buy": 125,
+        "required": 125,
+        "shares": {
+          "B": 125
+        },
+        "surplus": 0
+      },
+      "pistachios": {
+        "buy": 155,
+        "required": 155,
+        "shares": {
+          "A": 65,
+          "B": 90
+        },
+        "surplus": 0
+      },
+      "potato": {
+        "buy": 2050,
+        "required": 2050,
+        "shares": {
+          "A": 750,
+          "B": 1300
+        },
+        "surplus": 0
+      },
+      "ricotta": {
+        "buy": 1275,
+        "required": 965,
+        "shares": {
+          "A": 320,
+          "B": 645
+        },
+        "surplus": 310
+      },
+      "salmon": {
+        "buy": 36,
+        "required": "67/2",
+        "shares": {
+          "A": "19789/1450",
+          "B": "14393/725"
+        },
+        "surplus": "5/2"
+      },
+      "spinach": {
+        "buy": 890,
+        "required": 890,
+        "shares": {
+          "A": 445,
+          "B": 445
+        },
+        "surplus": 0
+      },
+      "steak": {
+        "buy": 32,
+        "required": "63/2",
+        "shares": {
+          "A": "721/52",
+          "B": "917/52"
+        },
+        "surplus": "1/2"
+      },
+      "strawberries": {
+        "buy": 700,
+        "required": 700,
+        "shares": {
+          "A": 275,
+          "B": 425
+        },
+        "surplus": 0
+      },
+      "tahini": {
+        "buy": 110,
+        "required": 110,
+        "shares": {
+          "A": 55,
+          "B": 55
+        },
+        "surplus": 0
+      },
+      "tomato": {
+        "buy": 1170,
+        "required": 1170,
+        "shares": {
+          "A": 585,
+          "B": 585
+        },
+        "surplus": 0
+      },
+      "tuna": {
+        "buy": 220,
+        "required": 220,
+        "shares": {
+          "A": 110,
+          "B": 110
+        },
+        "surplus": 0
+      },
+      "walnuts": {
+        "buy": 90,
+        "required": 90,
+        "shares": {
+          "A": 30,
+          "B": 60
+        },
+        "surplus": 0
+      },
+      "yogurt": {
+        "buy": 1800,
+        "required": 1650,
+        "shares": {
+          "A": 825,
+          "B": 825
+        },
+        "surplus": 150
+      }
+    },
+    "plans": {
+      "A": {
+        "dates": [
+          "2026-06-14",
+          "2026-06-15",
+          "2026-06-16",
+          "2026-06-17",
+          "2026-06-18",
+          "2026-06-19",
+          "2026-06-20"
+        ],
+        "days": [
+          {
+            "delta_fiber_mg": 13120,
+            "delta_kcal": 0,
+            "delta_protein_mg": 21348,
+            "fiber_mg": 38120,
+            "kcal": 1800,
+            "meals": [
+              {
+                "quantities": {
+                  "egg": 2,
+                  "garlic": 4,
+                  "mushroom": 150,
+                  "oats": 70,
+                  "oil": 1,
+                  "orange": 140,
+                  "parmesan": 20,
+                  "spinach": 75
+                },
+                "recipe": "mushroom_oats"
+              },
+              {
+                "quantities": {
+                  "cinnamon": 1,
+                  "cottage": 200,
+                  "pear": 150,
+                  "walnuts": 15
+                },
+                "recipe": "pear_cottage"
+              },
+              {
+                "quantities": {
+                  "bulgur": 300,
+                  "lemon": 20,
+                  "mushroom": 150,
+                  "oil": 2,
+                  "onion": 60,
+                  "parsley": 10,
+                  "steak": 6,
+                  "tahini": 20
+                },
+                "recipe": "steak_tahini"
+              }
+            ],
+            "protein_mg": 131348
+          },
+          {
+            "delta_fiber_mg": 0,
+            "delta_kcal": 0,
+            "delta_protein_mg": 0,
+            "fiber_mg": 0,
+            "kcal": 0,
+            "meals": [],
+            "protein_mg": 0
+          },
+          {
+            "delta_fiber_mg": 30147,
+            "delta_kcal": 0,
+            "delta_protein_mg": 3038,
+            "fiber_mg": 55147,
+            "kcal": 2250,
+            "meals": [
+              {
+                "quantities": {
+                  "beans": 150,
+                  "bread": 2,
+                  "egg": 3,
+                  "garlic": 5,
+                  "oil": 3,
+                  "onion": 60,
+                  "paprika": 2,
+                  "potato": 250,
+                  "spinach": 75
+                },
+                "recipe": "tortilla"
+              },
+              {
+                "quantities": {
+                  "banana": 1,
+                  "chia": 10,
+                  "cinnamon": 1,
+                  "oats": 60,
+                  "strawberries": 100,
+                  "tahini": 20
+                },
+                "recipe": "tahini_oats"
+              },
+              {
+                "quantities": {
+                  "bulgur": 200,
+                  "lemon": 15,
+                  "oil": 2,
+                  "orange": 140,
+                  "pistachios": 20,
+                  "salmon": "11/2",
+                  "spinach": 75
+                },
+                "recipe": "salmon_citrus"
+              }
+            ],
+            "protein_mg": 113038
+          },
+          {
+            "delta_fiber_mg": 9405,
+            "delta_kcal": 0,
+            "delta_protein_mg": 11000,
+            "fiber_mg": 34405,
+            "kcal": 1800,
+            "meals": [
+              {
+                "quantities": {
+                  "chia": 15,
+                  "date": 25,
+                  "oats": 60,
+                  "orange": 160,
+                  "pistachios": 20,
+                  "yogurt": 275
+                },
+                "recipe": "orange_chia"
+              },
+              {
+                "quantities": {
+                  "date": 45,
+                  "orange": 120,
+                  "ricotta": 120,
+                  "walnuts": 15
+                },
+                "recipe": "date_boats"
+              },
+              {
+                "quantities": {
+                  "lemon": 15,
+                  "oil": 2,
+                  "oregano": 1,
+                  "parmesan": 20,
+                  "potato": 250,
+                  "spinach": 65,
+                  "steak": 5,
+                  "tomato": 125
+                },
+                "recipe": "steak_tagliata"
+              }
+            ],
+            "protein_mg": 121000
+          },
+          {
+            "delta_fiber_mg": 13807,
+            "delta_kcal": 0,
+            "delta_protein_mg": 41257,
+            "fiber_mg": 38807,
+            "kcal": 1800,
+            "meals": [
+              {
+                "quantities": {
+                  "beans": 150,
+                  "bread": 2,
+                  "lemon": 15,
+                  "oil": 2,
+                  "parsley": 8,
+                  "tomato": 100,
+                  "tuna": 110
+                },
+                "recipe": "tuna_toast"
+              },
+              {
+                "quantities": {
+                  "almonds": 20,
+                  "date": 30,
+                  "oats": 35,
+                  "orange": 180,
+                  "yogurt": 250
+                },
+                "recipe": "orange_crunch"
+              },
+              {
+                "quantities": {
+                  "bulgur": 150,
+                  "chicken": 6,
+                  "cucumber": 110,
+                  "cumin": 2,
+                  "lemon": 20,
+                  "oil": 2,
+                  "paprika": 2,
+                  "parsley": 20,
+                  "tahini": 15,
+                  "tomato": 110
+                },
+                "recipe": "shawarma"
+              }
+            ],
+            "protein_mg": 151257
+          },
+          {
+            "delta_fiber_mg": 17999,
+            "delta_kcal": 0,
+            "delta_protein_mg": 5249,
+            "fiber_mg": 42999,
+            "kcal": 1800,
+            "meals": [
+              {
+                "quantities": {
+                  "egg": 2,
+                  "garlic": 4,
+                  "mushroom": 150,
+                  "oats": 70,
+                  "oil": 1,
+                  "orange": 140,
+                  "parmesan": 20,
+                  "spinach": 75
+                },
+                "recipe": "mushroom_oats"
+              },
+              {
+                "quantities": {
+                  "bread": 1,
+                  "cottage": 200,
+                  "cucumber": 75,
+                  "olives": 30,
+                  "oregano": 1,
+                  "tomato": 100
+                },
+                "recipe": "olive_cottage"
+              },
+              {
+                "quantities": {
+                  "beans": 275,
+                  "bread": 2,
+                  "cumin": 1,
+                  "egg": 2,
+                  "garlic": 5,
+                  "oil": "5/2",
+                  "spinach": 80,
+                  "tomato": 150
+                },
+                "recipe": "bean_skillet"
+              }
+            ],
+            "protein_mg": 115249
+          },
+          {
+            "delta_fiber_mg": 16777,
+            "delta_kcal": 0,
+            "delta_protein_mg": 38714,
+            "fiber_mg": 41777,
+            "kcal": 2450,
+            "meals": [
+              {
+                "quantities": {
+                  "banana": 1,
+                  "bread": 3,
+                  "cinnamon": 1,
+                  "egg": 2,
+                  "oil": 1,
+                  "pistachios": 25,
+                  "ricotta": 200,
+                  "strawberries": 175
+                },
+                "recipe": "strawberry_toast"
+              },
+              {
+                "quantities": {
+                  "almonds": 20,
+                  "banana": 1,
+                  "chia": 10,
+                  "oats": 50,
+                  "yogurt": 300
+                },
+                "recipe": "oat_snack"
+              },
+              {
+                "quantities": {
+                  "beans": 90,
+                  "cucumber": 100,
+                  "lemon": 20,
+                  "oil": 3,
+                  "olives": 25,
+                  "parsley": 10,
+                  "potato": 250,
+                  "salmon": "11/2"
+                },
+                "recipe": "salmon_potato"
+              }
+            ],
+            "protein_mg": 148714
+          }
+        ],
+        "delta_kcal": 0,
+        "energy": {
+          "average": 1700,
+          "bmr": null,
+          "budget": 11900,
+          "equation": null,
+          "goal_mode": "manual_average",
+          "implied_loss": "3/2",
+          "tdee": 2450,
+          "weight_lb": null
+        },
+        "fiber_floor_mg": 25000,
+        "protein_floor_mg": 110000,
+        "schedule": {
+          "daily_18_6": true,
+          "fast_interval": {
+            "minutes": 2520,
+            "next_meal": "2026-06-16T12:00-05:00",
+            "window_close": "2026-06-14T18:00-05:00"
+          },
+          "meal_times": [
+            [
+              "12:00",
+              "15:00",
+              "17:30"
+            ],
+            [],
+            [
+              "12:00",
+              "15:00",
+              "17:30"
+            ],
+            [
+              "12:00",
+              "15:00",
+              "17:30"
+            ],
+            [
+              "12:00",
+              "15:00",
+              "17:30"
+            ],
+            [
+              "12:00",
+              "15:00",
+              "17:30"
+            ],
+            [
+              "12:00",
+              "15:00",
+              "17:30"
+            ]
+          ],
+          "window": [
+            "12:00",
+            "18:00"
+          ]
+        },
+        "status": "optimal",
+        "targets": [
+          1800,
+          0,
+          2250,
+          1800,
+          1800,
+          1800,
+          2450
+        ],
+        "warnings": [],
+        "weekly_kcal": 11900
+      },
+      "B": {
+        "dates": [
+          "2026-06-14",
+          "2026-06-15",
+          "2026-06-16",
+          "2026-06-17",
+          "2026-06-18",
+          "2026-06-19",
+          "2026-06-20"
+        ],
+        "days": [
+          {
+            "delta_fiber_mg": 16715,
+            "delta_kcal": 0,
+            "delta_protein_mg": 17633,
+            "fiber_mg": 41715,
+            "kcal": 2000,
+            "meals": [
+              {
+                "quantities": {
+                  "egg": 2,
+                  "garlic": 4,
+                  "mushroom": 150,
+                  "oats": 80,
+                  "oil": 1,
+                  "orange": 140,
+                  "parmesan": 20,
+                  "spinach": 75
+                },
+                "recipe": "mushroom_oats"
+              },
+              {
+                "quantities": {
+                  "cinnamon": 1,
+                  "cottage": 200,
+                  "pear": 150,
+                  "walnuts": 20
+                },
+                "recipe": "pear_cottage"
+              },
+              {
+                "quantities": {
+                  "bulgur": 350,
+                  "lemon": 20,
+                  "mushroom": 150,
+                  "oil": 3,
+                  "onion": 60,
+                  "parsley": 10,
+                  "steak": 7,
+                  "tahini": 20
+                },
+                "recipe": "steak_tahini"
+              }
+            ],
+            "protein_mg": 143633
+          },
+          {
+            "delta_fiber_mg": 8908,
+            "delta_kcal": 0,
+            "delta_protein_mg": 13367,
+            "fiber_mg": 33908,
+            "kcal": 2000,
+            "meals": [
+              {
+                "quantities": {
+                  "cinnamon": 1,
+                  "oats": 80,
+                  "pear": 160,
+                  "ricotta": 150,
+                  "walnuts": 15
+                },
+                "recipe": "pear_oats"
+              },
+              {
+                "quantities": {
+                  "cinnamon": 1,
+                  "pistachios": 25,
+                  "ricotta": 150,
+                  "strawberries": 150
+                },
+                "recipe": "ricotta_berries"
+              },
+              {
+                "quantities": {
+                  "chicken": "17/2",
+                  "garlic": 4,
+                  "lemon": 20,
+                  "oil": 3,
+                  "onion": 60,
+                  "paprika": 2,
+                  "parsley": 8,
+                  "pepper": 125,
+                  "potato": 400
+                },
+                "recipe": "chicken_tray"
+              }
+            ],
+            "protein_mg": 139367
+          },
+          {
+            "delta_fiber_mg": 37907,
+            "delta_kcal": 0,
+            "delta_protein_mg": 2371,
+            "fiber_mg": 62907,
+            "kcal": 2500,
+            "meals": [
+              {
+                "quantities": {
+                  "beans": 150,
+                  "bread": 2,
+                  "egg": 3,
+                  "garlic": 5,
+                  "oil": 3,
+                  "onion": 60,
+                  "paprika": 2,
+                  "potato": 250,
+                  "spinach": 75
+                },
+                "recipe": "tortilla"
+              },
+              {
+                "quantities": {
+                  "banana": 1,
+                  "chia": 10,
+                  "cinnamon": 1,
+                  "oats": 70,
+                  "strawberries": 100,
+                  "tahini": 20
+                },
+                "recipe": "tahini_oats"
+              },
+              {
+                "quantities": {
+                  "bulgur": 350,
+                  "lemon": 15,
+                  "oil": 2,
+                  "orange": 140,
+                  "pistachios": 20,
+                  "salmon": 7,
+                  "spinach": 75
+                },
+                "recipe": "salmon_citrus"
+              }
+            ],
+            "protein_mg": 128371
+          },
+          {
+            "delta_fiber_mg": 11085,
+            "delta_kcal": 0,
+            "delta_protein_mg": 15176,
+            "fiber_mg": 36085,
+            "kcal": 2000,
+            "meals": [
+              {
+                "quantities": {
+                  "chia": 15,
+                  "date": 25,
+                  "oats": 70,
+                  "orange": 160,
+                  "pistachios": 20,
+                  "yogurt": 275
+                },
+                "recipe": "orange_chia"
+              },
+              {
+                "quantities": {
+                  "date": 45,
+                  "orange": 120,
+                  "ricotta": 120,
+                  "walnuts": 25
+                },
+                "recipe": "date_boats"
+              },
+              {
+                "quantities": {
+                  "lemon": 15,
+                  "oil": 2,
+                  "oregano": 1,
+                  "parmesan": 20,
+                  "potato": 250,
+                  "spinach": 65,
+                  "steak": 7,
+                  "tomato": 125
+                },
+                "recipe": "steak_tagliata"
+              }
+            ],
+            "protein_mg": 141176
+          },
+          {
+            "delta_fiber_mg": 21182,
+            "delta_kcal": 0,
+            "delta_protein_mg": 39728,
+            "fiber_mg": 46182,
+            "kcal": 2000,
+            "meals": [
+              {
+                "quantities": {
+                  "beans": 150,
+                  "bread": 2,
+                  "lemon": 15,
+                  "oil": 2,
+                  "parsley": 8,
+                  "tomato": 100,
+                  "tuna": 110
+                },
+                "recipe": "tuna_toast"
+              },
+              {
+                "quantities": {
+                  "almonds": 25,
+                  "date": 30,
+                  "oats": 35,
+                  "orange": 180,
+                  "yogurt": 250
+                },
+                "recipe": "orange_crunch"
+              },
+              {
+                "quantities": {
+                  "bulgur": 300,
+                  "chicken": 7,
+                  "cucumber": 110,
+                  "cumin": 2,
+                  "lemon": 20,
+                  "oil": 2,
+                  "paprika": 2,
+                  "parsley": 20,
+                  "tahini": 15,
+                  "tomato": 110
+                },
+                "recipe": "shawarma"
+              }
+            ],
+            "protein_mg": 165728
+          },
+          {
+            "delta_fiber_mg": 20929,
+            "delta_kcal": 0,
+            "delta_protein_mg": 2385,
+            "fiber_mg": 45929,
+            "kcal": 2000,
+            "meals": [
+              {
+                "quantities": {
+                  "egg": 2,
+                  "garlic": 4,
+                  "mushroom": 150,
+                  "oats": 80,
+                  "oil": 1,
+                  "orange": 140,
+                  "parmesan": 20,
+                  "spinach": 75
+                },
+                "recipe": "mushroom_oats"
+              },
+              {
+                "quantities": {
+                  "bread": 1,
+                  "cottage": 275,
+                  "cucumber": 75,
+                  "olives": 30,
+                  "oregano": 1,
+                  "tomato": 100
+                },
+                "recipe": "olive_cottage"
+              },
+              {
+                "quantities": {
+                  "beans": 275,
+                  "bread": 3,
+                  "cumin": 1,
+                  "egg": 2,
+                  "garlic": 5,
+                  "oil": 3,
+                  "spinach": 80,
+                  "tomato": 150
+                },
+                "recipe": "bean_skillet"
+              }
+            ],
+            "protein_mg": 128385
+          },
+          {
+            "delta_fiber_mg": 22427,
+            "delta_kcal": 1,
+            "delta_protein_mg": 54795,
+            "fiber_mg": 47427,
+            "kcal": 2901,
+            "meals": [
+              {
+                "quantities": {
+                  "banana": 1,
+                  "bread": 3,
+                  "cinnamon": 1,
+                  "egg": 2,
+                  "oil": 1,
+                  "pistachios": 25,
+                  "ricotta": 225,
+                  "strawberries": 175
+                },
+                "recipe": "strawberry_toast"
+              },
+              {
+                "quantities": {
+                  "almonds": 40,
+                  "banana": 1,
+                  "chia": 10,
+                  "oats": 50,
+                  "yogurt": 300
+                },
+                "recipe": "oat_snack"
+              },
+              {
+                "quantities": {
+                  "beans": 90,
+                  "cucumber": 100,
+                  "lemon": 20,
+                  "oil": "5/2",
+                  "olives": 25,
+                  "parsley": 10,
+                  "potato": 400,
+                  "salmon": 9
+                },
+                "recipe": "salmon_potato"
+              }
+            ],
+            "protein_mg": 180795
+          }
+        ],
+        "delta_kcal": 1,
+        "energy": {
+          "average": 2200,
+          "bmr": null,
+          "budget": 15400,
+          "equation": null,
+          "goal_mode": "manual_average",
+          "implied_loss": "7/5",
+          "tdee": 2900,
+          "weight_lb": null
+        },
+        "fiber_floor_mg": 25000,
+        "protein_floor_mg": 126000,
+        "schedule": {
+          "daily_18_6": true,
+          "fast_interval": null,
+          "meal_times": [
+            [
+              "12:00",
+              "15:00",
+              "17:30"
+            ],
+            [
+              "12:00",
+              "15:00",
+              "17:30"
+            ],
+            [
+              "12:00",
+              "15:00",
+              "17:30"
+            ],
+            [
+              "12:00",
+              "15:00",
+              "17:30"
+            ],
+            [
+              "12:00",
+              "15:00",
+              "17:30"
+            ],
+            [
+              "12:00",
+              "15:00",
+              "17:30"
+            ],
+            [
+              "12:00",
+              "15:00",
+              "17:30"
+            ]
+          ],
+          "window": [
+            "12:00",
+            "18:00"
+          ]
+        },
+        "status": "optimal",
+        "targets": [
+          2000,
+          2000,
+          2500,
+          2000,
+          2000,
+          2000,
+          2900
+        ],
+        "warnings": [],
+        "weekly_kcal": 15401
+      }
+    },
+    "status": "optimal"
+  },
+  "input": {
+    "week": {
+      "bagging": "shared_dinner",
+      "lead": "A",
+      "members": {
+        "A": {
+          "average": 1700,
+          "daily_18_6": true,
+          "exclude": [],
+          "fast": 1,
+          "feast": 6,
+          "fiber": 25,
+          "mode": "household",
+          "protein": 110,
+          "tdee": 2450,
+          "window_start": "12:00"
+        },
+        "B": {
+          "average": 2200,
+          "daily_18_6": true,
+          "exclude": [],
+          "fast": null,
+          "feast": 6,
+          "fiber": 25,
+          "mode": "household",
+          "protein": 126,
+          "tdee": 2900,
+          "window_start": "12:00"
+        }
+      },
+      "menu": [
+        [
+          "mushroom_oats",
+          "pear_cottage",
+          "steak_tahini"
+        ],
+        [
+          "pear_oats",
+          "ricotta_berries",
+          "chicken_tray"
+        ],
+        [
+          "tortilla",
+          "tahini_oats",
+          "salmon_citrus"
+        ],
+        [
+          "orange_chia",
+          "date_boats",
+          "steak_tagliata"
+        ],
+        [
+          "tuna_toast",
+          "orange_crunch",
+          "shawarma"
+        ],
+        [
+          "mushroom_oats",
+          "olive_cottage",
+          "bean_skillet"
+        ],
+        [
+          "strawberry_toast",
+          "oat_snack",
+          "salmon_potato"
+        ]
+      ],
+      "time_zone": "America/Chicago",
+      "title": "Bulgur and citrus",
+      "week_start": "2026-06-14"
+    }
+  }
+}

@@ -3,6 +3,8 @@
 from datetime import UTC, date, datetime, timedelta
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
+from energy import TargetError
+
 WINDOW_MINUTES = 6 * 60
 DEFAULT_START = "12:00"
 
@@ -53,7 +55,9 @@ def meal_schedule(person, dates, time_zone):
     if not slots[0] < slots[1] < slots[2]:
         raise ValueError("Schedule the first meal, snack and dinner in order")
     if enabled and (slots[0] < start or slots[2] > end):
-        raise ValueError(f"All meals must fit the daily 18:6 window {clock(start)} to {clock(end)}")
+        raise TargetError(
+            "OUTSIDE_WINDOW", f"All meals must fit the daily 18:6 window {clock(start)} to {clock(end)}"
+        )
     fast = person.get("fast")
     times = tuple(map(clock, slots))
     result = {

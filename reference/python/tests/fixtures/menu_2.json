@@ -1,0 +1,1277 @@
+{
+  "expected": {
+    "bags": [
+      {
+        "day": 1,
+        "fish_warning": false,
+        "ingredient": "shrimp",
+        "portions": {
+          "B": 8
+        },
+        "raw": "21/2",
+        "recipe": "shrimp_saganaki",
+        "schedule_status": "NO_VERIFIED_SCHEDULE"
+      },
+      {
+        "day": 4,
+        "fish_warning": false,
+        "ingredient": "chicken",
+        "portions": {
+          "A": "11/2",
+          "B": 7
+        },
+        "raw": 16,
+        "recipe": "chicken_caponata",
+        "schedule_status": "NO_VERIFIED_SCHEDULE"
+      },
+      {
+        "day": 5,
+        "fish_warning": false,
+        "ingredient": "shrimp",
+        "portions": {
+          "A": 6,
+          "B": 6
+        },
+        "raw": "31/2",
+        "recipe": "shrimp_pasta",
+        "schedule_status": "NO_VERIFIED_SCHEDULE"
+      },
+      {
+        "day": 6,
+        "fish_warning": false,
+        "ingredient": "chicken",
+        "portions": {
+          "A": 6,
+          "B": "15/2"
+        },
+        "raw": 17,
+        "recipe": "chicken_pasta",
+        "schedule_status": "NO_VERIFIED_SCHEDULE"
+      }
+    ],
+    "groceries": {
+      "almonds": {
+        "buy": 135,
+        "required": 135,
+        "shares": {
+          "A": 55,
+          "B": 80
+        },
+        "surplus": 0
+      },
+      "avocado": {
+        "buy": 590,
+        "required": 590,
+        "shares": {
+          "A": 280,
+          "B": 310
+        },
+        "surplus": 0
+      },
+      "banana": {
+        "buy": 4,
+        "required": 4,
+        "shares": {
+          "A": 2,
+          "B": 2
+        },
+        "surplus": 0
+      },
+      "basil": {
+        "buy": 76,
+        "required": 76,
+        "shares": {
+          "A": 34,
+          "B": 42
+        },
+        "surplus": 0
+      },
+      "beans": {
+        "buy": 250,
+        "required": 250,
+        "shares": {
+          "B": 250
+        },
+        "surplus": 0
+      },
+      "blueberries": {
+        "buy": 450,
+        "required": 450,
+        "shares": {
+          "A": 225,
+          "B": 225
+        },
+        "surplus": 0
+      },
+      "bread": {
+        "buy": 10,
+        "required": 10,
+        "shares": {
+          "A": 5,
+          "B": 5
+        },
+        "surplus": 0
+      },
+      "bulgur": {
+        "buy": 350,
+        "required": 350,
+        "shares": {
+          "B": 350
+        },
+        "surplus": 0
+      },
+      "chia": {
+        "buy": 50,
+        "required": 50,
+        "shares": {
+          "A": 25,
+          "B": 25
+        },
+        "surplus": 0
+      },
+      "chicken": {
+        "buy": 36,
+        "required": 33,
+        "shares": {
+          "A": "3284/225",
+          "B": "4141/225"
+        },
+        "surplus": 3
+      },
+      "chickpeas": {
+        "buy": 1200,
+        "required": 1200,
+        "shares": {
+          "A": 475,
+          "B": 725
+        },
+        "surplus": 0
+      },
+      "cottage": {
+        "buy": 1350,
+        "required": 1210,
+        "shares": {
+          "A": 580,
+          "B": 630
+        },
+        "surplus": 140
+      },
+      "cucumber": {
+        "buy": 790,
+        "required": 790,
+        "shares": {
+          "A": 395,
+          "B": 395
+        },
+        "surplus": 0
+      },
+      "cumin": {
+        "buy": 4,
+        "required": 4,
+        "shares": {
+          "A": 2,
+          "B": 2
+        },
+        "surplus": 0
+      },
+      "egg": {
+        "buy": 24,
+        "required": 19,
+        "shares": {
+          "A": 8,
+          "B": 11
+        },
+        "surplus": 5
+      },
+      "eggplant": {
+        "buy": 540,
+        "required": 540,
+        "shares": {
+          "A": 270,
+          "B": 270
+        },
+        "surplus": 0
+      },
+      "feta": {
+        "buy": 300,
+        "required": 210,
+        "shares": {
+          "A": 70,
+          "B": 140
+        },
+        "surplus": 90
+      },
+      "garlic": {
+        "buy": 52,
+        "required": 52,
+        "shares": {
+          "A": 22,
+          "B": 30
+        },
+        "surplus": 0
+      },
+      "lemon": {
+        "buy": 245,
+        "required": 245,
+        "shares": {
+          "A": 115,
+          "B": 130
+        },
+        "surplus": 0
+      },
+      "lentils": {
+        "buy": 1000,
+        "required": 1000,
+        "shares": {
+          "A": 400,
+          "B": 600
+        },
+        "surplus": 0
+      },
+      "oats": {
+        "buy": 270,
+        "required": 270,
+        "shares": {
+          "A": 130,
+          "B": 140
+        },
+        "surplus": 0
+      },
+      "oil": {
+        "buy": "79/2",
+        "required": "79/2",
+        "shares": {
+          "A": 17,
+          "B": "45/2"
+        },
+        "surplus": 0
+      },
+      "olives": {
+        "buy": 180,
+        "required": 180,
+        "shares": {
+          "A": 90,
+          "B": 90
+        },
+        "surplus": 0
+      },
+      "onion": {
+        "buy": 240,
+        "required": 240,
+        "shares": {
+          "A": 80,
+          "B": 160
+        },
+        "surplus": 0
+      },
+      "oregano": {
+        "buy": 5,
+        "required": 5,
+        "shares": {
+          "A": 2,
+          "B": 3
+        },
+        "surplus": 0
+      },
+      "paprika": {
+        "buy": 6,
+        "required": 6,
+        "shares": {
+          "A": 3,
+          "B": 3
+        },
+        "surplus": 0
+      },
+      "parmesan": {
+        "buy": 95,
+        "required": 95,
+        "shares": {
+          "A": 40,
+          "B": 55
+        },
+        "surplus": 0
+      },
+      "parsley": {
+        "buy": 66,
+        "required": 66,
+        "shares": {
+          "A": 33,
+          "B": 33
+        },
+        "surplus": 0
+      },
+      "pasta": {
+        "buy": 1900,
+        "required": 1900,
+        "shares": {
+          "A": 875,
+          "B": 1025
+        },
+        "surplus": 0
+      },
+      "pepper": {
+        "buy": 885,
+        "required": 885,
+        "shares": {
+          "A": 380,
+          "B": 505
+        },
+        "surplus": 0
+      },
+      "pita": {
+        "buy": 18,
+        "required": 15,
+        "shares": {
+          "A": 7,
+          "B": 8
+        },
+        "surplus": 3
+      },
+      "quinoa": {
+        "buy": 1000,
+        "required": 925,
+        "shares": {
+          "A": 425,
+          "B": 500
+        },
+        "surplus": 75
+      },
+      "raspberries": {
+        "buy": 250,
+        "required": 250,
+        "shares": {
+          "A": 125,
+          "B": 125
+        },
+        "surplus": 0
+      },
+      "ricotta": {
+        "buy": 850,
+        "required": 685,
+        "shares": {
+          "A": 330,
+          "B": 355
+        },
+        "surplus": 165
+      },
+      "shrimp": {
+        "buy": 28,
+        "required": 26,
+        "shares": {
+          "A": "31/4",
+          "B": "73/4"
+        },
+        "surplus": 2
+      },
+      "spinach": {
+        "buy": 350,
+        "required": 350,
+        "shares": {
+          "A": 175,
+          "B": 175
+        },
+        "surplus": 0
+      },
+      "tahini": {
+        "buy": 100,
+        "required": 100,
+        "shares": {
+          "A": 50,
+          "B": 50
+        },
+        "surplus": 0
+      },
+      "tomato": {
+        "buy": 3010,
+        "required": 3010,
+        "shares": {
+          "A": 1355,
+          "B": 1655
+        },
+        "surplus": 0
+      },
+      "tuna": {
+        "buy": 550,
+        "required": 520,
+        "shares": {
+          "A": 250,
+          "B": 270
+        },
+        "surplus": 30
+      },
+      "walnuts": {
+        "buy": 85,
+        "required": 85,
+        "shares": {
+          "A": 35,
+          "B": 50
+        },
+        "surplus": 0
+      },
+      "yogurt": {
+        "buy": 2700,
+        "required": 2200,
+        "shares": {
+          "A": 1050,
+          "B": 1150
+        },
+        "surplus": 500
+      },
+      "zucchini": {
+        "buy": 680,
+        "required": 680,
+        "shares": {
+          "A": 265,
+          "B": 415
+        },
+        "surplus": 0
+      }
+    },
+    "plans": {
+      "A": {
+        "dates": [
+          "2026-06-14",
+          "2026-06-15",
+          "2026-06-16",
+          "2026-06-17",
+          "2026-06-18",
+          "2026-06-19",
+          "2026-06-20"
+        ],
+        "days": [
+          {
+            "delta_fiber_mg": 24689,
+            "delta_kcal": 0,
+            "delta_protein_mg": 4234,
+            "fiber_mg": 49689,
+            "kcal": 1800,
+            "meals": [
+              {
+                "quantities": {
+                  "blueberries": 125,
+                  "chia": 15,
+                  "oats": 80,
+                  "walnuts": 15,
+                  "yogurt": 300
+                },
+                "recipe": "berry"
+              },
+              {
+                "quantities": {
+                  "bread": 1,
+                  "cottage": 200,
+                  "cucumber": 75,
+                  "olives": 30,
+                  "oregano": 1,
+                  "tomato": 100
+                },
+                "recipe": "olive_cottage"
+              },
+              {
+                "quantities": {
+                  "feta": 70,
+                  "garlic": 4,
+                  "lentils": 225,
+                  "oil": 1,
+                  "oregano": 1,
+                  "pepper": 180,
+                  "quinoa": 175,
+                  "tomato": 90
+                },
+                "recipe": "stuffed_pepper"
+              }
+            ],
+            "protein_mg": 114234
+          },
+          {
+            "delta_fiber_mg": 0,
+            "delta_kcal": 0,
+            "delta_protein_mg": 0,
+            "fiber_mg": 0,
+            "kcal": 0,
+            "meals": [],
+            "protein_mg": 0
+          },
+          {
+            "delta_fiber_mg": 24875,
+            "delta_kcal": 0,
+            "delta_protein_mg": 14571,
+            "fiber_mg": 49875,
+            "kcal": 2250,
+            "meals": [
+              {
+                "quantities": {
+                  "avocado": 100,
+                  "blueberries": 100,
+                  "egg": 3,
+                  "oil": 1,
+                  "pita": 2,
+                  "spinach": 50,
+                  "tomato": 120,
+                  "yogurt": 200
+                },
+                "recipe": "brunch"
+              },
+              {
+                "quantities": {
+                  "chickpeas": 125,
+                  "cucumber": 100,
+                  "cumin": 1,
+                  "lemon": 15,
+                  "pita": 1,
+                  "tahini": 15
+                },
+                "recipe": "pea_dip"
+              },
+              {
+                "quantities": {
+                  "basil": 8,
+                  "eggplant": 120,
+                  "oil": 2,
+                  "parmesan": 20,
+                  "pasta": 200,
+                  "ricotta": 200,
+                  "spinach": 75,
+                  "tomato": 150
+                },
+                "recipe": "eggplant_pasta"
+              }
+            ],
+            "protein_mg": 124571
+          },
+          {
+            "delta_fiber_mg": 19815,
+            "delta_kcal": 0,
+            "delta_protein_mg": 12666,
+            "fiber_mg": 44815,
+            "kcal": 1800,
+            "meals": [
+              {
+                "quantities": {
+                  "basil": 8,
+                  "bread": 2,
+                  "garlic": 3,
+                  "lentils": 175,
+                  "oil": 2,
+                  "ricotta": 130,
+                  "spinach": 50,
+                  "tomato": 150
+                },
+                "recipe": "basil_toast"
+              },
+              {
+                "quantities": {
+                  "raspberries": 125,
+                  "walnuts": 20,
+                  "yogurt": 250
+                },
+                "recipe": "raspberry"
+              },
+              {
+                "quantities": {
+                  "garlic": 5,
+                  "lemon": 15,
+                  "oil": 3,
+                  "olives": 35,
+                  "parsley": 8,
+                  "pasta": 300,
+                  "tomato": 160,
+                  "tuna": 120
+                },
+                "recipe": "tuna_pasta"
+              }
+            ],
+            "protein_mg": 122666
+          },
+          {
+            "delta_fiber_mg": 14596,
+            "delta_kcal": 0,
+            "delta_protein_mg": 13633,
+            "fiber_mg": 39596,
+            "kcal": 1800,
+            "meals": [
+              {
+                "quantities": {
+                  "chickpeas": 100,
+                  "cottage": 180,
+                  "cucumber": 120,
+                  "lemon": 20,
+                  "pepper": 100,
+                  "pita": 1,
+                  "tahini": 15
+                },
+                "recipe": "mezze"
+              },
+              {
+                "quantities": {
+                  "avocado": 80,
+                  "bread": 2,
+                  "egg": 2,
+                  "lemon": 10,
+                  "paprika": 1,
+                  "parsley": 5
+                },
+                "recipe": "egg_toast"
+              },
+              {
+                "quantities": {
+                  "basil": 8,
+                  "chicken": "11/2",
+                  "eggplant": 150,
+                  "lemon": 15,
+                  "oil": 2,
+                  "olives": 25,
+                  "onion": 40,
+                  "quinoa": 250,
+                  "tomato": 120
+                },
+                "recipe": "chicken_caponata"
+              }
+            ],
+            "protein_mg": 123633
+          },
+          {
+            "delta_fiber_mg": 11351,
+            "delta_kcal": 0,
+            "delta_protein_mg": 12417,
+            "fiber_mg": 36351,
+            "kcal": 1800,
+            "meals": [
+              {
+                "quantities": {
+                  "chickpeas": 125,
+                  "cumin": 1,
+                  "egg": 3,
+                  "oil": 1,
+                  "onion": 40,
+                  "paprika": 2,
+                  "pepper": 100,
+                  "pita": 1,
+                  "tomato": 180
+                },
+                "recipe": "shakshuka"
+              },
+              {
+                "quantities": {
+                  "almonds": 20,
+                  "banana": 1,
+                  "cottage": 200
+                },
+                "recipe": "banana"
+              },
+              {
+                "quantities": {
+                  "almonds": 15,
+                  "garlic": 5,
+                  "lemon": 20,
+                  "oil": 2,
+                  "parsley": 12,
+                  "pasta": 200,
+                  "shrimp": 6,
+                  "zucchini": 140
+                },
+                "recipe": "shrimp_pasta"
+              }
+            ],
+            "protein_mg": 122417
+          },
+          {
+            "delta_fiber_mg": 27510,
+            "delta_kcal": 0,
+            "delta_protein_mg": 72505,
+            "fiber_mg": 52510,
+            "kcal": 2450,
+            "meals": [
+              {
+                "quantities": {
+                  "avocado": 100,
+                  "chickpeas": 125,
+                  "cucumber": 100,
+                  "lemon": 20,
+                  "parsley": 8,
+                  "pita": 2,
+                  "tahini": 20,
+                  "tomato": 125,
+                  "tuna": 130
+                },
+                "recipe": "tuna_pita"
+              },
+              {
+                "quantities": {
+                  "almonds": 20,
+                  "banana": 1,
+                  "chia": 10,
+                  "oats": 50,
+                  "yogurt": 300
+                },
+                "recipe": "oat_snack"
+              },
+              {
+                "quantities": {
+                  "basil": 10,
+                  "chicken": 6,
+                  "garlic": 5,
+                  "oil": 3,
+                  "parmesan": 20,
+                  "pasta": 175,
+                  "tomato": 160,
+                  "zucchini": 125
+                },
+                "recipe": "chicken_pasta"
+              }
+            ],
+            "protein_mg": 182505
+          }
+        ],
+        "delta_kcal": 0,
+        "energy": {
+          "average": 1700,
+          "bmr": null,
+          "budget": 11900,
+          "equation": null,
+          "goal_mode": "manual_average",
+          "implied_loss": "3/2",
+          "tdee": 2450,
+          "weight_lb": null
+        },
+        "fiber_floor_mg": 25000,
+        "protein_floor_mg": 110000,
+        "schedule": {
+          "daily_18_6": true,
+          "fast_interval": {
+            "minutes": 2520,
+            "next_meal": "2026-06-16T12:00-05:00",
+            "window_close": "2026-06-14T18:00-05:00"
+          },
+          "meal_times": [
+            [
+              "12:00",
+              "15:00",
+              "17:30"
+            ],
+            [],
+            [
+              "12:00",
+              "15:00",
+              "17:30"
+            ],
+            [
+              "12:00",
+              "15:00",
+              "17:30"
+            ],
+            [
+              "12:00",
+              "15:00",
+              "17:30"
+            ],
+            [
+              "12:00",
+              "15:00",
+              "17:30"
+            ],
+            [
+              "12:00",
+              "15:00",
+              "17:30"
+            ]
+          ],
+          "window": [
+            "12:00",
+            "18:00"
+          ]
+        },
+        "status": "optimal",
+        "targets": [
+          1800,
+          0,
+          2250,
+          1800,
+          1800,
+          1800,
+          2450
+        ],
+        "warnings": [],
+        "weekly_kcal": 11900
+      },
+      "B": {
+        "dates": [
+          "2026-06-14",
+          "2026-06-15",
+          "2026-06-16",
+          "2026-06-17",
+          "2026-06-18",
+          "2026-06-19",
+          "2026-06-20"
+        ],
+        "days": [
+          {
+            "delta_fiber_mg": 31749,
+            "delta_kcal": 0,
+            "delta_protein_mg": 1163,
+            "fiber_mg": 56749,
+            "kcal": 2000,
+            "meals": [
+              {
+                "quantities": {
+                  "blueberries": 125,
+                  "chia": 15,
+                  "oats": 90,
+                  "walnuts": 15,
+                  "yogurt": 300
+                },
+                "recipe": "berry"
+              },
+              {
+                "quantities": {
+                  "bread": 1,
+                  "cottage": 250,
+                  "cucumber": 75,
+                  "olives": 30,
+                  "oregano": 1,
+                  "tomato": 100
+                },
+                "recipe": "olive_cottage"
+              },
+              {
+                "quantities": {
+                  "feta": 60,
+                  "garlic": 4,
+                  "lentils": 275,
+                  "oil": 1,
+                  "oregano": 1,
+                  "pepper": 180,
+                  "quinoa": 250,
+                  "tomato": 90
+                },
+                "recipe": "stuffed_pepper"
+              }
+            ],
+            "protein_mg": 127163
+          },
+          {
+            "delta_fiber_mg": 28155,
+            "delta_kcal": 0,
+            "delta_protein_mg": 19107,
+            "fiber_mg": 53155,
+            "kcal": 2000,
+            "meals": [
+              {
+                "quantities": {
+                  "egg": 3,
+                  "feta": 35,
+                  "lentils": 100,
+                  "oil": 1,
+                  "onion": 40,
+                  "pita": 1,
+                  "tomato": 100,
+                  "zucchini": 150
+                },
+                "recipe": "frittata"
+              },
+              {
+                "quantities": {
+                  "basil": 8,
+                  "beans": 250,
+                  "garlic": 3,
+                  "lemon": 15,
+                  "oil": 1,
+                  "parmesan": 15,
+                  "pepper": 125
+                },
+                "recipe": "bean_dip"
+              },
+              {
+                "quantities": {
+                  "bulgur": 350,
+                  "feta": 45,
+                  "garlic": 5,
+                  "oil": 2,
+                  "onion": 40,
+                  "oregano": 1,
+                  "shrimp": 8,
+                  "tomato": 200
+                },
+                "recipe": "shrimp_saganaki"
+              }
+            ],
+            "protein_mg": 145107
+          },
+          {
+            "delta_fiber_mg": 30625,
+            "delta_kcal": 0,
+            "delta_protein_mg": 19033,
+            "fiber_mg": 55625,
+            "kcal": 2500,
+            "meals": [
+              {
+                "quantities": {
+                  "avocado": 100,
+                  "blueberries": 100,
+                  "egg": 3,
+                  "oil": 1,
+                  "pita": 2,
+                  "spinach": 50,
+                  "tomato": 120,
+                  "yogurt": 300
+                },
+                "recipe": "brunch"
+              },
+              {
+                "quantities": {
+                  "chickpeas": 175,
+                  "cucumber": 100,
+                  "cumin": 1,
+                  "lemon": 15,
+                  "pita": 1,
+                  "tahini": 15
+                },
+                "recipe": "pea_dip"
+              },
+              {
+                "quantities": {
+                  "basil": 8,
+                  "eggplant": 120,
+                  "oil": 2,
+                  "parmesan": 20,
+                  "pasta": 250,
+                  "ricotta": 225,
+                  "spinach": 75,
+                  "tomato": 150
+                },
+                "recipe": "eggplant_pasta"
+              }
+            ],
+            "protein_mg": 145033
+          },
+          {
+            "delta_fiber_mg": 24770,
+            "delta_kcal": -1,
+            "delta_protein_mg": 8562,
+            "fiber_mg": 49770,
+            "kcal": 1999,
+            "meals": [
+              {
+                "quantities": {
+                  "basil": 8,
+                  "bread": 2,
+                  "garlic": 3,
+                  "lentils": 225,
+                  "oil": 2,
+                  "ricotta": 130,
+                  "spinach": 50,
+                  "tomato": 150
+                },
+                "recipe": "basil_toast"
+              },
+              {
+                "quantities": {
+                  "raspberries": 125,
+                  "walnuts": 35,
+                  "yogurt": 250
+                },
+                "recipe": "raspberry"
+              },
+              {
+                "quantities": {
+                  "garlic": 5,
+                  "lemon": 15,
+                  "oil": "7/2",
+                  "olives": 35,
+                  "parsley": 8,
+                  "pasta": 300,
+                  "tomato": 160,
+                  "tuna": 140
+                },
+                "recipe": "tuna_pasta"
+              }
+            ],
+            "protein_mg": 134562
+          },
+          {
+            "delta_fiber_mg": 20406,
+            "delta_kcal": 0,
+            "delta_protein_mg": 15854,
+            "fiber_mg": 45406,
+            "kcal": 2000,
+            "meals": [
+              {
+                "quantities": {
+                  "chickpeas": 150,
+                  "cottage": 180,
+                  "cucumber": 120,
+                  "lemon": 20,
+                  "pepper": 100,
+                  "pita": 1,
+                  "tahini": 15
+                },
+                "recipe": "mezze"
+              },
+              {
+                "quantities": {
+                  "avocado": 110,
+                  "bread": 2,
+                  "egg": 2,
+                  "lemon": 10,
+                  "paprika": 1,
+                  "parsley": 5
+                },
+                "recipe": "egg_toast"
+              },
+              {
+                "quantities": {
+                  "basil": 8,
+                  "chicken": 7,
+                  "eggplant": 150,
+                  "lemon": 15,
+                  "oil": 2,
+                  "olives": 25,
+                  "onion": 40,
+                  "quinoa": 250,
+                  "tomato": 120
+                },
+                "recipe": "chicken_caponata"
+              }
+            ],
+            "protein_mg": 141854
+          },
+          {
+            "delta_fiber_mg": 16401,
+            "delta_kcal": 0,
+            "delta_protein_mg": 2962,
+            "fiber_mg": 41401,
+            "kcal": 2000,
+            "meals": [
+              {
+                "quantities": {
+                  "chickpeas": 175,
+                  "cumin": 1,
+                  "egg": 3,
+                  "oil": 1,
+                  "onion": 40,
+                  "paprika": 2,
+                  "pepper": 100,
+                  "pita": 1,
+                  "tomato": 180
+                },
+                "recipe": "shakshuka"
+              },
+              {
+                "quantities": {
+                  "almonds": 30,
+                  "banana": 1,
+                  "cottage": 200
+                },
+                "recipe": "banana"
+              },
+              {
+                "quantities": {
+                  "almonds": 15,
+                  "garlic": 5,
+                  "lemon": 20,
+                  "oil": "7/2",
+                  "parsley": 12,
+                  "pasta": 200,
+                  "shrimp": 6,
+                  "zucchini": 140
+                },
+                "recipe": "shrimp_pasta"
+              }
+            ],
+            "protein_mg": 128962
+          },
+          {
+            "delta_fiber_mg": 40885,
+            "delta_kcal": 0,
+            "delta_protein_mg": 87718,
+            "fiber_mg": 65885,
+            "kcal": 2900,
+            "meals": [
+              {
+                "quantities": {
+                  "avocado": 100,
+                  "chickpeas": 225,
+                  "cucumber": 100,
+                  "lemon": 20,
+                  "parsley": 8,
+                  "pita": 2,
+                  "tahini": 20,
+                  "tomato": 125,
+                  "tuna": 130
+                },
+                "recipe": "tuna_pita"
+              },
+              {
+                "quantities": {
+                  "almonds": 35,
+                  "banana": 1,
+                  "chia": 10,
+                  "oats": 50,
+                  "yogurt": 300
+                },
+                "recipe": "oat_snack"
+              },
+              {
+                "quantities": {
+                  "basil": 10,
+                  "chicken": "15/2",
+                  "garlic": 5,
+                  "oil": "5/2",
+                  "parmesan": 20,
+                  "pasta": 275,
+                  "tomato": 160,
+                  "zucchini": 125
+                },
+                "recipe": "chicken_pasta"
+              }
+            ],
+            "protein_mg": 213718
+          }
+        ],
+        "delta_kcal": -1,
+        "energy": {
+          "average": 2200,
+          "bmr": null,
+          "budget": 15400,
+          "equation": null,
+          "goal_mode": "manual_average",
+          "implied_loss": "7/5",
+          "tdee": 2900,
+          "weight_lb": null
+        },
+        "fiber_floor_mg": 25000,
+        "protein_floor_mg": 126000,
+        "schedule": {
+          "daily_18_6": true,
+          "fast_interval": null,
+          "meal_times": [
+            [
+              "12:00",
+              "15:00",
+              "17:30"
+            ],
+            [
+              "12:00",
+              "15:00",
+              "17:30"
+            ],
+            [
+              "12:00",
+              "15:00",
+              "17:30"
+            ],
+            [
+              "12:00",
+              "15:00",
+              "17:30"
+            ],
+            [
+              "12:00",
+              "15:00",
+              "17:30"
+            ],
+            [
+              "12:00",
+              "15:00",
+              "17:30"
+            ],
+            [
+              "12:00",
+              "15:00",
+              "17:30"
+            ]
+          ],
+          "window": [
+            "12:00",
+            "18:00"
+          ]
+        },
+        "status": "optimal",
+        "targets": [
+          2000,
+          2000,
+          2500,
+          2000,
+          2000,
+          2000,
+          2900
+        ],
+        "warnings": [],
+        "weekly_kcal": 15399
+      }
+    },
+    "status": "optimal"
+  },
+  "input": {
+    "week": {
+      "bagging": "shared_dinner",
+      "lead": "A",
+      "members": {
+        "A": {
+          "average": 1700,
+          "daily_18_6": true,
+          "exclude": [],
+          "fast": 1,
+          "feast": 6,
+          "fiber": 25,
+          "mode": "household",
+          "protein": 110,
+          "tdee": 2450,
+          "window_start": "12:00"
+        },
+        "B": {
+          "average": 2200,
+          "daily_18_6": true,
+          "exclude": [],
+          "fast": null,
+          "feast": 6,
+          "fiber": 25,
+          "mode": "household",
+          "protein": 126,
+          "tdee": 2900,
+          "window_start": "12:00"
+        }
+      },
+      "menu": [
+        [
+          "berry",
+          "olive_cottage",
+          "stuffed_pepper"
+        ],
+        [
+          "frittata",
+          "bean_dip",
+          "shrimp_saganaki"
+        ],
+        [
+          "brunch",
+          "pea_dip",
+          "eggplant_pasta"
+        ],
+        [
+          "basil_toast",
+          "raspberry",
+          "tuna_pasta"
+        ],
+        [
+          "mezze",
+          "egg_toast",
+          "chicken_caponata"
+        ],
+        [
+          "shakshuka",
+          "banana",
+          "shrimp_pasta"
+        ],
+        [
+          "tuna_pita",
+          "oat_snack",
+          "chicken_pasta"
+        ]
+      ],
+      "time_zone": "America/Chicago",
+      "title": "Pasta and mezze",
+      "week_start": "2026-06-14"
+    }
+  }
+}

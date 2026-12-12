@@ -10,6 +10,14 @@ ACTIVITY = tuple(map(Q, ("1.2", "1.375", "1.55", "1.725")))
 THRESHOLDS = {"female": 1200, "male": 1500}
 
 
+class TargetError(ValueError):
+    """A target validation failure with a stable code for the parity contract."""
+
+    def __init__(self, code, message, member=None):
+        self.code, self.member = code, member
+        super().__init__(f"{member} / {message}" if member else message)
+
+
 def rounded(n, d=1):
     """Nearest integer, ties up for nonnegative values."""
     return (2 * n + d) // (2 * d)
@@ -63,7 +71,7 @@ def estimate(person):
         tdee = number(person, "tdee")
         budget = rounded(7 * number(person, "average"))
         if budget <= 0:
-            raise ValueError("Nonpositive weekly budget")
+            raise TargetError("NONPOSITIVE_BUDGET", "Nonpositive weekly budget")
         return Energy("manual_average", tdee, budget)
 
     bio = person.get("biometrics")
@@ -93,7 +101,7 @@ def estimate(person):
         raise ValueError("Select goal_mode loss_rate or manual_average")
     budget = rounded(raw)
     if budget <= 0:
-        raise ValueError("Nonpositive weekly budget")
+        raise TargetError("NONPOSITIVE_BUDGET", "Nonpositive weekly budget")
     return Energy(mode, tdee, budget, bmr, equation, kg / KG_PER_LB)
 
 

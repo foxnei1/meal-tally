@@ -9,6 +9,7 @@ from math import ceil, lcm, prod
 from pathlib import Path
 
 from energy import (
+    TargetError,
     calendar,
     estimate,
     number,
@@ -35,14 +36,14 @@ def allocate(person, *, energy=None):
     if any(type(day) is not int or day not in range(7) for day in active):
         raise ValueError("Invalid day index")
     if len(set(active)) != len(active):
-        raise ValueError("Fast, refeed and feast days must be distinct")
+        raise TargetError("DAY_COLLISION", "Fast, refeed and feast days must be distinct")
     energy = energy or estimate(person)
     budget, cap = energy.budget, energy.tdee
     special = Q(0)
     if feast is not None:
         special = number(person, "feast_kcal") if "feast_kcal" in person else min(cap, Q(6 * budget, 25))
         if not 0 < special <= cap or budget <= special:
-            raise ValueError("Invalid feast or weekly budget")
+            raise TargetError("INVALID_FEAST", "Invalid feast or weekly budget")
     standard_count = 7 - len(active)
     std = (budget - special) / (standard_count + Q(5, 4))
     values = [std] * 7
@@ -81,28 +82,36 @@ def grid(line):
     return [low + k * step for k in range((high - low) // step + 1)], (base - low) // step, line["role"]
 
 
+class SlotError(ValueError):
+    def __init__(self, slot, reason):
+        super().__init__(reason)
+        self.slot = slot
+
+
 def resolve(catalog, week, name, day):
     member = week["members"][name]
     mode = "household" if name == week["lead"] else member["mode"]
     if mode not in ("household", "dinner_only", "independent"):
         raise ValueError("Unknown menu mode")
-    shared = week["menu"][day]
-    if mode == "household":
-        ids = shared
-    else:
-        personal = member["menu"][day]
-        ids = personal if mode == "independent" else [*personal[:2], shared[2]]
-    if len(ids) != 3:
-        raise ValueError("MISSING_SLOT")
-    for slot, key in enumerate(ids):
+    ids = []
+    blocked = set(member["exclude"])
+    for slot in range(3):
+        shared = mode == "household" or (mode == "dinner_only" and slot == 2)
+        menu = (week if shared else member).get("menu")
+        row = menu[day] if isinstance(menu, (list, tuple)) and day < len(menu) else None
+        if not isinstance(row, (list, tuple)) or not slot < len(row) <= 3:
+            raise SlotError(slot, "MISSING_SLOT")
+        key = row[slot]
+        if not isinstance(key, str):
+            raise SlotError(slot, "MISSING_SLOT")
         recipe = catalog["meals"].get(key)
         if not recipe or recipe["slot"] != slot:
-            raise ValueError("MISSING_SLOT")
-        for food_id in recipe["lines"]:
+            raise SlotError(slot, "MISSING_SLOT")
+        ids.append(key)
+        for food_id in sorted(recipe["lines"]):
             food = catalog["ingredients"][food_id]
-            blocked = set(member["exclude"])
             if blocked and (food.get("tags") is None or blocked.intersection([food_id, *food["tags"]])):
-                raise ValueError(f"EXCLUSION_CONFLICT {food_id}")
+                raise SlotError(slot, f"EXCLUSION_CONFLICT {food_id}")
     return tuple(ids)
 
 
@@ -290,6 +299,8 @@ def preview_targets(week):
             targets = allocate({**person, "feast": feast}, energy=energy)
             floors = nutrient_floors(person)
             schedule = meal_schedule(person, dates, week.get("time_zone"))
+        except TargetError as error:
+            raise TargetError(error.code, str(error), name) from error
         except ValueError as error:
             raise ValueError(f"{name} / {error}") from error
         previews[name] = {
@@ -303,7 +314,9 @@ def preview_targets(week):
     return previews
 
 
-def solve_member(catalog, week, name, *, options_for_day=day_options, preview=None, stats=None):
+def solve_member(
+    catalog, week, name, *, options_for_day=day_options, preview=None, stats=None, cancelled=None
+):
     person = week["members"][name]
     feast = person.get("feast", week.get("feast"))
     if preview is None:
@@ -311,8 +324,18 @@ def solve_member(catalog, week, name, *, options_for_day=day_options, preview=No
     targets, floors = preview["targets"], preview["floors"]
     menus, tables = [], []
     for i, target in enumerate(targets):
+        if cancelled is not None and cancelled(name, i):
+            raise InterruptedError
         try:
             ids = resolve(catalog, week, name, i) if target else ()
+        except SlotError as error:
+            return {
+                **preview,
+                "status": "infeasible",
+                "day": i,
+                "slot": error.slot,
+                "reason": str(error),
+            }
         except ValueError as error:
             return {**preview, "status": "infeasible", "day": i, "reason": str(error)}
         options, reason = options_for_day(
@@ -358,6 +381,8 @@ class Bag:
     portions: dict
     raw: Q
     fish_warning: bool
+    # No cooking schedule in the seed library has been verified.
+    schedule_status: str = "NO_VERIFIED_SCHEDULE"
 
 
 def supplies(catalog, week, plans):
@@ -417,16 +442,25 @@ def supplies(catalog, week, plans):
     return bags, groceries
 
 
-def solve(catalog, week, *, options_for_day=day_options, stats=None):
+def solve(catalog, week, *, options_for_day=day_options, stats=None, cancelled=None):
     if len(week["menu"]) != 7 or week["lead"] not in week["members"]:
         raise ValueError("Provide seven menu days and one lead")
     targets = preview_targets(week)
-    plans = {
-        name: solve_member(
-            catalog, week, name, options_for_day=options_for_day, preview=preview, stats=stats
-        )
-        for name, preview in targets.items()
-    }
+    try:
+        plans = {
+            name: solve_member(
+                catalog,
+                week,
+                name,
+                options_for_day=options_for_day,
+                preview=preview,
+                stats=stats,
+                cancelled=cancelled,
+            )
+            for name, preview in targets.items()
+        }
+    except InterruptedError:
+        return {"status": "search_incomplete", "plans": {}, "bags": [], "groceries": {}}
     outcomes = {p["status"] for p in plans.values()}
     if "infeasible" in outcomes:
         return {"status": "infeasible", "plans": plans, "bags": [], "groceries": {}}
@@ -480,13 +514,20 @@ def main():
             return 0
         catalog = read("catalog.json")
         result = solve(catalog, week)
+    except KeyboardInterrupt:
+        result = {"status": "search_incomplete"}
     except (ValueError, OSError) as error:
         parser.error(str(error))
+    if result["status"] == "search_incomplete":
+        print("Search interrupted. No week was produced.")
+        return 130
     for name, plan in result["plans"].items():
         show_budget(name, plan)
         print(name, plan["status"])
         if "reason" in plan:
-            print(DAYS[plan["day"]] if plan["day"] is not None else "Week", plan["reason"])
+            day = DAYS[plan["day"]] if plan["day"] is not None else "Week"
+            slot = f" {SLOTS[plan['slot']]}" if "slot" in plan else ""
+            print(day + slot, plan["reason"])
             continue
         for i, choice in enumerate(plan.get("days", [])):
             if not choice.quantities:
@@ -517,6 +558,7 @@ def main():
     for bag in result["bags"]:
         split = ", ".join(f"{m} {float(q):g} oz" for m, q in bag.portions.items())
         print(DAYS[bag.day], bag.ingredient, f"{float(bag.raw):g} oz raw, cooked", split)
+        print(bag.schedule_status)
         if bag.fish_warning:
             print("Remove vacuum packaging from frozen fish before refrigerator thawing.")
     print("Groceries")

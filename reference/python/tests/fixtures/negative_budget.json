@@ -1,0 +1,60 @@
+{
+  "expected": {
+    "reason": {
+      "code": "NONPOSITIVE_BUDGET",
+      "member": "B"
+    },
+    "status": "invalid"
+  },
+  "input": {
+    "week": {
+      "members": {
+        "A": {
+          "average": 1700,
+          "biometrics": {
+            "activity": "11/8",
+            "age": 36,
+            "equation": "female",
+            "height_cm": 180,
+            "weight_kg": 100
+          },
+          "daily_18_6": true,
+          "exclude": [],
+          "fast": 1,
+          "feast": 6,
+          "fiber": 25,
+          "goal_mode": "manual_average",
+          "mode": "household",
+          "protein": 110,
+          "refeed": 2,
+          "window_start": "12:00"
+        },
+        "B": {
+          "biometrics": {
+            "activity": "31/20",
+            "age": 40,
+            "equation": "male",
+            "height_in": 72,
+            "weight_lb": 204
+          },
+          "daily_18_6": true,
+          "exclude": [],
+          "fast": null,
+          "feast": 6,
+          "fiber": 25,
+          "goal_mode": "loss_rate",
+          "loss_lb_per_week": 100,
+          "mode": "household",
+          "protein": {
+            "goal_weight_lb": 180,
+            "grams_per_lb": "7/10"
+          },
+          "refeed": 2,
+          "window_start": "12:00"
+        }
+      },
+      "time_zone": "America/Chicago",
+      "week_start": "2026-12-13"
+    }
+  }
+}

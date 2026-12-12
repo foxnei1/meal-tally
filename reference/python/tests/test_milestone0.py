@@ -3,50 +3,13 @@ from fractions import Fraction as Q
 from math import ceil
 
 import pytest
+from fixture_cases import synthetic
 from meal_engine import Candidate, allocate, combine, grid, read, solve, supplies
 
 
 @pytest.fixture
 def example():
     return read("catalog.json"), read("example_week.json")
-
-
-def synthetic():
-    """Section 4.9. Synthetic values are isolated from the actual food catalog."""
-
-    def item(kcal, protein=0, fiber=0, **attrs):
-        return {
-            "gPerUnit": 100,
-            "kcal": kcal,
-            "protein": protein,
-            "fiber": fiber,
-            "state": "cooked",
-            "unit": "step",
-            "tags": [],
-            **attrs,
-        }
-
-    ingredients = {
-        "std": item(1300, 70, 25),
-        "refeed": item(1750, 70, 25),
-        "feast": item(1950, 70, 25),
-        "carb": item(50),
-        "meat": item(50, 8, unit="oz", pack=4, **{"yield": "0.8"}),
-    }
-    meals = {k: {"slot": 0, "lines": {k: 1}} for k in ("std", "refeed", "feast")}
-    meals["snack"] = {
-        "slot": 1,
-        "lines": {"carb": {"role": "carb_lever", "min": 0, "max": 12, "base": 0, "step": 1}},
-    }
-    meals["plate"] = {
-        "slot": 2,
-        "lines": {"meat": {"role": "protein_lever", "min": 4, "max": 8, "base": 5, "step": "0.5"}},
-    }
-    week = read("example_week.json")
-    week["menu"] = [
-        [key, "snack", "plate"] for key in ("std", "std", "refeed", "std", "std", "std", "feast")
-    ]
-    return {"ingredients": ingredients, "meals": meals}, week
 
 
 @pytest.mark.parametrize(
@@ -246,6 +209,30 @@ def test_bag_compatibility(example):
     w["members"]["B"].update(daily_18_6=False, dinner_time="20:00")
     plans = solve(c, w)["plans"]
     assert len(supplies(c, w, plans)[0]) == 13
+
+
+def test_round_once_per_compatible_preparation():
+    c, w = synthetic()
+    w["members"]["B"] = deepcopy(w["members"]["A"])
+    plans = solve(c, w)["plans"]
+    shared, _ = supplies(c, w, plans)
+    assert shared[0].portions == {"A": 5, "B": 5}
+    assert shared[0].raw == Q("12.5")
+    # Exercise the grouping step with the same meat in a different preparation.
+    c["meals"]["other"] = deepcopy(c["meals"]["plate"])
+    plans["B"]["menu"][0] = ("std", "snack", "other")
+    split, _ = supplies(c, w, plans)
+    assert {b.recipe: b.raw for b in split if b.day == 0} == {"plate": Q("6.5"), "other": Q("6.5")}
+
+
+@pytest.mark.parametrize("menu,slot", [(None, 0), ([], 0), ([["std", "snack"]], 2)])
+def test_missing_personal_selection(menu, slot):
+    c, w = synthetic()
+    w["members"]["B"].update(mode="independent", menu=menu)
+    result = solve(c, w)
+    partner = result["plans"]["B"]
+    assert (partner["reason"], partner["day"], partner["slot"]) == ("MISSING_SLOT", 0, slot)
+    assert result["plans"]["A"]["status"] == "optimal" and not result["groceries"]
 
 
 def test_approved_tolerances_are_inclusive():
