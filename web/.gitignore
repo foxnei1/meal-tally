@@ -1,0 +1,9 @@
+node_modules/
+dist/
+public/cove/
+.env*
+!.env.example
+*.local
+*.tsbuildinfo
+.vite/
+.wrangler/

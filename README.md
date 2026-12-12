@@ -2,6 +2,14 @@
 
 **Selected design · [Cove](docs/design/README.md)** · [Interactive studies](docs/design/meal-tally.html) · [Screen comparison PDF](docs/design/design-studies.pdf)
 
+## Milestone 2A · Cove web pilot
+
+[Run the app](web/README.md) · [Desktop](docs/web-pilot/desktop.png) · [Phone](docs/web-pilot/phone.png) · [Next 14 days](docs/web-pilot/upcoming.png) · [Week](docs/web-pilot/week.png) · [Schedule](docs/web-pilot/schedule.png)
+
+The React app plans meals for two sample adults in the browser. Open **Today** to compare portions and read a recipe. **Next 14 days** shows every meal and time from tomorrow onward. **Week** lets you browse the current week and both following weeks. In **Schedule**, change an adult's daily 18:6 window, fast, refeed or feast for the selected week. The sample resets on reload. From a fresh checkout with Node 24, run `npm ci` followed by `npm run dev` inside `web/`.
+
+The three sample menus rotate on Sundays in Chicago. Together they feature all [48 illustrated recipes](docs/web-pilot/photography.md). The TypeScript engine reproduces all 39 golden examples. Its stress test also checks all 450 household outcomes and 540 individual results against the 1C ledgers. Saving profiles and weeks, interactive swaps, shopping and prep screens, backups and deployment are later pieces of Milestone 2.
+
 ## Milestone 1D · Golden test fixtures
 
 [One-page household walkthrough](docs/fixtures/household-checks.pdf) · [Examples and replay instructions](docs/fixtures/README.md) · [Fixture manifest](reference/python/tests/fixtures/manifest.json)
@@ -142,4 +150,4 @@ The catalog records the [USDA FoodData Central SR Legacy data](https://fdc.nal.u
 
 Rice, quinoa and pulses are purchased cooked in this example. Produce is edible weight without trim allowance. Store increments and the original spec's yields (chicken and sirloin 80%, salmon 82%, shrimp 78%) are illustrative. Check package sizes and actual cooked weights. The appliance, cut and cooking method can affect results. Allergen tags support the test cases and cannot establish absence of cross-contact.
 
-The fish notice follows [FDA Food Code §3-501.13(E)](https://www.fda.gov/media/194741/download#page=98). No cooking temperatures, times or supplement doses are provided. The reference includes [21-day intake calculations](reference/python/calibration.py) for fictional histories. The web app, personal tracking, cloud sync and Android delivery remain on the roadmap.
+The fish notice follows [FDA Food Code §3-501.13(E)](https://www.fda.gov/media/194741/download#page=98). No cooking temperatures, times or supplement doses are provided. The reference includes [21-day intake calculations](reference/python/calibration.py) for fictional histories. Personal tracking, cloud sync and Android delivery remain on the roadmap.

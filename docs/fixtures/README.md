@@ -37,7 +37,7 @@ The later dinners keep every ingredient portion intact. The independent swap pre
 
 1. Read `manifest.json`. Check `format_version`, resolve `catalog.path` relative to the manifest and verify the catalog version and SHA-256 after converting CRLF to LF. Use the same [catalog](../../reference/python/catalog.json) for both languages.
 2. For each entry in `cases`, open `<id>.json` beside the manifest. Pass only its `input` to the indicated operation. For a solve, use the inline synthetic `input.catalog` when present. Otherwise use the canonical catalog. Keep synthetic ingredients out of the food library.
-3. Compare the complete public result to `expected` using deep equality. Record the case ID and first field that differs. The TypeScript tests can run from the committed JSON alone. The TypeScript engine and its parity tests belong to Milestone 2.
+3. Compare the complete public result to `expected` using deep equality. Record the case ID and first field that differs. The [TypeScript parity tests](../../web/src/domain/nutrition/fixtures.test.ts) run directly from the committed JSON. Run `npm test -- fixtures.test.ts` from `web/` after [installing the dependencies](../../web/README.md).
 
 **Numbers and ordering.** Whole values are safe JSON integers. Nonintegral outputs use reduced rational strings such as `"101/2"` or `"-1/7"`. Numeric input fields also accept decimal strings. Parse these fields as exact ratios. Use integer arithmetic through the specified rounding step. IDs, dates and clock strings stay strings. Files use sorted object keys and LF endings. Arrays retain order. Sunday is day 0. Slots 0, 1 and 2 are first meal, snack and dinner. Bag order follows day, ingredient, recipe, slot, local serving time and member ID for separate bags.
 

@@ -1,0 +1,142 @@
+// Exact non-integers cross the JSON boundary as reduced fractions.
+export type Amount = number | string
+export type Equation = 'female' | 'male'
+export type Metrics = {
+  equation: Equation
+  age: Amount
+  activity: Amount
+  weight_kg?: Amount
+  height_cm?: Amount
+  weight_lb?: Amount
+  height_in?: Amount
+}
+export type Member = {
+  biometrics?: Metrics
+  tdee?: Amount
+  goal_mode?: 'manual_average' | 'loss_rate'
+  average?: Amount
+  loss_lb_per_week?: Amount
+  protein: Amount | { goal_weight_lb: Amount; grams_per_lb: Amount }
+  fiber?: Amount
+  fast?: number | null
+  feast?: number | null
+  refeed?: number
+  feast_kcal?: Amount
+  daily_18_6?: boolean
+  window_start?: string
+  first_meal_time?: string
+  snack_time?: string
+  dinner_time?: string
+  mode: 'household' | 'dinner_only' | 'independent'
+  exclude: string[]
+  menu?: string[][]
+}
+export type WeekSettings = {
+  members: Record<string, Member>
+  week_start: string
+  time_zone: string
+  feast?: number | null
+}
+export type Week = WeekSettings & {
+  lead: string
+  menu: string[][]
+  bagging: 'shared_dinner' | 'individual'
+}
+export type Food = {
+  gPerUnit: Amount
+  unit: string
+  state: string
+  kcal: Amount
+  protein: Amount
+  fiber: Amount
+  tags?: string[] | null
+  yield?: Amount
+  pack?: Amount
+  name?: string
+  aisle?: string
+}
+export type Line =
+  | Amount
+  | {
+      min: Amount
+      max: Amount
+      step: Amount
+      base: Amount
+      role: string
+    }
+export type Catalog = {
+  ingredients: Record<string, Food>
+  meals: Record<string, { slot: number; lines: Record<string, Line>; name?: string }>
+}
+export type Energy = {
+  budget: number
+  tdee: Amount
+  average: Amount
+  bmr: Amount | null
+  equation: Equation | null
+  goal_mode: 'manual_average' | 'loss_rate'
+  implied_loss: Amount
+  weight_lb: Amount | null
+}
+export type Warning = {
+  code: 'LOW_AVERAGE' | 'FAST_WITH_LOW_AVERAGE' | 'LOW_EATING_DAY' | 'HIGH_IMPLIED_LOSS'
+  member: string
+  stage: 'target' | 'resolved'
+  dates: string[]
+  value: Amount
+  threshold: Amount
+  unit: 'lb/week' | 'kcal/day'
+}
+export type Schedule = {
+  daily_18_6: boolean
+  window: [string, string] | null
+  meal_times: string[][]
+  fast_interval: { window_close: string; next_meal: string; minutes: number } | null
+}
+export type Targets = {
+  dates: string[]
+  energy: Energy
+  targets: number[]
+  schedule: Schedule
+  warnings: Warning[]
+  protein_floor_mg: number
+  fiber_floor_mg: number
+}
+export type Validation = { status: 'invalid'; reason: { member: string; code: string } }
+export type Serving = { recipe: string; quantities: Record<string, Amount> }
+export type Day = {
+  meals: Serving[]
+  kcal: number
+  delta_kcal: number
+  protein_mg: number
+  fiber_mg: number
+  delta_protein_mg: number
+  delta_fiber_mg: number
+}
+export type Failure =
+  | { code: 'MISSING_SLOT'; slot: number }
+  | { code: 'EXCLUSION_CONFLICT'; slot: number; ingredient: string }
+  | { code: 'MIN_ENERGY' | 'MAX_ENERGY' | 'MIN_ENERGY_WITH_FLOORS'; bound_kcal: number }
+  | { code: 'PROTEIN_MAX' | 'FIBER_MAX'; bound_mg: number }
+  | { code: 'NO_COMPATIBLE_PORTIONS' | 'WEEKLY_DRIFT' }
+export type Plan = Targets &
+  (
+    | { status: 'infeasible'; reason: Failure & { day: number | null } }
+    | { status: 'optimal' | 'approximate'; days: Day[]; weekly_kcal: number; delta_kcal: number }
+  )
+export type Bag = {
+  day: number
+  recipe: string
+  ingredient: string
+  raw: Amount
+  portions: Record<string, Amount>
+  fish_warning: boolean
+  schedule_status: 'NO_VERIFIED_SCHEDULE'
+}
+export type Grocery = { required: Amount; buy: Amount; surplus: Amount; shares: Record<string, Amount> }
+export type Household = {
+  status: Plan['status'] | 'search_incomplete'
+  plans: Record<string, Plan>
+  bags: Bag[]
+  groceries: Record<string, Grocery>
+}
