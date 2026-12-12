@@ -243,8 +243,8 @@ def test_swap_and_exclusions(example):
 
 def test_bag_compatibility(example):
     c, w = example
+    w["members"]["B"].update(daily_18_6=False, dinner_time="20:00")
     plans = solve(c, w)["plans"]
-    w["members"]["B"]["dinner_time"] = "20:00"
     assert len(supplies(c, w, plans)[0]) == 13
 
 

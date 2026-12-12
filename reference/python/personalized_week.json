@@ -1,6 +1,7 @@
 {
   "title": "Two fictional adults with different goal modes",
   "week_start": "2026-12-13",
+  "time_zone": "America/Chicago",
   "lead": "A",
   "bagging": "shared_dinner",
   "menu": [
@@ -14,6 +15,8 @@
   ],
   "members": {
     "A": {
+      "daily_18_6": true,
+      "window_start": "12:00",
       "biometrics": {
         "equation": "female", "age": 36,
         "weight_kg": 100, "height_cm": 180, "activity": 1.375
@@ -25,6 +28,8 @@
       "mode": "household", "exclude": []
     },
     "B": {
+      "daily_18_6": true,
+      "window_start": "12:00",
       "biometrics": {
         "equation": "male", "age": 40,
         "weight_lb": 204, "height_in": 72, "activity": 1.55

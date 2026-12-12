@@ -1,6 +1,6 @@
 # Meal Tally — Technical Specification & Architecture Blueprint
 
-**Version** 1.2 · Pilot design for two adult testers  
+**Version** 1.3 · Pilot design for two adult testers<br>
 **Delivery** Local web app on Cloudflare, optional Supabase household sync, Android via Capacitor  
 **First acceptance test** One shared week from menu selection through plating, with the shopping list reconciled to the prep sheet (§4.9).
 
@@ -9,6 +9,7 @@
 * Use [Cove](docs/design/README.md), the middle design study, for web and Android.
 * Use the strict and approximate tolerances in §4.3. Acknowledge any shortfall before publishing an approximate plan.
 * Each adult independently turns the fast and feast on or off and chooses any weekday for each. Menu sharing never copies schedule settings.
+* Each adult also has a separate **Daily 18:6** switch. When enabled, the same six-hour eating window applies every eating day, including refeed and feast days. The sample starts at noon and closes at 6 PM.
 * Both adults share access to intake and weigh-ins under §5.4.
 * After losing connectivity, a cloud-connected phone can view the last confirmed shopping list. Editing resumes after reconnection (§5.1).
 
@@ -33,15 +34,17 @@ The planner covers two adults. Energy estimates and user-entered goals are plann
 
 ### 2.1 Member schedules and targets
 
-Use a Sunday–Saturday week in the household's IANA time zone. Key meals by local date and slot (`meal_1`, `snack`, `dinner`). Persist each member's meal times. The table shows examples. Every profile has its own switches for the fast and feast, independent of the daily eating window.
+Use a Sunday–Saturday week in the household's IANA time zone. Key meals by local date and slot (`meal_1`, `snack`, `dinner`). Persist each member's meal times. Every profile has three independent switches. [Preview the Schedule screen](docs/design/cove-schedule.png).
 
 | Eating schedule | Week composition | Timing |
 | --- | --- | --- |
-| Standard daily | 5 standard days, Tuesday refeed, Saturday feast in the example | Member’s meal times |
-| Daily 18:6 | Same seven eating days | Default window noon–6 PM |
-| 18:6 with a user-scheduled 36-hour fast | 4 standard days, Monday fast, Tuesday refeed, one feast | The example starts Sunday at 6 PM and ends Tuesday at 6 AM. Tuesday needs an explicit first meal at 6 AM and an exception to the usual window. |
+| Daily 18:6 off | Existing fast, refeed and feast choices stay active | Personal meal times, no six-hour restriction |
+| Daily 18:6 on | All seven days if the full fast is off | Noon–6 PM by default, including refeed and feast days |
+| Daily 18:6 on with Monday fast | Four standard days, Monday fast, Tuesday refeed, Saturday feast | Sunday closes at 6 PM. No Monday meals. Tuesday opens at noon as usual. |
 
-For a long fast, preview the actual interval and next meal together. A Tuesday noon first meal in the example means 42 hours. Require the schedule to be resolved before generating the week. Calculate elapsed time from instants, including time-zone transitions. A full fast day has zero meal slots, zero planned calories and no protein or fiber requirement. Never infer that someone actually fasted from their schedule.
+**Daily 18:6** has one local start time and no weekday picker. Set the end six hours later. The pilot supports windows ending by midnight. The sample uses noon, 3 PM and 5:30 PM for meal 1, snack and dinner. Moving the window shifts these defaults together. Validate explicit meal times in order and within the window before solving. Preserve the chosen start while disabled. Toggling timing alone keeps meal selections, fast and feast settings, daily targets and portions intact. Recheck shared bag eligibility when dinner times differ.
+
+A full fast day has zero meal slots, zero planned calories and no protein or fiber requirement. Resume the regular window on the next eating day, even on a refeed. Display the preceding window close and next planned meal with the gap between them. In the Monday example this is 42 hours. A 6 AM Tuesday meal would be outside the noon–6 PM schedule. Never insert an early meal automatically. Use local wall times for the recurring window and elapsed instants for the gap, including time-zone transitions. Resolve ambiguous or missing clock times before generating the week. Never infer actual fasting from a schedule.
 
 Give **Fast day** and **Feast day** separate switches and weekday pickers for each adult. Offer Sunday through Saturday. The first suggested dates are Monday and Saturday. Turning a switch off returns that date to normal allocation. Keep the last selected date in the editor and use `null` for the inactive engine input. Do not erase the other adult's choices.
 
@@ -311,6 +314,7 @@ Use hand-calculated cases alongside generated stress tests. Both languages consu
 | Test | Required evidence |
 | --- | --- |
 | Budget | Both goal modes, independent fast and feast switches, all weekday choices, same-person collisions, TDEE cap, override rejection, tied remainders and nonpositive budgets. Zero allocation drift. |
+| Daily schedule | Independent 18:6 toggles, one window on all eating days, full fast precedence, meal order and boundaries, gaps crossing weeks and daylight saving changes. Changing timing alone preserves nutrition. |
 | Portions | Compare the optimized solver with exhaustive enumeration on tiny catalogs. Cover every band boundary, competing levers, exact thirds, fixed portions and interrupted searches. |
 | Household | Lead fast with an eating partner, inverse case, shared dinner only, independent swaps, unknown allergens and a conflict that blocks publication. |
 | Prep | Both bag modes, yield of 1, incompatible preparations, missing package sizes and one combined shopping total. Missing cooking evidence suppresses timers. |
@@ -361,7 +365,7 @@ Use UUID primary keys unless a composite key is specified. Require household for
 | `households` | `id`, name, time zone, bagging mode, menu lead, settings revision. The lead references a member in this household. A household may be empty during setup. |
 | `household_users` | Primary key `(household_id, auth_user_id)`, user references Supabase Auth, role `owner` or `adult`. Preserve at least one owner. |
 | `household_invites` | Household, intended account, single-use token digest, expiry, creator, acceptance and revocation times. Only authorized server operations can consume an invite. |
-| `members` | ID, household, display name, sync mode, versioned biometrics and goal configuration, exclusions, per-member fast and feast switches and preferred weekdays, refeed weekday, meal times and profile revision. Use the household's lead reference as the single source of truth. |
+| `members` | ID, household, display name, sync mode, versioned biometrics and goal configuration, exclusions, personal `daily_18_6` switch and `window_start`, fast and feast switches and preferred weekdays, refeed weekday, meal times and profile revision. Use the household's lead reference as the single source of truth. |
 | `custom_ingredients`, `custom_meals` | Household, stable catalog ID, version, source and typed content (§4.3). Edits append versions. Old plans retain their resolved data. |
 | `weekly_plans` | ID, household, Sunday start, revision, author, created time, engine and catalog versions, frozen planning inputs, household and member menus, resolved results and warnings, acceptance, prep and grocery quantities. Unique `(household_id, week_start_date, revision)`. |
 | `week_heads` | Primary key `(household_id, week_start_date)` and pointer to the published plan for that household and date. One current revision per week. |

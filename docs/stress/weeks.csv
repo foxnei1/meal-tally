@@ -1,0 +1,451 @@
+case,group,menu,bagging,status,blocked_days,after_swap,slot,before,after,bags,purchases,combinations,bounds_rejected,transitions,peak_states
+S001,rate,1,shared_dinner,infeasible,Saturday,infeasible,,,,0,0,94710,1,0,0
+S001,rate,2,shared_dinner,infeasible,Saturday,infeasible,,,,0,0,89754,1,0,0
+S001,rate,3,shared_dinner,infeasible,Saturday,infeasible,,,,0,0,92778,1,0,0
+S002,rate,1,shared_dinner,optimal,,,,,,7,30,121506,0,7,1
+S002,rate,2,shared_dinner,optimal,,,,,,4,42,139342,0,7,1
+S002,rate,3,shared_dinner,optimal,,,,,,6,39,138054,0,7,1
+S003,rate,1,individual,optimal,,,,,,7,30,121506,0,7,1
+S003,rate,2,individual,approximate,,,,,,4,42,139342,0,7,1
+S003,rate,3,individual,approximate,,,,,,6,39,138054,0,11,2
+S004,rate,1,shared_dinner,infeasible,Saturday,optimal,Meal 1,brunch,basil_toast,0,0,94710,1,0,0
+S004,rate,2,shared_dinner,infeasible,Saturday,optimal,Meal 1,tuna_pita,basil_toast,0,0,89754,1,0,0
+S004,rate,3,shared_dinner,infeasible,Saturday,optimal,Meal 1,strawberry_toast,basil_toast,0,0,92778,1,0,0
+S005,rate,1,shared_dinner,infeasible,Sunday Tuesday Wednesday Thursday Friday Saturday,,,,,0,0,0,1,0,0
+S005,rate,2,shared_dinner,infeasible,Sunday Tuesday Wednesday Thursday Friday Saturday,,,,,0,0,0,1,0,0
+S005,rate,3,shared_dinner,infeasible,Sunday Tuesday Thursday Friday Saturday,,,,,0,0,0,1,0,0
+S006,rate,1,individual,infeasible,Sunday Monday Tuesday Wednesday Thursday Friday,,,,,0,0,0,1,0,0
+S006,rate,2,individual,infeasible,Sunday Monday Tuesday Wednesday Thursday Friday,,,,,0,0,0,1,0,0
+S006,rate,3,individual,infeasible,Sunday Monday Tuesday Thursday Friday,,,,,0,0,0,1,0,0
+S007,rate,1,shared_dinner,optimal,,,,,,7,30,121506,0,7,1
+S007,rate,2,shared_dinner,optimal,,,,,,4,42,139342,0,7,1
+S007,rate,3,shared_dinner,optimal,,,,,,6,39,138054,0,7,1
+S008,rate,1,shared_dinner,infeasible,Sunday Wednesday,,,,,0,0,0,1,0,0
+S008,rate,2,shared_dinner,infeasible,Sunday Wednesday,,,,,0,0,0,1,0,0
+S008,rate,3,shared_dinner,infeasible,Sunday Wednesday,,,,,0,0,0,1,0,0
+S009,rate,1,individual,infeasible,Sunday Tuesday Wednesday Thursday Friday,,,,,0,0,0,1,0,0
+S009,rate,2,individual,infeasible,Sunday Tuesday Wednesday Thursday Friday,,,,,0,0,0,1,0,0
+S009,rate,3,individual,infeasible,Sunday Tuesday Wednesday Thursday Friday,,,,,0,0,0,1,0,0
+S010,rate,1,shared_dinner,optimal,,,,,,7,30,121506,0,7,1
+S010,rate,2,shared_dinner,optimal,,,,,,4,42,139342,0,7,1
+S010,rate,3,shared_dinner,optimal,,,,,,6,39,138054,0,7,1
+S011,rate,1,shared_dinner,optimal,,,,,,7,30,121506,0,7,1
+S011,rate,2,shared_dinner,infeasible,Tuesday Wednesday,,,,,0,0,37926,1,0,0
+S011,rate,3,shared_dinner,optimal,,,,,,6,39,138054,0,7,1
+S012,rate,1,individual,infeasible,Sunday Tuesday Wednesday Thursday Friday Saturday,,,,,0,0,0,1,0,0
+S012,rate,2,individual,infeasible,Sunday Tuesday Wednesday Thursday Friday Saturday,,,,,0,0,0,1,0,0
+S012,rate,3,individual,infeasible,Sunday Tuesday Wednesday Thursday Friday Saturday,,,,,0,0,0,1,0,0
+S013,rate,1,shared_dinner,infeasible,Sunday Tuesday Wednesday Thursday Friday,,,,,0,0,0,1,0,0
+S013,rate,2,shared_dinner,infeasible,Sunday Tuesday Wednesday Thursday Friday,,,,,0,0,0,1,0,0
+S013,rate,3,shared_dinner,infeasible,Sunday Tuesday Thursday Friday Saturday,,,,,0,0,0,1,0,0
+S014,rate,1,shared_dinner,infeasible,Saturday,optimal,Meal 1,brunch,basil_toast,0,0,108570,1,0,0
+S014,rate,2,shared_dinner,optimal,,,,,,4,42,139342,0,7,1
+S014,rate,3,shared_dinner,optimal,,,,,,6,39,138054,0,7,1
+S015,rate,1,individual,optimal,,,,,,7,30,121506,0,12,2
+S015,rate,2,individual,approximate,,,,,,4,42,139342,0,7,1
+S015,rate,3,individual,optimal,,,,,,6,39,138054,0,7,1
+S016,rate,1,shared_dinner,infeasible,Sunday Monday Thursday Friday,,,,,0,0,0,1,0,0
+S016,rate,2,shared_dinner,infeasible,Sunday Monday Thursday Friday,,,,,0,0,0,1,0,0
+S016,rate,3,shared_dinner,infeasible,Sunday Monday Thursday Friday,,,,,0,0,0,1,0,0
+S017,rate,1,shared_dinner,optimal,,,,,,6,30,107646,0,7,1
+S017,rate,2,shared_dinner,optimal,,,,,,3,40,119938,0,7,1
+S017,rate,3,shared_dinner,optimal,,,,,,5,38,115416,0,7,1
+S018,rate,1,individual,optimal,,,,,,7,30,121506,0,7,1
+S018,rate,2,individual,optimal,,,,,,4,42,139342,0,7,1
+S018,rate,3,individual,optimal,,,,,,6,39,138054,0,7,1
+S019,rate,1,shared_dinner,optimal,,,,,,7,30,121506,0,7,1
+S019,rate,2,shared_dinner,optimal,,,,,,4,42,139342,0,7,1
+S019,rate,3,shared_dinner,optimal,,,,,,6,39,138054,0,7,1
+S020,rate,1,shared_dinner,infeasible,Sunday Tuesday Wednesday Thursday Friday Saturday,,,,,0,0,0,1,0,0
+S020,rate,2,shared_dinner,infeasible,Sunday Tuesday Wednesday Thursday Friday Saturday,,,,,0,0,0,1,0,0
+S020,rate,3,shared_dinner,infeasible,Sunday Tuesday Wednesday Thursday Friday Saturday,,,,,0,0,0,1,0,0
+S021,rate,1,individual,infeasible,Sunday Tuesday Wednesday Thursday Friday Saturday,,,,,0,0,0,1,0,0
+S021,rate,2,individual,infeasible,Sunday Tuesday Wednesday Thursday Friday Saturday,,,,,0,0,0,1,0,0
+S021,rate,3,individual,infeasible,Sunday Tuesday Wednesday Thursday Friday Saturday,,,,,0,0,0,1,0,0
+S022,rate,1,shared_dinner,infeasible,Sunday Monday Tuesday Wednesday Thursday Friday,,,,,0,0,0,1,0,0
+S022,rate,2,shared_dinner,infeasible,Sunday Monday Tuesday Wednesday Friday,,,,,0,0,0,1,0,0
+S022,rate,3,shared_dinner,infeasible,Sunday Monday Tuesday Thursday Friday,,,,,0,0,0,1,0,0
+S023,rate,1,shared_dinner,infeasible,Tuesday,approximate,Meal 1,lentil,basil_toast,0,0,33264,1,0,0
+S023,rate,2,shared_dinner,infeasible,Tuesday Thursday Friday,,,,,0,0,37926,1,0,0
+S023,rate,3,shared_dinner,infeasible,Tuesday Wednesday Thursday,,,,,0,0,45276,1,0,0
+S024,rate,1,individual,infeasible,Saturday,optimal,Meal 1,brunch,basil_toast,0,0,89166,1,0,0
+S024,rate,2,individual,infeasible,Saturday,approximate,Meal 1,tuna_pita,basil_toast,0,0,80052,1,0,0
+S024,rate,3,individual,infeasible,Friday Saturday,,,,,0,0,84546,1,0,0
+S025,rate,1,shared_dinner,infeasible,Sunday Tuesday Wednesday Thursday Friday,,,,,0,0,0,1,0,0
+S025,rate,2,shared_dinner,infeasible,Sunday Tuesday Wednesday Thursday Friday,,,,,0,0,0,1,0,0
+S025,rate,3,shared_dinner,infeasible,Sunday Tuesday Wednesday Thursday Friday,,,,,0,0,0,1,0,0
+S026,rate,1,shared_dinner,infeasible,Sunday Monday Tuesday Thursday Friday,,,,,0,0,0,1,0,0
+S026,rate,2,shared_dinner,infeasible,Sunday Monday Tuesday Wednesday Friday,,,,,0,0,0,1,0,0
+S026,rate,3,shared_dinner,infeasible,Sunday Monday Tuesday Friday,,,,,0,0,0,1,0,0
+S027,rate,1,individual,infeasible,Sunday Monday Tuesday Wednesday Thursday Friday Saturday,,,,,0,0,19404,0,0,0
+S027,rate,2,individual,infeasible,Sunday Monday Tuesday Wednesday Thursday Friday Saturday,,,,,0,0,18522,0,0,0
+S027,rate,3,individual,infeasible,Sunday Monday Tuesday Wednesday Thursday Friday Saturday,,,,,0,0,22638,0,0,0
+S028,rate,1,shared_dinner,infeasible,Sunday Tuesday Wednesday Thursday Friday Saturday,,,,,0,0,0,1,0,0
+S028,rate,2,shared_dinner,infeasible,Sunday Tuesday Wednesday Thursday Friday Saturday,,,,,0,0,0,1,0,0
+S028,rate,3,shared_dinner,infeasible,Sunday Tuesday Wednesday Thursday Friday Saturday,,,,,0,0,0,1,0,0
+S029,rate,1,shared_dinner,infeasible,Sunday Tuesday Wednesday Thursday Friday,,,,,0,0,0,1,0,0
+S029,rate,2,shared_dinner,infeasible,Sunday Tuesday Wednesday Thursday Friday,,,,,0,0,0,1,0,0
+S029,rate,3,shared_dinner,infeasible,Sunday Tuesday Wednesday Thursday Friday,,,,,0,0,0,1,0,0
+S030,rate,1,individual,infeasible,Wednesday,approximate,Meal 1,pita,basil_toast,0,0,69762,0,0,0
+S030,rate,2,individual,infeasible,Sunday Monday Tuesday Thursday Friday,,,,,0,0,18522,0,0,0
+S030,rate,3,individual,infeasible,Tuesday Wednesday Thursday Friday,,,,,0,0,45276,1,0,0
+S031,rate,1,shared_dinner,infeasible,Tuesday,optimal,Meal 1,lentil,brunch,0,0,33264,1,0,0
+S031,rate,2,shared_dinner,infeasible,Sunday Tuesday Wednesday,,,,,0,0,0,1,0,0
+S031,rate,3,shared_dinner,infeasible,Friday,optimal,Meal 1,mushroom_oats,brunch,0,0,107184,1,0,0
+S032,rate,1,shared_dinner,infeasible,Sunday Monday Tuesday Wednesday Thursday Saturday,,,,,0,0,0,1,0,0
+S032,rate,2,shared_dinner,infeasible,Sunday Monday Tuesday Wednesday Thursday Saturday,,,,,0,0,0,1,0,0
+S032,rate,3,shared_dinner,infeasible,Sunday Monday Tuesday Wednesday Thursday Saturday,,,,,0,0,0,1,0,0
+S033,rate,1,individual,optimal,,,,,,6,30,107646,0,7,1
+S033,rate,2,individual,approximate,,,,,,3,40,119938,0,7,1
+S033,rate,3,individual,infeasible,Tuesday Wednesday,,,,,0,0,39270,0,0,0
+S034,rate,1,shared_dinner,infeasible,Wednesday,approximate,Meal 1,pita,tuna_toast,0,0,69762,0,0,0
+S034,rate,2,shared_dinner,infeasible,Sunday Monday Tuesday Thursday Friday,,,,,0,0,18522,0,0,0
+S034,rate,3,shared_dinner,infeasible,Sunday Monday Tuesday Wednesday Thursday Friday,,,,,0,0,22638,0,0,0
+S035,rate,1,shared_dinner,infeasible,Wednesday Saturday,,,,,0,0,69762,0,0,0
+S035,rate,2,shared_dinner,infeasible,Sunday Monday Tuesday Wednesday Thursday Friday,,,,,0,0,18522,0,0,0
+S035,rate,3,shared_dinner,infeasible,Sunday Monday Tuesday Wednesday Thursday Friday,,,,,0,0,22638,0,0,0
+S036,rate,1,individual,infeasible,Saturday,infeasible,,,,0,0,94710,1,0,0
+S036,rate,2,individual,infeasible,Sunday Saturday,,,,,0,0,18522,0,0,0
+S036,rate,3,individual,infeasible,Tuesday Friday Saturday,,,,,0,0,39270,0,0,0
+S037,rate,1,shared_dinner,infeasible,Sunday Tuesday Wednesday Thursday Friday,,,,,0,0,0,1,0,0
+S037,rate,2,shared_dinner,infeasible,Sunday Tuesday Wednesday Friday,,,,,0,0,0,1,0,0
+S037,rate,3,shared_dinner,infeasible,Sunday Tuesday Friday,,,,,0,0,0,1,0,0
+S038,rate,1,shared_dinner,infeasible,Sunday Monday Tuesday Wednesday Thursday Friday Saturday,,,,,0,0,0,1,0,0
+S038,rate,2,shared_dinner,infeasible,Sunday Monday Tuesday Wednesday Thursday Friday Saturday,,,,,0,0,0,1,0,0
+S038,rate,3,shared_dinner,infeasible,Sunday Monday Tuesday Wednesday Thursday Friday Saturday,,,,,0,0,0,1,0,0
+S039,rate,1,individual,optimal,,,,,,7,30,121506,0,7,1
+S039,rate,2,individual,optimal,,,,,,4,42,139342,0,8,2
+S039,rate,3,individual,optimal,,,,,,6,39,138054,0,8,2
+S040,rate,1,shared_dinner,infeasible,Tuesday Wednesday,,,,,0,0,33264,1,0,0
+S040,rate,2,shared_dinner,infeasible,Tuesday,infeasible,,,,0,0,37926,1,0,0
+S040,rate,3,shared_dinner,infeasible,Tuesday Wednesday Friday,,,,,0,0,45276,1,0,0
+S041,rate,1,shared_dinner,infeasible,Tuesday,optimal,Meal 1,lentil,brunch,0,0,19404,1,0,0
+S041,rate,2,shared_dinner,infeasible,Sunday Tuesday Wednesday,,,,,0,0,0,1,0,0
+S041,rate,3,shared_dinner,infeasible,Friday,optimal,Meal 1,mushroom_oats,brunch,0,0,84546,1,0,0
+S042,rate,1,individual,infeasible,Sunday Monday Tuesday Wednesday Thursday Friday Saturday,,,,,0,0,0,1,0,0
+S042,rate,2,individual,infeasible,Sunday Monday Tuesday Wednesday Thursday Friday Saturday,,,,,0,0,0,1,0,0
+S042,rate,3,individual,infeasible,Sunday Monday Tuesday Wednesday Thursday Friday Saturday,,,,,0,0,0,1,0,0
+S043,rate,1,shared_dinner,infeasible,Saturday,optimal,Meal 1,brunch,basil_toast,0,0,108570,1,0,0
+S043,rate,2,shared_dinner,infeasible,Saturday,optimal,Meal 1,tuna_pita,basil_toast,0,0,109158,1,0,0
+S043,rate,3,shared_dinner,infeasible,Saturday,approximate,Meal 1,strawberry_toast,basil_toast,0,0,115416,1,0,0
+S044,rate,1,shared_dinner,infeasible,Sunday Tuesday Wednesday Thursday Friday,,,,,0,0,0,1,0,0
+S044,rate,2,shared_dinner,infeasible,Sunday Tuesday Wednesday Thursday Friday,,,,,0,0,0,1,0,0
+S044,rate,3,shared_dinner,infeasible,Sunday Tuesday Thursday Friday Saturday,,,,,0,0,0,1,0,0
+S045,rate,1,individual,infeasible,Sunday Tuesday Wednesday Thursday Friday Saturday,,,,,0,0,0,1,0,0
+S045,rate,2,individual,infeasible,Sunday Tuesday Wednesday Thursday Friday Saturday,,,,,0,0,0,1,0,0
+S045,rate,3,individual,infeasible,Sunday Tuesday Wednesday Thursday Friday Saturday,,,,,0,0,0,1,0,0
+S046,rate,1,shared_dinner,infeasible,Tuesday Wednesday Friday Saturday,,,,,0,0,33264,1,0,0
+S046,rate,2,shared_dinner,infeasible,Sunday Monday Tuesday Thursday Friday Saturday,,,,,0,0,18522,0,0,0
+S046,rate,3,shared_dinner,infeasible,Sunday Monday Tuesday Wednesday Thursday Friday Saturday,,,,,0,0,0,1,0,0
+S047,rate,1,shared_dinner,infeasible,Tuesday,approximate,Meal 1,lentil,brunch,0,0,33264,1,0,0
+S047,rate,2,shared_dinner,infeasible,Sunday Monday Tuesday Wednesday,,,,,0,0,0,1,0,0
+S047,rate,3,shared_dinner,infeasible,Friday,approximate,Meal 1,mushroom_oats,brunch,0,0,107184,1,0,0
+S048,rate,1,individual,infeasible,Monday Saturday,,,,,0,0,0,1,0,0
+S048,rate,2,individual,infeasible,Monday Friday,,,,,0,0,0,1,0,0
+S048,rate,3,individual,infeasible,Monday Friday,,,,,0,0,0,1,0,0
+S049,rate,1,shared_dinner,infeasible,Wednesday Friday Saturday,,,,,0,0,55902,0,0,0
+S049,rate,2,shared_dinner,infeasible,Sunday Tuesday Wednesday Thursday Friday,,,,,0,0,18522,0,0,0
+S049,rate,3,shared_dinner,infeasible,Sunday Tuesday Wednesday Thursday Friday,,,,,0,0,22638,0,0,0
+S050,rate,1,shared_dinner,infeasible,Saturday,infeasible,,,,0,0,108570,1,0,0
+S050,rate,2,shared_dinner,infeasible,Tuesday Wednesday Saturday,,,,,0,0,37926,1,0,0
+S050,rate,3,shared_dinner,infeasible,Saturday,infeasible,,,,0,0,115416,1,0,0
+S051,rate,1,individual,infeasible,Saturday,optimal,Meal 1,brunch,basil_toast,0,0,108570,1,0,0
+S051,rate,2,individual,approximate,,,,,,4,42,139342,0,11,2
+S051,rate,3,individual,approximate,,,,,,6,39,138054,0,7,1
+S052,rate,1,shared_dinner,infeasible,Sunday Tuesday Wednesday Thursday Friday,,,,,0,0,0,1,0,0
+S052,rate,2,shared_dinner,infeasible,Sunday Tuesday Wednesday Thursday Friday,,,,,0,0,0,1,0,0
+S052,rate,3,shared_dinner,infeasible,Sunday Tuesday Wednesday Thursday Friday,,,,,0,0,0,1,0,0
+S053,rate,1,shared_dinner,infeasible,Sunday Tuesday Wednesday Thursday Friday Saturday,,,,,0,0,0,1,0,0
+S053,rate,2,shared_dinner,infeasible,Sunday Tuesday Wednesday Thursday Friday Saturday,,,,,0,0,0,1,0,0
+S053,rate,3,shared_dinner,infeasible,Sunday Tuesday Wednesday Thursday Friday Saturday,,,,,0,0,0,1,0,0
+S054,rate,1,individual,infeasible,Sunday Monday Tuesday Thursday,,,,,0,0,0,1,0,0
+S054,rate,2,individual,infeasible,Sunday Monday Tuesday Wednesday Friday,,,,,0,0,0,1,0,0
+S054,rate,3,individual,infeasible,Monday Tuesday Friday Saturday,,,,,0,0,22638,1,0,0
+S055,rate,1,shared_dinner,optimal,,,,,,7,30,121506,0,19,3
+S055,rate,2,shared_dinner,optimal,,,,,,4,42,139342,0,7,1
+S055,rate,3,shared_dinner,infeasible,Tuesday Wednesday Thursday,,,,,0,0,45276,1,0,0
+S056,rate,1,shared_dinner,infeasible,Monday Wednesday Thursday Friday Saturday,,,,,0,0,19404,1,0,0
+S056,rate,2,shared_dinner,infeasible,Monday Wednesday Thursday Friday Saturday,,,,,0,0,18522,1,0,0
+S056,rate,3,shared_dinner,infeasible,Monday Wednesday Thursday Friday Saturday,,,,,0,0,22638,1,0,0
+S057,rate,1,individual,optimal,,,,,,6,30,107646,0,7,1
+S057,rate,2,individual,optimal,,,,,,3,40,119938,0,7,1
+S057,rate,3,individual,optimal,,,,,,5,38,115416,0,7,1
+S058,rate,1,shared_dinner,infeasible,Sunday Monday Tuesday Wednesday Thursday Friday Saturday,,,,,0,0,0,1,0,0
+S058,rate,2,shared_dinner,infeasible,Sunday Monday Tuesday Wednesday Thursday Friday Saturday,,,,,0,0,0,1,0,0
+S058,rate,3,shared_dinner,infeasible,Sunday Monday Tuesday Wednesday Thursday Friday Saturday,,,,,0,0,0,1,0,0
+S059,rate,1,shared_dinner,optimal,,,,,,7,30,121506,0,7,1
+S059,rate,2,shared_dinner,optimal,,,,,,4,42,139342,0,7,1
+S059,rate,3,shared_dinner,optimal,,,,,,6,39,138054,0,7,1
+S060,rate,1,individual,optimal,,,,,,6,30,107646,0,7,1
+S060,rate,2,individual,infeasible,Wednesday,approximate,Meal 1,basil_toast,berry,0,0,25242,1,0,0
+S060,rate,3,individual,optimal,,,,,,5,38,115416,0,7,1
+S061,rate,1,shared_dinner,infeasible,Sunday Tuesday Wednesday Thursday Friday Saturday,,,,,0,0,0,1,0,0
+S061,rate,2,shared_dinner,infeasible,Sunday Tuesday Wednesday Thursday Friday Saturday,,,,,0,0,0,1,0,0
+S061,rate,3,shared_dinner,infeasible,Sunday Tuesday Wednesday Thursday Friday Saturday,,,,,0,0,0,1,0,0
+S062,rate,1,shared_dinner,infeasible,Sunday Monday Tuesday Wednesday Thursday Friday Saturday,,,,,0,0,0,1,0,0
+S062,rate,2,shared_dinner,infeasible,Sunday Monday Tuesday Wednesday Thursday Friday,,,,,0,0,0,1,0,0
+S062,rate,3,shared_dinner,infeasible,Sunday Monday Tuesday Wednesday Thursday Friday,,,,,0,0,0,1,0,0
+S063,rate,1,individual,infeasible,Sunday Monday Tuesday Wednesday Thursday Friday Saturday,,,,,0,0,0,1,0,0
+S063,rate,2,individual,infeasible,Sunday Monday Tuesday Wednesday Thursday Friday Saturday,,,,,0,0,0,1,0,0
+S063,rate,3,individual,infeasible,Sunday Monday Tuesday Wednesday Thursday Friday Saturday,,,,,0,0,0,1,0,0
+S064,rate,1,shared_dinner,infeasible,Thursday Saturday,,,,,0,0,55902,1,0,0
+S064,rate,2,shared_dinner,infeasible,Saturday,approximate,Meal 1,tuna_pita,basil_toast,0,0,95928,1,0,0
+S064,rate,3,shared_dinner,infeasible,Tuesday Saturday,,,,,0,0,61908,0,0,0
+S065,rate,1,shared_dinner,optimal,,,,,,6,30,107646,0,7,1
+S065,rate,2,shared_dinner,optimal,,,,,,3,40,119938,0,7,1
+S065,rate,3,shared_dinner,optimal,,,,,,5,38,115416,0,7,1
+S066,rate,1,individual,infeasible,Saturday,infeasible,,,,0,0,108570,1,0,0
+S066,rate,2,individual,infeasible,Sunday Tuesday Saturday,,,,,0,0,18522,0,0,0
+S066,rate,3,individual,infeasible,Tuesday Wednesday Friday Saturday,,,,,0,0,61908,0,0,0
+S067,rate,1,shared_dinner,optimal,,,,,,7,30,121506,0,7,1
+S067,rate,2,shared_dinner,optimal,,,,,,4,42,139342,0,7,1
+S067,rate,3,shared_dinner,optimal,,,,,,6,39,138054,0,7,1
+S068,rate,1,shared_dinner,infeasible,Sunday Tuesday Wednesday Thursday Friday Saturday,,,,,0,0,0,1,0,0
+S068,rate,2,shared_dinner,infeasible,Sunday Tuesday Wednesday Thursday Friday Saturday,,,,,0,0,0,1,0,0
+S068,rate,3,shared_dinner,infeasible,Sunday Tuesday Wednesday Thursday Friday Saturday,,,,,0,0,0,1,0,0
+S069,rate,1,individual,infeasible,Saturday,approximate,Meal 1,brunch,basil_toast,0,0,94710,1,0,0
+S069,rate,2,individual,infeasible,Tuesday Saturday,,,,,0,0,18522,1,0,0
+S069,rate,3,individual,infeasible,Tuesday Wednesday Thursday Saturday,,,,,0,0,22638,1,0,0
+S070,rate,1,shared_dinner,optimal,,,,,,7,30,121506,0,7,1
+S070,rate,2,shared_dinner,infeasible,Sunday,approximate,Meal 1,berry,tuna_toast,0,0,18522,0,0,0
+S070,rate,3,shared_dinner,infeasible,Tuesday Friday,,,,,0,0,61908,0,0,0
+S071,rate,1,shared_dinner,infeasible,Sunday Monday Tuesday Wednesday Thursday Friday,,,,,0,0,0,1,0,0
+S071,rate,2,shared_dinner,infeasible,Sunday Monday Tuesday Wednesday Thursday Friday,,,,,0,0,0,1,0,0
+S071,rate,3,shared_dinner,infeasible,Sunday Monday Tuesday Wednesday Thursday Friday,,,,,0,0,0,1,0,0
+S072,rate,1,individual,infeasible,Saturday,optimal,Meal 1,brunch,tuna_toast,0,0,89166,1,0,0
+S072,rate,2,individual,infeasible,Saturday,approximate,Meal 1,tuna_pita,basil_toast,0,0,80052,1,0,0
+S072,rate,3,individual,infeasible,Saturday,optimal,Meal 1,strawberry_toast,tuna_toast,0,0,92778,1,0,0
+S073,rate,1,shared_dinner,optimal,,,,,,6,30,107646,0,7,1
+S073,rate,2,shared_dinner,approximate,,,,,,3,40,119938,0,14,2
+S073,rate,3,shared_dinner,optimal,,,,,,5,38,115416,0,7,1
+S074,rate,1,shared_dinner,infeasible,Sunday Monday Tuesday Wednesday Thursday Friday Saturday,,,,,0,0,0,1,0,0
+S074,rate,2,shared_dinner,infeasible,Sunday Monday Tuesday Wednesday Thursday Friday,,,,,0,0,0,1,0,0
+S074,rate,3,shared_dinner,infeasible,Sunday Monday Tuesday Wednesday Thursday Friday,,,,,0,0,0,1,0,0
+S075,rate,1,individual,infeasible,Monday Tuesday Thursday,,,,,0,0,19404,1,0,0
+S075,rate,2,individual,infeasible,Sunday Monday Tuesday Wednesday Friday,,,,,0,0,0,1,0,0
+S075,rate,3,individual,infeasible,Monday Tuesday Friday,,,,,0,0,22638,1,0,0
+S076,rate,1,shared_dinner,infeasible,Sunday Tuesday Wednesday Thursday Friday,,,,,0,0,0,1,0,0
+S076,rate,2,shared_dinner,infeasible,Sunday Tuesday Wednesday Thursday Friday,,,,,0,0,0,1,0,0
+S076,rate,3,shared_dinner,infeasible,Sunday Tuesday Wednesday Thursday Friday,,,,,0,0,0,1,0,0
+S077,rate,1,shared_dinner,infeasible,Sunday Tuesday Wednesday Thursday Friday Saturday,,,,,0,0,0,1,0,0
+S077,rate,2,shared_dinner,infeasible,Sunday Tuesday Wednesday Thursday Friday Saturday,,,,,0,0,0,1,0,0
+S077,rate,3,shared_dinner,infeasible,Sunday Tuesday Wednesday Thursday Friday Saturday,,,,,0,0,0,1,0,0
+S078,rate,1,individual,infeasible,Saturday,infeasible,,,,0,0,108570,1,0,0
+S078,rate,2,individual,infeasible,Saturday,infeasible,,,,0,0,109158,1,0,0
+S078,rate,3,individual,infeasible,Saturday,infeasible,,,,0,0,115416,1,0,0
+S079,rate,1,shared_dinner,infeasible,Wednesday Friday Saturday,,,,,0,0,69762,0,0,0
+S079,rate,2,shared_dinner,infeasible,Sunday Monday Tuesday Wednesday Thursday Friday,,,,,0,0,18522,0,0,0
+S079,rate,3,shared_dinner,infeasible,Sunday Monday Tuesday Wednesday Thursday Friday,,,,,0,0,22638,0,0,0
+S080,rate,1,shared_dinner,optimal,,,,,,6,30,102102,0,12,2
+S080,rate,2,shared_dinner,infeasible,Wednesday,optimal,Meal 1,basil_toast,brunch,0,0,44646,1,0,0
+S080,rate,3,shared_dinner,infeasible,Tuesday,optimal,Meal 1,tortilla,basil_toast,0,0,45276,1,0,0
+S081,rate,1,individual,infeasible,Sunday Tuesday Wednesday Thursday Friday,,,,,0,0,0,1,0,0
+S081,rate,2,individual,infeasible,Sunday Tuesday Wednesday Thursday Friday,,,,,0,0,0,1,0,0
+S081,rate,3,individual,infeasible,Sunday Tuesday Wednesday Thursday Friday,,,,,0,0,0,1,0,0
+S082,rate,1,shared_dinner,infeasible,Sunday Monday Tuesday Wednesday Thursday Friday,,,,,0,0,0,1,0,0
+S082,rate,2,shared_dinner,infeasible,Sunday Monday Tuesday Wednesday Thursday Friday,,,,,0,0,0,1,0,0
+S082,rate,3,shared_dinner,infeasible,Sunday Monday Tuesday Wednesday Thursday Friday,,,,,0,0,0,1,0,0
+S083,rate,1,shared_dinner,infeasible,Tuesday Thursday Saturday,,,,,0,0,33264,1,0,0
+S083,rate,2,shared_dinner,infeasible,Sunday Monday Tuesday Wednesday Saturday,,,,,0,0,0,1,0,0
+S083,rate,3,shared_dinner,infeasible,Monday Friday Saturday,,,,,0,0,22638,1,0,0
+S084,rate,1,individual,infeasible,Sunday Tuesday Wednesday Thursday Friday Saturday,,,,,0,0,0,1,0,0
+S084,rate,2,individual,infeasible,Sunday Tuesday Wednesday Thursday Friday Saturday,,,,,0,0,0,1,0,0
+S084,rate,3,individual,infeasible,Sunday Tuesday Wednesday Thursday Friday Saturday,,,,,0,0,0,1,0,0
+S085,rate,1,shared_dinner,optimal,,,,,,6,30,107646,0,7,1
+S085,rate,2,shared_dinner,optimal,,,,,,3,40,119938,0,7,1
+S085,rate,3,shared_dinner,optimal,,,,,,5,38,115416,0,7,1
+S086,rate,1,shared_dinner,infeasible,Monday Tuesday Thursday,,,,,0,0,19404,1,0,0
+S086,rate,2,shared_dinner,infeasible,Sunday Monday Tuesday Wednesday Friday,,,,,0,0,0,1,0,0
+S086,rate,3,shared_dinner,infeasible,Monday Tuesday Friday,,,,,0,0,22638,1,0,0
+S087,rate,1,individual,infeasible,Sunday Monday Tuesday Wednesday Thursday Friday,,,,,0,0,0,1,0,0
+S087,rate,2,individual,infeasible,Sunday Monday Tuesday Wednesday Friday,,,,,0,0,0,1,0,0
+S087,rate,3,individual,infeasible,Sunday Monday Tuesday Thursday Friday,,,,,0,0,0,1,0,0
+S088,rate,1,shared_dinner,infeasible,Sunday Thursday,,,,,0,0,0,1,0,0
+S088,rate,2,shared_dinner,infeasible,Sunday Monday Wednesday,,,,,0,0,0,1,0,0
+S088,rate,3,shared_dinner,infeasible,Sunday Monday Friday,,,,,0,0,0,1,0,0
+S089,rate,1,shared_dinner,infeasible,Sunday Tuesday Wednesday Thursday Friday Saturday,,,,,0,0,0,1,0,0
+S089,rate,2,shared_dinner,infeasible,Sunday Tuesday Wednesday Thursday Friday Saturday,,,,,0,0,0,1,0,0
+S089,rate,3,shared_dinner,infeasible,Sunday Tuesday Wednesday Thursday Friday Saturday,,,,,0,0,0,1,0,0
+S090,rate,1,individual,optimal,,,,,,7,30,121506,0,7,1
+S090,rate,2,individual,optimal,,,,,,4,42,139342,0,7,1
+S090,rate,3,individual,optimal,,,,,,6,39,138054,0,7,1
+S091,rate,1,shared_dinner,infeasible,Saturday,infeasible,,,,0,0,108570,1,0,0
+S091,rate,2,shared_dinner,infeasible,Saturday,optimal,Meal 1,tuna_pita,tuna_toast,0,0,109158,1,0,0
+S091,rate,3,shared_dinner,infeasible,Saturday,infeasible,,,,0,0,115416,1,0,0
+S092,rate,1,shared_dinner,optimal,,,,,,6,30,107646,0,7,1
+S092,rate,2,shared_dinner,optimal,,,,,,3,40,119938,0,7,1
+S092,rate,3,shared_dinner,optimal,,,,,,5,38,115416,0,7,1
+S093,rate,1,individual,optimal,,,,,,6,30,107646,0,7,1
+S093,rate,2,individual,optimal,,,,,,3,40,119938,0,7,1
+S093,rate,3,individual,optimal,,,,,,5,38,115416,0,7,1
+S094,rate,1,shared_dinner,infeasible,Saturday,optimal,Meal 1,brunch,tuna_pita,0,0,108570,1,0,0
+S094,rate,2,shared_dinner,infeasible,Saturday,optimal,Dinner,chicken_pasta,steak,0,0,109158,1,0,0
+S094,rate,3,shared_dinner,infeasible,Saturday,approximate,Dinner,salmon_potato,steak,0,0,115416,1,0,0
+S095,rate,1,shared_dinner,infeasible,Saturday,optimal,Meal 1,brunch,basil_toast,0,0,108570,1,0,0
+S095,rate,2,shared_dinner,approximate,,,,,,4,42,139342,0,7,1
+S095,rate,3,shared_dinner,approximate,,,,,,6,39,138054,0,7,1
+S096,rate,1,individual,infeasible,Monday Tuesday Wednesday Thursday Friday,,,,,0,0,0,1,0,0
+S096,rate,2,individual,infeasible,Monday Tuesday Wednesday Thursday Friday,,,,,0,0,0,1,0,0
+S096,rate,3,individual,infeasible,Monday Tuesday Wednesday Thursday Friday Saturday,,,,,0,0,0,1,0,0
+S097,manual,1,shared_dinner,infeasible,Saturday,infeasible,,,,0,0,94710,1,0,0
+S097,manual,2,shared_dinner,infeasible,Saturday,optimal,Meal 1,tuna_pita,tuna_toast,0,0,89754,1,0,0
+S097,manual,3,shared_dinner,infeasible,Saturday,approximate,Meal 1,strawberry_toast,tuna_toast,0,0,92778,1,0,0
+S098,manual,1,shared_dinner,approximate,,,,,,6,30,107646,0,7,1
+S098,manual,2,shared_dinner,infeasible,Sunday,approximate,Meal 1,berry,tuna_toast,0,0,18522,0,0,0
+S098,manual,3,shared_dinner,infeasible,Tuesday Friday,,,,,0,0,39270,0,0,0
+S099,manual,1,individual,infeasible,Saturday,infeasible,,,,0,0,108570,1,0,0
+S099,manual,2,individual,infeasible,Saturday,infeasible,,,,0,0,109158,1,0,0
+S099,manual,3,individual,infeasible,Tuesday Wednesday Saturday,,,,,0,0,61908,0,0,0
+S100,manual,1,shared_dinner,infeasible,Sunday Monday Tuesday Wednesday Thursday Friday,,,,,0,0,19404,0,0,0
+S100,manual,2,shared_dinner,infeasible,Sunday Monday Tuesday Wednesday Thursday Friday,,,,,0,0,18522,0,0,0
+S100,manual,3,shared_dinner,infeasible,Sunday Monday Tuesday Wednesday Thursday Friday,,,,,0,0,0,1,0,0
+S101,manual,1,shared_dinner,infeasible,Saturday,optimal,Meal 1,brunch,basil_toast,0,0,94710,1,0,0
+S101,manual,2,shared_dinner,infeasible,Saturday,optimal,Meal 1,tuna_pita,basil_toast,0,0,89754,1,0,0
+S101,manual,3,shared_dinner,infeasible,Saturday,optimal,Meal 1,strawberry_toast,basil_toast,0,0,92778,1,0,0
+S102,manual,1,individual,optimal,,,,,,6,30,107646,0,7,1
+S102,manual,2,individual,approximate,,,,,,3,40,119938,0,7,1
+S102,manual,3,individual,optimal,,,,,,5,38,115416,0,7,1
+S103,manual,1,shared_dinner,infeasible,Saturday,infeasible,,,,0,0,108570,1,0,0
+S103,manual,2,shared_dinner,infeasible,Saturday,optimal,Meal 1,tuna_pita,basil_toast,0,0,109158,1,0,0
+S103,manual,3,shared_dinner,infeasible,Saturday,optimal,Meal 1,strawberry_toast,tuna_toast,0,0,115416,1,0,0
+S104,manual,1,shared_dinner,infeasible,Wednesday,approximate,Meal 1,pita,berry,0,0,69762,0,0,0
+S104,manual,2,shared_dinner,infeasible,Sunday Monday Tuesday Thursday Friday,,,,,0,0,18522,0,0,0
+S104,manual,3,shared_dinner,infeasible,Tuesday Wednesday Friday,,,,,0,0,61908,0,0,0
+S105,manual,1,individual,infeasible,Saturday,approximate,Meal 1,brunch,basil_toast,0,0,94710,1,0,0
+S105,manual,2,individual,infeasible,Tuesday Wednesday Saturday,,,,,0,0,18522,1,0,0
+S105,manual,3,individual,infeasible,Saturday,approximate,Meal 1,strawberry_toast,basil_toast,0,0,92778,1,0,0
+S106,manual,1,shared_dinner,optimal,,,,,,6,30,107646,0,7,1
+S106,manual,2,shared_dinner,approximate,,,,,,3,40,119938,0,7,1
+S106,manual,3,shared_dinner,optimal,,,,,,5,38,115416,0,7,1
+S107,manual,1,shared_dinner,infeasible,Saturday,optimal,Meal 1,brunch,basil_toast,0,0,108570,1,0,0
+S107,manual,2,shared_dinner,infeasible,Saturday,optimal,Meal 1,tuna_pita,basil_toast,0,0,109158,1,0,0
+S107,manual,3,shared_dinner,infeasible,Saturday,optimal,Meal 1,strawberry_toast,basil_toast,0,0,115416,1,0,0
+S108,manual,1,individual,infeasible,Saturday,optimal,Meal 1,brunch,tuna_pita,0,0,108570,1,0,0
+S108,manual,2,individual,infeasible,Sunday Saturday,,,,,0,0,18522,0,0,0
+S108,manual,3,individual,infeasible,Tuesday Friday Saturday,,,,,0,0,61908,0,0,0
+S109,manual,1,shared_dinner,infeasible,Sunday Tuesday Thursday Friday,,,,,0,0,0,1,0,0
+S109,manual,2,shared_dinner,infeasible,Sunday Tuesday Wednesday Friday,,,,,0,0,0,1,0,0
+S109,manual,3,shared_dinner,infeasible,Sunday Tuesday Friday,,,,,0,0,0,1,0,0
+S110,manual,1,shared_dinner,infeasible,Tuesday Thursday,,,,,0,0,19404,1,0,0
+S110,manual,2,shared_dinner,infeasible,Sunday Tuesday Wednesday,,,,,0,0,0,1,0,0
+S110,manual,3,shared_dinner,infeasible,Friday,approximate,Meal 1,mushroom_oats,brunch,0,0,84546,1,0,0
+S111,manual,1,individual,infeasible,Saturday,optimal,Meal 1,brunch,basil_toast,0,0,108570,1,0,0
+S111,manual,2,individual,optimal,,,,,,4,42,139342,0,7,1
+S111,manual,3,individual,optimal,,,,,,6,39,138054,0,9,2
+S112,manual,1,shared_dinner,optimal,,,,,,7,30,121506,0,7,1
+S112,manual,2,shared_dinner,optimal,,,,,,4,42,139342,0,7,1
+S112,manual,3,shared_dinner,infeasible,Saturday,optimal,Meal 1,strawberry_toast,tuna_pita,0,0,115416,1,0,0
+S113,manual,1,shared_dinner,infeasible,Sunday Tuesday Wednesday Thursday Friday Saturday,,,,,0,0,0,1,0,0
+S113,manual,2,shared_dinner,infeasible,Sunday Tuesday Wednesday Thursday Friday,,,,,0,0,0,1,0,0
+S113,manual,3,shared_dinner,infeasible,Sunday Tuesday Wednesday Thursday Friday,,,,,0,0,0,1,0,0
+S114,manual,1,individual,infeasible,Sunday Tuesday Wednesday Thursday Friday,,,,,0,0,0,1,0,0
+S114,manual,2,individual,infeasible,Sunday Tuesday Wednesday Thursday Friday,,,,,0,0,0,1,0,0
+S114,manual,3,individual,infeasible,Sunday Tuesday Wednesday Thursday Friday,,,,,0,0,0,1,0,0
+S115,manual,1,shared_dinner,infeasible,Tuesday,optimal,Meal 1,lentil,brunch,0,0,33264,1,0,0
+S115,manual,2,shared_dinner,infeasible,Sunday Tuesday Wednesday,,,,,0,0,0,1,0,0
+S115,manual,3,shared_dinner,infeasible,Friday,optimal,Meal 1,mushroom_oats,brunch,0,0,107184,1,0,0
+S116,manual,1,shared_dinner,infeasible,Saturday,infeasible,,,,0,0,108570,1,0,0
+S116,manual,2,shared_dinner,infeasible,Saturday,infeasible,,,,0,0,109158,1,0,0
+S116,manual,3,shared_dinner,infeasible,Saturday,infeasible,,,,0,0,115416,1,0,0
+S117,manual,1,individual,infeasible,Sunday Tuesday Wednesday Thursday Friday,,,,,0,0,0,1,0,0
+S117,manual,2,individual,infeasible,Sunday Tuesday Wednesday Thursday Friday,,,,,0,0,0,1,0,0
+S117,manual,3,individual,infeasible,Sunday Tuesday Wednesday Thursday Friday,,,,,0,0,0,1,0,0
+S118,manual,1,shared_dinner,infeasible,Sunday Tuesday Wednesday Thursday Friday,,,,,0,0,0,1,0,0
+S118,manual,2,shared_dinner,infeasible,Sunday Tuesday Wednesday Thursday Friday,,,,,0,0,0,1,0,0
+S118,manual,3,shared_dinner,infeasible,Sunday Tuesday Wednesday Thursday Friday,,,,,0,0,0,1,0,0
+S119,manual,1,shared_dinner,infeasible,Sunday Monday Tuesday Thursday Friday,,,,,0,0,0,1,0,0
+S119,manual,2,shared_dinner,infeasible,Sunday Monday Tuesday Wednesday Friday,,,,,0,0,0,1,0,0
+S119,manual,3,shared_dinner,infeasible,Sunday Monday Tuesday Friday,,,,,0,0,0,1,0,0
+S120,manual,1,individual,infeasible,Tuesday Saturday,,,,,0,0,33264,1,0,0
+S120,manual,2,individual,infeasible,Sunday Tuesday Wednesday Saturday,,,,,0,0,0,1,0,0
+S120,manual,3,individual,infeasible,Friday Saturday,,,,,0,0,107184,1,0,0
+P001,extreme,1,shared_dinner,infeasible,Sunday Monday Tuesday Wednesday Thursday Friday Saturday,,,,,0,0,0,2,0,0
+P001,extreme,2,shared_dinner,infeasible,Sunday Monday Tuesday Wednesday Thursday Friday Saturday,,,,,0,0,0,2,0,0
+P001,extreme,3,shared_dinner,infeasible,Sunday Monday Tuesday Wednesday Thursday Friday Saturday,,,,,0,0,0,2,0,0
+P002,extreme,1,shared_dinner,infeasible,Sunday Monday Tuesday Wednesday Thursday Friday Saturday,,,,,0,0,0,2,0,0
+P002,extreme,2,shared_dinner,infeasible,Sunday Monday Tuesday Wednesday Thursday Friday Saturday,,,,,0,0,0,2,0,0
+P002,extreme,3,shared_dinner,infeasible,Sunday Monday Tuesday Wednesday Thursday Friday Saturday,,,,,0,0,0,2,0,0
+P003,extreme,1,individual,infeasible,Sunday Monday Tuesday Wednesday Thursday Friday Saturday,,,,,0,0,0,2,0,0
+P003,extreme,2,individual,infeasible,Sunday Monday Tuesday Wednesday Thursday Friday Saturday,,,,,0,0,0,2,0,0
+P003,extreme,3,individual,infeasible,Sunday Monday Tuesday Wednesday Thursday Friday Saturday,,,,,0,0,0,2,0,0
+P004,extreme,1,shared_dinner,infeasible,Sunday Monday Tuesday Wednesday Thursday Friday Saturday,,,,,0,0,0,2,0,0
+P004,extreme,2,shared_dinner,infeasible,Sunday Monday Tuesday Wednesday Thursday Friday Saturday,,,,,0,0,0,2,0,0
+P004,extreme,3,shared_dinner,infeasible,Sunday Monday Tuesday Wednesday Thursday Friday Saturday,,,,,0,0,0,2,0,0
+P005,extreme,1,shared_dinner,infeasible,Sunday Monday Tuesday Wednesday Thursday Friday Saturday,,,,,0,0,0,2,0,0
+P005,extreme,2,shared_dinner,infeasible,Sunday Monday Tuesday Wednesday Thursday Friday Saturday,,,,,0,0,0,2,0,0
+P005,extreme,3,shared_dinner,infeasible,Sunday Monday Tuesday Wednesday Thursday Friday Saturday,,,,,0,0,0,2,0,0
+P006,extreme,1,individual,infeasible,Sunday Monday Tuesday Wednesday Thursday Friday Saturday,,,,,0,0,0,2,0,0
+P006,extreme,2,individual,infeasible,Sunday Monday Tuesday Wednesday Thursday Friday Saturday,,,,,0,0,0,2,0,0
+P006,extreme,3,individual,infeasible,Sunday Monday Tuesday Wednesday Thursday Friday Saturday,,,,,0,0,0,2,0,0
+P007,mixed,1,shared_dinner,infeasible,Tuesday Wednesday Friday Saturday,,,,,0,0,127974,2,0,0
+P007,mixed,2,shared_dinner,infeasible,Sunday Monday Tuesday Thursday Friday Saturday,,,,,0,0,108276,1,0,0
+P007,mixed,3,shared_dinner,infeasible,Sunday Monday Tuesday Wednesday Thursday Friday Saturday,,,,,0,0,92778,2,0,0
+P008,mixed,1,shared_dinner,optimal,,,,,,7,30,229152,0,14,1
+P008,mixed,2,shared_dinner,optimal,,,,,,4,42,259280,0,18,2
+P008,mixed,3,shared_dinner,optimal,,,,,,6,39,253470,0,16,2
+P009,mixed,1,individual,infeasible,Sunday Monday Tuesday Wednesday Thursday Friday Saturday,,,,,0,0,89166,2,0,0
+P009,mixed,2,individual,infeasible,Sunday Monday Tuesday Wednesday Thursday Friday Saturday,,,,,0,0,37926,2,0,0
+P009,mixed,3,individual,infeasible,Sunday Monday Tuesday Wednesday Thursday Friday Saturday,,,,,0,0,107184,2,0,0
+P010,mixed,1,shared_dinner,infeasible,Sunday Tuesday Wednesday Thursday Friday Saturday,,,,,0,0,107646,1,7,1
+P010,mixed,2,shared_dinner,infeasible,Sunday Tuesday Wednesday Thursday Friday Saturday,,,,,0,0,119938,1,7,1
+P010,mixed,3,shared_dinner,infeasible,Sunday Tuesday Wednesday Thursday Friday Saturday,,,,,0,0,92778,2,0,0
+P011,mixed,1,shared_dinner,infeasible,Sunday Monday Tuesday Wednesday Thursday Friday Saturday,,,,,0,0,108570,2,0,0
+P011,mixed,2,shared_dinner,infeasible,Sunday Monday Tuesday Wednesday Thursday Friday Saturday,,,,,0,0,109158,2,0,0
+P011,mixed,3,shared_dinner,infeasible,Sunday Monday Tuesday Wednesday Thursday Friday Saturday,,,,,0,0,115416,2,0,0
+P012,mixed,1,individual,infeasible,Tuesday,optimal,Meal 1,lentil,orange_chia,0,0,140910,1,7,1
+P012,mixed,2,individual,infeasible,Tuesday Wednesday,,,,,0,0,157864,1,7,1
+P012,mixed,3,individual,approximate,,,,,,11,39,253470,0,17,2
+P013,mixed,1,shared_dinner,infeasible,Friday Saturday,,,,,0,0,183876,2,0,0
+P013,mixed,2,shared_dinner,infeasible,Sunday Friday Saturday,,,,,0,0,86100,1,0,0
+P013,mixed,3,shared_dinner,infeasible,Tuesday Wednesday Friday Saturday,,,,,0,0,129822,2,0,0
+P014,mixed,1,shared_dinner,infeasible,Saturday,infeasible,,,,0,0,203280,2,0,0
+P014,mixed,2,shared_dinner,infeasible,Saturday,infeasible,,,,0,0,229096,1,7,1
+P014,mixed,3,shared_dinner,infeasible,Saturday,infeasible,,,,0,0,230832,1,7,1
+P015,mixed,1,individual,infeasible,Saturday,infeasible,,,,0,0,230076,1,7,1
+P015,mixed,2,individual,infeasible,Saturday,infeasible,,,,0,0,248500,1,7,1
+P015,mixed,3,individual,infeasible,Saturday,infeasible,,,,0,0,253470,1,7,1
+P016,mixed,1,shared_dinner,infeasible,Tuesday,approximate,Meal 1,lentil,brunch,0,0,127050,1,7,1
+P016,mixed,2,shared_dinner,infeasible,Sunday Tuesday Wednesday,,,,,0,0,119938,1,7,1
+P016,mixed,3,shared_dinner,infeasible,Friday,optimal,Meal 1,mushroom_oats,brunch,0,0,199962,1,7,1
+P017,mixed,1,shared_dinner,infeasible,Sunday Monday Tuesday Wednesday Thursday Friday Saturday,,,,,0,0,89166,2,0,0
+P017,mixed,2,shared_dinner,infeasible,Sunday Monday Tuesday Wednesday Thursday Friday Saturday,,,,,0,0,86982,2,0,0
+P017,mixed,3,shared_dinner,infeasible,Sunday Monday Tuesday Wednesday Thursday Friday Saturday,,,,,0,0,107184,2,0,0
+P018,mixed,1,individual,infeasible,Saturday,approximate,Meal 1,brunch,strawberry_toast,0,0,216216,1,7,1
+P018,mixed,2,individual,infeasible,Saturday,approximate,Dinner,chicken_pasta,salmon,0,0,229096,1,8,2
+P018,mixed,3,individual,infeasible,Saturday,approximate,Meal 1,strawberry_toast,tuna_pita,0,0,230832,1,7,1
+P019,manual pair,1,shared_dinner,optimal,,,,,,7,30,229152,0,14,1
+P019,manual pair,2,shared_dinner,approximate,,,,,,4,42,259280,0,14,1
+P019,manual pair,3,shared_dinner,approximate,,,,,,6,39,253470,0,18,2
+P020,manual pair,1,shared_dinner,optimal,,,,,,7,30,229152,0,14,1
+P020,manual pair,2,shared_dinner,approximate,,,,,,4,42,259280,0,14,1
+P020,manual pair,3,shared_dinner,approximate,,,,,,6,39,253470,0,18,2
+P021,manual pair,1,individual,optimal,,,,,,13,30,229152,0,14,1
+P021,manual pair,2,individual,approximate,,,,,,7,42,259280,0,14,1
+P021,manual pair,3,individual,approximate,,,,,,11,39,253470,0,14,1
+P022,manual pair,1,shared_dinner,infeasible,Saturday,optimal,Meal 1,brunch,orange_chia,0,0,216216,1,7,1
+P022,manual pair,2,shared_dinner,infeasible,Saturday,approximate,Snack,oat_snack,date_boats,0,0,229096,1,7,1
+P022,manual pair,3,shared_dinner,infeasible,Saturday,approximate,Dinner,salmon_potato,lemon,0,0,230832,1,8,2
+P023,manual pair,1,shared_dinner,optimal,,,,,,7,30,229152,0,14,1
+P023,manual pair,2,shared_dinner,optimal,,,,,,4,42,259280,0,14,1
+P023,manual pair,3,shared_dinner,optimal,,,,,,6,39,253470,0,14,1
+P024,manual pair,1,individual,optimal,,,,,,13,30,229152,0,14,1
+P024,manual pair,2,individual,optimal,,,,,,7,42,259280,0,14,1
+P024,manual pair,3,individual,optimal,,,,,,11,39,253470,0,15,2
+P025,manual pair,1,shared_dinner,optimal,,,,,,7,30,229152,0,14,1
+P025,manual pair,2,shared_dinner,optimal,,,,,,4,42,259280,0,14,1
+P025,manual pair,3,shared_dinner,optimal,,,,,,6,39,253470,0,14,1
+P026,manual pair,1,shared_dinner,infeasible,Saturday,optimal,Meal 1,brunch,strawberry_toast,0,0,216216,1,8,2
+P026,manual pair,2,shared_dinner,approximate,,,,,,4,42,259280,0,15,2
+P026,manual pair,3,shared_dinner,approximate,,,,,,6,39,253470,0,17,2
+P027,manual pair,1,individual,optimal,,,,,,13,30,229152,0,14,1
+P027,manual pair,2,individual,infeasible,Wednesday,approximate,Meal 1,basil_toast,berry,0,0,164584,1,7,1
+P027,manual pair,3,individual,optimal,,,,,,11,39,253470,0,16,2
+P028,manual pair,1,shared_dinner,optimal,,,,,,7,30,229152,0,19,3
+P028,manual pair,2,shared_dinner,infeasible,Tuesday Wednesday,,,,,0,0,63168,2,0,0
+P028,manual pair,3,shared_dinner,optimal,,,,,,6,39,253470,0,14,1
+P029,manual pair,1,shared_dinner,infeasible,Tuesday,optimal,Meal 1,lentil,brunch,0,0,52668,2,0,0
+P029,manual pair,2,shared_dinner,infeasible,Sunday Tuesday Wednesday,,,,,0,0,0,2,0,0
+P029,manual pair,3,shared_dinner,infeasible,Friday Saturday,,,,,0,0,199962,2,0,0
+P030,manual pair,1,individual,infeasible,Tuesday Thursday,,,,,0,0,52668,2,0,0
+P030,manual pair,2,individual,infeasible,Sunday Tuesday Wednesday,,,,,0,0,0,2,0,0
+P030,manual pair,3,individual,infeasible,Friday Saturday,,,,,0,0,191730,2,0,0

@@ -5,7 +5,7 @@ from collections import defaultdict
 from dataclasses import dataclass
 from fractions import Fraction as Q
 from itertools import product
-from math import ceil, lcm
+from math import ceil, lcm, prod
 from pathlib import Path
 
 from energy import (
@@ -17,6 +17,7 @@ from energy import (
     review_text,
     rounded,
 )
+from meal_schedule import meal_schedule
 
 ROOT = Path(__file__).resolve().parent
 DAYS = ("Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday")
@@ -122,7 +123,17 @@ def coefficients(food):
     return tuple(factor * n for n in values)
 
 
-def day_options(catalog, ids, target, protein, fiber, refeed, feast):
+@dataclass
+class SearchStats:
+    """Optional per-run counters. No measurements enter the plan or affect scoring."""
+
+    combinations: int = 0
+    bounds_rejected: int = 0
+    transitions: int = 0
+    peak_states: int = 0
+
+
+def day_options(catalog, ids, target, protein, fiber, refeed, feast, *, stats=None):
     """Enumerate each legal combination once. Retain one best option per energy per band."""
     if not target:
         empty = Candidate(0, 0, 0, (0, 0, 0, 0, 0, 0, ()), ())
@@ -160,9 +171,32 @@ def day_options(catalog, ids, target, protein, fiber, refeed, feast):
                 for k, q in enumerate(opts)
             ]
         )
+
+    # All coefficients are nonnegative. The two endpoint vectors give exact
+    # inclusive bounds for every grid without traversing impossible days.
+    def bound(index, endpoint):
+        return rounded(start[index] + sum(opts[endpoint][index] for opts in choices), den)
+
     tables = ({}, {})
-    maximum_p = maximum_f = 0
-    minimum_kcal = None
+    minimum_kcal = bound(0, 0)
+    maximum_kcal, maximum_p, maximum_f = (bound(j, -1) for j in range(3))
+    reason = None
+    if maximum_p * 100 < protein * 95:
+        reason = f"PROTEIN_MAX {maximum_p / 1000:g} g"
+    elif maximum_f * 100 < fiber * 88:
+        reason = f"FIBER_MAX {maximum_f / 1000:g} g"
+    elif minimum_kcal > target + 50:
+        reason = f"MIN_ENERGY {minimum_kcal} kcal"
+    elif maximum_kcal < target - 50:
+        reason = f"MAX_ENERGY {maximum_kcal} kcal"
+    if reason:
+        if stats is not None:
+            stats.bounds_rejected += 1
+        return tables, reason
+
+    if stats is not None:
+        stats.combinations += prod(len(opts) for opts in choices)
+    lowest_with_floors = maximum_kcal
     for combo in product(*choices):
         e, p, f = start
         for item in combo:
@@ -170,10 +204,11 @@ def day_options(catalog, ids, target, protein, fiber, refeed, feast):
             p += item[1]
             f += item[2]
         e, p, f = rounded(e, den), rounded(p, den), rounded(f, den)
-        minimum_kcal = e if minimum_kcal is None else min(e, minimum_kcal)
-        maximum_p, maximum_f = max(maximum_p, p), max(maximum_f, f)
         error = abs(e - target)
-        if error > 50 or p * 100 < protein * 95 or f * 100 < fiber * 88:
+        if p * 100 < protein * 95 or f * 100 < fiber * 88:
+            continue
+        lowest_with_floors = min(e, lowest_with_floors)
+        if error > 50:
             continue
         positions = tuple(x[6] for x in combo)
         score = (
@@ -192,24 +227,36 @@ def day_options(catalog, ids, target, protein, fiber, refeed, feast):
         tables[1][e] = candidate
         if error <= 15 and p >= protein and f >= fiber:
             tables[0][e] = candidate
-    if maximum_p * 100 < protein * 95:
-        return tables, f"PROTEIN_MAX {maximum_p / 1000:g} g"
-    if maximum_f * 100 < fiber * 88:
-        return tables, f"FIBER_MAX {maximum_f / 1000:g} g"
-    if minimum_kcal > target + 50:
-        return tables, f"MIN_ENERGY {minimum_kcal} kcal"
+    if lowest_with_floors > target + 50:
+        return tables, f"MIN_ENERGY_WITH_FLOORS {lowest_with_floors} kcal"
     return tables, None if tables[1] else "NO_COMPATIBLE_PORTIONS"
 
 
-def combine(options, budget, limit):
-    """Dynamic program over reachable totals. Prune only using proved bounds."""
+def combine(options, budget, limit, *, stats=None):
+    """Try the exact lower bound on the first three additive criteria first."""
     if any(not day for day in options):
         return None
+    # Retain *all* tied kcal values. Weekly error outranks portion movement.
+    # If this smaller problem has a solution, no discarded option can beat it.
+    preferred = []
+    for day in options:
+        best = min(p.score[:3] for p in day.values())
+        preferred.append({k: p for k, p in day.items() if p.score[:3] == best})
+    result = _combine_totals(preferred, budget, limit, stats)
+    if result is not None or all(len(a) == len(b) for a, b in zip(preferred, options)):
+        return result
+    return _combine_totals(options, budget, limit, stats)
+
+
+def _combine_totals(options, budget, limit, stats):
+    """Dynamic program over reachable totals. Prune only using proved bounds."""
     states = {0: ((0, 0, 0, 0, 0, 0, ()), ())}
     for i, day in enumerate(options):
         low = budget - limit - sum(max(d) for d in options[i + 1 :])
         high = budget + limit - sum(min(d) for d in options[i + 1 :])
         next_states = {}
+        if stats is not None:
+            stats.transitions += len(states) * len(day)
         for subtotal, (score, chosen) in states.items():
             for kcal, pick in day.items():
                 total = subtotal + kcal
@@ -219,6 +266,8 @@ def combine(options, budget, limit):
                 if total not in next_states or merged < next_states[total][0]:
                     next_states[total] = merged, chosen + (pick,)
         states = next_states
+        if stats is not None:
+            stats.peak_states = max(stats.peak_states, len(states))
     if not states:
         return None
 
@@ -240,6 +289,7 @@ def preview_targets(week):
             energy = estimate(person)
             targets = allocate({**person, "feast": feast}, energy=energy)
             floors = nutrient_floors(person)
+            schedule = meal_schedule(person, dates, week.get("time_zone"))
         except ValueError as error:
             raise ValueError(f"{name} / {error}") from error
         previews[name] = {
@@ -247,12 +297,13 @@ def preview_targets(week):
             "floors": floors,
             "energy": energy,
             "dates": dates,
+            "schedule": schedule,
             "warnings": review(name, energy, dates, person.get("fast"), targets, stage="target"),
         }
     return previews
 
 
-def solve_member(catalog, week, name, *, options_for_day=day_options, preview=None):
+def solve_member(catalog, week, name, *, options_for_day=day_options, preview=None, stats=None):
     person = week["members"][name]
     feast = person.get("feast", week.get("feast"))
     if preview is None:
@@ -265,7 +316,13 @@ def solve_member(catalog, week, name, *, options_for_day=day_options, preview=No
         except ValueError as error:
             return {**preview, "status": "infeasible", "day": i, "reason": str(error)}
         options, reason = options_for_day(
-            catalog, ids, target, *floors, i == person.get("refeed", 2), i == feast
+            catalog,
+            ids,
+            target,
+            *floors,
+            i == person.get("refeed", 2),
+            i == feast,
+            **({"stats": stats} if stats is not None else {}),
         )
         if reason:
             return {**preview, "status": "infeasible", "day": i, "reason": reason}
@@ -273,7 +330,7 @@ def solve_member(catalog, week, name, *, options_for_day=day_options, preview=No
         tables.append(options)
     budget = sum(targets)
     for b, (status, limit) in enumerate((("optimal", 105), ("approximate", budget // 40))):
-        result = combine([pair[b] for pair in tables], budget, limit)
+        result = combine([pair[b] for pair in tables], budget, limit, stats=stats)
         if result:
             warnings = review(
                 name,
@@ -329,7 +386,7 @@ def supplies(catalog, week, plans):
                     key,
                     recipe,
                     slot,
-                    person.get("dinner_time", "17:30"),
+                    plan["schedule"]["meal_times"][day][slot],
                     "" if shared else name,
                 )
                 groups[group][name] = qty
@@ -360,12 +417,14 @@ def supplies(catalog, week, plans):
     return bags, groceries
 
 
-def solve(catalog, week, *, options_for_day=day_options):
+def solve(catalog, week, *, options_for_day=day_options, stats=None):
     if len(week["menu"]) != 7 or week["lead"] not in week["members"]:
         raise ValueError("Provide seven menu days and one lead")
     targets = preview_targets(week)
     plans = {
-        name: solve_member(catalog, week, name, options_for_day=options_for_day, preview=preview)
+        name: solve_member(
+            catalog, week, name, options_for_day=options_for_day, preview=preview, stats=stats
+        )
         for name, preview in targets.items()
     }
     outcomes = {p["status"] for p in plans.values()}
@@ -386,6 +445,18 @@ def show_budget(name, plan):
     protein, fiber = plan["floors"]
     print(f"  Eating-day floors  {protein / 1000:g} g protein  {fiber / 1000:g} g fiber")
     print("  Sun to Sat  " + "  ".join(map(str, plan["targets"])))
+    schedule = plan["schedule"]
+    if schedule["daily_18_6"]:
+        start, end = schedule["window"]
+        print(f"  Daily 18:6  {start} to {end} local time on every eating day")
+        gap = schedule["fast_interval"]
+        if gap:
+            print(
+                f"  Window closes {gap['window_close']}  Next meal {gap['next_meal']}  "
+                f"Planned gap {gap['minutes'] / 60:g} hours"
+            )
+    else:
+        print("  Daily 18:6 off")
     for warning in plan["warnings"]:
         print("  Review", review_text(warning))
 
@@ -432,7 +503,12 @@ def main():
                     if slot == s:
                         food = catalog["ingredients"][key]
                         amounts.append(f"{food['name']} {float(q):g} {food['unit']}")
-                print("   ", catalog["meals"][recipe]["name"], " / ".join(amounts))
+                print(
+                    "   ",
+                    plan["schedule"]["meal_times"][i][slot],
+                    catalog["meals"][recipe]["name"],
+                    " / ".join(amounts),
+                )
     if result["status"] == "infeasible":
         return 1
     if result["status"] == "approximate":

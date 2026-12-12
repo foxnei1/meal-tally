@@ -8,7 +8,9 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parents[1] / "reference" / "python"))
+from energy import calendar
 from meal_engine import allocate, coefficients, day_options, read, rounded
+from meal_schedule import clock, meal_schedule
 
 
 def tuesday(catalog, menu, target, person, refeed, feast):
@@ -64,8 +66,41 @@ def data():
                     catalog, week["menu"][2], targets[2], person, refeed == 2, feast == 2
                 )
             schedules[f"{fast},{feast},{refeed}"] = [targets, code]
-        previews[name] = {"schedules": schedules, "details": details}
-    return "const previews=" + json.dumps(previews, separators=(",", ":")) + ";"
+        previews[name] = {
+            "schedules": schedules,
+            "details": details,
+            "initial": {
+                "fast": member["fast"] if member["fast"] is not None else -1,
+                "feast": member["feast"] if member["feast"] is not None else -1,
+                "refeed": member.get("refeed", 2),
+                "daily_18_6": member["daily_18_6"],
+                "window_start": member["window_start"],
+            },
+        }
+    # The daily switch changes times, never the key used to look up portions.
+    windows = {}
+    dates = calendar(week)
+    for offset in range(0, 18 * 60 + 1, 30):
+        start = clock(offset)
+        person = {"daily_18_6": True, "window_start": start}
+        daily = meal_schedule(person, dates, week["time_zone"])
+        windows[start] = {
+            "end": daily["window"][1],
+            "times": daily["meal_times"][0],
+            "gaps": [
+                meal_schedule({**person, "fast": day}, dates, week["time_zone"])["fast_interval"][
+                    "minutes"
+                ]
+                for day in range(7)
+            ],
+        }
+    return (
+        "const previews="
+        + json.dumps(previews, separators=(",", ":"))
+        + ";const windows="
+        + json.dumps(windows, separators=(",", ":"))
+        + ";"
+    )
 
 
 def build():

@@ -1,0 +1,11 @@
+case,menu,milliseconds,status,combinations,transitions,peak_states
+P008,3,320.031,optimal,253470,16,2
+P024,3,307.554,optimal,253470,15,2
+P025,3,306.707,optimal,253470,14,1
+P023,3,300.52,optimal,253470,14,1
+P015,3,298.565,infeasible,253470,7,1
+P023,2,292.768,optimal,259280,14,1
+P023,1,290.729,optimal,229152,14,1
+P008,2,286.627,optimal,259280,18,2
+P027,3,283.726,optimal,253470,16,2
+P024,2,281.896,optimal,259280,14,1

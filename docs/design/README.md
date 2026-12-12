@@ -21,14 +21,15 @@ The visual language uses a sunrise over a bowl, cobalt illustrations and food ph
 ## What to try
 
 1. Open the HTML directly. On a wide screen, all three designs share the same preview state. On a phone, select Aegean, Cove or Limone. Tap a meal for both portions.
-2. In Schedule, try turning off Adult A's fast. Change A's feast to Thursday. Switch to Adult B and choose Thursday for the fast. The two people can use the same date for different events.
+2. In [Schedule](meal-tally.html#schedule), change A's **Daily 18:6** window and check the meal times on Today. Turn 18:6 off and back on. The saved start survives this change. B keeps a separate window. See the [current Cove screen](cove-schedule.png).
+   Try turning off A's full fast. Change A's feast to Thursday. Switch to B and choose Thursday for the fast. The two people can use the same date for different events.
 3. Within a profile, choose an occupied weekday to see the conflict message. Move the refeed if Tuesday is needed. Week shows that the daily targets change and each person's budget stays fixed.
 4. Reset demo restores the sample. Reloading also clears edits. The prototype does not write to a household or save data.
 
-The sample Tuesday is June 16, 2026. Week previews allocated targets and planned dinner names. Today uses Tuesday's independently calculated portions for the active schedule. A complete weekly portion solve, new shopping totals, and fasting interval validation belong in the planner. A schedule change may make the fixed Tuesday menu infeasible. The preview explains that state instead of displaying the old amounts.
+The sample Tuesday is June 16, 2026 in America/Chicago. The window applies across standard, refeed and feast days. A full fast removes the day's slots. Schedule displays the gap from the preceding window close to the next planned meal. Week previews allocated targets and dinner names. Today uses Tuesday's independently calculated portions. The full weekly portion solve and revised shopping totals run in the Python reference. A schedule change may make the fixed Tuesday menu infeasible. The preview explains that state instead of displaying the old amounts.
 
 ## Rebuild and credits
 
-From the project root run `python docs/design/build_preview.py`. The script uses the existing Python reference to generate 301 valid combinations per member and embeds the data, fonts, images, CSS and script in a single offline HTML file. The PNGs and PDF are snapshots of the original comparison.
+From the project root run `python docs/design/build_preview.py` after installing the project requirements. The Python reference generates 301 valid weekday combinations per member and 37 daily window choices in half-hour increments. The script embeds the data, fonts, images, CSS and interaction code in one offline HTML file. The three-theme PNGs and four-page PDF preserve the original comparison.
 
 The font files and their SIL Open Font Licenses are in [assets](assets/). The skyline, sun and bowl mark, icons and citrus drawing are inline SVG. The three editorial photographs are illustrative. Ingredient tables determine portions. [Image sources and prompts](assets/photography.md).

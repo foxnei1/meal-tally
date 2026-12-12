@@ -52,6 +52,19 @@ def shopping_delta(before, after):
     return changes
 
 
+def blocked_day(plan):
+    code, _, bound = plan["reason"].partition(" ")
+    explanations = {
+        "MAX_ENERGY": "The largest portions reach",
+        "MIN_ENERGY": "The smallest portions add up to",
+        "MIN_ENERGY_WITH_FLOORS": "Meeting the minimum protein and fiber allowances takes at least",
+    }
+    if code in explanations:
+        i = plan["day"]
+        return f"{DAYS[i]} · {explanations[code]} {bound}. The target is {plan['targets'][i]:,} kcal."
+    return plan["reason"].replace("_", " ").lower()
+
+
 def preview_swaps(catalog, week, baseline):
     preview = {k: {} for k in catalog["meals"]}
     counts = Counter()
@@ -78,8 +91,7 @@ def preview_swaps(catalog, week, baseline):
                     item = {"status": state, "notes": []}
                     for name, plan in result["plans"].items():
                         if plan["status"] == "infeasible":
-                            reason = plan["reason"].replace("_", " ").lower()
-                            item["notes"].append(f"Adult {name} · {reason}")
+                            item["notes"].append(f"Adult {name} · {blocked_day(plan)}")
                         elif plan["status"] == "approximate":
                             for i, d in enumerate(plan["days"]):
                                 if not d.kcal:

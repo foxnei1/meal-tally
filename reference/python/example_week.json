@@ -1,5 +1,7 @@
 {
   "title": "Sample household",
+  "week_start": "2026-06-14",
+  "time_zone": "America/Chicago",
   "bagging": "shared_dinner",
   "lead": "A",
   "menu": [
@@ -41,6 +43,8 @@
   ],
   "members": {
     "A": {
+      "daily_18_6": true,
+      "window_start": "12:00",
       "tdee": 2450,
       "average": 1700,
       "protein": 110,
@@ -51,6 +55,8 @@
       "exclude": []
     },
     "B": {
+      "daily_18_6": true,
+      "window_start": "12:00",
       "tdee": 2900,
       "average": 2200,
       "protein": 126,

@@ -164,12 +164,18 @@ h3{font-size:23px;font-weight:600}
 .profileTabs{display:flex;background:var(--soft);padding:4px;border-radius:var(--curve);margin-bottom:3px}
 .profileTabs button{font-weight:660;flex:1;height:35px;border-radius:calc(var(--curve) - 2px);color:var(--muted)}
 .profileTabs button[aria-pressed=true]{background:white;color:var(--sea);box-shadow:0 1px 4px #253e631a}
-.event{padding:16px 0 14px;border-bottom:1px solid var(--line)}
+.event{padding:10px 0;border-bottom:1px solid var(--line)}
+.schedule .pageTitle{margin:5px 0 11px}
+.screen2{height:auto;min-height:733px}
+.schedule{padding-bottom:14px}
+.schedule .bars{margin-top:4px}
+.daily select{font-size:13px;font-weight:700;color:var(--sea);margin-left:-4px;min-height:26px}
+.daily .glyph{background:var(--sea);color:white}
 .row{gap:11px}
 .row strong{display:block;font-size:16px;font-weight:700;letter-spacing:-.35px}
 .row small{font-size:12px;display:block;color:var(--muted);line-height:1.6}
 .glyph{background:var(--soft);color:var(--sea);border-radius:14px;width:40px;height:40px;display:grid;place-items:center}
-.event+.event .glyph{background:#faedcc;color:#83531a}
+.event:not(.daily)+.event .glyph{background:#faedcc;color:#83531a}
 .switch{margin-left:auto;border-radius:32px;width:49px;height:29px;background:#708395;padding:4px;position:relative}
 .switch:after{content:"";position:absolute;inset:-9px 0}
 .switch span{width:21px;height:21px;display:block;border-radius:50%;background:white;box-shadow:0 1px 4px #0d305934}
@@ -192,11 +198,13 @@ h3{font-size:23px;font-weight:600}
 .bars i{width:87%;max-width:33px;min-height:3px;background:var(--sky);border-radius:5px 5px 1px 1px}
 .Refeed i,.Fast i{background:var(--sea)}
 .Feast i{background:var(--sun)}
-.weeklabel{margin:0 0 15px}
+.weeklabel{margin:0 0 5px}
+.weekWindow{font-size:12.5px;font-weight:690;color:var(--sea);margin-bottom:15px}
+.weekWindow .ico{width:16px;height:16px;margin-right:3px}
 .weeklabel strong{font-size:17px;color:var(--sea)}
 .weeklabel span{color:var(--muted);font-size:13px}
-.weekrows{padding:18px 0 14px}
-.wrow{gap:9px;height:43px;border-top:1px solid var(--line);font-size:13px}
+.weekrows{padding:13px 0}
+.wrow{gap:9px;height:41px;border-top:1px solid var(--line);font-size:13px}
 .wrow strong{width:34px}
 .wrow b{margin-left:auto;font-size:11px;padding:3px 7px;border-radius:10px;color:var(--muted)}
 .wrow .Refeed,.wrow .Fast{color:var(--sea);background:var(--soft)}
@@ -251,6 +259,7 @@ th:first-child,td:first-child{text-align:left}
  .foot span{display:block;line-height:1.6}
  .comment{margin:14px 0;min-height:0}
  .screen{height:754px}
+ .screen2{height:auto;min-height:754px}
  .days button{height:42px}
 }
 @media(max-width:380px){

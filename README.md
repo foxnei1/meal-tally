@@ -2,6 +2,20 @@
 
 **Selected design · [Cove](docs/design/README.md)** · [Interactive studies](docs/design/meal-tally.html) · [Screen comparison PDF](docs/design/design-studies.pdf)
 
+## Daily 18:6
+
+[Try Schedule in the offline preview](docs/design/meal-tally.html#schedule) · [View the Cove screen](docs/design/cove-schedule.png) · [Timing rules](reference/python/meal_schedule.py)
+
+Each sample adult has **Daily 18:6** on. The default window is noon–6 PM on every eating day, including refeed and feast days. A full fast skips all meals. In the example, A's window closes Sunday at 6 PM and the next meal is Tuesday at noon, a 42-hour planned gap. B still eats Monday. The preview remembers each adult's switch and start time until reset or reload.
+
+For a local week, set `time_zone` to the household's IANA zone and `week_start` to a Sunday. Set each member's `daily_18_6` to `true` or `false`. Older profiles without this field keep flexible timing. The optional `window_start` uses local `HH:MM` and defaults to `12:00`. Windows must end by midnight. The sample meal times move with the window, with defaults at opening, three hours later and five and a half hours later. Explicit `first_meal_time`, `snack_time` and `dinner_time` must be ordered and within the active window. Different dinner times split shared bags. At a week boundary, the preview assumes the same recurring hours on the adjacent day.
+
+## Milestone 1C · Stress results
+
+[One-page summary](docs/stress/stress-summary.pdf) · [Findings and replay instructions](docs/nutrition-stress-test.md) · [Household results](docs/stress/coverage.csv)
+
+The 120 fictional solo profiles and 30 mismatched pairs each tried all three menus. At least one preset week met strict targets for 38 households. Allowing multiple meal changes across all 48 recipes brought that to 100. Five more needed explicit review and 45 could not fit the portion limits. These deliberately extreme cases test library coverage. The search kept both adults' schedules, goals and tolerances unchanged.
+
 ## Recipes and serving instructions
 
 [Open the Cove library](docs/library/meal-library.html) · [Print the recipe booklet](docs/library/recipes.pdf)
@@ -28,7 +42,7 @@ For a private run, copy the example to `week.local.json` and use that path with 
 
 * Set `week_start` to a Sunday. For each adult, `biometrics` requires an equation (`female` or `male`), age in years, one of `weight_lb` and `weight_kg`, one of `height_in` and `height_cm`, and an activity factor of 1.2, 1.375, 1.55 or 1.725. Omit `tdee` for these profiles.
 * Set `goal_mode` to `manual_average` with `average`, or `loss_rate` with `loss_lb_per_week`. Only the active goal is used. The estimate uses the [Mifflin–St Jeor equation](https://pubmed.ncbi.nlm.nih.gov/2305711/) and the assumptions in §4.1. [NIDDK explains the limits of the linear weight-change approximation](https://www.niddk.nih.gov/health-information/professionals/diabetes-discoveries-practice/nih-body-weight-planner). These are planning examples, not predictions of an individual's results.
-* Set `protein` to grams or to an object containing `goal_weight_lb` and `grams_per_lb`. Omitted `fiber` defaults to 25 g. The optional `feast_kcal` applies only with an active feast. Fast and feast are independent weekday choices for each person, with `null` meaning off. The reference covers full-day allocation. Clock times, fasting interval checks and intake-based calibration remain separate work.
+* Set `protein` to grams or to an object containing `goal_weight_lb` and `grams_per_lb`. Omitted `fiber` defaults to 25 g. The optional `feast_kcal` applies only with an active feast. Fast and feast are independent weekday choices for each person, with `null` meaning off. The daily eating window affects timing only.
 * The calculation uses exact rational values until rounding the weekly budget and distributing whole kcal. It checks both adults' inputs before searching. Each result retains target warnings even if portions are infeasible. Successful previews also check resolved daily totals and weekly averages. Warnings include the member, stage, dates, value, threshold and units. Numerical success gives no clinical assurance. The older supplied-TDEE examples lack the inputs for biometric warning checks.
 
 ## Milestone 1A · Mediterranean meal library
@@ -60,7 +74,7 @@ The [extra menus](reference/python/rotations.json) inherit the schedule and targ
 .\.venv\Scripts\python.exe docs\library\build.py
 ```
 
-Use `--tier A` with a first meal, `--rotation 2` for the second week, or `--week week.local.json` for a private input. The large profile matrix remains separate work in 1C.
+Use `--tier A` with a first meal, `--rotation 2` for the second week, or `--week week.local.json` for a private input.
 
 ## Milestone 0 · One week for two
 
@@ -104,7 +118,7 @@ The existing project environment is in `.venv`. From a fresh checkout with Pytho
 .\.venv\Scripts\python.exe reference\python\print_week.py
 ```
 
-The engine uses the Python standard library. The print script uses ReportLab and rebuilds only the six-page example and four CSVs. Its page layout and review prompts are specific to the sample schedule. The tests exercise the [worked fixture](reference/python/tests/test_milestone0.py) and the [expanded catalog](reference/python/tests/test_catalog.py) with the same engine.
+The engine uses Python's standard library and the `tzdata` package for time zones on systems without an IANA database. The print script uses ReportLab and rebuilds only the six-page example and four CSVs. Its page layout and review prompts are specific to the sample schedule. The tests exercise the [worked fixture](reference/python/tests/test_milestone0.py) and the [expanded catalog](reference/python/tests/test_catalog.py) with the same engine.
 
 For a separate local calculation, copy [example_week.json](reference/python/example_week.json) to `week.local.json`, edit the copy, then run `.\.venv\Scripts\python.exe reference\python\meal_engine.py week.local.json`. This writes the result to the terminal only. The project ignores `*.local.json` and `private/` in Git. They are ordinary unencrypted files.
 
@@ -118,4 +132,4 @@ The catalog records the [USDA FoodData Central SR Legacy data](https://fdc.nal.u
 
 Rice, quinoa and pulses are purchased cooked in this example. Produce is edible weight without trim allowance. Store increments and the original spec's yields (chicken and sirloin 80%, salmon 82%, shrimp 78%) are illustrative. Check package sizes and actual cooked weights. The appliance, cut and cooking method can affect results. Allergen tags support the test cases and cannot establish absence of cross-contact.
 
-The fish notice follows [FDA Food Code §3-501.13(E)](https://www.fda.gov/media/194741/download#page=98). No cooking temperatures, times or supplement doses are provided. The reference proof covers selected menus, portions, shared shopping and labels. The larger stress matrix, full goal and schedule validation, web UI, cloud sync and Android delivery remain on the roadmap.
+The fish notice follows [FDA Food Code §3-501.13(E)](https://www.fda.gov/media/194741/download#page=98). No cooking temperatures, times or supplement doses are provided. The reference proof covers selected menus, portions, shared shopping and labels. Intake-based calibration, the web app, cloud sync and Android delivery remain on the roadmap.

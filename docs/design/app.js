@@ -10,17 +10,25 @@ const photos=['assets/lentil-salad.png','assets/banana-parfait.png','assets/gree
 const times=['Meal 1','Snack','Dinner']
 const dinners=['Lemon chicken','Pepper sirloin','Greek chicken','Salmon + greens','Garlic shrimp','Oregano chicken','Sirloin + chickpeas']
 const modes=['Today','Week','Schedule','Styles']
-const sample=()=>({A:{fast:1,feast:6,refeed:2},B:{fast:-1,feast:6,refeed:2}})
-let schedules=sample(), member='A', mode=0, selected=types.findIndex(t=>t.id==='cove'), note=''
+const sample=()=>({A:{...previews.A.initial},B:{...previews.B.initial}})
+let schedules=sample(), member='A', mode=location.hash==='#schedule'?2:0, selected=types.findIndex(t=>t.id==='cove'), note=''
 let last={A:{fast:1,feast:6},B:{fast:1,feast:6}}
 const fmt=n=>n.toLocaleString('en-US')
 const cur=()=>schedules[member]
+function localTime(value){
+ const [h,m]=value.split(':').map(Number)
+ return (h%12||12)+(m?':'+String(m).padStart(2,'0'):'')+(h%24<12?' AM':' PM')
+}
+const rangeLabel=start=>localTime(start)+' – '+localTime(windows[start].end)
+const timing=()=>cur().daily_18_6?'18:6 · '+rangeLabel(cur().window_start):'Flexible meal times'
+const mealLabel=i=>times[i]+(cur().daily_18_6?' · '+localTime(windows[cur().window_start].times[i]):'')
 const whatDay=(s,i)=>s.fast===i?'Fast':s.feast===i?'Feast':s.refeed===i?'Refeed':'Standard'
 function info(m=member){
  const s=schedules[m],person=previews[m], [days,k]=person.schedules[[s.fast,s.feast,s.refeed].join(',')]
  return {days, ...person.details[k]}
 }
 const paths={
+ clock:'<circle cx="12" cy="12" r="9"/><path d="M12 6.5V12l4 2.5"/>',
  Today:'<path d="M3 12a9 9 0 0 0 18 0ZM6 20h12M5 5l1.5 1.5M12 2v2M19 5l-1.5 1.5"/><path d="M7.6 12a4.4 4.4 0 0 1 8.8 0"/>',
  Week:'<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4m10-4v4M3 10h18M8 14h1m3 0h1m3 0h1M8 17h1m3 0h1"/>',
  Schedule:'<path d="M3 7h4m4 0h10M3 17h10m4 0h4"/><circle cx="9" cy="7" r="2.5"/><circle cx="15" cy="17" r="2.5"/>',
@@ -74,7 +82,7 @@ function nutrition(p){
 function plate(p,i,theme){
  const m=p.meals[i]
  return `<button class="meal" data-act="meal" data-i="${i}">
- <img alt="" src="${photos[i]}"><div class="mealtext"><span class="micro">${times[i]}</span><strong>${titles[i]}</strong></div><div class="kcals"><b>${m.kcal}</b> kcal</div>${icon("right")}</button>`
+ <img alt="" src="${photos[i]}"><div class="mealtext"><span class="micro">${mealLabel(i)}</span><strong>${titles[i]}</strong></div><div class="kcals"><b>${m.kcal}</b> kcal</div>${icon("right")}</button>`
 }
 function portions(){
  return `<div class="split">${['A','B'].map(a=>`<div><b>${a}</b>${info(a).meals?.[2].items['Chicken breast']||'—'}</div>`).join('')}</div>`
@@ -116,6 +124,23 @@ function today(theme){
  <div class="menuC">${[0,1].map(i=>`<button data-act="meal" data-i="${i}"><small>${times[i]}</small><span>${titles[i]}</span><i></i><b>${p.meals[i].kcal} kcal</b></button>`).join('')}</div>
  ${nutrition(p)}</div>`
 }
+function dailyWindow(){
+ const s=cur(), start=s.window_start
+ return `<section class="event daily"><div class="row"><div class="glyph">${icon('clock')}</div>
+ <div><strong>Daily 18:6</strong>${s.daily_18_6?
+ `<select aria-label="Daily eating window for Adult ${member}" data-act="window">${Object.keys(windows).map(t=>`<option value="${t}" ${start===t?'selected':''}>${rangeLabel(t)}</option>`).join('')}</select>`:
+ '<small>Off · Flexible meal times</small>'}</div>
+ <button class="switch" role="switch" aria-label="Daily 18:6 for Adult ${member}" aria-checked="${s.daily_18_6}" data-act="daily"><span></span></button>
+ </div></section>`
+}
+function scheduleHint(){
+ const s=cur()
+ if(!s.daily_18_6)return s.fast<0?'Meal times are flexible every day.':names[s.fast]+' stays meal-free. Other days are flexible.'
+ if(s.fast<0)return 'Every day, including feast and refeed days.'
+ const w=windows[s.window_start]
+ const prev=names[w.end==='24:00'?s.fast:(s.fast+6)%7].slice(0,3),next=names[(s.fast+1)%7].slice(0,3)
+ return `Every eating day. ${w.gaps[s.fast]/60}h gap from ${prev} ${localTime(w.end)} to ${next} ${localTime(w.times[0])}.`
+}
 function weekdayPicker(kind){
  const k=cur()[kind], enabled=k!==-1, heading=kind==='fast'?'Fast day':'Feast day'
  return `<section class="event"><div class="row"><div class="glyph">${icon(kind)}</div><div><strong>${heading}</strong><small>${enabled?names[k]:'Off'}</small></div>
@@ -132,15 +157,16 @@ function strip(){
 function schedule(theme){
  return brand(theme)+`<div class="inside schedule">${pageTitle('My schedule',theme)}
  <div class="profileTabs">${['A','B'].map(m=>`<button data-act="pick" aria-pressed="${member===m}" data-who="${m}">Adult ${m}</button>`).join('')}</div>
- ${weekdayPicker("fast")}${weekdayPicker("feast")}
+ ${dailyWindow()}${weekdayPicker("fast")}${weekdayPicker("feast")}
  <div class="refeed">${icon('refeed')}<label>Refeed day<select data-act="refeed" aria-label="Refeed day">${names.map((n,i)=>`<option ${cur().refeed===i?'selected':''} value="${i}">${n}</option>`).join('')}</select></label></div>
- <div class="notice ${note?'conflict':''}">${note||'Only Adult '+member+'’s targets change.'}</div>
+ <div class="notice ${note?'conflict':''}">${note||scheduleHint()}</div>
  <div class="micro">Daily targets &nbsp; / &nbsp; kcal</div>${strip()}</div>`
 }
 function week(theme){
  const p=info()
  return brand(theme)+`<div class="inside week">${pageTitle('This week',theme)}
- <div class="weeklabel"><strong>${fmt(p.days.reduce((a,b)=>a+b))} kcal</strong><span>${p.days.filter(Boolean).length} eating days</span></div>${strip()}
+ <div class="weeklabel"><strong>${fmt(p.days.reduce((a,b)=>a+b))} kcal</strong><span>${p.days.filter(Boolean).length} eating days</span></div>
+ <div class="weekWindow">${icon('clock')} ${timing()}</div>${strip()}
  <div class="weekrows">${p.days.map((v,i)=>`<div class="wrow"><strong>${names[i].slice(0,3)}</strong><span>${v?dinners[i]:'No meals'}</span><b class="${whatDay(cur(),i)}">${whatDay(cur(),i)}</b></div>`).join('')}</div>
  <button class="action" data-act="go" data-i="2">Edit my schedule ${icon('Schedule')}</button></div>`
 }
@@ -157,7 +183,7 @@ function mealDialog(theme,i){
  d.className=types[theme].id
  const a=info('A').meals?.[i].items, b=info('B').meals?.[i].items
  d.innerHTML=`<button class="close" aria-label="Close">${icon('close')}</button><img src="${photos[i]}" alt="">
- <div class="details"><div class="micro">Tuesday · ${times[i]}</div><h2 id="dialog-title">${titles[i]}</h2>
+ <div class="details"><div class="micro">Tuesday · ${mealLabel(i)}</div><h2 id="dialog-title">${titles[i]}</h2>
  <table><thead><tr><th>Ingredient</th><th>Adult A</th><th>Adult B</th></tr></thead>
  <tbody>${Object.keys(a||b).map(k=>`<tr><td>${k}</td><td>${a?.[k]||'—'}</td><td>${b?.[k]||'—'}</td></tr>`).join('')}</tbody></table>
  <p>${i===2?'Chicken and quinoa amounts are cooked weights.':i===0?'Lentil weights are cooked. Eggs and pitas are counted by piece.':'Oat weights are dry. Bananas are counted by piece.'}</p></div>`
@@ -192,6 +218,8 @@ function act(el){
  if(act==='choose')selected=+i
  if(act==='member')member=member==='A'?'B':'A'
  if(act==='pick')member=who
+ if(act==='daily')cur().daily_18_6=!cur().daily_18_6
+ if(act==='window')cur().window_start=el.value
  if(act==='meal')return mealDialog(selected,+i)
  if(act==='day')setDay(kind,+i)
  if(act==='refeed')setDay('refeed',+el.value)
@@ -208,7 +236,7 @@ function act(el){
    }
  }
  render()
- $('#status').textContent=note||`Adult ${member}. Fast ${names[cur().fast]||'off'}. Feast ${names[cur().feast]||'off'}. ${modes[mode]}.`
+ $('#status').textContent=note||`Adult ${member}. ${timing()}. Fast ${names[cur().fast]||'off'}. Feast ${names[cur().feast]||'off'}. ${modes[mode]}.`
 }
 $('.mark').innerHTML=mark
 $('#reset').innerHTML=icon('reset')+'Reset demo'
