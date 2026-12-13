@@ -1,4 +1,6 @@
-import { ArrowRight, ChevronRight, Clock3 } from 'lucide-react'
+import type { OpenSwap } from '../../app/swaps'
+import { useNames } from '../../app/names'
+import { ArrowLeftRight, ArrowRight, ChevronRight, Clock3 } from 'lucide-react'
 import { dateRange, type PlannedWeek } from '../../app/calendar'
 import { dayType, fmt, hours, recipe, weekdays, type Adult } from '../../app/sample'
 import { Plate } from './Meals'
@@ -34,6 +36,7 @@ export function WeekView({
   showUpcoming,
   choose,
   edit,
+  swap,
 }: {
   weeks: PlannedWeek[]
   member: Adult
@@ -44,7 +47,9 @@ export function WeekView({
   showUpcoming: () => void
   choose: (index: number, day: number) => void
   edit: () => void
+  swap: OpenSwap
 }) {
+  const names = useNames()
   const { week, plans } = weeks[weekIndex]
   const plan = plans[member]
   const person = week.members[member]
@@ -72,7 +77,7 @@ export function WeekView({
         </div>
       </div>
       {upcoming ? (
-        <Upcoming days={days} weeks={weeks} member={member} choose={choose} />
+        <Upcoming swap={swap} days={days} weeks={weeks} member={member} choose={choose} />
       ) : (
         <div className="columns">
           <section className="panel">
@@ -81,15 +86,22 @@ export function WeekView({
             <TargetsChart plan={plan} person={person} />
             <p className="meta">
               <Clock3 size={17} />
-              {hours(plan)} · Adult {member}
+              {hours(plan)} · {names[member]}
             </p>
-            {reviewMessages({ [member]: plan }).map((t) => (
+            {reviewMessages({ [member]: plan }, names).map((t) => (
               <p className="notice" key={t}>
                 {t}
               </p>
             ))}
             <button className="primary" onClick={edit}>
               Edit my schedule <ArrowRight size={19} />
+            </button>
+            <button
+              className="swap-link"
+              onClick={() => swap(weekIndex, weekIndex === 0 ? todayIndex : 0, 2)}
+            >
+              <ArrowLeftRight size={17} />
+              Swap a meal
             </button>
           </section>
           <section className="panel week-list">
@@ -103,9 +115,12 @@ export function WeekView({
                   {weekdays[i].slice(0, 3)}
                   <b>{Number(plan.dates[i].slice(-2))}</b>
                 </span>
-                <Plate id={week.menu[i][2]} />
+                <Plate id={day.meals[2]?.recipe ?? week.menu[i][2]} />
                 <span className="week-dish">
-                  {recipe(week.menu[i][2]).name}
+                  {recipe(day.meals[2]?.recipe ?? week.menu[i][2]).name}
+                  {day.meals[2] && day.meals[2].recipe !== week.menu[i][2] && (
+                    <small>Household · {recipe(week.menu[i][2]).name}</small>
+                  )}
                   <small className="mobile-type">{dayType(person, i)} day</small>
                   <small>
                     {day.kcal

@@ -167,6 +167,8 @@ footer button,
   justify-self: end;
 }
 .profile select {
+  max-width: 180px;
+  text-overflow: ellipsis;
   appearance: none;
   padding: 10px 37px 10px 48px;
   border: 1px solid #ffffff40;
@@ -210,7 +212,7 @@ nav button {
   gap: 9px;
   font-size: 0.94rem;
   font-weight: 650;
-  padding: 12px 21px;
+  padding: 12px 14px;
   color: #e3f6fd;
   border-radius: 40px;
 }
@@ -534,6 +536,7 @@ main {
   font-size: 0.84rem;
 }
 table {
+  overflow-wrap: anywhere;
   border-collapse: collapse;
   width: 100%;
   text-align: right;
@@ -597,6 +600,7 @@ td {
   margin-top: 12px;
 }
 footer {
+  overflow-wrap: anywhere;
   padding: 12px 0 26px;
   color: var(--muted);
   font-size: 0.79rem;
@@ -758,6 +762,7 @@ body:has(dialog[open]) {
   color: var(--sea);
 }
 .meta {
+  overflow-wrap: anywhere;
   color: var(--muted);
   font-size: 0.92rem;
   gap: 9px;
@@ -806,6 +811,7 @@ body:has(dialog[open]) {
   border-radius: 14px;
 }
 .segmented button {
+  overflow-wrap: anywhere;
   width: 50%;
   border-radius: 10px;
   padding: 9px;
@@ -1164,7 +1170,9 @@ body:has(dialog[open]) {
     height: 68px;
   }
   nav button {
-    padding: 11px 14px;
+    padding: 11px 9px;
+    font-size: 0.85rem;
+    gap: 5px;
   }
 }
 @media (max-width: 800px) {
@@ -1226,6 +1234,7 @@ body:has(dialog[open]) {
     width: 31px;
   }
   .profile select {
+    max-width: min(43vw, 170px);
     padding: 7px 27px 7px 35px;
     min-height: 36px;
     font-size: 0.78rem;
@@ -1254,7 +1263,7 @@ body:has(dialog[open]) {
     padding: 6px 0 calc(8px + env(safe-area-inset-bottom));
   }
   nav button {
-    width: 33.33%;
+    width: 20%;
     flex-direction: column;
     gap: 0;
     color: var(--muted);
@@ -1514,5 +1523,169 @@ body:has(dialog[open]) {
 @media (prefers-reduced-motion: reduce) {
   * {
     transition: none !important;
+  }
+}
+@media (min-width: 801px) and (max-width: 1050px) {
+  nav {
+    gap: 2px;
+  }
+  nav button {
+    font-size: 0.81rem;
+    gap: 5px;
+    padding: 11px 7px;
+  }
+  .topbar {
+    grid-template-columns: auto 1fr auto;
+  }
+  nav {
+    justify-content: center;
+  }
+}
+@media (max-width: 380px) {
+  nav button {
+    font-size: 0.665rem;
+  }
+  nav button span {
+    padding-inline: 14px;
+  }
+}
+.more-tab,
+.more-backdrop {
+  display: none;
+}
+@media (min-width: 801px) {
+  .topbar {
+    grid-template-columns: auto 1fr auto;
+    gap: 12px;
+  }
+  nav {
+    justify-content: center;
+    gap: 2px;
+  }
+  nav button {
+    font-size: 0.85rem;
+    gap: 6px;
+    padding: 11px 10px;
+  }
+  .profile select {
+    max-width: 155px;
+  }
+}
+@media (min-width: 801px) and (max-width: 1249px) {
+  nav button span {
+    display: none;
+  }
+  nav button {
+    font-size: 0.8rem;
+    padding: 11px 8px;
+  }
+  .brand {
+    font-size: 1.21rem;
+  }
+  .topbar {
+    gap: 4px;
+  }
+  .profile select {
+    max-width: 135px;
+  }
+}
+@media (min-width: 801px) and (max-width: 895px) {
+  nav button {
+    padding-inline: 5px;
+    font-size: 0.77rem;
+  }
+  .brand img {
+    width: 27px;
+  }
+}
+@media (max-width: 800px) {
+  nav .secondary-tab {
+    display: none;
+  }
+  .more-tab {
+    display: flex;
+  }
+  .more-backdrop {
+    display: block;
+    position: fixed;
+    inset: 0;
+    z-index: 3;
+    background: #052c4740;
+    width: 100%;
+  }
+  nav.expanded-nav .secondary-tab {
+    display: flex;
+    position: absolute;
+    bottom: 100%;
+    right: 12px;
+    align-items: center;
+    flex-direction: row;
+    background: white;
+    border: 1px solid var(--line);
+    width: 190px;
+    height: 56px;
+    font-size: 0.94rem;
+    gap: 5px;
+    color: var(--ink);
+  }
+  nav.expanded-nav .secondary-tab span {
+    margin: 0;
+  }
+  nav.expanded-nav .secondary-tab:nth-child(5) {
+    bottom: calc(100% + 236px);
+    border-radius: 18px 18px 0 0;
+  }
+  nav.expanded-nav .secondary-tab:nth-child(6) {
+    bottom: calc(100% + 180px);
+    border-radius: 0;
+  }
+  nav.expanded-nav .secondary-tab:nth-child(7) {
+    bottom: calc(100% + 124px);
+    border-radius: 0;
+  }
+  nav.expanded-nav .secondary-tab:nth-child(8) {
+    bottom: calc(100% + 68px);
+    border-radius: 0;
+  }
+  nav.expanded-nav .secondary-tab:nth-child(9) {
+    bottom: calc(100% + 12px);
+    border-radius: 0 0 18px 18px;
+  }
+  nav.expanded-nav .secondary-tab[aria-current] {
+    background: var(--soft);
+  }
+}
+@media (min-width: 1250px) {
+  nav button {
+    padding-inline: 5px;
+    gap: 5px;
+  }
+}
+@media (min-width: 801px) and (max-width: 1000px) {
+  nav button {
+    font-size: 0.75rem;
+    padding-inline: 5px;
+  }
+  .topbar .profile select {
+    max-width: 110px;
+    padding-left: 30px;
+    padding-right: 20px;
+  }
+  .topbar .profile b {
+    left: 4px;
+    width: 22px;
+    height: 22px;
+  }
+  .topbar .profile svg {
+    right: 4px;
+  }
+}
+@media (min-width: 801px) and (max-width: 930px) {
+  .brand {
+    font-size: 1.08rem;
+    gap: 4px;
+  }
+  nav button {
+    padding-inline: 3px;
   }
 }

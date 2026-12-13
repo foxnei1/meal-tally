@@ -10,12 +10,15 @@ export type Metrics = {
   weight_lb?: Amount
   height_in?: Amount
 }
+export type Goal = 'manual_average' | 'loss_rate' | 'maintain' | 'gain_rate'
 export type Member = {
   biometrics?: Metrics
   tdee?: Amount
-  goal_mode?: 'manual_average' | 'loss_rate'
+  goal_mode?: Goal
   average?: Amount
   loss_lb_per_week?: Amount
+  gain_lb_per_week?: Amount
+  adjustment_kcal?: number
   protein: Amount | { goal_weight_lb: Amount; grams_per_lb: Amount }
   fiber?: Amount
   fast?: number | null
@@ -37,7 +40,17 @@ export type WeekSettings = {
   time_zone: string
   feast?: number | null
 }
+export type Diner = {
+  name: string
+  kind: 'adult' | 'child'
+  ageBand: '1-2' | '3-5' | '6-12' | '13-17' | null
+  quarters: number
+  slots: number[]
+  exclude: string[]
+}
+export type FamilyConflict = { id: string; day: number; slot: number; ingredient: string }
 export type Week = WeekSettings & {
+  family?: Record<string, Diner>
   lead: string
   menu: string[][]
   bagging: 'shared_dinner' | 'individual'
@@ -74,7 +87,7 @@ export type Energy = {
   average: Amount
   bmr: Amount | null
   equation: Equation | null
-  goal_mode: 'manual_average' | 'loss_rate'
+  goal_mode: Goal
   implied_loss: Amount
   weight_lb: Amount | null
 }
@@ -135,6 +148,7 @@ export type Bag = {
 }
 export type Grocery = { required: Amount; buy: Amount; surplus: Amount; shares: Record<string, Amount> }
 export type Household = {
+  conflicts?: FamilyConflict[]
   status: Plan['status'] | 'search_incomplete'
   plans: Record<string, Plan>
   bags: Bag[]

@@ -69,7 +69,8 @@ export function calibrate(h: History) {
     const goals = readings.slice(0, 3).map((d) => h.goals_lb_per_week[d])
     let review: 'faster' | 'slower' | null = null
     if (end === span && goals.every((g) => g != null)) {
-      const rates = goals.map((g) => positive(g, true))
+      // Signed weekly loss is negative when the adult aims to gain.
+      const rates = goals.map((g) => q(g))
       if (rates.every((rate) => rate.equals(rates[0]))) {
         if (losses.every((loss) => loss.sub(rates[0]).gt('1/2'))) review = 'faster'
         if (losses.every((loss) => loss.sub(rates[0]).lt('-1/2'))) review = 'slower'

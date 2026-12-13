@@ -2,13 +2,57 @@
 
 **Selected design · [Cove](docs/design/README.md)** · [Interactive studies](docs/design/meal-tally.html) · [Screen comparison PDF](docs/design/design-studies.pdf)
 
+## Household backups
+
+[Download a backup](docs/web-pilot/backups.png) · [Phone](docs/web-pilot/backups-phone.png) · [Review a restore](docs/web-pilot/restore.png) · [Phone preview](docs/web-pilot/restore-phone.png)
+
+Open **Backups** or **More → Backups** on a phone. **Download backup** saves the household, meal choices, weekly schedules, prep preferences, grocery checks, progress history and any saved setup draft. Keep the JSON file private. It contains unencrypted personal data.
+
+To move a plan, open **Choose backup** in the destination browser. Check the names and counts in the preview before replacing the household. Download the destination household first if you want to keep it. The [backup guide](web/README.md#back-up-or-restore-a-household) covers validation, cancellation and recovery.
+
+## Recipes and meal swaps
+
+[Recipe library](docs/web-pilot/recipes.png) · [Phone](docs/web-pilot/recipes-phone.png) · [Swap a meal](docs/web-pilot/swaps.png) · [Review a swap](docs/web-pilot/swap-review.png) · [Print a scheduled recipe](docs/web-pilot/greek-chicken-scheduled.pdf)
+
+Open **Recipes** to browse 48 dishes or search by ingredient. Select **Swap meal** from a planned dish to compare portions, weekly targets, purchases and prep bags. The change applies to the selected date. Reopen the meal to restore its place in the rotation.
+
+In the [sample dinner swap](web/README.md#browse-recipes-and-swap-a-meal), changing Wednesday’s salmon to Greek chicken for both adults raises the weekly chicken purchase from 52 to 68 oz. Both adults still meet their weekly targets.
+
+## Weekly groceries and meal prep
+
+[Grocery list](docs/web-pilot/groceries.png) · [Phone](docs/web-pilot/grocery-phone.png) · [Family contributions](docs/web-pilot/grocery-shares.png) · [Prep sheet](docs/web-pilot/meal-prep.png) · [Dinner label](docs/web-pilot/bag-phone.png)
+
+Open **Groceries** for this week or either of the next two weeks. Check off purchases by aisle, search the list, see each diner’s share and copy or print the full list. Open **Prep** for the same week to compare shared and individual bags, see cooked grain totals and print dinner labels. A preview leaves the grocery list unchanged until you save it.
+
+In the six-person example, the [shopping list](docs/web-pilot/family-groceries.pdf) calls for 116 oz of chicken. The [prep sheet and labels](docs/web-pilot/family-prep.pdf) account for 115 oz in raw bags. The extra ounce comes from purchase rounding. See the [kitchen walkthrough](web/README.md#shop-and-prep-for-the-week).
+
+## Adult goals and daily progress
+
+[Choose a goal](docs/web-pilot/goals.png) · [Progress](docs/web-pilot/progress.png) · [Phone](docs/web-pilot/progress-phone.png) · [Daily check-in](docs/web-pilot/check-in.png) · [Review a change](docs/web-pilot/calorie-review.png)
+
+Choose **Lose**, **Maintain**, **Gain** or **Custom** for each adult plan. Set an optional target weight and a weekly rate for loss or gain. Save the household, open **Progress** and select an adult to log weight, confirm intake or correct an earlier entry. The chart shows individual readings and a seven-day moving average.
+
+The [calorie review](web/README.md#track-progress-for-an-adult) uses three weeks of confirmed intake and weekly weights. A suggested change needs explicit approval and starts the following Sunday. Saved history and the current week stay intact. Anyone using this browser profile can see the household’s records.
+
+## Milestone 2B · Household profiles and family portions
+
+[Setup guide](web/README.md) · [Household](docs/web-pilot/household.png) · [Adult profile](docs/web-pilot/profile.png) · [Review](docs/web-pilot/review.png) · [Phone](docs/web-pilot/review-phone.png) · [Saved plan](docs/web-pilot/saved-plan.png)
+
+[Family setup](docs/web-pilot/family-setup.png) · [Child servings](docs/web-pilot/child-serving.png) · [Family review](docs/web-pilot/family-review.png) · [Dinner for six](docs/web-pilot/family.png) · [Dinner on a phone](docs/web-pilot/family-phone.png)
+
+Open **Set up household** and find **Who’s eating?** Keep at least one adult plan. Add a plan for each adult who measures portions, with individual targets, exclusions and schedules. Add family adults and children for the meals they share. Choose how much extra to cook for each of them. Review all three weeks before saving. You can save a draft and keep using the current plan while you resolve a conflict.
+
+Open a shared recipe to see the full batch, the amount for the family bowl and the amount to set aside for each measured plate. The [family guide](web/README.md#cook-one-dinner-for-the-family) walks through an example with Greek chicken.
+
+**The live plan is saved in this browser profile.** Everyone using it can see the household’s details. Use the same browser and app address to reopen them. Download a backup before clearing site data or changing devices. Automatic two-phone sync is still to come.
+
 ## Milestone 2A · Cove web pilot
 
 [Run the app](web/README.md) · [Desktop](docs/web-pilot/desktop.png) · [Phone](docs/web-pilot/phone.png) · [Next 14 days](docs/web-pilot/upcoming.png) · [Week](docs/web-pilot/week.png) · [Schedule](docs/web-pilot/schedule.png)
 
-The React app plans meals for two sample adults in the browser. Open **Today** to compare portions and read a recipe. **Next 14 days** shows every meal and time from tomorrow onward. **Week** lets you browse the current week and both following weeks. In **Schedule**, change an adult's daily 18:6 window, fast, refeed or feast for the selected week. The sample resets on reload. From a fresh checkout with Node 24, run `npm ci` followed by `npm run dev` inside `web/`.
+The React app starts with two sample adults. Open **Today** to compare portions and read a recipe. **Next 14 days** shows every meal and time from tomorrow onward. **Week** lets you browse the current week and both following weeks. In **Schedule**, change an adult's daily 18:6 window, fast, refeed or feast for the selected week. From a fresh checkout with Node 24, run `npm ci` followed by `npm run dev` inside `web/`.
 
-The three sample menus rotate on Sundays in Chicago. Together they feature all [48 illustrated recipes](docs/web-pilot/photography.md). The TypeScript engine reproduces all 39 golden examples. Its stress test also checks all 450 household outcomes and 540 individual results against the 1C ledgers. Saving profiles and weeks, interactive swaps, shopping and prep screens, backups and deployment are later pieces of Milestone 2.
+The three sample menus rotate on Sundays in the household time zone, initially Chicago. Together they feature all [48 illustrated recipes](docs/web-pilot/photography.md). The TypeScript engine reproduces all 39 golden examples. Its stress test also checks all 450 household outcomes and 540 individual results against the 1C ledgers. Deployment is a later piece of Milestone 2.
 
 ## Milestone 1D · Golden test fixtures
 

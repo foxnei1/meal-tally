@@ -1,0 +1,226 @@
+.backup-view {
+  overflow-wrap: anywhere;
+}
+.backup-columns {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 22px;
+}
+.backup-columns .panel {
+  display: flex;
+  flex-direction: column;
+  padding: clamp(22px, 2.5vw, 34px);
+}
+.backup-view .muted {
+  margin: 9px 0 0;
+}
+.backup-eyebrow,
+.backup-ok,
+.backup-actions,
+.backup-confirm {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.backup-eyebrow {
+  color: var(--sea);
+  font-weight: 800;
+  font-size: 0.8rem;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  margin-bottom: 18px;
+}
+.backup-eyebrow svg {
+  background: var(--soft);
+  border-radius: 13px;
+  width: 39px;
+  height: 39px;
+  padding: 9px;
+}
+.backup-load .backup-eyebrow svg {
+  background: #fff0c9;
+  color: #80520a;
+}
+.backup-caption,
+.backup-ok {
+  color: var(--muted);
+  font-size: 0.83rem;
+  line-height: 1.55;
+  font-weight: 600;
+}
+.backup-counts {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 9px;
+  margin: 20px 0 12px;
+}
+.backup-counts div {
+  display: flex;
+  flex-direction: column-reverse;
+  align-items: flex-start;
+  justify-content: flex-end;
+  gap: 3px;
+  background: var(--canvas);
+  border-radius: 13px;
+  padding: 13px;
+}
+.backup-counts dt {
+  color: var(--muted);
+  font-size: 0.8rem;
+  font-weight: 650;
+}
+.backup-counts dd {
+  margin: 0;
+  font-weight: 800;
+  font-size: 1.35rem;
+  letter-spacing: -0.035em;
+}
+.backup-current .backup-caption {
+  margin-bottom: 10px;
+}
+.backup-save {
+  margin-top: auto;
+  padding-top: 22px;
+}
+.backup-picker {
+  width: 100%;
+  border: 1.5px dashed #8abccd;
+  border-radius: 18px;
+  color: var(--sea);
+  background: #f2fafd;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  flex: 1;
+  gap: 11px;
+  min-height: 175px;
+  padding: 26px 14px;
+  margin: 22px 0 18px;
+}
+.backup-picker:hover {
+  background: var(--soft);
+  border-color: var(--sea);
+}
+.backup-picker span {
+  background: white;
+  box-shadow: 0 4px 15px #32688817;
+  padding: 15px;
+  border-radius: 50%;
+}
+.backup-picker b {
+  font-size: 1.07rem;
+}
+.backup-picker small {
+  color: var(--muted);
+  font-weight: 600;
+}
+.backup-ok {
+  margin-top: 14px;
+  color: #10634f;
+  align-items: flex-start;
+}
+.backup-confirm {
+  align-items: flex-start;
+  color: #744509;
+  background: #fff4da;
+  border-radius: 13px;
+  padding: 15px;
+  margin: 20px 0;
+  font-size: 0.87rem;
+  font-weight: 650;
+  line-height: 1.5;
+  cursor: pointer;
+}
+.backup-confirm input {
+  accent-color: var(--sea);
+  margin: 1px 0;
+  width: 18px;
+  height: 18px;
+  flex: none;
+}
+.backup-actions {
+  justify-content: space-between;
+  gap: 22px;
+  scroll-margin-bottom: 100px;
+}
+.backup-actions .secondary {
+  padding-block: 12px;
+}
+.backup-actions .primary {
+  width: auto;
+  gap: 16px;
+}
+.backup-columns:has(.backup-confirm) {
+  align-items: start;
+}
+.backup-view .notice {
+  line-height: 1.5;
+}
+@media (max-width: 900px) {
+  .backup-columns {
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+  .backup-counts {
+    margin-top: 14px;
+  }
+  .backup-view .page-title {
+    margin-bottom: 18px;
+  }
+  .backup-view .page-title h1 {
+    font-size: 1.8rem;
+  }
+  .backup-eyebrow {
+    margin-bottom: 12px;
+  }
+  .backup-save {
+    padding-top: 16px;
+  }
+  .backup-view:has(.backup-confirm) .backup-load {
+    grid-row: 1;
+  }
+}
+@media (max-width: 510px) {
+  .backup-confirm {
+    margin: 14px 0;
+    padding: 12px;
+    font-size: 0.83rem;
+  }
+  .backup-ok {
+    margin-top: 9px;
+  }
+  .backup-view .backup-load .backup-counts {
+    margin: 10px 0 8px;
+  }
+  .backup-view .panel {
+    padding: 19px;
+  }
+  .backup-counts {
+    gap: 6px;
+  }
+  .backup-counts div {
+    padding: 10px 8px;
+  }
+  .backup-counts dt {
+    font-size: 0.71rem;
+  }
+  .backup-counts dd {
+    font-size: 1.15rem;
+  }
+  .backup-actions {
+    gap: 12px;
+  }
+  .backup-actions .primary {
+    gap: 5px;
+    font-size: 0.86rem;
+    padding: 14px 12px;
+  }
+  .backup-picker {
+    min-height: 130px;
+    padding: 16px 9px;
+  }
+  .backup-view .muted {
+    font-size: 0.87rem;
+  }
+}

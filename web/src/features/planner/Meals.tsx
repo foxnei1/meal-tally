@@ -1,20 +1,24 @@
+import { useNames } from '../../app/names'
 import { useState } from 'react'
-import { ArrowRight, BookOpen, CalendarDays, ChevronRight, Clock3, Moon, UsersRound } from 'lucide-react'
-import book from '../../../../reference/python/recipes.json'
 import {
-  adults,
-  food,
-  hours,
-  labels,
-  localTime,
-  mealCalories,
-  partner,
-  portions,
-  recipe,
-  type Adult,
-} from '../../app/sample'
+  ArrowLeftRight,
+  ArrowRight,
+  BookOpen,
+  CalendarDays,
+  ChevronRight,
+  Clock3,
+  Moon,
+  UsersRound,
+} from 'lucide-react'
+import book from '../../../../reference/python/recipes.json'
+import { food, hours, labels, localTime, mealCalories, recipe, type Adult } from '../../app/sample'
 import { Modal } from '../../components/Modal'
-import type { Household, Plan, Serving } from '../../domain/nutrition/types'
+import type { Serving } from '../../domain/nutrition/types'
+import { RecipePrint } from '../library/RecipePrint'
+import { BatchTable } from './BatchTable'
+import type { PlannedWeek } from '../../app/calendar'
+import { catalog } from '../../domain/catalog/generated'
+import { batch } from '../../domain/nutrition/family'
 
 export function Plate({ id, large = false }: { id: string; large?: boolean }) {
   return <img src={`/cove/${large ? '' : 'thumb/'}${id}.webp`} loading="lazy" alt="" />
@@ -28,25 +32,29 @@ function UpcomingButton({ open }: { open: () => void }) {
   )
 }
 
-type PortionsProps = { serving: Serving; plans: Household['plans']; day: number; slot: number }
+type PortionsProps = {
+  serving: Pick<Serving, 'recipe'>
+  data: PlannedWeek
+  member: Adult
+  day: number
+  slot: number
+}
 export function Detail({
   serving,
-  plans,
+  data,
+  member,
   day,
   slot,
   directions,
   open,
-}: { directions: boolean; open?: () => void } & PortionsProps) {
+  swap,
+}: { directions: boolean; open?: () => void; swap?: () => void } & PortionsProps) {
   const key = serving.recipe
   const dish = recipe(key)
   const method = book.recipes[key as keyof typeof book.recipes]
-  const servings = adults.map((id) => {
-    const p = plans[id]
-    const m = p.status !== 'infeasible' && p.days[day].meals[slot]
-    return m && m.recipe === key ? m.quantities : null
-  })
+  const meal = batch(catalog, data.week, data.plans, day, slot, key)
   const lines = Object.keys(dish.lines)
-  const count = servings.filter(Boolean).length
+  const count = Object.keys(meal.servings).length
   const note = lines.some((id) => food(id).unit === 'oz') ? 'Meat and seafood weights are cooked.' : ''
   return (
     <section className="detail" aria-label={dish.name + ' portions'}>
@@ -54,7 +62,7 @@ export function Detail({
         <Plate id={key} large />
         <span className="serves">
           <UsersRound size={16} />
-          {count === 2 ? 'For two' : 'Solo meal'}
+          {count === 1 ? 'Solo meal' : count === 2 ? 'For two' : 'For ' + count}
         </span>
       </div>
       <div className="detail-copy">
@@ -67,37 +75,27 @@ export function Detail({
             </button>
           )}
         </div>
-        <table>
-          <thead>
-            <tr>
-              <th scope="col">Ingredient</th>
-              {adults.map((id) => (
-                <th scope="col" key={id}>
-                  Adult {id}
-                </th>
-              ))}
-            </tr>
-          </thead>
-          <tbody>
-            {lines.map((id) => (
-              <tr key={id}>
-                <th scope="row">
-                  {food(id).name}
-                  {food(id).unit === 'oz' ? ' (cooked)' : ''}
-                </th>
-                {servings.map((s, i) => (
-                  <td key={adults[i]}>{s ? portions(s[id], id) : '—'}</td>
-                ))}
-              </tr>
-            ))}
-          </tbody>
-        </table>
+        {swap && (
+          <button className="swap-link" onClick={swap}>
+            <ArrowLeftRight size={16} />
+            Swap meal
+          </button>
+        )}
+        <BatchTable key={key} meal={meal} data={data} day={day} recipe={key} member={member} />
         {directions && (
           <section className="directions">
+            <RecipePrint
+              id={key}
+              scheduled={{
+                meal,
+                date: data.plans[data.week.lead].dates[day],
+                family: data.week.family ?? {},
+              }}
+            />
             <div className="kicker">Kitchen draft</div>
             <h3>How to make it</h3>
             <p>
-              {method.tools}. {note} {count === 2 ? 'Measure each plate separately.' : ''}
+              {method.tools}. {note} {count > 1 ? 'Set aside any measured portions before serving.' : ''}
             </p>
             <ol>
               {method.steps.map((step) => (
@@ -112,33 +110,50 @@ export function Detail({
 }
 
 type Props = {
-  plans: Household['plans']
+  data: PlannedWeek
   member: Adult
   day: number
   changeAdult: (id: Adult) => void
   edit: () => void
   upcoming: () => void
   isToday: boolean
+  swap: (slot: number, source?: string) => void
+  initialSlot?: number
 }
-export function Meals({ plans, member, day, changeAdult, edit, upcoming, isToday }: Props) {
-  const [slot, setSlot] = useState(2)
+export function Meals({
+  data,
+  member,
+  day,
+  changeAdult,
+  edit,
+  upcoming,
+  isToday,
+  swap,
+  initialSlot,
+}: Props) {
+  const [slot, setSlot] = useState(initialSlot ?? 2)
   const [modal, setModal] = useState<'portions' | 'recipe' | null>(null)
-  const plan = plans[member]
+  const plan = data.plans[member]
   if (plan.status === 'infeasible') return null
   const { meals } = plan.days[day]
+  const family = <FamilyMeals swap={swap} day={day} data={data} member={member} />
   if (!meals.length)
     return (
-      <FastDay
-        partnerPlan={plans[partner(member)]}
-        member={member}
-        day={day}
-        changeAdult={changeAdult}
-        edit={edit}
-        upcoming={upcoming}
-      />
+      <>
+        <FastDay
+          data={data}
+          day={day}
+          member={member}
+          changeAdult={changeAdult}
+          swap={swap}
+          edit={edit}
+          upcoming={upcoming}
+        />
+        {family}
+      </>
     )
   const energy = mealCalories(plan.days[day])
-  const detail = { serving: meals[slot], day, slot, plans }
+  const detail = { serving: meals[slot], day, slot, data, member, swap: () => swap(slot) }
   const open = () => setModal('recipe')
   return (
     <div className="today-grid">
@@ -177,6 +192,7 @@ export function Meals({ plans, member, day, changeAdult, edit, upcoming, isToday
         {plan.status === 'approximate' && (
           <p role="status">Accepted with shortfalls. See Week for the daily differences.</p>
         )}
+        {family}
         <UpcomingButton open={upcoming} />
       </section>
       <div className="desktop-detail">
@@ -191,28 +207,72 @@ export function Meals({ plans, member, day, changeAdult, edit, upcoming, isToday
   )
 }
 
-function FastDay({
-  partnerPlan,
-  day,
-  member,
-  changeAdult,
-  edit,
-  upcoming,
-}: Omit<Props, 'plans' | 'isToday'> & { partnerPlan: Plan }) {
-  const other = partner(member)
-  const dinner = partnerPlan.status !== 'infeasible' && partnerPlan.days[day].meals[2]
+function FamilyMeals({ day, data, member, swap }: Pick<Props, 'day' | 'data' | 'member' | 'swap'>) {
+  const [chosen, setChosen] = useState<number | null>(null)
+  const diners = Object.values(data.week.family ?? {})
+  if (!diners.length) return null
+  const menu = data.week.menu[day]
+  return (
+    <section className="panel family-meals">
+      <h2>Family meals</h2>
+      {menu.map((key, slot) => {
+        const included = diners.filter((d) => d.slots.includes(slot))
+        if (!included.length) return null
+        const count = Object.keys(batch(catalog, data.week, data.plans, day, slot, key).servings).length
+        return (
+          <button key={slot} onClick={() => setChosen(slot)}>
+            <Plate id={key} />
+            <span>
+              <span className="kicker">
+                {labels[slot]} · {count} {count === 1 ? 'person' : 'people'}
+              </span>
+              <strong>{recipe(key).name}</strong>
+            </span>
+            <ChevronRight size={18} />
+          </button>
+        )
+      })}
+      {chosen !== null && (
+        <Modal close={() => setChosen(null)} label={recipe(menu[chosen]).name}>
+          <Detail
+            day={day}
+            data={data}
+            member={member}
+            serving={{ recipe: menu[chosen] }}
+            slot={chosen}
+            swap={() => swap(chosen, 'household')}
+            directions
+          />
+        </Modal>
+      )}
+    </section>
+  )
+}
+
+function FastDay({ data, day, member, changeAdult, edit, upcoming, swap }: Omit<Props, 'isToday'>) {
+  const names = useNames()
+  const other = Object.keys(data.plans).find((id) => {
+    const p = data.plans[id]
+    return p.status !== 'infeasible' && p.days[day].meals.length > 0
+  })
+  const p = other && data.plans[other]
+  const dinner = p && p.status !== 'infeasible' && p.days[day].meals[2]
   return (
     <section className="panel fast">
       <Moon size={34} />
-      <h1>No meals planned for Adult {member}</h1>
+      <h1>No meals planned for {names[member]}</h1>
       <p>
-        {dinner
-          ? `Adult ${other} has ${recipe(dinner.recipe).name} for dinner.`
-          : 'Both adults have a full fast on this date.'}
+        {dinner && other
+          ? `${names[other]} has ${recipe(dinner.recipe).name} for dinner.`
+          : 'No measured plates are scheduled for this date.'}
       </p>
-      <button className="primary" onClick={dinner ? () => changeAdult(other) : edit}>
-        {dinner ? `See Adult ${other}’s meals` : 'Edit schedule'}
+      <button className="primary" onClick={other ? () => changeAdult(other) : edit}>
+        {other ? `See ${names[other]}’s meals` : 'Edit schedule'}
         <ArrowRight size={19} />
+      </button>
+      <button className="swap-link" onClick={() => swap(2, 'household')}>
+        <ArrowLeftRight size={16} />
+        Swap household dinner
       </button>
       <UpcomingButton open={upcoming} />
     </section>

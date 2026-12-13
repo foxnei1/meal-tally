@@ -1,3 +1,5 @@
+import type { OpenSwap } from '../../app/swaps'
+import { useNames } from '../../app/names'
 import { useState } from 'react'
 import { ChevronRight, Moon } from 'lucide-react'
 import { dailyName, type PlannedWeek } from '../../app/calendar'
@@ -13,12 +15,15 @@ export function Upcoming({
   weeks,
   member,
   choose,
+  swap,
 }: {
+  swap: OpenSwap
   days: CalendarDay[]
   weeks: PlannedWeek[]
   member: Adult
   choose: (index: number, day: number) => void
 }) {
+  const names = useNames()
   const [selected, setSelected] = useState<{
     index: number
     day: number
@@ -59,7 +64,7 @@ export function Upcoming({
             ) : (
               <button className="agenda-fast" onClick={() => choose(index, day)}>
                 <Moon size={20} />
-                No meals planned for Adult {member}
+                No meals planned for {names[member]}
                 <ChevronRight size={16} />
               </button>
             )}
@@ -69,9 +74,11 @@ export function Upcoming({
       {selected && (
         <Modal label={recipe(selected.serving.recipe).name} close={() => setSelected(null)}>
           <Detail
-            plans={weeks[selected.index].plans}
+            data={weeks[selected.index]}
+            member={member}
             day={selected.day}
             slot={selected.slot}
+            swap={() => swap(selected.index, selected.day, selected.slot)}
             serving={selected.serving}
             directions
           />

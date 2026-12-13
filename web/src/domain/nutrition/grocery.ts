@@ -1,6 +1,7 @@
+import { familyServing, familyConflicts } from './family'
 import type Fraction from 'fraction.js'
 import { addAmounts, exact, InputError, positive, q, zero } from './exact'
-import type { Bag, Catalog, Grocery, Household, Plan, Week } from './types'
+import type { Bag, Catalog, Grocery, Household, Plan, Week, Serving } from './types'
 type Group = Pick<Bag, 'day' | 'ingredient' | 'recipe' | 'portions'> & {
   slot: number
   time: string
@@ -33,39 +34,66 @@ export function supplies(
     shares.set(name, (shares.get(name) ?? zero()).add(amount))
     totals.set(food, shares)
   }
+  const dinnerTimes: string[] = []
+  function include(
+    name: string,
+    day: number,
+    slot: number,
+    { recipe, quantities }: Serving,
+    time: string,
+    canShare: boolean,
+  ) {
+    for (const [ingredient, qty] of Object.entries(quantities)) {
+      if (!qty) continue
+      const food = catalog.ingredients[ingredient]
+      if (food.yield === undefined) {
+        add(ingredient, name, q(qty))
+        continue
+      }
+      const share = slot === 2 && week.bagging === 'shared_dinner' && canShare
+      const individual = share ? '' : name
+      const key = JSON.stringify([day, ingredient, recipe, slot, time, individual])
+      const group: Group = groups.get(key) ?? {
+        day,
+        ingredient,
+        recipe,
+        slot,
+        time,
+        individual,
+        portions: {},
+      }
+      group.portions[name] = qty
+      groups.set(key, group)
+    }
+  }
   for (const [name, plan] of Object.entries(plans)) {
     if (plan.status === 'infeasible') throw new InputError('INCOMPLETE_WEEK')
+    const shared = name === week.lead || week.members[name].mode !== 'independent'
     plan.days.forEach((d, day) =>
-      d.meals.forEach(({ recipe, quantities }, slot) => {
-        for (const [ingredient, qty] of Object.entries(quantities)) {
-          if (!qty) continue
-          const food = catalog.ingredients[ingredient]
-          if (food.yield === undefined) {
-            add(ingredient, name, q(qty))
-            continue
-          }
-          const share =
-            slot === 2 &&
-            week.bagging === 'shared_dinner' &&
-            (name === week.lead || week.members[name].mode !== 'independent')
-          const time = plan.schedule.meal_times[day][slot],
-            individual = share ? '' : name
-          const key = JSON.stringify([day, ingredient, recipe, slot, time, individual])
-          const group: Group = groups.get(key) ?? {
-            day,
-            ingredient,
-            recipe,
-            slot,
-            time,
-            individual,
-            portions: {},
-          }
-          group.portions[name] = qty
-          groups.set(key, group)
-        }
+      d.meals.forEach((s, slot) => {
+        const time = plan.schedule.meal_times[day][slot]
+        if (shared && slot === 2 && (name === week.lead || !dinnerTimes[day])) dinnerTimes[day] = time
+        include(name, day, slot, s, time, shared)
       }),
     )
   }
+  // Share the kitchen batch with the lead's dinner, or the first participating
+  // adult's dinner on a lead fast. Family-only meals still create a prep group.
+  if (week.family)
+    week.menu.forEach((row, day) => {
+      if (familyConflicts(catalog, week, day).length) throw new InputError('EXCLUSION_CONFLICT')
+      for (const [name, diner] of Object.entries(week.family!)) {
+        for (const slot of diner.slots)
+          include(
+            name,
+            day,
+            slot,
+            familyServing(catalog, row[slot], diner),
+            dinnerTimes[day] ?? 'family',
+            true,
+          )
+      }
+    })
   const bags: Bag[] = []
   for (const { day, recipe, ingredient, portions } of [...groups.values()].sort(groupOrder)) {
     const food = catalog.ingredients[ingredient],

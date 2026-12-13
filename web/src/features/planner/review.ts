@@ -1,26 +1,49 @@
-import type { Plan } from '../../domain/nutrition/types'
-import { fmt, weekdays } from '../../app/sample'
+import type { Plan, Warning } from '../../domain/nutrition/types'
+import { fmt, weekdays, food, labels, type Adult } from '../../app/sample'
+import { type Names } from '../../app/household'
+import { q } from '../../domain/nutrition/exact'
 
-export function reviewMessages(plans: Record<string, Plan>) {
+function warningText(w: Warning) {
+  const when = w.dates.length === 1 ? w.dates[0] : w.dates[0] + ' – ' + w.dates.at(-1)
+  const what = {
+    HIGH_IMPLIED_LOSS: 'Implied weekly loss',
+    LOW_AVERAGE: 'Low daily average',
+    LOW_EATING_DAY: 'Low eating day',
+    FAST_WITH_LOW_AVERAGE: 'Fast with a low weekly average',
+  }[w.code]
+  return `${what} · ${when} · ${w.stage === 'resolved' ? 'Planned' : 'Target'} ${fmt(q(w.value).valueOf())} ${w.unit} · Review threshold ${fmt(q(w.threshold).valueOf())} ${w.unit}.`
+}
+export function reviewMessages(plans: Record<string, Plan>, names: Names) {
   return Object.entries(plans).flatMap(([id, p]) => {
+    const name = names[id as Adult]
+    const warnings = p.warnings.map((w) => name + ' · ' + warningText(w))
     if (p.status === 'infeasible') {
       const where = p.reason.day === null ? 'this week' : weekdays[p.reason.day]
       const reason = p.reason
+      if (reason.code === 'EXCLUSION_CONFLICT')
+        return [
+          ...warnings,
+          `${name} · ${where} · ${labels[reason.slot]} contains ${food(reason.ingredient).name}, which conflicts with a food exclusion.`,
+        ]
       const bound =
         'bound_kcal' in reason && reason.day !== null
           ? ` The ${reason.code === 'MAX_ENERGY' ? 'maximum' : 'minimum'} is ${fmt(reason.bound_kcal)} kcal for a ${fmt(p.targets[reason.day])} kcal target.`
           : ''
       return [
-        `Adult ${id} cannot meet the target for ${where} with this menu.${bound} Try another day or undo your changes.`,
+        ...warnings,
+        `${name} cannot meet the target for ${where} with this menu.${bound} Try another day or review the profile.`,
       ]
     }
-    if (p.status === 'optimal') return []
-    return p.days.flatMap((d, i) => {
-      const misses = []
-      if (Math.abs(d.delta_kcal) > 15) misses.push(`${d.delta_kcal > 0 ? '+' : ''}${d.delta_kcal} kcal`)
-      if (d.delta_protein_mg < 0) misses.push(`${d.delta_protein_mg / 1000} g protein`)
-      if (d.delta_fiber_mg < 0) misses.push(`${d.delta_fiber_mg / 1000} g fiber`)
-      return misses.length ? [`Adult ${id} · ${weekdays[i]} · ${misses.join(', ')}`] : []
-    })
+    if (p.status === 'optimal') return warnings
+    return [
+      ...warnings,
+      ...p.days.flatMap((d, i) => {
+        const misses = []
+        if (Math.abs(d.delta_kcal) > 15) misses.push(`${d.delta_kcal > 0 ? '+' : ''}${d.delta_kcal} kcal`)
+        if (d.delta_protein_mg < 0) misses.push(`${d.delta_protein_mg / 1000} g protein`)
+        if (d.delta_fiber_mg < 0) misses.push(`${d.delta_fiber_mg / 1000} g fiber`)
+        return misses.length ? [`${name} · ${weekdays[i]} · ${misses.join(', ')}`] : []
+      }),
+    ]
   })
 }

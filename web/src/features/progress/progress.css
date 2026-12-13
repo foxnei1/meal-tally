@@ -1,0 +1,532 @@
+.progress-title,
+.progress-heading,
+.log-actions,
+.weight-stats,
+.target-row,
+.plot-caption,
+.coverage span,
+.log-check,
+.confirm-delete,
+.Progress .secondary,
+.saved-log {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.progress-title,
+.progress-heading,
+.coverage span {
+  justify-content: space-between;
+}
+.progress-title {
+  flex-wrap: wrap;
+  margin-bottom: 8px;
+}
+.progress-title > div {
+  overflow-wrap: anywhere;
+}
+.Progress .secondary {
+  background: var(--soft);
+  color: var(--sea);
+  border-radius: 30px;
+  padding: 11px 18px;
+}
+.progress-title p,
+.progress-privacy,
+.log-hint,
+.log-check,
+.progress-grid details,
+.estimate-info p,
+.progress-grid .muted,
+.calorie-proposal p {
+  color: var(--muted);
+  font-size: 0.85rem;
+  line-height: 1.55;
+}
+.progress-title p {
+  font-size: 1rem;
+  font-weight: 700;
+  margin-top: 6px;
+}
+.progress-privacy {
+  margin: 5px 0 24px;
+}
+.progress-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.65fr) minmax(334px, 1fr);
+  gap: 22px;
+  align-items: start;
+}
+.progress-grid .panel {
+  padding: clamp(21px, 2.1vw, 30px);
+  min-width: 0;
+}
+.progress-heading {
+  flex-wrap: wrap;
+  margin-bottom: 20px;
+}
+.progress-heading > svg,
+.progress-heading > span {
+  color: var(--sea);
+  font-size: 0.82rem;
+  font-weight: 700;
+}
+.progress-grid h2 {
+  font-size: 1.32rem;
+}
+.progress-grid h3 {
+  font-size: 1.1rem;
+  letter-spacing: -0.02em;
+  margin: 9px 0;
+}
+.start-tracking .primary {
+  margin-top: 15px;
+}
+.progress-grid .primary,
+.start-tracking .primary {
+  justify-content: center;
+  gap: 8px;
+  min-height: 45px;
+  padding: 12px 20px;
+  border-radius: 28px;
+}
+.text-link,
+.empty-plot button {
+  color: var(--sea);
+  font-size: 0.9rem;
+  padding: 7px 0;
+}
+.text-link:hover,
+.history-row:hover,
+.empty-plot button:hover {
+  text-decoration: underline;
+}
+.range-pick {
+  display: flex;
+  border-radius: 40px;
+  background: var(--canvas);
+  border: 1px solid var(--border);
+  padding: 3px;
+}
+.range-pick button {
+  font-size: 0.8rem;
+  font-weight: 800;
+  color: var(--muted);
+  padding: 6px 13px;
+  border-radius: 20px;
+}
+.range-pick button[aria-pressed='true'] {
+  color: white;
+  background: var(--sea);
+}
+.weight-stats {
+  margin-bottom: 26px;
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+.weight-stats > div {
+  font-size: 0.84rem;
+  font-weight: 700;
+  color: var(--muted);
+}
+.weight-stats strong {
+  display: block;
+  font-size: clamp(1.4rem, 2vw, 1.85rem);
+  color: var(--ink);
+  letter-spacing: -0.045em;
+}
+.weight-stats small {
+  font-weight: 650;
+  letter-spacing: 0;
+  font-size: 0.9rem;
+  color: var(--muted);
+}
+.plot {
+  height: 183px;
+  position: relative;
+  margin: 32px 24px 46px 49px;
+  font-size: 0.74rem;
+  font-weight: 700;
+  color: var(--muted);
+}
+.plot-grid,
+.target-line,
+.plot svg {
+  position: absolute;
+  width: 100%;
+  left: 0;
+}
+.plot svg {
+  top: 0;
+  height: 100%;
+  pointer-events: none;
+}
+.plot svg path {
+  stroke-width: 3px;
+}
+.plot-grid {
+  border-top: 1px solid #dae8ef;
+}
+.plot-grid span {
+  position: absolute;
+  right: calc(100% + 10px);
+  transform: translateY(-55%);
+}
+.target-line {
+  border-top: 2px dashed #d59621;
+}
+.axis-date {
+  position: absolute;
+  top: calc(100% + 11px);
+  white-space: nowrap;
+  transform: translateX(-50%);
+}
+.plot-day {
+  position: absolute;
+  height: 100%;
+}
+.plot-day button,
+.plot-day i {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+}
+.plot-day button {
+  width: 19px;
+  height: 19px;
+  border: 5px solid transparent;
+  background-clip: padding-box;
+  background-color: #48b7da;
+}
+.plot-day i {
+  background: var(--sea);
+  width: 5px;
+  height: 5px;
+}
+.plot-day.highlight {
+  border-left: 1px dashed #63bdd5;
+}
+.highlight button,
+.plot-day button:focus-visible {
+  background-color: var(--sun);
+  border: 2px solid var(--sea);
+  width: 14px;
+  height: 14px;
+  z-index: 1;
+}
+.highlight i {
+  width: 10px;
+  height: 10px;
+}
+.plot-caption,
+.target-row {
+  font-size: 0.82rem;
+  color: var(--muted);
+  font-weight: 650;
+  flex-wrap: wrap;
+}
+.plot-caption {
+  justify-content: center;
+  gap: 7px 16px;
+}
+.plot-caption i {
+  display: inline-block;
+  margin-right: 6px;
+  width: 9px;
+  height: 9px;
+  background: #48b7da;
+  border-radius: 50%;
+}
+.plot-caption span:last-child i {
+  height: 3px;
+  width: 16px;
+  background: var(--sea);
+  border-radius: 4px;
+  vertical-align: middle;
+}
+.target-row {
+  margin-top: 20px;
+  padding: 14px 16px;
+  background: var(--canvas);
+  border-radius: 14px;
+  color: var(--sea);
+  font-weight: 800;
+}
+.target-row span {
+  margin-left: auto;
+  font-weight: 650;
+}
+.empty-plot {
+  text-align: center;
+  display: grid;
+  gap: 8px;
+  justify-items: center;
+  margin: 44px auto;
+}
+.empty-plot svg {
+  width: min(300px, 90%);
+  border-radius: 56% 56% 20px 20px;
+  margin: 0 auto 12px;
+}
+.empty-plot span {
+  font-size: 0.85rem;
+  color: var(--muted);
+  max-width: 350px;
+}
+.log-fields {
+  display: grid;
+  gap: 14px;
+  grid-template-columns: minmax(0, 1fr);
+}
+.log-check {
+  margin-top: 15px;
+  align-items: flex-start;
+  font-weight: 650;
+}
+.log-check input {
+  accent-color: var(--sea);
+  width: 16px;
+  height: 16px;
+  flex: none;
+  margin: 3px 0 0;
+}
+.log-hint {
+  margin: 15px 0;
+}
+.log-actions .primary {
+  flex: 1;
+}
+.remove-log {
+  border-radius: 50%;
+  padding: 13px;
+  background: var(--canvas);
+  color: var(--sea);
+}
+.saved-log,
+.approval-note {
+  color: #086753;
+  font-size: 0.89rem;
+  font-weight: 700;
+  margin-bottom: 10px;
+}
+.confirm-delete {
+  flex-wrap: wrap;
+  padding: 12px;
+  background: #fff6e6;
+  border-radius: 12px;
+  font-size: 0.9rem;
+}
+.confirm-delete button {
+  padding: 7px 14px;
+  background: white;
+  border-radius: 20px;
+  color: var(--sea);
+}
+.confirm-delete button:last-child {
+  color: #903c0c;
+}
+.history-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1.15fr auto;
+  align-items: center;
+  text-align: left;
+  gap: 5px;
+  font-size: 0.89rem;
+  padding: 12px 0;
+  width: 100%;
+  border-bottom: 1px solid var(--border);
+}
+.history-row small {
+  display: block;
+  font-size: 0.72rem;
+  color: var(--muted);
+  font-weight: 600;
+}
+.history-label {
+  color: var(--muted);
+  font-size: 0.77rem;
+  font-weight: 750;
+  padding-top: 0;
+}
+.history-row svg {
+  color: var(--sea);
+}
+.coverage {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 22px;
+  margin: 22px 0;
+  font-size: 0.86rem;
+}
+.coverage span {
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.coverage progress {
+  display: block;
+  width: 100%;
+  height: 8px;
+  border: none;
+  border-radius: 12px;
+  overflow: hidden;
+  background: var(--soft);
+  margin-top: 8px;
+  accent-color: var(--sea);
+}
+.coverage progress::-webkit-progress-bar {
+  background: var(--soft);
+}
+.coverage progress::-webkit-progress-value {
+  background: #007da1;
+  border-radius: 12px;
+}
+.energy-review details summary {
+  color: var(--sea);
+  cursor: pointer;
+  font-weight: 750;
+}
+.missing-days {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-top: 12px;
+}
+.missing-days b {
+  width: 100%;
+}
+.missing-days > *:not(b) {
+  padding: 5px 8px;
+  border-radius: 10px;
+  background: var(--canvas);
+}
+.missing-days button {
+  background: var(--soft);
+  color: var(--sea);
+}
+.estimate-info,
+.calorie-proposal {
+  background: var(--canvas);
+  padding: 18px;
+  margin: 16px 0 0;
+  border-radius: 15px;
+  font-size: 0.9rem;
+}
+.estimate-info p,
+.calorie-proposal p {
+  margin: 6px 0;
+}
+.calorie-proposal {
+  background: #e9f6fb;
+}
+.proposal-preview > div {
+  border-bottom: 1px solid #c7dce8;
+  padding: 12px 0;
+}
+.proposal-preview > div span {
+  display: block;
+  margin-top: 5px;
+}
+.calorie-proposal button {
+  margin: 10px 10px 0 0;
+}
+@media (max-width: 950px) {
+  .progress-grid {
+    gap: 15px;
+    grid-template-columns: minmax(0, 1.5fr) minmax(300px, 1fr);
+  }
+}
+@media (max-width: 800px) {
+  .progress-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .progress-title h1 {
+    font-size: 1.9rem;
+  }
+  .log-fields {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .daily-log .field input,
+  .daily-log .field select {
+    font-size: 16px;
+  }
+}
+@media (max-width: 535px) {
+  .progress-grid .panel {
+    padding: 19px 16px;
+  }
+  .progress-title .secondary {
+    font-size: 0.8rem;
+    padding: 10px 12px;
+  }
+  .progress-privacy {
+    font-size: 0.78rem;
+    margin-bottom: 16px;
+  }
+  .progress-grid h2 {
+    font-size: 1.15rem;
+  }
+  .range-pick button {
+    padding: 6px 9px;
+    font-size: 0.72rem;
+  }
+  .weight-stats > div {
+    font-size: 0.73rem;
+  }
+  .weight-stats strong {
+    font-size: 1.23rem;
+  }
+  .weight-stats small {
+    font-size: 0.74rem;
+  }
+  .log-fields {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .plot {
+    height: 150px;
+    margin-left: 40px;
+  }
+  .plot-caption,
+  .target-row {
+    font-size: 0.74rem;
+    gap: 8px;
+  }
+  .coverage {
+    gap: 12px;
+    font-size: 0.8rem;
+  }
+  .empty-plot {
+    margin: 22px auto;
+  }
+}
+.progress-tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.progress-tools .quick-log {
+  width: auto;
+  display: none;
+}
+#daily-entry {
+  scroll-margin: 12px 0 94px;
+}
+@media (max-width: 800px) {
+  .progress-tools .quick-log {
+    display: flex;
+    font-weight: 750;
+    font-size: 0.84rem;
+    gap: 7px;
+    padding: 10px 15px;
+    border-radius: 30px;
+    min-height: 0;
+  }
+  .progress-title p {
+    font-size: 0.9rem;
+  }
+  .progress-title {
+    gap: 14px;
+  }
+  .progress-privacy {
+    margin: 12px 0 16px;
+  }
+}

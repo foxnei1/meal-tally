@@ -1,3 +1,4 @@
+import { excludedIngredient, familyConflicts } from './family'
 import { InputError, sum } from './exact'
 import { preview, profile } from './schedule'
 import { review } from './tdee'
@@ -5,7 +6,7 @@ import { dayOptions, combine, type Bands } from './scaler'
 import { supplies } from './grocery'
 import type { Catalog, Failure, Household, Plan, Week, Targets } from './types'
 
-function resolve(catalog: Catalog, week: Week, id: string, day: number): string[] | Failure {
+export function resolve(catalog: Catalog, week: Week, id: string, day: number): string[] | Failure {
   const person = week.members[id],
     mode = id === week.lead ? 'household' : person.mode
   if (!['household', 'dinner_only', 'independent'].includes(mode)) throw new InputError('INVALID_MODE')
@@ -16,15 +17,8 @@ function resolve(catalog: Catalog, week: Week, id: string, day: number): string[
     const key = row?.[slot]
     if (!Array.isArray(row) || row.length > 3 || !key || catalog.meals[key]?.slot !== slot)
       return { code: 'MISSING_SLOT', slot }
-    for (const ingredient of Object.keys(catalog.meals[key].lines).sort()) {
-      const tags = catalog.ingredients[ingredient].tags
-      if (
-        person.exclude.length &&
-        (!tags || person.exclude.includes(ingredient) || tags.some((tag) => person.exclude.includes(tag)))
-      ) {
-        return { code: 'EXCLUSION_CONFLICT', slot, ingredient }
-      }
-    }
+    const ingredient = excludedIngredient(catalog, key, person.exclude)
+    if (ingredient) return { code: 'EXCLUSION_CONFLICT', slot, ingredient }
     ids.push(key)
   }
   return ids
@@ -88,6 +82,8 @@ export function solve(catalog: Catalog, week: Week, cancelled?: Cancelled): Hous
     if (!plan) return { status: 'search_incomplete', plans: {}, groceries: {}, bags: [] }
     plans[id] = plan
   }
+  const conflicts = week.menu.flatMap((_, day) => familyConflicts(catalog, week, day))
+  if (conflicts.length) return { status: 'infeasible', plans, conflicts, groceries: {}, bags: [] }
   if (Object.values(plans).some((p) => p.status === 'infeasible'))
     return { status: 'infeasible', plans, groceries: {}, bags: [] }
   const status = Object.values(plans).some((p) => p.status === 'approximate') ? 'approximate' : 'optimal'

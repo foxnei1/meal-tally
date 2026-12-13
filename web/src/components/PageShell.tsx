@@ -1,8 +1,32 @@
-import type { ReactNode } from 'react'
-import { CalendarDays, ChevronDown, SlidersHorizontal, Sunrise } from 'lucide-react'
-import { adults, type Adult } from '../app/sample'
+import { useNames } from '../app/names'
+import { useState, type ReactNode } from 'react'
+import {
+  Archive,
+  CalendarDays,
+  BookOpen,
+  ShoppingBasket,
+  CookingPot,
+  Ellipsis,
+  ChartSpline,
+  Monitor,
+  ChevronDown,
+  SlidersHorizontal,
+  Sunrise,
+  UsersRound,
+} from 'lucide-react'
+import { type Adult } from '../app/sample'
 
-const icons = { Today: Sunrise, Week: CalendarDays, Schedule: SlidersHorizontal }
+const icons = {
+  Today: Sunrise,
+  Week: CalendarDays,
+  Groceries: ShoppingBasket,
+  Prep: CookingPot,
+  Recipes: BookOpen,
+  Schedule: SlidersHorizontal,
+  Progress: ChartSpline,
+  Household: UsersRound,
+  Backups: Archive,
+}
 export type Page = keyof typeof icons
 type HeaderProps = {
   member: Adult
@@ -13,19 +37,45 @@ type HeaderProps = {
 }
 
 export function PageShell({ member, onMember, page, go, children }: HeaderProps) {
+  const names = useNames()
+  const [more, setMore] = useState(false)
+  const additional = ['Recipes', 'Schedule', 'Progress', 'Household', 'Backups']
+  const navigate = (next: Page) => {
+    setMore(false)
+    go(next)
+  }
   return (
     <header className={'masthead ' + (children ? 'with-stats' : '')}>
       <div className="topline">
         <div className="wrap topbar">
-          <button className="brand" onClick={() => go('Today')} aria-label="Meal Tally home">
+          <button className="brand" onClick={() => navigate('Today')} aria-label="Meal Tally home">
             <img src="/bowl.svg" alt="" />
             Meal Tally
           </button>
-          <nav aria-label="Meal planner">
+          {more && (
+            <button
+              type="button"
+              className="more-backdrop"
+              aria-label="Close more menu"
+              onClick={() => setMore(false)}
+            />
+          )}
+          <nav
+            aria-label="Meal planner"
+            className={more ? 'expanded-nav' : ''}
+            onKeyDown={(e) => {
+              if (e.key === 'Escape') setMore(false)
+            }}
+          >
             {(Object.keys(icons) as Page[]).map((tab) => {
               const Icon = icons[tab]
               return (
-                <button key={tab} onClick={() => go(tab)} aria-current={page === tab ? 'page' : undefined}>
+                <button
+                  className={additional.includes(tab) ? 'secondary-tab' : ''}
+                  key={tab}
+                  onClick={() => navigate(tab)}
+                  aria-current={page === tab ? 'page' : undefined}
+                >
                   <span>
                     <Icon size={19} />
                   </span>
@@ -33,22 +83,43 @@ export function PageShell({ member, onMember, page, go, children }: HeaderProps)
                 </button>
               )
             })}
-          </nav>
-          <label className="profile">
-            <b aria-hidden="true">{member}</b>
-            <select
-              aria-label="Active adult"
-              value={member}
-              onChange={(e) => onMember(e.target.value as Adult)}
+            <button
+              className="more-tab"
+              type="button"
+              aria-expanded={more}
+              aria-current={additional.includes(page) ? 'page' : undefined}
+              onClick={() => setMore(!more)}
             >
-              {adults.map((id) => (
-                <option value={id} key={id}>
-                  Adult {id}
-                </option>
-              ))}
-            </select>
-            <ChevronDown size={16} />
-          </label>
+              <span>
+                <Ellipsis size={19} />
+              </span>
+              More
+            </button>
+          </nav>
+          {['Household', 'Groceries', 'Prep', 'Backups'].includes(page) ? (
+            <span className="browser-label">
+              <Monitor size={17} />
+              Local only
+            </span>
+          ) : (
+            <label className="profile">
+              <b aria-hidden="true">
+                {names[member] === 'Adult ' + member ? member : names[member][0].toUpperCase()}
+              </b>
+              <select
+                aria-label="Active adult"
+                value={member}
+                onChange={(e) => onMember(e.target.value as Adult)}
+              >
+                {Object.keys(names).map((id) => (
+                  <option value={id} key={id}>
+                    {names[id]}
+                  </option>
+                ))}
+              </select>
+              <ChevronDown size={16} />
+            </label>
+          )}
         </div>
       </div>
       {children}

@@ -1,6 +1,6 @@
 # Meal Tally — Technical Specification & Architecture Blueprint
 
-**Version** 1.3 · Pilot design for two adult testers<br>
+**Version** 1.7 · Validated household backups and local recovery<br>
 **Delivery** Local web app on Cloudflare, optional Supabase household sync, Android via Capacitor  
 **First acceptance test** One shared week from menu selection through plating, with the shopping list reconciled to the prep sheet (§4.9).
 
@@ -8,16 +8,17 @@
 
 * Use [Cove](docs/design/README.md), the middle design study, for web and Android.
 * Use the strict and approximate tolerances in §4.3. Acknowledge any shortfall before publishing an approximate plan.
-* Each adult independently turns the fast and feast on or off and chooses any weekday for each. Menu sharing never copies schedule settings.
-* Each adult also has a separate **Daily 18:6** switch. When enabled, the same six-hour eating window applies every eating day, including refeed and feast days. The sample starts at noon and closes at 6 PM.
-* Both adults share access to intake and weigh-ins under §5.4.
+* Keep at least one adult plan. Family adults and children can join shared meals with a cooking estimate and food exclusions (§2.2).
+* Each adult plan independently turns the fast and feast on or off and chooses any weekday for each. Menu sharing never copies schedule settings.
+* Each adult plan also has a separate **Daily 18:6** switch. When enabled, the same six-hour eating window applies every eating day, including refeed and feast days. The sample starts at noon and closes at 6 PM.
+* Adults with household access share visibility of intake and weigh-ins under §5.4.
 * After losing connectivity, a cloud-connected phone can view the last confirmed shopping list. Editing resumes after reconnection (§5.1).
 
 ---
 
 ## 1. Product goals
 
-The household picks a seven-day Mediterranean menu. Each person sees portions they can measure, the household shops once, and the Sunday prep sheet accounts for every dinner. A meal swap shows its impact on both people before anyone commits to it.
+The household picks a seven-day Mediterranean menu. The cook sees measured plates and the amount for the family bowl. The household shops once, and the Sunday prep sheet accounts for every dinner. A meal swap shows its impact on everyone eating the dish before anyone commits to it.
 
 1. **Cook once, portion differently.** Keep the shared recipe and each person's quantities separate. Explain when an exclusion or portion limit makes a shared meal impractical.
 2. **Make every number traceable.** Keep ingredient sources, units, yields, targets, actual totals and shortfalls with the saved plan. Preserve earlier weeks when the catalog or a profile changes.
@@ -26,13 +27,13 @@ The household picks a seven-day Mediterranean menu. Each person sees portions th
 
 ### Pilot boundaries
 
-The planner covers two adults. Energy estimates and user-entered goals are planning inputs. The app makes no clinical suitability determination. It can represent a user-selected fasting schedule. It does not prescribe fasting, supplement doses or automatic calorie changes. Only reviewed cooking instructions may drive cooking alerts (§4.6). Pantry inventory, cost optimization and remote push are outside the first pilot.
+Energy estimates and user-entered goals are adult planning inputs. The app makes no clinical suitability determination. It can represent a user-selected fasting schedule. It does not prescribe fasting, supplement doses or automatic calorie changes. Only reviewed cooking instructions may drive cooking alerts (§4.6). Pantry inventory, cost optimization and remote push are outside the first pilot.
 
 ---
 
 ## 2. Protocols and household rules
 
-### 2.1 Member schedules and targets
+### 2.1 Adult plan schedules and targets
 
 Use a Sunday–Saturday week in the household's IANA time zone. Key meals by local date and slot (`meal_1`, `snack`, `dinner`). Persist each member's meal times. Every profile has three independent switches. [Preview the Schedule screen](docs/design/cove-schedule.png).
 
@@ -48,7 +49,7 @@ A full fast day has zero meal slots, zero planned calories and no protein or fib
 
 Give **Fast day** and **Feast day** separate switches and weekday pickers for each adult. Offer Sunday through Saturday. The first suggested dates are Monday and Saturday. Turning a switch off returns that date to normal allocation. Keep the last selected date in the editor and use `null` for the inactive engine input. Do not erase the other adult's choices.
 
-Keep one adjustable refeed day per person, initially Tuesday. Active special days must be distinct **within a single profile**. If a requested day is taken, identify the conflicting event and let the user move it. Never silently move another event. Two people can choose the same date for different roles. A shared dinner can have two different portion targets or just one diner. If neither eats, omit the slot from shopping and prep. Preserve all seven recipe selections.
+Keep one adjustable refeed day per adult plan, initially Tuesday. Active special days must be distinct **within a single profile**. If a requested day is taken, identify the conflicting event and let the user move it. Never silently move another event. Two people can choose the same date for different roles. Count everyone eating a shared dinner, including any family servings. Omit the slot from shopping and prep only when nobody eats. Preserve all seven recipe selections.
 
 Each member has a calorie goal mode (§4.1), a daily protein floor and a daily fiber floor on eating days. Accept a direct protein floor in grams or calculate it from an explicit goal weight in pounds and a user-selected grams-per-pound factor. The fiber field starts at 25 g and is editable. Show the resulting targets before solving. The same floors apply on refeed and feast days.
 
@@ -58,7 +59,9 @@ Fasting reminders are opt-in schedule cues only. Do not add supplements to groce
 
 A login controls access. A member profile controls portions. The menu lead determines the shared menu. Switching the active profile on a phone changes the view and reminder preferences only. See §5 for what adults share.
 
-Maintain a **complete seven-day household menu**, including days the lead skips. The lead always uses this menu. Store each other member's own selections for the slots their mode requires.
+Give each diner a stable ID. The household has one or more **adult plans** and any number of **family adults** and **children**. Choose a menu lead from the adult plans. Only adult plans use the schedule, target, intake and weigh-in features. Keep weekly overrides attached to their adult ID across name changes and remove them when that adult leaves the plan.
+
+Maintain a **complete seven-day household menu**, including days the lead skips. The lead always uses this menu. Store each other adult plan's own selections for the slots its mode requires.
 
 | Mode | Meal 1 and snack | Dinner |
 | --- | --- | --- |
@@ -69,6 +72,14 @@ Maintain a **complete seven-day household menu**, including days the lead skips.
 A shared slot means the same template version. Portions and eating times remain personal. Select the source, apply the member's schedule, then validate the active diners' exclusions (§4.4). A fasting lead can still choose Monday's dinner for their partner.
 
 The household chooses `individual` bags or `shared_dinner` bags. Only compatible servings of the same shared dinner can go into one bag. Each label shows the diners and their cooked plating targets.
+
+### 2.3 Family portions
+
+For each family adult or child, select one or more household meal slots, exclusions and a cooking estimate from ¼ to 2 original recipe servings in quarter steps. Check exclusions at every selected slot, including days when all adults with plans are fasting. Apply the estimate to each base ingredient quantity independently of the adult portion calculation.
+
+For children aged 1–2, 3–5, 6–12 and 13–17, show the [USDA lunch and supper program minimums](https://foodbuyingguide.fns.usda.gov/Content/TablesFBG/Chart4B_FBG_CACFP_Meal_Pattern_for_Children_and_Adults_Lunch_and_Supper.pdf) by food group as a reference. A parent selects the cooking estimate. Never infer a child's diet target or a recipe multiplier from age.
+
+For each shared dish, sum the measured plates and family bowl once. Show the total, the bowl and each selectable plate or cooking estimate. Use the same servings for yield conversion, prep and shopping. In the [Greek chicken test](web/src/app/family.test.ts), 6 oz and 8 oz measured plates plus 9 oz for the bowl require 23 oz cooked and 29 oz raw in one bag. See the [family walkthrough](web/README.md#cook-one-dinner-for-the-family).
 
 ---
 
@@ -169,8 +180,7 @@ meal-tally/
         │   ├── grocery/                 # Combined & per-person Sunday checklist, copy/print
         │   ├── prep/                    # Bag labels, handling notices and eligible timers
         │   ├── library/                 # Browse Tier A-D catalog, custom meals, allergen exclusions
-        │   ├── intake/                  # Confirmed daily totals and source plan
-        │   ├── weighins/                # Weekly weights and 21-day trend
+        │   ├── progress/                # Daily journal, moving averages and 21-day review
         │   ├── notifications/           # Per-member notification toggles, times, quiet hours
         │   └── backups/                 # Export/import JSON snapshots
         └── test/
@@ -201,8 +211,12 @@ Select exactly one budget source. A saved, inactive goal never changes the resul
 
 | Mode | Input | Weekly budget before rounding |
 | --- | --- | --- |
-| `loss_rate` | Requested loss $r\ge0$ in lb/week | $7T-3500r$ |
+| `loss_rate` | Requested loss $r>0$ in lb/week | $7T-3500r$ |
+| `maintain` | Use estimated or entered maintenance | $7T$ |
+| `gain_rate` | Requested gain $r>0$ in lb/week | $7T+3500r$ |
 | `manual_average` | Daily average $A>0$ across **all seven days** | $7A$ |
+
+In the web app, accept either a user-entered maintenance estimate or measurements for all four modes. Display rates in the selected units and retain the original rate when switching units. Map a zero weekly loss in older profiles to maintenance. A target weight is optional. When starting and target weights are both known, validate their direction for loss and gain. Keep the protein reference weight independent. Add seven times the approved daily adjustment in effect on that week’s Sunday before rounding. A new weigh-in never changes the starting weight or energy inputs.
 
 Reject missing or nonfinite inputs, nonpositive measurements, unsupported activity factors, ages below 18 and nonpositive expenditure or budgets. Convert pounds using 0.45359237 kg/lb and inches using 2.54 cm/in. Use exact decimal or rational arithmetic through allocation. Round the weekly budget once to whole kcal, nearest with ties up, to obtain $B$. Derive the displayed average from $B/7$. The 3,500 kcal/lb rule is a planning approximation with [known limitations over time](https://www.niddk.nih.gov/health-information/professionals/diabetes-discoveries-practice/nih-body-weight-planner).
 
@@ -272,6 +286,8 @@ Try the strict band first. The approved second band allows 22 g for a 25 g fiber
 
 A lead change preserves the household menu. A mode change preserves personal selections for later reuse. A failed edit leaves the published week and its shopping state untouched.
 
+**Dated swaps in the web pilot.** The [recipe library](web/README.md#browse-recipes-and-swap-a-meal) covers the current calendar week and the next two. Store at most one recipe ID per household-local date, menu source (household or individual adult ID) and meal slot. Apply these selections after resolving the three-week rotation and each adult’s offset, including during menu matching. Restoring the underlying recipe removes that selection. Recalculate the week before committing the change. Preserve previously recorded intake and keep family quantities separate from adult nutrition targets.
+
 ### 4.5 Plating, bags and shopping (`grocery.ts`)
 
 Work from resolved servings in this order.
@@ -296,6 +312,10 @@ Always generate weights, labels and ingredient-specific handling notices. Keep c
 
 ### 4.7 Intake and weight trends (`calibration.ts`)
 
+Store one optional weight and intake record per adult plan and household date. Save weights in pounds, convert at display time, and record the rate goal that applied on the weigh-in date. For past dates ask the user to confirm that the goal applied. Use positive values for intended loss, zero for maintenance and negative values for intended gain. Custom averages have no explicit rate. Correcting a weight preserves the earlier goal unless the user changes it.
+
+Plot the recorded weight and mean of available readings over the seven calendar days ending on each weigh-in. Show the number of readings and the change between the first and last visible averages. Leave gaps for days without readings. Keep this descriptive trend separate from the four weekly measurements used for the intake estimate.
+
 A day starts untracked. An adult can confirm `as_planned` (copy that date's resolved kcal from a specific published revision), `adjusted` or `replaced` (enter the actual total), or `untracked` (no value). A confirmed zero is valid. A missing entry, including a scheduled fast, stays unknown. Replanning never rewrites confirmed intake.
 
 For an estimate use four morning weights on dates $d,d+7,d+14,d+21$ and 21 confirmed daily totals from $d$ through $d+20$. Use household calendar dates. Select the latest complete window and label its dates. Include the first interval by default. Excluding the first week requires five weekly readings in total. Use readings 2–5 and the corresponding 21 days of intake. Never interpolate missing days. Show the trend and identify missing inputs while the estimate is unavailable.
@@ -306,6 +326,12 @@ T_{\rm estimated}=\frac{\sum_{i=0}^{20} C_{d+i}-3500\Delta w}{21}
 $$
 
 For a synthetic example, 42,000 confirmed kcal and a change from 180 to 177 lb give 2,500 kcal/day. Only prompt on a window ending at the latest scheduled weigh-in. Compare each interval's loss (start minus end) with its saved rate goal. Show a review prompt only when all three differ from the same target by more than 0.5 lb/week in the same direction. Suppress the prompt for a missing or changed target. Show uncertainty and require a separate explicit edit for future goals. No automatic adjustments.
+
+The local pilot searches daily endpoints, starting with the most recent reading. An earlier complete window may supply an estimate. To offer a change, the newest reading must be less than seven days old and all readings in its complete window must carry the same rate as the current goal. Suppress suggestions after reaching the weight target or while a previous adjustment is newer than the start of the window.
+
+For the pilot, subtract 500 times the signed weekly loss goal from estimated maintenance. Compare that average with the active plan. Require this difference to agree in direction with the three weekly misses. Round its magnitude down to a 25 kcal/day step and cap the step at 100 kcal/day. Skip suggestions for nonpositive estimates, proposed averages under 1,500 kcal, loss goals above 2 lb/week or gain goals above 1 lb/week. These are pilot limits on suggestions and make no determination of individual suitability.
+
+Show the projected budgets and fit for three weeks starting next Sunday. Block approval on an infeasible menu or warnings for that adult. Require acceptance of any shortfalls. Approval saves a dated adjustment for that adult only. Keep this week, the other adults and all logged history unchanged. Editing the underlying energy or weight goal resets the adjustment after household review. See the [progress walkthrough](web/README.md#track-progress-for-an-adult).
 
 ### 4.8 Verification matrix
 
@@ -392,7 +418,7 @@ Keep raw intake logs, weigh-in history and notification credentials out of weekl
 
 ### 5.4 Account permissions and row-level security
 
-Prefer separate adult logins for attribution. A single shared login remains available to the pilot and represents one actor. Both adults can see household profiles, planning inputs, plans, intake and weigh-ins. Show this disclosure before joining or recording health data. A profile switch provides no privacy boundary. Private records would require separate ownership rules before extending this model beyond a consenting household.
+Prefer separate adult logins for attribution. A single shared login remains available to the pilot and represents one actor. Adults with household access can see household profiles, planning inputs, plans, intake and weigh-ins. Show this disclosure before joining or recording health data. A profile switch provides no privacy boundary. Private records would require separate ownership rules before extending this model beyond a consenting household.
 
 * **Owner and adult** can edit menus, member planning data, recipes, shopping, intake and weights. Both may publish through the revision checks. Only the owner manages invitations, removes access, changes ownership or replaces a household from backup. Installation preferences are managed from the active device.
 * **Membership** uses a dedicated read policy on `household_users` limited to `auth_user_id = (select auth.uid())`. Deny direct client membership writes. Bootstrap household and first owner atomically. Use authorized, expiring, single-use invitations bound to the intended account. Acceptance creates an adult membership. A separate owner action is required to transfer ownership.
@@ -402,6 +428,10 @@ Prefer separate adult logins for attribution. A single shared login remains avai
 ### 5.5 Backups and migration
 
 Export a versioned JSON document with household planning data, historical revisions, checks, intake and weights. Mark it as sensitive. Exclude credentials, access grants, invitations, device IDs and pending notifications. Validate schema, units, references, date ranges, duplicate keys and supported versions before showing an import preview. Confirm replacement explicitly. Import atomically with remapped IDs, preserving destination access. A failed import leaves the current household unchanged. Use this same path to move a local pilot into an authenticated household.
+
+**Local pilot.** The [version 1 backup](web/src/domain/backups/backup.ts) carries a version 5 household record, UTC creation time, sensitive flag and SHA-256 checksum. It is unencrypted. The local adapter records the current household revision and the original calorie and revision values for confirmed intake. Full historical plan snapshots remain a sync milestone. The file includes the saved setup draft. Remap individual IDs consistently across active settings, the draft, logs, schedule exceptions and dated swaps.
+
+During preview, recalculate the three visible weeks in the incoming household’s time zone and reconcile current checks. Require a compatible catalog. At confirmation, check the local date and destination revision again before replacing one browser record. Advance the revision beyond both the incoming and destination revisions. For recovery from unreadable data, permit replacement only while the original stored text matches the copy seen at startup. See the [local walkthrough](web/README.md#back-up-or-restore-a-household).
 
 ---
 
@@ -470,7 +500,7 @@ Milestone 0 is a short proof before the original five milestones. Its purpose is
 | --- | --- | --- |
 | **0. Prove one week** | Small Python calculation, the synthetic week in §4.9 and 10–15 representative meals with sources and units. Produce a printable week, shopping list and labels. | Reproduce both bag totals and all three outcomes. Walk through one real household week with both testers, including a swap and a solo dinner. Reconcile every purchase to portions and record any impractical quantities. Keep personal data out of committed fixtures. |
 | **1. Reference engine and catalog** | Complete the Tier A–D seed catalog, bounded solver, exclusion checks, yield conversions and versioned fixtures. | Pass §4.8, including independent feasible and impossible cases. Review the slowest searches and all unexpected failures. |
-| **2. Local web pilot** | Vite, React, TypeScript, local repository, planner, groceries, prep, validated backups and Cloudflare hosting. | Match Python fixtures. Two profiles can plan, swap, print, reload and restore the same week without changing totals. Block unsafe substitutions and unreviewed cooking instructions. |
+| **2. Local web pilot** | Vite, React, TypeScript, local repository, planner, groceries, prep, validated backups and Cloudflare hosting. | Match Python fixtures. A household can plan, swap, print, reload and restore the same week without changing totals. Verify family servings alongside measured plates. Block unsafe substitutions and unreviewed cooking instructions. |
 | **3. Household sync and tracking** | Supabase migrations, authentication, adult invites, plan revisions, shared checks, offline viewing, intake and weigh-ins. | Both phones retain concurrent shopping changes. Stale edits are recoverable. Access tests pass. A complete 21-day example yields the expected estimate and an incomplete one explains the missing inputs. |
 | **4. Custom library** | Versioned ingredient and recipe editor, exclusion management and preview. | Changes apply to future drafts. Historical quantities and logged intake stay fixed. An incompatible shared recipe cannot be published. |
 | **5. Android** | Capacitor project, six notification categories, preference controls and signed internal test release. | Complete §7.4 on both devices. Missing cooking evidence suppresses timers. A replacement plan cancels stale alerts after refresh. |

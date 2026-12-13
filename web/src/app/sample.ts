@@ -3,9 +3,7 @@ import { mealEnergy } from '../domain/nutrition/scaler'
 import { sum, q } from '../domain/nutrition/exact'
 import type { Amount, Day, Member, Plan } from '../domain/nutrition/types'
 
-export const adults = ['A', 'B'] as const
-export type Adult = (typeof adults)[number]
-export const partner = (id: Adult) => (id === 'A' ? 'B' : 'A')
+export type Adult = string
 export const weekdays = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday']
 export const labels = ['Meal 1', 'Snack', 'Dinner']
 export const fmt = (n: number) => n.toLocaleString('en-US')
@@ -18,8 +16,8 @@ export const portions = (v: Amount, key: string) => {
   const text =
     amount.d === 1n
       ? fmt(amount.valueOf())
-      : amount.d === 2n
-        ? String(amount.valueOf())
+      : 1000n % amount.d === 0n
+        ? fmt(amount.valueOf())
         : amount.toFraction(true)
   return text + ' ' + food(key).unit
 }
@@ -29,7 +27,6 @@ export const localTime = (time: string) => {
 }
 export const hours = (plan: Plan) => plan.schedule.window?.map(localTime).join(' – ') ?? 'Flexible timing'
 export type RememberedDays = Record<Adult, { fast: number; feast: number }>
-export const defaults: RememberedDays = { A: { fast: 1, feast: 6 }, B: { fast: 1, feast: 6 } }
 
 // The three rounded labels must add back to the day's exact rounded total.
 export function mealCalories(day: Day) {

@@ -20,7 +20,8 @@
     "fraction.js": "^5.3.4",
     "lucide-react": "^1.91.0",
     "react": "^19.3.1",
-    "react-dom": "^19.3.1"
+    "react-dom": "^19.3.1",
+    "valibot": "^1.6.0"
   },
   "devDependencies": {
     "@testing-library/react": "^16.3.3",

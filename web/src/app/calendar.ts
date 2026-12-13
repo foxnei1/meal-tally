@@ -4,10 +4,14 @@ import rotations from '../../../reference/python/rotations.json'
 import { catalog } from '../domain/catalog/generated'
 import { solve } from '../domain/nutrition/household'
 import { date } from '../domain/nutrition/schedule'
-import type { Plan, Week } from '../domain/nutrition/types'
-import { defaults, localTime, weekdays, type Adult, type RememberedDays } from './sample'
+import type { Plan, Week, Member } from '../domain/nutrition/types'
+import { localTime, weekdays, type Adult, type RememberedDays } from './sample'
 
-export const householdToday = () => Temporal.Now.plainDateISO(example.time_zone).toString()
+import { asMember, sampleHome, scheduleFields, type Routine, type Home, type Exceptions } from './household'
+import { preview } from '../domain/nutrition/schedule'
+
+export const householdToday = (zone: string = example.time_zone) =>
+  Temporal.Now.plainDateISO(zone).toString()
 
 export function dailyName(iso: string) {
   return date(iso).toLocaleString('en-US', { weekday: 'long', month: 'long', day: 'numeric' })
@@ -28,25 +32,115 @@ export function dateRange(dates: string[]) {
   return first + ' – ' + last
 }
 
-export function planWeek(week: Week, remembered: RememberedDays = defaults) {
-  return { week, remembered, plans: solve(catalog, week).plans }
+export const rotation = [example, ...rotations].flatMap((w) => w.menu)
+export const originalMenu = rotation.map((_, i) => i)
+export type Swap = { day: string; source: string; slot: number; recipe: string }
+export type Settings = {
+  swaps?: Swap[]
+  home: Home
+  exceptions: Exceptions
+  menu: number[]
+  baggingByWeek?: Record<string, Week['bagging']>
+}
+export const initialSettings: Settings = { home: sampleHome, exceptions: {}, menu: originalMenu }
+
+export function routineFor(person: Member, last: RememberedDays[Adult]): Routine {
+  return {
+    fast: person.fast ?? null,
+    feast: person.feast ?? null,
+    refeed: person.refeed ?? 2,
+    daily_18_6: !!person.daily_18_6,
+    window_start: person.window_start!,
+    lastFast: last.fast,
+    lastFeast: last.feast,
+  }
+}
+
+export function withSchedule(settings: Settings, week: Week, days: RememberedDays): Settings {
+  const exceptions = { ...settings.exceptions }
+  const changed: Exceptions[string] = {}
+  for (const id of Object.keys(settings.home.profiles)) {
+    const routine = routineFor(week.members[id], days[id])
+    const standard = settings.home.profiles[id].routine
+    if ((Object.keys(routine) as (keyof Routine)[]).some((key) => routine[key] !== standard[key]))
+      changed[id] = routine
+  }
+  if (Object.keys(changed).length) exceptions[week.week_start] = changed
+  else delete exceptions[week.week_start]
+  return { ...settings, exceptions }
+}
+
+export function menuRow(settings: Settings, choice: number, iso: string, source: string) {
+  const offset = source === 'household' ? 0 : settings.home.offset
+  const result = rotation[(choice + 7 * offset) % rotation.length].slice()
+  for (const edit of settings.swaps ?? [])
+    if (edit.day === iso && edit.source === source) result[edit.slot] = edit.recipe
+  return result
+}
+
+export function planWeek(week: Week, remembered: RememberedDays, first: number) {
+  const result = solve(catalog, week)
+  return {
+    week,
+    remembered,
+    first,
+    plans: result.plans,
+    status: result.status,
+    bags: result.bags.length,
+    prep: result.bags,
+    groceries: result.groceries,
+    conflicts: result.conflicts ?? [],
+  }
 }
 export type PlannedWeek = ReturnType<typeof planWeek>
 
-export function calendar(today: string) {
+export function calendar(today: string, settings: Settings = initialSettings) {
+  const { home, exceptions, menu } = settings
   const day = date(today)
   const todayIndex = day.dayOfWeek % 7
   const sunday = day.subtract({ days: todayIndex })
-  const menus = [example, ...rotations]
-  // Keep the menu for a given Sunday stable when "next week" becomes "this week".
   const elapsed = date(example.week_start).until(sunday, { largestUnit: 'week' }).weeks
-  const weeks = menus.map((_, index) => {
-    const offset = (((elapsed + index) % menus.length) + menus.length) % menus.length
+  const weeks = [0, 1, 2].map((index) => {
+    const first = ((((elapsed + index) % 3) + 3) % 3) * 7
     const week_start = sunday.add({ weeks: index }).toString()
-    return planWeek({ ...(example as Week), week_start, menu: menus[offset].menu })
+    const choices = menu.slice(first, first + 7)
+    const days = choices.map((_, i) => sunday.add({ days: i + index * 7 }).toString())
+    const menuFor = (source: string) =>
+      choices.map((choice, i) => menuRow(settings, choice, days[i], source))
+    const members: Week['members'] = {}
+    const remembered = {} as RememberedDays
+    for (const id of Object.keys(home.profiles)) {
+      const p = home.profiles[id]
+      const routine = exceptions[week_start]?.[id] ?? p.routine
+      remembered[id] = { fast: routine.lastFast, feast: routine.lastFeast }
+      const mode = id === home.lead ? 'household' : home.sharing
+      members[id] = { ...asMember(p, mode, week_start), ...scheduleFields(routine) }
+      if (mode !== 'household') members[id].menu = menuFor(id)
+    }
+    const week: Week = {
+      week_start,
+      time_zone: home.zone,
+      lead: home.lead,
+      bagging: settings.baggingByWeek?.[week_start] ?? home.bagging,
+      family: home.family,
+      members,
+      menu: menuFor('household'),
+    }
+    const check = preview(week)
+    if (check.status === 'invalid') {
+      const who = home.profiles[check.reason.member as Adult]?.name ?? home.name
+      const why =
+        check.reason.code === 'INVALID_LOCAL_TIME'
+          ? 'Choose a different eating window for the clock change.'
+          : 'Review the calorie goal and special days.'
+      throw new Error(`${who} · Week of ${week_start}. ${why}`)
+    }
+    return planWeek(week, remembered, first)
   })
   return { todayIndex, weeks }
 }
+
+export type Calendar = ReturnType<typeof calendar>
 
 // The single-week solver repeats its window outside the week. Use the actual
 // neighboring plan instead when an edited fast crosses a visible Sunday.

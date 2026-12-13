@@ -1,9 +1,11 @@
+import { useNames } from '../../app/names'
 import { useMemo, useState } from 'react'
 import { ArrowRight, Clock3, CookingPot, Moon, Zap } from 'lucide-react'
-import { adults, fmt, localTime, weekdays, type Adult, type RememberedDays } from '../../app/sample'
+import { fmt, weekdays, type Adult, type RememberedDays } from '../../app/sample'
 import { dateRange, plannedGap, type PlannedWeek } from '../../app/calendar'
 import { catalog } from '../../domain/catalog/generated'
-import { clock, preview } from '../../domain/nutrition/schedule'
+import { windows, Toggle } from '../../components/ScheduleControls'
+import { preview } from '../../domain/nutrition/schedule'
 import { solve } from '../../domain/nutrition/household'
 import type { Member, Week } from '../../domain/nutrition/types'
 import { reviewMessages } from './review'
@@ -11,19 +13,7 @@ import { TargetsChart } from './WeekView'
 
 type Event = 'fast' | 'feast'
 const events: Event[] = ['fast', 'feast']
-const names = { fast: 'Fast day', feast: 'Feast day', refeed: 'Refeed day' }
-const windows = Array.from({ length: 37 }, (_, i) => ({
-  time: clock(i * 30),
-  label: localTime(clock(i * 30)) + ' – ' + localTime(clock(i * 30 + 360)),
-}))
-function Toggle({ on, label, toggle }: { on: boolean; label: string; toggle: () => void }) {
-  return (
-    <button className="toggle" role="switch" aria-checked={on} aria-label={label} onClick={toggle}>
-      <span />
-    </button>
-  )
-}
-
+const eventNames = { fast: 'Fast day', feast: 'Feast day', refeed: 'Refeed day' }
 export function ScheduleView({
   member,
   weeks,
@@ -39,6 +29,7 @@ export function ScheduleView({
   apply: (week: Week, days: RememberedDays) => void
   back: () => void
 }) {
+  const names = useNames()
   const { week, remembered } = weeks[weekIndex]
   const [draft, setDraft] = useState(week)
   const [conflict, setConflict] = useState<{ member: Adult; text: string } | null>(null)
@@ -57,11 +48,11 @@ export function ScheduleView({
       if (days.has(n)) {
         setConflict({
           member,
-          text: `${weekdays[n]} cannot be both the ${days.get(n)} and the ${names[key].toLowerCase()}. Choose another day.`,
+          text: `${weekdays[n]} cannot be both the ${days.get(n)} and the ${eventNames[key].toLowerCase()}. Choose another day.`,
         })
         return
       }
-      days.set(n, names[key].toLowerCase())
+      days.set(n, eventNames[key].toLowerCase())
     }
     const candidate = { ...draft, members: { ...draft.members, [member]: next } }
     const validation = preview(candidate)
@@ -90,8 +81,8 @@ export function ScheduleView({
       </div>
       <div className="columns editor">
         <section className="panel controls">
-          <div className="segmented">
-            {adults.map((id) => (
+          <div className="segmented adult-switch">
+            {Object.keys(week.members).map((id) => (
               <button
                 key={id}
                 aria-pressed={member === id}
@@ -100,7 +91,7 @@ export function ScheduleView({
                   setConflict(null)
                 }}
               >
-                Adult {id}
+                {names[id]}
               </button>
             ))}
           </div>
@@ -142,16 +133,16 @@ export function ScheduleView({
                     <Icon />
                   </span>
                   <div>
-                    <strong>{names[key]}</strong>
+                    <strong>{eventNames[key]}</strong>
                     <small>{active ? weekdays[p[key]!] : 'Off'}</small>
                   </div>
                   <Toggle
                     on={active}
-                    label={names[key]}
+                    label={eventNames[key]}
                     toggle={() => change({ [key]: active ? null : last[member][key] })}
                   />
                 </div>
-                <div className="weekday-picker" role="group" aria-label={names[key] + ' weekday'}>
+                <div className="weekday-picker" role="group" aria-label={eventNames[key] + ' weekday'}>
                   {weekdays.map((name, i) => (
                     <button
                       key={i}
@@ -188,7 +179,7 @@ export function ScheduleView({
           )}
         </section>
         <section className="panel preview" aria-live="polite">
-          <div className="kicker">Adult {member} · Weekly target</div>
+          <div className="kicker">{names[member]} · Weekly target</div>
           <h2>{fmt(plan.energy.budget)} kcal</h2>
           <TargetsChart plan={plan} person={p} />
           <p className="muted">
@@ -201,7 +192,7 @@ export function ScheduleView({
           {result.bags.length > 0 && (
             <p className="muted">{result.bags.length} prep bags for the household this week.</p>
           )}
-          {reviewMessages(result.plans).map((t) => (
+          {reviewMessages(result.plans, names).map((t) => (
             <p className="notice" key={t}>
               {t}
             </p>

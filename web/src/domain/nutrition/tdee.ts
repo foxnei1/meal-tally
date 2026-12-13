@@ -15,16 +15,14 @@ export function estimate(p: Member): Energy {
   let bmr = null,
     weight_lb = null,
     equation = null
-  if (p.biometrics === undefined && p.goal_mode === undefined) {
+  const goal = p.goal_mode ?? 'manual_average'
+  if (!['loss_rate', 'gain_rate', 'maintain', 'manual_average'].includes(goal))
+    throw new InputError('INVALID_PROFILE')
+  if (p.biometrics === undefined) {
     tdee = positive(p.tdee)
   } else {
     const m = p.biometrics
-    if (
-      !m ||
-      'tdee' in p ||
-      !['female', 'male'].includes(m.equation) ||
-      (p.goal_mode !== 'loss_rate' && p.goal_mode !== 'manual_average')
-    )
+    if (!m || 'tdee' in p || !['female', 'male'].includes(m.equation) || !p.goal_mode)
       throw new InputError('INVALID_PROFILE')
     const age = positive(m.age),
       activity = positive(m.activity)
@@ -43,10 +41,11 @@ export function estimate(p: Member): Energy {
     tdee = resting.mul(activity)
     weight_lb = exact(kg.div('0.45359237'))
   }
-  const raw =
-    p.goal_mode === 'loss_rate'
-      ? tdee.mul(7).sub(positive(p.loss_lb_per_week, true).mul(3500))
-      : positive(p.average).mul(7)
+  let raw = tdee.mul(7)
+  if (goal === 'manual_average') raw = positive(p.average).mul(7)
+  if (goal === 'loss_rate') raw = raw.sub(positive(p.loss_lb_per_week, true).mul(3500))
+  if (goal === 'gain_rate') raw = raw.add(positive(p.gain_lb_per_week).mul(3500))
+  if (p.adjustment_kcal !== undefined) raw = raw.add(q(p.adjustment_kcal).mul(7))
   if (raw.lte(0)) throw new InputError('NONPOSITIVE_BUDGET')
   const budget = rounded(raw)
   if (!budget) throw new InputError('NONPOSITIVE_BUDGET')
