@@ -1,3 +1,4 @@
+import { useCloudMode } from '../features/sync/mode'
 import { useNames } from '../app/names'
 import { useState, type ReactNode } from 'react'
 import {
@@ -37,6 +38,7 @@ type HeaderProps = {
 }
 
 export function PageShell({ member, onMember, page, go, children }: HeaderProps) {
+  const cloud = useCloudMode()
   const names = useNames()
   const [more, setMore] = useState(false)
   const additional = ['Recipes', 'Schedule', 'Progress', 'Household', 'Backups']
@@ -99,7 +101,7 @@ export function PageShell({ member, onMember, page, go, children }: HeaderProps)
           {['Household', 'Groceries', 'Prep', 'Backups'].includes(page) ? (
             <span className="browser-label">
               <Monitor size={17} />
-              Local only
+              {cloud ? 'Cloud plan' : 'Local only'}
             </span>
           ) : (
             <label className="profile">

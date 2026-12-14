@@ -5,8 +5,9 @@ import { journalSchema, type Journal } from '../app/progress'
 import { shoppingSchema, sunday, type Shopping } from '../app/kitchen'
 import { catalog, sha256, type MealID } from '../domain/catalog/generated'
 import { date } from '../domain/nutrition/schedule'
+import { pricingSchema, validatePrices, type Pricing } from '../app/pricing'
 
-export const recordVersion = 5
+export const recordVersion = 6
 const menuEntry = v.pipe(v.number(), v.integer(), v.minValue(0), v.maxValue(rotation.length - 1))
 const menu = v.pipe(v.array(menuEntry), v.length(rotation.length))
 const draftSchema = v.strictObject({ home: homeSchema, menu })
@@ -19,7 +20,8 @@ const swaps = v.array(
   }),
 )
 const recordSchema = v.strictObject({
-  version: v.picklist([1, 2, 3, 4, recordVersion]),
+  version: v.picklist([1, 2, 3, 4, 5, recordVersion]),
+  pricing: v.optional(pricingSchema),
   shopping: v.optional(shoppingSchema, () => ({})),
   journals: v.optional(v.record(adultKey, journalSchema), () => ({})),
   catalog: v.literal(sha256),
@@ -38,6 +40,7 @@ const recordSchema = v.strictObject({
   }),
 })
 export type LocalPlan = {
+  pricing?: Pricing
   shopping: Shopping
   journals: Record<string, Journal>
   revision: number
@@ -55,6 +58,7 @@ export const sample: LocalPlan = {
 
 export function checked(value: unknown, allowSample = false) {
   const plan = v.parse(recordSchema, value)
+  if (plan.pricing) validatePrices(plan.pricing)
   if (!plan.revision && (!allowSample || plan.configured)) throw new Error('Invalid revision')
   if (plan.version < 3) {
     for (const home of [plan.settings.home, plan.draft?.home]) {
@@ -103,6 +107,7 @@ export function recordFor(plan: LocalPlan, revision = plan.revision) {
   return checked(
     {
       version: recordVersion,
+      pricing: plan.pricing,
       shopping: plan.shopping,
       journals: plan.journals,
       catalog: sha256,

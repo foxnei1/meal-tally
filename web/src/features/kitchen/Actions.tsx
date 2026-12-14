@@ -23,6 +23,11 @@ export function Purchases({ changes }: { changes: Change[] }) {
           <span>
             Buy {before ? quantity(before.buy, before.unit) : '—'} →{' '}
             {after ? quantity(after.buy, after.unit) : 'Removed'}
+            {before && after && before.product !== after.product
+              ? ' · Product changed'
+              : before && after && before.pack !== after.pack
+                ? ' · Pack changed'
+                : ''}
           </span>
         </div>
       ))}

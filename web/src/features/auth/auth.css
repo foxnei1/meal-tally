@@ -1,0 +1,162 @@
+.access {
+  display: grid;
+  min-height: 100dvh;
+  place-items: center;
+  padding: 24px 16px;
+  background:
+    radial-gradient(ellipse at top left, #cceff8, transparent 62%),
+    linear-gradient(160deg, #f9fcff 45%, #e0f2f6);
+}
+.access-card {
+  width: min(100%, 430px);
+  min-width: 0;
+  border-radius: 26px;
+  background: white;
+  overflow: hidden;
+  box-shadow: 0 18px 72px #0035571c;
+}
+.access-photo {
+  height: clamp(120px, 21dvh, 176px);
+  padding: 24px;
+  background:
+    linear-gradient(125deg, #052c47ab, transparent 75%),
+    url('/cove/greek.webp') center 54% / cover;
+}
+.access-photo span,
+.access-card .primary,
+.account-strip .wrap,
+.account-strip button,
+.sign-in-note {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+.access-photo span {
+  color: white;
+  font-size: 1.26rem;
+  font-weight: 800;
+  letter-spacing: -0.04em;
+}
+.access-photo img {
+  width: 36px;
+  height: 36px;
+}
+.access form,
+.access-message {
+  padding: clamp(22px, 6vw, 34px);
+  overflow-wrap: anywhere;
+}
+.access h1 {
+  font-size: 1.65rem;
+}
+.link-address {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 2px 12px;
+  background: var(--canvas);
+  border: 1px solid var(--border);
+  border-radius: 13px;
+  padding: 9px 14px;
+  margin: 16px 0;
+  font-size: 0.95rem;
+}
+.link-address strong {
+  min-width: 0;
+}
+.link-address button {
+  color: var(--sea);
+  font-size: 0.84rem;
+  padding: 10px 0;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.access form .muted + .muted {
+  margin-top: 12px;
+}
+.access label {
+  display: block;
+  margin-top: 22px;
+  font-size: 0.88rem;
+  font-weight: 750;
+}
+.access input {
+  display: block;
+  margin-top: 7px;
+  width: 100%;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  padding: 13px 14px;
+  font: inherit;
+  font-size: 1rem;
+  font-weight: 550;
+  color: var(--ink);
+}
+.access input:focus {
+  outline: 2px solid var(--sea);
+}
+.access input[inputmode='numeric'] {
+  font-size: 1.3rem;
+  letter-spacing: 0.23em;
+}
+.access-card .primary {
+  justify-content: center;
+  margin-top: 18px;
+  width: 100%;
+}
+.switch-account {
+  display: block;
+  margin: 16px auto 0;
+  color: var(--sea);
+  font-size: 0.85rem;
+}
+.sign-in-note {
+  border-top: 1px solid var(--border);
+  margin-top: 24px;
+  padding-top: 17px;
+  line-height: 1.5;
+  align-items: flex-start;
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+.account-strip {
+  background: #033451;
+  color: white;
+  font-size: 0.79rem;
+  font-weight: 650;
+}
+.account-strip .wrap {
+  justify-content: space-between;
+}
+.account-strip span {
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  min-width: 0;
+  overflow: hidden;
+}
+.account-strip button {
+  padding: 10px 0;
+  flex: none;
+}
+.account-strip button:hover,
+.switch-account:enabled:hover {
+  text-decoration: underline;
+}
+.access-card button:disabled {
+  cursor: default;
+  font-variant-numeric: tabular-nums;
+}
+.switch-account:disabled {
+  color: var(--muted);
+  opacity: 1;
+}
+.account-strip p.wrap {
+  padding-bottom: 10px;
+  color: #ffdfa2;
+}
+@media print {
+  .account-strip {
+    display: none;
+  }
+}

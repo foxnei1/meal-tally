@@ -1,0 +1,402 @@
+.grocery-budget.panel {
+  display: grid;
+  grid-template-columns: 1.05fr 1fr auto;
+  align-items: center;
+  gap: 16px 36px;
+  margin-bottom: 22px;
+  padding: 21px 26px;
+  background: linear-gradient(108deg, #edf9fe, #fff 55%);
+  overflow-wrap: anywhere;
+}
+.budget-amount,
+.price-search,
+.price-actions,
+.line-price,
+.price-switch,
+.promo-choice,
+.chosen-store,
+.estimate-row,
+.store-picks button {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.wallet {
+  display: grid;
+  place-items: center;
+  border-radius: 16px;
+  width: 48px;
+  height: 48px;
+  background: #cfedf8;
+  color: var(--sea);
+  flex: none;
+}
+.budget-amount strong {
+  font-size: 1.75rem;
+  letter-spacing: -0.04em;
+}
+.budget-amount div > span {
+  color: var(--muted);
+  font-weight: 700;
+}
+.budget-amount p,
+.budget-detail p,
+.line-price small,
+.store-picks small,
+.chosen-product p,
+.swap-cost small {
+  display: block;
+  font-size: 0.8rem;
+  margin-top: 4px;
+  color: var(--muted);
+  font-weight: 650;
+}
+.budget-detail {
+  min-width: 0;
+}
+.budget-detail progress {
+  accent-color: #078072;
+  display: block;
+  margin-block: 8px;
+  width: 100%;
+  height: 10px;
+}
+.over .budget-detail progress {
+  accent-color: #b34d13;
+}
+.over .budget-detail p {
+  color: #a4430f;
+}
+.budget-buttons {
+  display: grid;
+  gap: 7px;
+}
+.unpriced {
+  font-size: 0.82rem;
+  padding: 4px;
+  color: var(--sea);
+}
+.unpriced[aria-pressed='true'] {
+  text-decoration: underline;
+}
+.price-foot {
+  grid-column: 1/-1;
+  border-top: 1px solid var(--border);
+  padding-top: 10px;
+}
+.line-price {
+  min-width: 78px;
+  justify-content: center;
+  min-height: 42px;
+  color: var(--sea);
+  font-size: 0.81rem;
+  gap: 5px;
+  border-radius: 11px;
+  padding: 5px 8px;
+  margin-left: 6px;
+}
+.line-price:hover {
+  background: var(--soft);
+}
+.line-price:has(small) {
+  flex-direction: column;
+  gap: 0;
+  background: #edf7fb;
+  overflow-wrap: anywhere;
+  max-width: 92px;
+}
+.line-price small {
+  font-size: 0.7rem;
+  margin: 0;
+}
+.line-price b {
+  font-size: 0.9rem;
+}
+.purchase-row .item-name small.product-name {
+  display: block;
+  margin: 4px 0 0;
+  max-width: 17em;
+}
+.purchase-row .item-amount {
+  flex-shrink: 0.5;
+}
+.purchase-row label,
+.purchase-row .item-amount,
+.purchase-row .item-name {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.price-modal {
+  padding: 29px;
+  overflow-wrap: anywhere;
+}
+.price-modal h2 {
+  padding-right: 30px;
+  margin: 6px 0;
+}
+.price-modal h3 {
+  margin-top: 22px;
+}
+.price-modal .field,
+.price-modal .k-note,
+.price-fields,
+.price-modal .price-switch,
+.price-search,
+.chosen-product,
+.estimate-row,
+.promo-choice,
+.chosen-store {
+  margin-top: 15px;
+}
+.price-modal button,
+.price-modal input,
+.price-modal select {
+  min-width: 0;
+}
+.price-fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+.price-fields .field,
+.price-search .field {
+  margin: 0;
+}
+.price-modal .price-search {
+  align-items: end;
+}
+.price-search .field {
+  flex: 1;
+}
+.price-switch {
+  background: var(--soft);
+  border-radius: 13px;
+  padding: 4px;
+  gap: 3px;
+}
+.price-switch button {
+  color: var(--sea);
+  flex: 1;
+  border-radius: 10px;
+  padding: 11px 3px;
+  font-size: 0.87rem;
+}
+.price-switch [aria-pressed='true'] {
+  background: white;
+  box-shadow: 0 2px 6px #08406015;
+}
+.price-actions {
+  justify-content: space-between;
+  margin-top: 25px;
+}
+.price-actions .primary {
+  width: auto;
+  gap: 18px;
+}
+.price-actions .secondary {
+  min-height: 44px;
+}
+.promo-choice,
+.chosen-store {
+  font-size: 0.88rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+.promo-choice input {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--sea);
+  flex: none;
+}
+.store-picks {
+  display: grid;
+  max-height: 230px;
+  overflow: auto;
+  margin-top: 10px;
+}
+.store-picks button {
+  text-align: left;
+  font-size: 0.85rem;
+  border-top: 1px solid var(--border);
+  justify-content: space-between;
+  padding: 12px 9px;
+}
+.store-picks button:hover,
+.store-picks button[aria-pressed='true'] {
+  background: var(--soft);
+}
+.store-picks span:last-child {
+  min-width: 65px;
+  text-align: right;
+  color: var(--sea);
+}
+.chosen-product,
+.swap-cost,
+.estimate-row {
+  background: #edf7fb;
+  padding: 14px;
+  border-radius: 14px;
+  color: var(--sea);
+  font-size: 0.9rem;
+  line-height: 1.45;
+}
+.estimate-row {
+  justify-content: space-between;
+}
+.size-summary,
+.size-choices {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 12px;
+  flex-wrap: wrap;
+}
+.size-summary {
+  border-top: 1px solid var(--border);
+  padding-top: 10px;
+  justify-content: space-between;
+}
+.size-summary div {
+  flex: 1 1 135px;
+}
+.size-summary small {
+  display: block;
+  color: var(--muted);
+  margin-top: 3px;
+  font-size: 0.8rem;
+}
+.size-question {
+  color: var(--sea);
+  font-size: 0.92rem;
+  font-weight: 750;
+  margin-top: 17px;
+}
+.size-edit,
+.size-choices button {
+  background: white;
+  color: var(--sea);
+  border: 1px solid var(--border);
+  border-radius: 11px;
+  min-height: 40px;
+  font-size: 0.82rem;
+  padding: 8px 12px;
+}
+.size-edit:hover,
+.size-choices button:hover,
+.size-choices button[aria-pressed='true'] {
+  border-color: var(--sea);
+  background: var(--soft);
+}
+.estimate-row strong,
+.swap-cost p {
+  font-size: 1.05rem;
+  font-weight: 800;
+}
+.price-modal a {
+  color: var(--sea);
+}
+.price-modal .notice {
+  line-height: 1.5;
+}
+@media (max-width: 1020px) {
+  .grocery-budget.panel {
+    gap: 14px;
+    grid-template-columns: 1fr 1fr;
+  }
+  .budget-buttons {
+    display: flex;
+    flex-wrap: wrap;
+    grid-column: 1/-1;
+    gap: 10px;
+    align-items: center;
+  }
+  .line-price {
+    min-width: 63px;
+    font-size: 0.76rem;
+    padding-inline: 4px;
+  }
+  .line-price svg {
+    display: none;
+  }
+}
+@media (max-width: 680px) {
+  .grocery-budget.panel {
+    padding: 17px;
+    gap: 13px;
+    grid-template-columns: 1fr;
+    margin-bottom: 16px;
+  }
+  .budget-buttons .k-button {
+    padding-inline: 10px;
+    font-size: 0.8rem;
+  }
+  .budget-detail p,
+  .budget-amount p {
+    font-size: 0.76rem;
+  }
+  .budget-amount strong {
+    font-size: 1.55rem;
+  }
+  .price-modal {
+    padding: 19px;
+  }
+  .price-fields {
+    gap: 8px;
+  }
+  .price-modal .field input,
+  .price-modal .field select {
+    width: 100%;
+    font-size: 1rem;
+  }
+  .price-search .k-button {
+    padding-inline: 10px;
+  }
+  .line-price {
+    min-width: 55px;
+    max-width: 60px;
+    margin-left: 1px;
+  }
+  .line-price:has(small) {
+    max-width: 64px;
+  }
+  .line-price b {
+    font-size: 0.78rem;
+  }
+  .line-price small {
+    font-size: 0.66rem;
+  }
+}
+@media (max-width: 510px) {
+  .purchase-row:has(.line-price) {
+    display: grid;
+    grid-template-columns: 1fr auto 32px;
+    gap: 3px;
+  }
+  .purchase-row:has(.line-price) label {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 4px 9px;
+  }
+  .purchase-row:has(.line-price) input {
+    grid-row: 1/3;
+  }
+  .purchase-row:has(.line-price) .item-amount {
+    grid-column: 2;
+    margin: 0;
+    text-align: left;
+    font-size: 0.85rem;
+  }
+  .purchase-row:has(.line-price) .item-name small {
+    display: inline;
+    margin-left: 5px;
+  }
+  .purchase-row .show-shares {
+    min-width: 31px;
+  }
+}
+@media print {
+  .grocery-budget.panel,
+  .line-price.kitchen-screen {
+    display: none !important;
+  }
+}

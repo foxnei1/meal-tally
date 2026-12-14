@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { SwapCost } from '../pricing/Budget'
 import { ArrowRight, BookOpen, Check, ShoppingBasket, CookingPot } from 'lucide-react'
 import { type PlannedWeek } from '../../app/calendar'
 import { food, fmt, labels, mealCalories, portions, recipe, weekdays } from '../../app/sample'
@@ -43,8 +44,8 @@ export function SwapReview({ saved, before, after, selection, show, cancel, appl
   const current = b === a
   const exclusions = conflicts(home, ids, b)
   const messages = reviewMessages(after.plans, namesOf(home))
-  const changes = blocked ? [] : purchaseChanges(before, after)
-  const checked = checkedFor(before, saved.shopping)
+  const changes = blocked ? [] : purchaseChanges(before, after, saved.pricing)
+  const checked = checkedFor(before, saved.shopping, saved.pricing)
   const recheck = changes.filter((change) => checked[change.id])
   const more = blocked ? [] : otherChanges(before, after, selection)
   const alteredDays = blocked
@@ -180,6 +181,7 @@ export function SwapReview({ saved, before, after, selection, show, cancel, appl
               <ShoppingBasket size={19} />
               Grocery changes · {changes.length}
             </h3>
+            <SwapCost before={before} after={after} />
             {!!recheck.length && (
               <p className="notice">
                 Check again after saving · {recheck.map((c) => food(c.id).name).join(', ')}

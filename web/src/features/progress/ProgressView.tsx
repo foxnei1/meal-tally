@@ -1,3 +1,4 @@
+import { useCloudMode } from '../sync/mode'
 import { useMemo, useState } from 'react'
 import { ArrowRight, Settings2, ClipboardPenLine } from 'lucide-react'
 import { displayRate, goalNames } from '../../app/household'
@@ -22,8 +23,9 @@ export function ProgressView({
   member: string
   dates: Calendar
   edit: () => void
-  commit: (next: LocalPlan, dates: Calendar) => void
+  commit: (next: LocalPlan, dates: Calendar, done?: () => void) => void
 }) {
+  const cloud = useCloudMode()
   const p = saved.settings.home.profiles[member]
   const plan = dates.weeks[0].plans[member]
   const today = plan.dates[dates.todayIndex]
@@ -79,8 +81,9 @@ export function ProgressView({
       ) : (
         <>
           <p className="progress-privacy">
-            Saved in this browser only. Anyone using this browser profile can see all adults’ weights and
-            intake.
+            {cloud
+              ? 'Synced with your household. Signed-in devices can see all adults’ weights and intake.'
+              : 'Saved in this browser only. Anyone using this browser profile can see all adults’ weights and intake.'}
           </p>
           <div className="progress-grid">
             <WeightChart points={points} p={p} today={today} select={select} />
@@ -93,8 +96,8 @@ export function ProgressView({
               day={day}
               planned={plan.days[dates.todayIndex].kcal}
               revision={saved.revision}
-              commit={(updated) =>
-                commit({ ...saved, journals: { ...saved.journals, [member]: updated } }, dates)
+              commit={(updated, done) =>
+                commit({ ...saved, journals: { ...saved.journals, [member]: updated } }, dates, done)
               }
             />
             <EnergyReview

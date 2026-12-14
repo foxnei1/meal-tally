@@ -1,0 +1,15 @@
+project_id = "meal-tally"
+
+[auth]
+enable_signup = false
+site_url = "https://meal-tally.turntally-family.workers.dev"
+additional_redirect_urls = ["https://meal-tally.turntally-family.workers.dev/api/auth/callback"]
+
+[functions.kroger-pricing]
+# Machine-to-machine endpoint. The function verifies a dedicated pricing token
+# before parsing input. Browser Supabase keys cannot authorize this route.
+verify_jwt = false
+
+[functions.kroger-cart]
+# Separate server-only bearer token. Customer consent uses Kroger OAuth with PKCE.
+verify_jwt = false

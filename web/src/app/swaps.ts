@@ -6,6 +6,7 @@ import type { Week, Serving, Member } from '../domain/nutrition/types'
 import { menuRow, planWeek, type PlannedWeek, type Settings, type Swap } from './calendar'
 import { purchase, equalPurchase, type Change } from './kitchen'
 import type { Home } from './household'
+import type { Pricing } from './pricing'
 import { food, recipe } from './sample'
 
 export type Selection = { index: number; day: number; slot: number; source: string }
@@ -116,13 +117,13 @@ export function previewSwap(base: PlannedWeek, selection: Selection, key: MealID
   return planWeek(week, base.remembered, base.first)
 }
 
-export function purchaseChanges(before: PlannedWeek, after: PlannedWeek) {
+export function purchaseChanges(before: PlannedWeek, after: PlannedWeek, pricing?: Pricing) {
   const list: Change[] = []
   for (const id of new Set([...Object.keys(before.groceries), ...Object.keys(after.groceries)])) {
     const previous = before.groceries[id],
       next = after.groceries[id]
-    const a = previous && purchase(id, previous),
-      b = next && purchase(id, next)
+    const a = previous && purchase(id, previous, pricing),
+      b = next && purchase(id, next, pricing)
     if (!a || !b || !equalPurchase(a, b))
       list.push({ id, start: before.week.week_start, before: a, after: b })
   }

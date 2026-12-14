@@ -98,7 +98,7 @@ it('rejects incomplete files, duplicate JSON fields including escaped names, uns
     [text.replace('"version":1', '"version":1,"version":1'), /duplicate/],
     [text.replace('"configured":true', '"configured":false,"confi\\u0067ured":true'), /duplicate/],
     [text.replace('"version":1', '"version":999'), /supported/],
-    [text.replace('"version":5', '"version":55'), /unsupported/],
+    [text.replace('"version":6', '"version":55'), /unsupported/],
     [text.replace('Eli', 'Ali'), /damaged/],
     [text.replace(/"catalog":"[^"]+"/, '"catalog":"other"'), /catalog/],
     [text.replace('{"format"', '{"invites":[],"format"'), /supported/],

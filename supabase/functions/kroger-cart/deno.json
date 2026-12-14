@@ -1,0 +1,6 @@
+{
+  "imports": {
+    "valibot": "npm:valibot@1.6.0"
+  },
+  "fmt": { "singleQuote": true, "semiColons": false, "lineWidth": 108 }
+}

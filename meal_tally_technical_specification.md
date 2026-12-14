@@ -1,6 +1,6 @@
 # Meal Tally — Technical Specification & Architecture Blueprint
 
-**Version** 1.7 · Validated household backups and local recovery<br>
+**Version** 1.10 · Authenticated hosting pilot and Kroger cart review<br>
 **Delivery** Local web app on Cloudflare, optional Supabase household sync, Android via Capacitor  
 **First acceptance test** One shared week from menu selection through plating, with the shopping list reconciled to the prep sheet (§4.9).
 
@@ -300,6 +300,20 @@ Work from resolved servings in this order.
 
 For two 5 oz cooked portions at 80% yield, individual bags need 6.5 oz each (13 oz total). One shared bag needs 12.5 oz. Changing bagging mode recalculates the shopping list, even if portions stay the same.
 
+**Pricing in the web pilot.** [Store settings](web/README.md#price-the-grocery-list) apply to household purchases. A selected product defines a usable quantity, compatible unit and pricing basis. Convert the summed requirement from step 4 once. Round up to whole packs for fixed packages or charge proportionally for goods sold by amount. Round each line to cents and sum priced lines. Keep personal shares and nutrition targets unchanged.
+
+Compare the whole basket against the selected Sunday’s override or the usual weekly budget. Count priced items and show the unchecked amount separately. A partial basket shows a subtotal. Only compare full costs for a swap when both baskets have complete coverage. Review affected checks before changing the purchased product, package or quantity.
+
+Manual prices persist with the household. [Kroger matches](web/README.md#connect-kroger) are specific to store and shopping method. Read compatible package sizes and distinguish weight pricing, counts and multipacks. Label approximate usable amounts. A user correction takes precedence over suggestions and survives subsequent price checks. Confirm cooked and drained quantities when the label gives only net weight. Use a lower advertised promotion only when selected.
+
+Fetch saved matches automatically for the active grocery week or swap preview. Combine duplicate product IDs and limit concurrent lookups to three. Recheck before expiry during active use. Pause in hidden or idle tabs and offline. Resume on return and retry transient failures with a delay. Expired quotes, unavailable products and missing prices remain unpriced until refreshed or manually priced. Price updates preserve checked purchases, quantities and product selections.
+
+The local pilot calls the [Kroger pricing function](supabase/README.md) through its same-origin server. A dedicated pricing token authorizes that server. Kroger credentials and OAuth tokens stay in the Edge Function runtime. Requests cover store lookup, product search and selected product refresh. Household records stay in the browser. The hosted pilot requires an approved shopper session before using this service.
+
+**Kroger cart.** Build the [cart review](web/README.md#review-a-kroger-cart) from the household week and existing store matches. Skip checked purchases. Sum package counts by verified UPC. Show weighted, unmatched, out-of-stock and unconfirmed items separately. Let shoppers choose pickup or delivery and adjust quantities without changing the plan. Require customer authorization and explicit confirmation of the current list before sending UPCs, positive integer counts and the chosen modality. Never retry an uncertain write automatically. Checkout remains with Kroger. Keep customer authorization, selections for this transfer and transfer results out of backups and saved household data.
+
+**Checkout comparison.** Show both distinct products and the sum of selected package counts. Compare shopper-entered checkout figures against eligible packages at current prices, with separate rows for quantity, regular subtotal, savings and net before fees and tax. Leave unavailable amounts unknown. Flag shortages, extra whole packs, repeated matches and inconsistent sizes. Preserve the shopper’s selections until they change them. Keep comparison inputs in the open dialog only. [Walkthrough](web/README.md#compare-with-kroger).
+
 ### 4.6 Prep sheet and safety checks (`sousVide.ts`)
 
 Always generate weights, labels and ingredient-specific handling notices. Keep cooking instructions separate from nutrition data.
@@ -374,12 +388,16 @@ Both adults choose manual averages, the Saturday feast and the same dinner every
 
 ### 5.1 Repository contract (`MealPlanRepository.ts`)
 
+**Hosted pilot, Milestone 3A.** The [Cloudflare Worker](web/server/hosted/worker.ts) verifies invited adults through Supabase Auth email links with PKCE and a server-side list of approved account IDs and confirmed email addresses. Each login has its own server session and Kroger authorization. All hosted grocery and sync calls require a current session. New browsers start with a sample plan scoped to the active account. The browser copy remains on the trusted device after sign-out. **Sync devices** connects to a separate household with database membership checks. Existing plans require review and confirmation before upload. See the [deployment guide](docs/web-pilot/hosting.md#sync-devices).
+
+**Implementation stages.** The [3A migration](supabase/migrations/20261213224123_household_sync.sql) stores the current household as a versioned document and merges independent single-item checks under a row lock. Visible devices check the server version every ten seconds and on resume. The app retains the last confirmed cloud plan in memory through brief disconnects. The normalized records, immutable weekly history, authorized subscriptions, adult invitations and offline reopening described below remain targets for later stages.
+
 Both adapters support loading a household and week, saving settings, publishing a preview against an expected revision, setting one grocery item's checked state, recording intake and weight, and validated backup import/export. Every mutation returns the committed value or a typed validation, access, conflict or connection error. The UI retains unsuccessful drafts for review.
 
 | Mode | Behavior |
 | --- | --- |
 | Local | With no Supabase configuration or in explicit local mode, store one versioned household in the browser. Persist plan and shopping changes together. Identify the browser as the only copy until backed up. |
-| Connected | Use Supabase Auth with `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY`. Subscribe to authorized changes. Refresh authoritative rows on open, resume and reconnect. Treat subscription messages as hints. |
+| Connected | Use Supabase Auth through the same-origin Worker. Keep access and refresh tokens in server-side sessions. Subscribe to authorized changes. Refresh authoritative rows on open, resume and reconnect. Treat subscription messages as hints. |
 | Disconnected from cloud | Show the last confirmed copy for the signed-in account and household, its timestamp and a read-only banner. With no cached copy show unavailable. Recheck access before refreshing. |
 
 A partial cloud configuration is a setup error. Never switch to a different local household on a network failure. Clear account caches and pending reminders on sign-out, account switch or confirmed access denial. A disconnected phone cannot learn of a remote revocation until it reconnects. Cloud editing requires connectivity during the pilot. Cache the web app shell for offline reopening after the first successful load.
@@ -429,7 +447,7 @@ Prefer separate adult logins for attribution. A single shared login remains avai
 
 Export a versioned JSON document with household planning data, historical revisions, checks, intake and weights. Mark it as sensitive. Exclude credentials, access grants, invitations, device IDs and pending notifications. Validate schema, units, references, date ranges, duplicate keys and supported versions before showing an import preview. Confirm replacement explicitly. Import atomically with remapped IDs, preserving destination access. A failed import leaves the current household unchanged. Use this same path to move a local pilot into an authenticated household.
 
-**Local pilot.** The [version 1 backup](web/src/domain/backups/backup.ts) carries a version 5 household record, UTC creation time, sensitive flag and SHA-256 checksum. It is unencrypted. The local adapter records the current household revision and the original calorie and revision values for confirmed intake. Full historical plan snapshots remain a sync milestone. The file includes the saved setup draft. Remap individual IDs consistently across active settings, the draft, logs, schedule exceptions and dated swaps.
+**Local pilot.** The [version 1 backup](web/src/domain/backups/backup.ts) carries a version 6 household record, UTC creation time, sensitive flag and SHA-256 checksum. Restore also accepts version 5 records. The file is unencrypted. It includes the saved setup draft, budgets, manual prices, package settings and store and product selections. It excludes live quotes and credentials. The local adapter records the current household revision and the original calorie and revision values for confirmed intake. Full historical plan snapshots remain a sync milestone. Remap individual IDs consistently across active settings, the draft, logs, schedule exceptions and dated swaps.
 
 During preview, recalculate the three visible weeks in the incoming household’s time zone and reconcile current checks. Require a compatible catalog. At confirmation, check the local date and destination revision again before replacing one browser record. Advance the revision beyond both the incoming and destination revisions. For recovery from unreadable data, permit replacement only while the original stored text matches the copy seen at startup. See the [local walkthrough](web/README.md#back-up-or-restore-a-household).
 

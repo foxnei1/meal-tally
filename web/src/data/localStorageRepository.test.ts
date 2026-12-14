@@ -2,10 +2,31 @@
 import { beforeEach, afterEach, it, expect, vi } from 'vitest'
 import { displayRate, weeklyLoss } from '../app/household'
 import { calendar, withSchedule } from '../app/calendar'
-import { storageKey, loadPlan, savePlan } from './localStorageRepository'
+import {
+  storageKey,
+  loadPlan,
+  savePlan,
+  replacePlan,
+  UnreadablePlan,
+  readCurrent,
+} from './localStorageRepository'
 
 beforeEach(() => localStorage.clear())
 afterEach(() => vi.restoreAllMocks())
+
+it('isolates browser plans, backup reads and recovery by signed-in account', () => {
+  const pilot = savePlan({ ...loadPlan(), configured: true })
+  expect(loadPlan('alex').configured).toBe(false)
+  const alex = savePlan({ ...loadPlan('alex'), configured: true }, 'alex')
+  expect(readCurrent(alex, 'alex')).toEqual(alex)
+  expect(loadPlan('jo').configured).toBe(false)
+  localStorage.setItem(storageKey + '.jo', 'unreadable')
+  expect(() => loadPlan('jo')).toThrow(UnreadablePlan)
+  replacePlan(new UnreadablePlan('unreadable'), loadPlan('alex'), 'jo')
+  expect(loadPlan('jo').configured).toBe(true)
+  expect(loadPlan('alex')).toEqual(alex)
+  expect(loadPlan()).toEqual(pilot)
+})
 
 it('retains one adult’s dated exception and remembered day when the week becomes current', () => {
   const plan = loadPlan()
@@ -59,7 +80,7 @@ it('opens a version 1 two-adult home without writing until the next explicit sav
   expect(read.settings.home.profiles).toEqual(current.settings.home.profiles)
   expect(JSON.parse(localStorage.getItem(storageKey)!).version).toBe(1)
   savePlan(read)
-  expect(JSON.parse(localStorage.getItem(storageKey)!).version).toBe(5)
+  expect(JSON.parse(localStorage.getItem(storageKey)!).version).toBe(6)
 })
 
 it('reads older pounds-per-week profiles in metric households and keeps zero at maintenance', () => {

@@ -1,3 +1,4 @@
+import { useCloudMode } from '../sync/mode'
 import { useState } from 'react'
 import {
   ArrowLeft,
@@ -22,6 +23,7 @@ import './household.css'
 const zoneOptions = Object.fromEntries(zones.map((z) => [z, z.replaceAll('_', ' ')]))
 
 function HomeForm({ home, change }: { home: Home; change: (value: Home) => void }) {
+  const cloud = useCloudMode()
   const update = (patch: Partial<Home>) => change({ ...home, ...patch })
   const names = namesOf(home)
   return (
@@ -80,11 +82,11 @@ function HomeForm({ home, change }: { home: Home; change: (value: Home) => void 
       <div className="local-note">
         <Monitor size={21} />
         <div>
-          <strong>Saved only in this browser</strong>
+          <strong>{cloud ? 'Synced across devices' : 'Saved only in this browser'}</strong>
           <p>
-            Anyone using this browser profile can see all household measurements, goals, plans, weigh-ins
-            and intake. Switching adults doesn’t hide this information. Clearing site data removes this
-            browser’s copy. Download a file from Backups to keep a separate copy.
+            {cloud
+              ? 'All signed-in devices with access to this household can see measurements, goals, plans, weigh-ins and intake. Switching adults doesn’t hide this information.'
+              : 'Anyone using this browser profile can see all household measurements, goals, plans, weigh-ins and intake. Switching adults doesn’t hide this information. Clearing site data removes this browser’s copy. Download a file from Backups to keep a separate copy.'}
           </p>
         </div>
       </div>

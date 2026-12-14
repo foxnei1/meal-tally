@@ -2,6 +2,10 @@
 
 [Desktop view](../docs/web-pilot/desktop.png) · [Phone view](../docs/web-pilot/phone.png) · [Next 14 days](../docs/web-pilot/upcoming.png) · [Two weeks on a phone](../docs/web-pilot/upcoming-phone.png) · [Weekly targets](../docs/web-pilot/week.png) · [Schedule editor](../docs/web-pilot/schedule.png)
 
+## Sync a hosted household
+
+See the [3A guide](../docs/web-pilot/hosting.md#sync-devices) to connect devices, copy an existing plan or recover from a conflict. The local instructions below describe browser storage. In cloud mode, confirmed changes and backup replacements affect every connected device.
+
 ## Run locally
 
 Use Node 24 and npm. From the repository root run the following commands.
@@ -16,16 +20,64 @@ Open the local address Vite prints. The sample uses two fictional adults in Amer
 
 On a phone, use **More** for Recipes, Schedule, Progress, Household and Backups. Today, Week, Groceries and Prep stay on the bottom bar.
 
+## Price the grocery list
+
+1. In **Groceries → Store & budget**, enter a weekly budget and an optional override for the selected week. A blank override restores the usual budget. Keep **My store** for manual pricing and give it a name if you like.
+2. Under **Household purchases**, select **Price** beside a food. With **Whole packs**, 50.5 oz of raw chicken takes two 2 lb packs. At $7.49 a pack the estimate is $14.98. For loose produce, select **By amount** and enter a price for a known quantity such as 1 lb.
+3. Check the purchase form and usable weight. A can’s net weight may exceed the drained amount. Saving a package size replaces the sample increment for this store and recalculates purchases from the household requirement. Portions stay the same. Review any checked items affected by the change.
+4. **Show unpriced** finds remaining gaps. The budget covers the full basket, including checked items. The unchecked amount only covers priced items still to buy. Until every item has a price, the app labels the sum as a subtotal. Swap previews show coverage for both lists.
+
+## Connect Kroger
+
+The configured local server forwards store and product requests to Meal Tally’s [Kroger Edge Function](../supabase/README.md). The Kroger credentials stay in Supabase. The server uses a separate pricing token in the ignored `web/.env.local` file. A fresh checkout needs its own configuration. For the hosted build follow the [private pilot guide](../docs/web-pilot/hosting.md).
+
+1. Choose **Groceries → Store & budget → Kroger**. Enter a ZIP code, choose **Find stores**, select a store and choose in-store shopping, pickup or delivery. Lower advertised promotions are optional. Check membership conditions at checkout. Taxes and fees are excluded.
+2. Select **Price**, search, then choose a product. Try `boneless skinless chicken breasts` to distinguish raw meat from deli slices. Check [the quantity and cost](../docs/web-pilot/sizing-auto.png) and choose **Save match**. When the size looks right, there is nothing to type. **Adjust size** lets you correct it once for future weeks. Each store and shopping method keeps separate selections.
+3. Saved matches refresh automatically when you open the grocery list or preview a swap. During use, prices update shortly before they expire. Checks pause while the tab is hidden, idle or offline and resume when you return or reconnect. **Refresh prices** checks again immediately. Live prices stay in memory for up to five minutes. A missing, expired or unavailable price leaves a gap in the estimate. The match and your chosen size stay saved.
+
+### How the size estimate works
+
+The [phone preview](../docs/web-pilot/sizing-auto-phone.png) shows a simulated two-pound package. A product sold by weight uses the price per pound. A carton marked `12 ct / 24 oz` supplies twelve eggs. A yogurt pack marked `4 × 5.3 oz` supplies 21.2 oz. Cooked grains and drained foods may need a usable quantity from the label. Choose a shortcut only if it matches your package.
+
+**Estimated size** indicates an approximate conversion, such as grams per avocado or slices per loaf. Produce estimates use the [FDA vegetable weights](https://www.fda.gov/food/nutrition-food-labeling-and-critical-foods/nutrition-information-raw-vegetables), [fruit reference weights](https://www.govinfo.gov/content/pkg/CFR-2024-title21-vol2/pdf/CFR-2024-title21-vol2-chapI-subchapB.pdf#page=191) and the [UC Agriculture and Natural Resources buying guide](https://ucanr.edu/sites/default/files/2024-03/395915.pdf#page=3). We approximate 50 mL of juice from one lemon as 50 g. For bread and pita we divide weight by the catalog serving weight and round to the nearest piece. These estimates affect shopping only.
+
+Store lookup sends the ZIP code to Kroger. Automatic checks send store and product IDs through Meal Tally’s pricing server, along with the shopping method. Searching also sends your search term. No household, nutrition or progress records are sent.
+
+See [store setup](../docs/web-pilot/store-setup.png), [product selection](../docs/web-pilot/price-match.png) and [a matched grocery on a phone](../docs/web-pilot/matched-phone.png). The screenshots use simulated store and product data.
+
+## Review a Kroger cart
+
+The pilot uses [this local address](http://127.0.0.1:5173/) for customer sign-in. Use the same browser profile as your saved household. The app owner must complete [Kroger cart setup](../supabase/README.md#kroger-cart-setup) once.
+
+1. In **Groceries**, choose the week and **Household purchases**. With a Kroger store selected, open **Review Kroger cart**. It uses existing matches for the whole week, including aisles hidden by filters. Checked groceries are skipped.
+2. Choose **Pickup** or **Delivery**. In-store shoppers start with pickup. The choice applies to this cart only. Uncheck items you already have and adjust quantities with **−** and **+**. Changes stay in this review.
+3. Expand **Handle separately** for weighted purchases, missing or manual matches, unavailable items and products whose fulfillment or price could not be verified. Buy those separately. The estimate only covers selected packages. Review your store, any discounts, taxes, fees and final prices at Kroger.
+4. **Connect Kroger** opens the official sign-in page. Approve cart access and return to Meal Tally. Choose **Review products** to check the final list. Only **Add to Kroger cart** sends it. A price or product change requires another review.
+5. **Open Kroger cart** to verify additions and check out. The [public Cart API](https://developer.kroger.com/api-products/api/cart-api-public) adds products and can increase existing quantities. If the result is uncertain, look in your cart before sending again. Meal Tally does not automatically retry, check off groceries or place an order.
+
+**Disconnect** clears the local connection. The session lasts up to four hours and ends on server restart. Your weekly matches, sizes and grocery checks are independent of sign-in. Screenshots use simulated data for the [review](../docs/web-pilot/kroger-cart.png), [mobile view](../docs/web-pilot/kroger-cart-phone.png) and [confirmation](../docs/web-pilot/kroger-confirm.png).
+
+## Compare with Kroger
+
+1. Select the matching week in **Groceries → Household purchases**. Once you have Kroger matches, open **Compare with Kroger**. You can also open the comparison immediately after sending a cart to keep the selections you just reviewed. Reopening later uses the current prices and unchecked groceries. The app keeps no cart history.
+2. Match pickup or delivery and check the price source in the blue panel. For example, an in-store match can have a different price at pickup. The method switch filters eligible packages. It leaves your saved store and prices alone.
+3. Enter Kroger’s **Items**, **Subtotal** before discounts and **Savings**. Use zero if there are no discounts. Enter a savings amount once, with or without the minus sign. The app compares the net totals before taxes and fees. **More** and **less** show how Kroger differs from the selected packages. A dash indicates missing information.
+4. If the counts differ, open **Show All Items** at Kroger. Three packages of the same product count as three items. A 12-egg carton counts as one item. Check for products already in the cart and purchases under **Handle separately**. Use the checkboxes and quantity buttons to model the same list. Comparison edits never submit, change the grocery list or enter a backup.
+
+The [desktop](../docs/web-pilot/cart-audit.png) and [phone](../docs/web-pilot/cart-audit-phone.png) examples use simulated totals. A product marked **Estimated size** uses an approximate yield. Check the package label before adjusting it. A partial package left over after rounding up is expected. A warning identifies a shortfall, an extra whole package, a shared product or a size mismatch. For example, if two compatible 12 oz requirements use the same 32 oz product, you may need only one package. Verify that the match is intentional before combining them.
+
+The estimate includes lower advertised prices only when enabled under **Store & budget**. Membership, coupons and conditional promotions can change the amount at checkout. When a regular price is missing, the comparison leaves the regular subtotal and savings unknown. A matching dollar total alone cannot establish that each quantity is correct.
+
 ## Back up or restore a household
 
 [Backup screen](../docs/web-pilot/backups.png) · [Phone](../docs/web-pilot/backups-phone.png) · [Compare households](../docs/web-pilot/restore.png) · [Phone preview](../docs/web-pilot/restore-phone.png)
 
-1. Save your edits or a household draft, then open **Backups**. Check the names and counts under **In this browser**. Select **Download backup** and find the timestamped JSON file in your downloads. Keep it somewhere private. Anyone with the unencrypted file can read the household’s records.
+1. Save your edits or a household draft, then open **Backups**. Check the names and counts under **In this browser** or **Current cloud plan**. Select **Download backup** and find the timestamped JSON file in your downloads. Keep it somewhere private. Anyone with the unencrypted file can read the household’s records.
 2. To test a file or move to another browser, open **Backups** there. Download a copy of its current household first if you want to keep it. Click **Choose backup** or drop one JSON file onto the file picker. Use localhost, 127.0.0.1 or HTTPS for the browser’s checksum support.
 3. Review the creation time, names, record counts and planning dates. The app verifies the checksum, catalog, ingredient units, dates and household references. It recalculates three weeks and checks the grocery list before showing the preview. **Cancel** leaves your household untouched.
-4. To proceed, check the replacement box and choose **Replace household**. The file replaces the entire saved household, including its draft. Meal Tally opens Today with the restored menu lead. Subsequent edits stay in this browser. Repeat the download when you want a newer copy.
+4. To proceed, check the replacement box and choose **Replace household**. The file replaces the entire saved household, including its draft. Meal Tally opens Today with the restored menu lead. In browser mode, subsequent edits stay in this browser. In cloud mode the confirmed plan is saved to Supabase. Repeat the download when you want a newer copy.
 
-The file includes personal goals and schedules, family portions, the rotation and dated swaps, prep settings, checked purchases, weights, confirmed intake and saved draft. The pilot preserves revision references on recorded intake. It keeps one active plan. Recipes, photographs and nutrition data come from the matching app catalog.
+The file includes personal goals and schedules, family portions, the rotation and dated swaps, prep settings, checked purchases, weights, confirmed intake and any saved draft. Budgets, manual prices, package sizes and selected store and product IDs travel with the household. Live prices and credentials stay out of backups. The pilot preserves revision references on recorded intake. It keeps one active plan. Recipes, photographs and nutrition data come from the matching app catalog.
 
 **Recovery.** If the browser cannot read its household, **Download original data** lets you keep the unreadable file before restoring a verified backup. If another tab saved changes, reload and review its household first. If the browser runs out of storage, the original stays in place. A damaged, incompatible or oversized file (over 16 MB) cannot replace the household.
 
@@ -47,7 +99,7 @@ In the sample rotation, find the Wednesday with **Salmon + greens** and preview 
 
 1. Open **Groceries**. Choose this week or one of the next two. The list covers Sunday through Saturday. It combines measured plates and family servings, including shared meals on an adult’s fast day. The bold amount is what to buy. Rows show extra quantities and pack counts where applicable. Package sizes are sample shopping increments. Check actual store sizes and whether the amount is raw, cooked or drained.
 2. Select an aisle, search, or hide checked items. Open the arrow beside an item for a breakdown. Use **Household purchases** to switch to any diner’s contribution. Personal shares include their part of raw bag rounding. The household keeps any package surplus. An approximation sign marks rounded display values.
-3. **Copy Markdown** and **Print list** include all aisles in the selected view, even if search or filters hide some rows. Only the household checklist has checkboxes. The local revision covers the whole saved household. Checks stay in this browser and follow the week’s Sunday date across reloads.
+3. **Copy Markdown** and **Print list** include all aisles in the selected view, even if search or filters hide some rows. Only the household checklist has checkboxes. The local revision covers the whole saved household. Checks follow the week’s Sunday date across reloads. Cloud mode also shares them with connected devices.
 4. Open **Prep**. Compare **Shared dinners** with **Individual bags**. Compatible shared dinners use one raw bag per meal and serving time. The preview lists changes to the quantities needed and purchased. Choose **Use for this week** to apply it. The household default and other weeks stay intact.
 5. When a checked item’s required amount, purchase amount or purchase form changes, review it before confirming. Removed items appear in the same review. Cancelling keeps the saved checks and plan. Saving clears affected checks, even when two different raw amounts round up to the same pack count.
 6. Expand any grain or pulse to see its cooked quantities by day. Dinner labels show raw amounts, cooked targets and each person’s portion. Family portions are cooking estimates. The ratio follows the printed order of names. **Portions and recipe** opens the whole dish. Dinners that need no raw bag have their own list.
@@ -65,7 +117,7 @@ Print the [example shopping list](../docs/web-pilot/family-groceries.pdf) and [m
 5. Review the current week and the next two. Expand **Daily meals** to see each person’s selections. **Find matching menus** checks the 21 preset daily combinations for alternatives when a week cannot be solved. It can repeat a dinner. Confirm the proposed menus and any shortfalls before saving. If conflicts remain, **Save draft** preserves the proposed profiles and menu choices separately. **Resume setup** reopens them. The active plan stays available.
 6. **Household** changes the recurring defaults. **Schedule** changes the selected week. That adult’s weekly exception keeps its own complete routine until you restore the defaults or replace weekly exceptions in setup.
 
-**Local storage and privacy.** Anyone using the same browser profile can see every saved profile and plan. [The repository](src/data/localStorageRepository.ts) saves profiles, menu choices, dated exceptions and any saved draft together in a versioned local storage record. Older two-adult records and drafts open with their original adult IDs. Saving writes the newer format. Reloading the same origin reconstructs portions from those inputs. The app checks the catalog digest, data shape and previous revision before replacing the record. Invalid data and stale writes trigger an error. Keep the same browser, host and port. Download a backup before clearing site data or closing a private session. Account access and phone synchronization are future features.
+**Local storage and privacy.** Anyone using the same browser profile can see every saved profile and plan. [The repository](src/data/localStorageRepository.ts) saves profiles, menu choices, dated exceptions and any saved draft together in a versioned local storage record. Older two-adult records and drafts open with their original adult IDs. Saving writes the newer format. Reloading the same origin reconstructs portions from those inputs. The app checks the catalog digest, data shape and previous revision before replacing the record. Invalid data and stale writes trigger an error. Keep the same browser, host and port. Download a backup before clearing site data or closing a private session. The hosted app also supports [optional household sync](../docs/web-pilot/hosting.md#sync-devices).
 
 ## Track progress for an adult
 
@@ -79,7 +131,7 @@ Print the [example shopping list](../docs/web-pilot/family-groceries.pdf) and [m
 
 These estimates use the simplified planning math in [`4.7](../meal_tally_technical_specification.md#47-intake-and-weight-trends-calibrationts). The [NIH Body Weight Planner](https://www.niddk.nih.gov/bwp) explains limitations and intended adult use. The chart and suggestions are for planning. Discuss medical concerns with a clinician.
 
-Journal entries are shared within this browser profile. Saving the removal of an adult also deletes that adult’s history. Renaming an adult keeps their history. Previously saved profiles and drafts open without a write. The next save upgrades the local record to version 5 and keeps older weekly rates in their original units.
+Journal entries are shared within the current household, including connected devices in cloud mode. Saving the removal of an adult also deletes that adult’s history. Renaming an adult keeps their history. Previously saved profiles and drafts open without a write. The next save upgrades the local record to version 6 and keeps older weekly rates in their original units.
 
 ## Cook one dinner for the family
 
@@ -116,6 +168,12 @@ Run `npm run check` in this directory for lint, strict type checks, Vitest, the 
 | [Family portions](src/app/family.test.ts) | Checks cooked plates, family servings, raw bags, a fasting parent, a third adult and exclusions during menu search. |
 | [Recipes and swaps](src/app/swaps.test.ts) | Checks ingredient searches, all 48 base recipes, shared and separate swaps, dated restoration, exclusions, purchases and prep. |
 | [Groceries and prep](src/app/kitchen.test.ts) | Reconciles shares, raw bags, purchase rounding and daily grain totals in both bag modes. Checks exports and weekly changes. |
+| [Pricing calculations](src/app/pricing.test.ts), [budget controls](src/features/pricing/Budget.test.tsx) and [refresh checks](src/features/pricing/useMatchedPrices.test.tsx) | Check package labels, usable amounts, partial baskets, saved matches, weekly limits, expiry, reconnect and retry behavior. |
+| [Kroger](server/kroger.test.ts) and [Edge Function](server/kroger-edge.test.ts) | Use simulated responses to check server authentication, access restrictions, lookup, filtering and failures without developer credentials. |
+| [Cart review](src/features/pricing/CartReview.test.tsx) and [cart server](server/cart.test.ts) | Check quantities, omissions, explicit confirmation, customer consent, connection expiry, double submission and uncertain outcomes using simulated requests. |
+| [Household shopping](server/shopping-sync.test.ts) | Runs the [local SQL exercise](../supabase/tests/shopping.sql) in memory with two shoppers, another household, revoked access, retries and stale edits. |
+| [Cloud persistence](server/household.test.ts) and [sync screens](src/features/sync/HouseholdSync.test.tsx) | Exercises the production migration in memory and checks reviewed imports, stale edits, refresh, offline opening and revoked access. |
+| [Hosted access](server/hosted/worker.test.ts) | Checks approved identities, session expiry, revocation, rate limiting, isolated Kroger connections, callback validation and concurrent submissions using simulated services. |
 | [Progress](src/app/progress.test.ts) | Checks signed goals, metric conversions, sparse seven-day trends, confirmed intake and dated adjustments. |
 | [Local storage](src/data/localStorageRepository.test.ts) | Verifies dated schedules, stale edits, unreadable records and failed writes. |
 | [Backup format](src/domain/backups/backup.test.ts) and [restore flow](src/features/backups/BackupView.test.tsx) | Verify round trips, remapped IDs, unchanged portions and shopping totals, invalid files, confirmation, cancellation, storage failure and recovery. |
@@ -126,4 +184,6 @@ The [nutrition modules](src/domain/nutrition) use exact fractions, integer arith
 
 The [Python catalog](../reference/python/catalog.json) is the single food source. After an intentional catalog change, follow the [fixture review procedure](../docs/fixtures/README.md), run `npm run catalog` and inspect the [generated index](src/domain/catalog/generated.ts). The build rejects a stale index. Test expectations stay out of the browser bundle.
 
-The dev and build commands prepare all [48 meal photos](../docs/web-pilot/photography.md), the local Manrope font and its license. The app loads square thumbnails for lists and larger images for portions and recipes. The build check verifies distinct photos and thumbnails for every catalog ID. Git ignores the generated files in `public/cove/` and `dist/`. The static hosting configuration targets the eventual Cloudflare pilot.
+The dev and build commands prepare all [48 meal photos](../docs/web-pilot/photography.md), the local Manrope font and its license. The app loads square thumbnails for lists and larger images for portions and recipes. The build check verifies distinct photos and thumbnails for every catalog ID. Git ignores the generated files in `public/cove/` and `dist/`. The deployed Cloudflare Worker handles sign-in and grocery API requests.
+
+See [private pilot and sync checks](../docs/web-pilot/hosting.md) for the Cloudflare deployment, current limitations and remaining work.

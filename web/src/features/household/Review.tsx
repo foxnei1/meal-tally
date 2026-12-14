@@ -1,3 +1,4 @@
+import { useCloudMode } from '../sync/mode'
 import { ArrowRight, CheckCircle2, CircleAlert } from 'lucide-react'
 import { dateRange, plannedGap, type Calendar, type Settings } from '../../app/calendar'
 import { food, labels, fmt, hours, recipe } from '../../app/sample'
@@ -21,6 +22,7 @@ export function Review({
   attempted: boolean
   save: () => void
 }) {
+  const cloud = useCloudMode()
   const names = namesOf(settings.home)
   const adults = Object.keys(names)
   const family = Object.values(settings.home.family)
@@ -172,8 +174,8 @@ export function Review({
       {blocked && saveDraft ? (
         <>
           <p className="muted">
-            Keep these profiles and menu choices in this browser. Your current plan and weekly exceptions
-            stay unchanged.
+            Keep these profiles and menu choices {cloud ? 'in your cloud plan' : 'in this browser'}. Your
+            current plan and weekly exceptions stay unchanged.
           </p>
           <button type="button" className="primary" onClick={saveDraft}>
             Save draft <ArrowRight size={18} />
@@ -182,8 +184,9 @@ export function Review({
       ) : (
         <>
           <p className="muted">
-            Saving updates these weeks and your defaults on this browser. Anyone with this browser profile
-            can see all household and meal details here.
+            {cloud
+              ? 'Saving updates your household across connected devices.'
+              : 'Saving updates these weeks and your defaults on this browser. Anyone with this browser profile can see all household and meal details here.'}
           </p>
           <button type="button" className="primary" disabled={blocked} onClick={save}>
             {short

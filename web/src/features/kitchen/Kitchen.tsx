@@ -1,3 +1,4 @@
+import { useCloudMode } from '../sync/mode'
 import { useEffect, useRef, useState } from 'react'
 import { ArrowRight, ArrowLeft, ShoppingBasket, CookingPot } from 'lucide-react'
 import { dateRange, type PlannedWeek } from '../../app/calendar'
@@ -20,6 +21,7 @@ type Props = {
   applyBags: (week: PlannedWeek) => void
 }
 export function Kitchen({ page, data, saved, index, changeWeek, navigate, saveChecks, applyBags }: Props) {
+  const cloud = useCloudMode()
   const shopping = page === 'Groceries'
   const dates = dateRange(data.plans[data.week.lead].dates)
   const home = saved.settings.home
@@ -31,7 +33,8 @@ export function Kitchen({ page, data, saved, index, changeWeek, navigate, saveCh
           <div className="kicker">{dates}</div>
           <h1>{shopping ? 'Grocery list' : 'Meal prep'}</h1>
           <div className="kitchen-meta">
-            {saved.configured ? home.name : 'Sample household'} · {revision} · Local only
+            {saved.configured ? home.name : 'Sample household'} · {revision} ·{' '}
+            {cloud ? 'Cloud plan' : 'Local only'}
           </div>
         </div>
         <div className="kitchen-period" role="group" aria-label="Kitchen week">
@@ -51,7 +54,13 @@ export function Kitchen({ page, data, saved, index, changeWeek, navigate, saveCh
           heading={dates + ' · ' + revision}
         />
       ) : (
-        <PrepSheet data={data} home={home} applyBags={applyBags} shopping={saved.shopping} />
+        <PrepSheet
+          data={data}
+          home={home}
+          applyBags={applyBags}
+          shopping={saved.shopping}
+          pricing={saved.pricing}
+        />
       )}
       <div className="kitchen-link kitchen-screen">
         {shopping ? (

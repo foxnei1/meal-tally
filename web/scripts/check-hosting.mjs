@@ -2,13 +2,35 @@
 import { readFile, readdir, stat } from 'node:fs/promises'
 import { join } from 'node:path'
 import { createHash } from 'node:crypto'
+import { parseEnv } from 'node:util'
 import sharp from 'sharp'
 import assert from 'node:assert/strict'
 
 const config = JSON.parse(await readFile('wrangler.jsonc', 'utf8'))
 assert.equal(config.assets.directory, './dist')
 assert.equal(config.assets.not_found_handling, 'single-page-application')
+assert.deepEqual(config.assets.run_worker_first, ['/api', '/api/*'])
+assert.equal(config.main, 'server/hosted/worker.ts')
+assert(config.compatibility_flags.includes('fetch_redirect_error'))
+assert(config.durable_objects.bindings.some((binding) => binding.name === 'SHOPPERS'))
 const dist = config.assets.directory
+// Check actual local credentials when present. Never print them in diagnostics.
+const localEnv = await readFile('.env.local', 'utf8').catch((error) => {
+  if (error.code !== 'ENOENT') throw error
+  return ''
+})
+const secrets = [parseEnv(localEnv), process.env].flatMap((env) =>
+  [
+    'KROGER_PROXY_TOKEN',
+    'KROGER_CART_TOKEN',
+    'KROGER_CLIENT_SECRET',
+    'SUPABASE_SERVICE_ROLE_KEY',
+    'SUPABASE_SECRET_KEY',
+    'PILOT_ACCOUNTS',
+  ]
+    .map((key) => env[key])
+    .filter((value) => value && value.length >= 12),
+)
 const index = await readFile(join(dist, 'index.html'), 'utf8')
 const paths = Array.from(index.matchAll(/(?:href|src)="([^"]+)"/g), (m) => m[1])
 assert(paths.some((file) => file.endsWith('.js')) && paths.some((file) => file.endsWith('.css')))
@@ -31,11 +53,15 @@ for (const asset of [...paths, '/cove/manrope-OFL.txt', '/cove/manrope.woff2']) 
 }
 for (const file of await readdir(dist, { recursive: true })) {
   if ((await stat(join(dist, file))).isDirectory()) continue
+  if (file === '_headers') continue
   assert(/\.(html|js|css|svg|woff2|webp|txt)$/.test(file), 'Unexpected build output ' + file)
-  if (file.endsWith('.js')) {
+  if (/\.(html|js|css|svg|txt)$/.test(file)) {
     const text = await readFile(join(dist, file), 'utf8')
+    assert(!secrets.some((secret) => text.includes(secret)), 'Server credential in build')
     assert(
-      !/worked_shared|trend_confirmed_fast|sha256_lf|\.local\.json/.test(text),
+      !/worked_shared|trend_confirmed_fast|sha256_lf|\.local\.json|KROGER_(?:PROXY_TOKEN|CART_TOKEN|CLIENT_SECRET)|sb_secret_|@electric-sql\/pglite/.test(
+        text,
+      ),
       'Test or private inputs in bundle',
     )
   }

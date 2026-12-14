@@ -8,11 +8,13 @@
     "prebuild": "node scripts/assets.mjs",
     "dev": "vite",
     "preview": "vite preview",
-    "lint": "oxlint --format default --deny-warnings src scripts",
+    "lint": "oxlint --format default --deny-warnings src scripts server",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "catalog": "node scripts/catalog.mjs --write",
     "build": "node scripts/catalog.mjs && vite build",
+    "check:worker": "wrangler deploy --dry-run",
+    "check:pilot": "node scripts/check-pilot.mjs",
     "check": "npm run lint && npm run typecheck && npm test && npm run build && node scripts/check-hosting.mjs"
   },
   "dependencies": {
@@ -24,6 +26,7 @@
     "valibot": "^1.6.0"
   },
   "devDependencies": {
+    "@electric-sql/pglite": "0.6.3",
     "@testing-library/react": "^16.3.3",
     "@testing-library/user-event": "^14.6.15",
     "@types/node": "^24.19.5",
@@ -35,6 +38,7 @@
     "sharp": "^0.35.6",
     "typescript": "^6.0.3",
     "vite": "^8.4.2",
-    "vitest": "^4.1.12"
+    "vitest": "^4.1.12",
+    "wrangler": "4.173.1"
   }
 }

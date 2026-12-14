@@ -89,7 +89,8 @@ function checkValues(plan: LocalPlan, today: string) {
     for (const [id, row] of Object.entries(week)) {
       const f: Food = food(id)
       const amount = q(row.required)
-      const buy = f.pack === undefined ? amount : amount.div(f.pack).ceil().mul(f.pack)
+      const pack = row.pack === undefined ? f.pack : row.pack
+      const buy = pack == null ? amount : amount.div(pack).ceil().mul(pack)
       if (
         row.unit !== f.unit ||
         row.form !== (f.yield === undefined ? f.state : 'raw') ||
@@ -142,7 +143,7 @@ export async function previewBackup(text: string, today?: string) {
     !household ||
     typeof household !== 'object' ||
     !('version' in household) ||
-    household.version !== recordVersion
+    (household.version !== 5 && household.version !== recordVersion)
   )
     throw new Error('This household uses an unsupported data version.')
   if (!('catalog' in household) || household.catalog !== sha256)
@@ -167,7 +168,7 @@ export async function previewBackup(text: string, today?: string) {
   }
   if (dates.weeks.some((w) => w.status === 'infeasible' || w.status === 'search_incomplete'))
     throw new Error('The current three weeks cannot be planned with these settings. Choose another backup.')
-  if (reconcile(plan.shopping, dates).changed.length)
+  if (reconcile(plan.shopping, dates, plan.pricing).changed.length)
     throw new Error('Checked groceries disagree with this plan. Choose a consistent backup.')
   return { createdAt, plan, dates, day }
 }

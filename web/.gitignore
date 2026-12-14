@@ -7,3 +7,4 @@ public/cove/
 *.tsbuildinfo
 .vite/
 .wrangler/
+.dev.vars*

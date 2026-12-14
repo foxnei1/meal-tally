@@ -1,0 +1,104 @@
+# Private pilot and household sync
+
+[Open Meal Tally](https://meal-tally.turntally-family.workers.dev/) on a trusted phone or computer. The Cloudflare pilot went live on December 13, 2026. The original household remains in the browser at the [local address](http://127.0.0.1:5173/). No household data was migrated.
+
+## What a shopper sees
+
+[Sign in on desktop](hosted-sign-in.png) · [Sign in on a phone](hosted-sign-in-phone.png) · [Check your email](hosted-link-phone.png) · [Email limit](hosted-email-limit.png)
+
+Scan the [phone QR code](phone-sign-in-qr.png) to open the sign-in page. It contains only the site address.
+
+Enter your approved email address and select **Email me a link**. The pilot is invite-only. Use the same spelling as your invitation, including dots in a Gmail username and any plus alias. Open the newest sign-in link on the same device in the same browser profile. If your mail app uses a built-in browser, open the link in the browser you started with. Keep the link private. The original tab checks again when it regains focus.
+
+For privacy, every valid email address gets the same inbox prompt. Only approved addresses receive a link. Check the displayed address and choose **Change email** to correct it immediately. The countdown controls when you can request another link for the same address. **Check sign-in status** checks your session without sending another email. Reloading the app with a pending request restores the instructions without retaining the email address. Choose **Enter email again** to return to the form.
+
+Supabase Auth sends the pilot’s sign-in emails through [Brevo SMTP](https://help.brevo.com/hc/en-us/articles/7924908994450-Send-transactional-emails-using-Brevo-SMTP). The [Auth rate limits](https://supabase.com/docs/guides/auth/rate-limits) are 30 emails per hour across the project and one link request per minute per user, including requests from another device. When the app shows a countdown, let it finish. If the hourly limit appears without a countdown, try again an hour after the latest sign-in email. The exact reset time may vary.
+
+A new browser starts with its own sample plan. Sign out from the top bar. This ends the current browser’s Kroger connection and signs out other tabs in that browser profile.
+
+**Use a trusted browser.** Local plans remain on the device after sign-out. Browser storage is unencrypted. Use separate browser profiles on a shared computer. Anyone with access to browser storage can read those copies.
+
+## Sync devices
+
+[Start with a sample](sync-start.png) · [Connect a phone](sync-connect.png) · [Switch copies](sync-settings.png) · [Review a conflict](sync-conflict.png)
+
+1. On one device choose **Sync devices → Start with sample**. This creates a new sample from the catalog. Your saved browser household stays separate.
+2. Sign in on your second device with the same approved account. Choose **Sync devices → Open cloud plan**. The app remembers the choice for that account in that browser.
+3. Try a meal swap, schedule change or grocery check. The other device checks for updates on return and about every ten seconds while visible. If a newer version arrives while editing, choose **Review** to load it when ready.
+4. **Sync settings → Switch to browser copy** returns to the separate plan on this device. Changes to that copy stay local. Switching leaves the cloud plan in place.
+
+The cloud plan includes profiles, family servings, schedules, swaps, grocery checks, manual prices, product matches, budgets, saved drafts and progress history. Anyone using the account can view them. Each device refreshes its own Kroger quotes and connects to Kroger separately. The app keeps the active cloud plan in memory and saves the device preference separately. It never uploads the existing browser plan automatically.
+
+**Moving an existing plan.** For a saved hosted plan, choose **Sync devices → Review browser plan**. Review the summary and confirm the upload. For a plan saved on localhost or another device, download it from **Backups** there. Open the cloud plan, choose **Backups** or **More → Backups** on mobile and review the file. Both replacement paths replace the whole cloud plan, including history, on all connected devices. Download the current cloud backup first if you need to keep it.
+
+**Connection loss and conflicts.** An open cloud plan stays readable while disconnected. Reopening after a reload requires a connection. If two devices check different items, both changes survive. A conflicting update leaves the saved version intact. Download the proposed edit as a private backup before loading the latest plan. If a save loses its response, verify the latest plan before trying again.
+
+## Verification
+
+The live site served the login screen at phone and desktop widths. Direct links reopened sign-in. Signed-out pricing, cart status and cart connection requests returned HTTP 401. A callback without valid proof returned to sign-in. Both Kroger callback targets were checked at the Edge Function, without adding items or placing an order. Email receipt and customer authorization are separate checks on the shopper’s phone.
+
+| Check | Local result |
+| --- | --- |
+| Build and Worker packaging | Wrangler loaded the asset bundle, the shopper session binding and sign-in rate limit. The build checked all recipe photos, thumbnails and configured local credentials. |
+| Browser sign-in | Two sample accounts in the same browser kept separate budgets. A second tab signed out both tabs. The login cookie was inaccessible to page scripts. |
+| Mobile sign-in | Simulated the hourly quota and the short resend delay. Verified that reloading the page preserved the pending link, and that opening the link in another tab of the same browser signed in the original tab. |
+| API routing | The [Worker](../../web/server/hosted/worker.ts) handles `/api/*` before the app shell. Signed-out pricing was rejected. A signed-in store check returned JSON. |
+| Cart handoff | A simulated Kroger sign-in used the registered HTTPS callback and proof key. Two simultaneous identical cart requests produced one accepted addition and one conflict. |
+
+Run from [web](../../web/) with Node 24. These checks use test identities and no real customer credentials.
+
+```sh
+npm ci
+npm run check
+npm run check:worker
+```
+
+The last command runs Wrangler with `--dry-run`. The [Worker contract tests](../../web/server/hosted/worker.test.ts) exercise the routing and session logic with test storage and simulated outbound requests. `npm run dev` and `npm run preview` still use the [local server](../../web/vite.config.ts). A standalone copy of `dist` lacks the session endpoint. The built app reports a setup problem if that endpoint is missing.
+
+## Maintaining the deployment
+
+After deploying a release, run `npm run check:pilot` from `web` with that release’s build in `dist`. It checks the live site against the local bundle and tests signed-out API access without using credentials or sending mail.
+
+1. Choose one stable HTTPS origin. Use the full scheme and host without a trailing slash, path, query or fragment. Configure the Worker with `APP_ORIGIN` and the existing Meal Tally project's `SUPABASE_PUBLISHABLE_KEY`. Use a current publishable key. Keep all credentials and the roster out of the repository, browser bundle and `VITE_` variables. [Cloudflare secrets](https://developers.cloudflare.com/workers/configuration/secrets/) can hold the server settings.
+2. Provision confirmed adult test accounts in Supabase Auth. The pilot does not enroll new users. Configure `PILOT_ACCOUNTS` as a private JSON object mapping each Auth user UUID to its confirmed email. For example, `{"11111111-1111-4111-8111-111111111111":"alex@example.test"}` illustrates the shape with a fictitious identity. This temporary roster controls access to one pilot. It grants no database permissions.
+3. The [Supabase Auth settings](../../supabase/config.toml) disable self-registration, set the HTTPS site URL and allow its exact `/api/auth/callback`. Use the default [email sign-in link](https://supabase.com/docs/guides/auth/auth-email-passwordless#with-magic-link). The server binds the link to an HttpOnly browser cookie using [PKCE](https://supabase.com/docs/guides/auth/sessions/pkce-flow). The Worker checks both the confirmed email and the user UUID. Configure [custom SMTP](https://supabase.com/docs/guides/auth/auth-smtp) in the hosted project's Auth dashboard. Use `smtp-relay.brevo.com` on port 587, the verified sender address, **Meal Tally** as the display name, the Brevo SMTP login and a dedicated SMTP key. Keep the key out of the repository. An Edge Function secret alone does not configure Auth.
+4. For shopping, provision `KROGER_PROXY_TOKEN` and `KROGER_CART_TOKEN` in the Worker using the separate server credentials corresponding to the [Edge Function digests](../../supabase/README.md). Keep Kroger client credentials in Supabase. Preserve the current local tokens. Add the same HTTPS origin to the cart function as `KROGER_HOSTED_ORIGIN` and release the updated function. Register `<origin>/api/kroger/cart/callback` at Kroger alongside the existing loopback callback. No customer-supplied redirect is accepted.
+5. Verify the hosted site using test accounts. Check denied and expired sessions, sign-out across tabs, protected store lookup, callback cancellation and repeat submission behavior. Use a separate test cart and confirm the destination before any live addition. Avoid logging callback query strings, session headers, codes, private accounts or tokens.
+
+**After changing email providers**, keep a working session open and use a separate browser profile to request one link for an approved account. Open it in the requesting profile. Verify delivery, successful sign-in and access to the planner. A successful settings check or a Brevo campaign test alone cannot verify the full flow.
+
+**If Brevo rejects a sign-in email with [525 5.7.1 Unauthorized IP address](https://help.brevo.com/hc/en-us/articles/115000188150-Troubleshooting-Issues-with-Brevo-SMTP)**, check [Settings → Security → Authorized IPs](https://app.brevo.com/security/authorised_ips) in Brevo. Under **Unauthorized IP addresses**, match the blocked SMTP event to the dedicated key and the time of the Supabase Auth request. The sending connection comes from Supabase. The device requesting a link uses a separate connection. Authorize only a trusted, matching entry, then request a fresh link. Leave unfamiliar entries blocked. Brevo [shares this allowlist across API and SMTP keys](https://help.brevo.com/hc/en-us/articles/5740111683858-Authorize-and-block-IP-addresses-for-API-and-SMTP-security).
+
+The [Worker configuration](../../web/wrangler.jsonc) routes API calls separately from public assets and enables [redirect rejection](https://developers.cloudflare.com/workers/configuration/compatibility-flags/) on outbound calls. An opaque Secure, HttpOnly cookie identifies a private Durable Object per browser login. It stores Supabase credentials, the identity, an expiring encrypted Kroger ticket and single-use authorization state. It receives no saved household plans. Sessions last at most seven days with refresh during use. The Worker checks the roster on each authorized request and revalidates the account with Auth after five minutes of activity or at refresh. Kroger sign-in expires after ten minutes and the resulting cart connection lasts up to four hours. The session object also schedules cleanup on expiry.
+
+## Household grocery checks
+
+Run `npm test -- server/shopping-sync.test.ts` from `web` for this check alone. The [test runner](../../web/server/shopping-sync.test.ts) creates a disposable in-memory PostgreSQL database with PGlite. It supplies simulated account identities and loads the [test schema](../../supabase/tests/shopping.sql). Keep that schema out of project migrations.
+
+* Two shoppers begin on revision 1. One checks chicken and the other checks rice. Both see both checks on refresh. Revision 2 increases chicken from 100 to 104 oz, clearing only chicken. A stale plan edit fails and the previous revision stays intact.
+* Repeating a satisfied request preserves the updater and version. A conflicting edit returns the current row. Changing a package or product clears its check even if the recipe quantity stays the same.
+* Anonymous access, another household, a missing identity and a removed member all fail to access the first household’s data. Direct writes, self-enrollment, role changes and cross-household plan references fail.
+
+These tests interleave requests in one database session. They exercise [row-level security](https://supabase.com/docs/guides/database/postgres/row-level-security) and transaction rules using sample purchases. The test schema is separate from the pilot migration.
+
+## Milestone 3A implementation
+
+The [migration](../../supabase/migrations/20261213224123_household_sync.sql) keeps one current versioned household document per household in a private schema. The plan format matches the version 6 browser record. It preserves historical intake references on import even if a file has a higher revision than the current cloud plan. The database uses a separate increasing version for concurrency control. There is no automatic cloud revision archive. Download a backup before replacing a plan.
+
+The [Worker](../../web/server/hosted/household.ts) checks the browser session and passes the account’s access token to two Supabase RPCs. The database checks membership on every read and commit. Only approved users with a corresponding membership can connect. The pilot supports one household per account. It never places database administrator keys in the Worker.
+
+For a new deployment, apply the migration, then provision an empty household for each approved pilot owner through an administrative connection. Bind the confirmed Auth UUID as the parameter below. Reusing an existing member fails the unique constraint and rolls the statement back. Do not add an existing device as another owner. It uses the original account.
+
+```sql
+with created as (
+  insert into meal_private.households default values returning id
+)
+insert into meal_private.household_users (household_id, auth_user_id, role)
+select id, $1::uuid, 'owner' from created;
+```
+
+Each cloud request is limited to 2 MiB, with a separate 2 MiB limit on the encoded database document. Local backup files retain their 16 MiB limit. A full save checks the expected database version. A single grocery edit sends a desired purchase or removal and can merge with independent item edits since the last full save. Changing a meal or price recalculates affected checks in the planner before a new full save. Kroger refresh results, sessions and cart permissions stay out of the household document.
+
+Run `npm test -- server/household.test.ts server/hosted/worker.test.ts src/features/sync` from `web` to test the production migration in disposable Postgres, the Worker boundary and browser behavior. During pilot verification, two isolated Chromium contexts ran the local HTTPS Worker against live Supabase using a temporary test account and separate authenticated sessions. A fixture replaced email delivery. Both grocery checks survived concurrent saves. A schedule change, meal swap and budget edits reached the other browser. A stale edit produced a downloadable draft. Restoring a backup preserved the separate browser copy. Removing the test household while disconnected cleared the open plan after reconnection. The temporary account and household were removed.
+
+Household invitations, live subscriptions, permanent weekly snapshots and offline reopening remain future work.

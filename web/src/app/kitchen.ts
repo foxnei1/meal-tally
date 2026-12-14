@@ -1,6 +1,7 @@
 import * as v from 'valibot'
 import type { Calendar, PlannedWeek, Settings } from './calendar'
 import { food, fmt, localTime } from './sample'
+import { buyAmount, offerFor, packageSize, type Pricing } from './pricing'
 import { catalog } from '../domain/catalog/generated'
 import { addAmounts, exact, q } from '../domain/nutrition/exact'
 import { supplies } from '../domain/nutrition/grocery'
@@ -12,72 +13,98 @@ const amount = v.union([
   v.pipe(v.number(), v.safeInteger(), v.minValue(1)),
   v.pipe(v.string(), v.maxLength(48), v.regex(/^[1-9]\d*\/[1-9]\d*$/)),
 ])
-const item = v.strictObject({ form: v.string(), unit: v.string(), required: amount, buy: amount })
+export const purchaseSchema = v.strictObject({
+  form: v.string(),
+  unit: v.string(),
+  required: amount,
+  buy: amount,
+  pack: v.optional(v.nullable(amount)),
+  product: v.optional(v.pipe(v.string(), v.regex(/^\d{13}$/))),
+})
 export const sunday = v.pipe(
   v.string(),
   v.regex(/^\d{4}-\d\d-\d\d$/),
   v.check((s) => date(s).dayOfWeek === 7),
 )
-export const shoppingSchema = v.record(sunday, v.record(v.picklist(Object.keys(catalog.ingredients)), item))
+export const shoppingSchema = v.record(
+  sunday,
+  v.record(v.picklist(Object.keys(catalog.ingredients)), purchaseSchema),
+)
 export type Shopping = v.InferOutput<typeof shoppingSchema>
-type Purchase = v.InferOutput<typeof item>
+type Purchase = v.InferOutput<typeof purchaseSchema>
 export type Change = { start: string; id: string; before?: Purchase; after?: Purchase }
 export const aisles = ['Produce', 'Protein', 'Dairy + eggs', 'Grains + pulses', 'Pantry']
 export type Bagging = Week['bagging']
 export const bagModes = { shared_dinner: 'Shared dinners', individual: 'Individual bags' }
-export function purchase(id: string, row: Grocery): Purchase {
+export function purchase(id: string, row: Grocery, pricing?: Pricing): Purchase {
   const f: Food = food(id)
+  const offer = offerFor(pricing, id)
+  const pack = packageSize(id, offer)
   return {
     form: f.yield === undefined ? f.state : 'raw',
     unit: f.unit,
     required: row.required,
-    buy: row.buy,
+    buy: offer ? buyAmount(row.required, pack) : row.buy,
+    ...(offer && pack !== (f.pack ?? null) ? { pack } : {}),
+    ...(offer?.source === 'kroger' ? { product: offer.product } : {}),
   }
 }
 export function equalPurchase(a: Purchase, b: Purchase) {
   return (
-    a.form === b.form && a.unit === b.unit && q(a.required).equals(b.required) && q(a.buy).equals(b.buy)
+    a.form === b.form &&
+    a.unit === b.unit &&
+    a.pack === b.pack &&
+    a.product === b.product &&
+    q(a.required).equals(b.required) &&
+    q(a.buy).equals(b.buy)
   )
 }
-export function checkedFor(data: PlannedWeek, shopping: Shopping) {
+export function checkedFor(data: PlannedWeek, shopping: Shopping, pricing?: Pricing) {
   const result: Shopping[string] = {}
   for (const [id, old] of Object.entries(shopping[data.week.week_start] ?? {})) {
     const row = data.groceries[id]
-    if (row && equalPurchase(old, purchase(id, row))) result[id] = old
+    if (row && equalPurchase(old, purchase(id, row, pricing))) result[id] = old
   }
   return result
 }
-export function reconcile(shopping: Shopping, dates: Calendar) {
+export function reconcile(shopping: Shopping, dates: Calendar, pricing?: Pricing) {
   const next = { ...shopping }
   const changed: Change[] = []
   for (const data of dates.weeks) {
     const start = data.week.week_start
     if (!shopping[start]) continue
-    const keep = checkedFor(data, shopping)
+    const keep = checkedFor(data, shopping, pricing)
     for (const [id, before] of Object.entries(shopping[start])) {
       const row = data.groceries[id]
-      if (!keep[id]) changed.push({ start, id, before, after: row ? purchase(id, row) : undefined })
+      if (!keep[id])
+        changed.push({ start, id, before, after: row ? purchase(id, row, pricing) : undefined })
     }
     if (Object.keys(keep).length) next[start] = keep
     else delete next[start]
   }
   return { next, changed }
 }
-export function toggleItem(shopping: Shopping, data: PlannedWeek, id: string, checked: boolean) {
+export function toggleItem(
+  shopping: Shopping,
+  data: PlannedWeek,
+  id: string,
+  checked: boolean,
+  pricing?: Pricing,
+) {
   const start = data.week.week_start
-  const updated = checkedFor(data, shopping)
-  if (checked) updated[id] = purchase(id, data.groceries[id])
+  const updated = checkedFor(data, shopping, pricing)
+  if (checked) updated[id] = purchase(id, data.groceries[id], pricing)
   else delete updated[id]
   return { ...shopping, [start]: updated }
 }
-export function bagPreview(data: PlannedWeek, bagging: Bagging) {
+export function bagPreview(data: PlannedWeek, bagging: Bagging, pricing?: Pricing) {
   if (data.week.bagging === bagging) return { data, changes: [] as Change[] }
   const week = { ...data.week, bagging }
   const { bags, groceries } = supplies(catalog, week, data.plans)
   const changes: Change[] = []
   for (const [id, row] of Object.entries(groceries)) {
-    const before = purchase(id, data.groceries[id])
-    const after = purchase(id, row)
+    const before = purchase(id, data.groceries[id], pricing)
+    const after = purchase(id, row, pricing)
     if (!equalPurchase(before, after)) changes.push({ start: week.week_start, id, before, after })
   }
   return { data: { ...data, week, bags: bags.length, prep: bags, groceries }, changes }
@@ -95,25 +122,39 @@ export function quantity(value: Amount, unit: string) {
   const text = 1000n % n.d === 0n ? fmt(n.valueOf()) : '≈' + fmt(n.valueOf())
   return text + ' ' + (unit === 'slice' && !n.equals(1) ? 'slices' : unit)
 }
-export function packText(id: string, row: Grocery) {
+export function packText(id: string, row: Grocery, pricing?: Pricing) {
   const f: Food = food(id)
+  const offer = offerFor(pricing, id)
+  if (offer) {
+    const pack = packageSize(id, offer)
+    if (!pack) return ''
+    return (
+      fmt(q(row.required).div(pack).ceil().valueOf()) +
+      ' × ' +
+      (offer.estimated ? '≈' : '') +
+      offer.size +
+      ' ' +
+      offer.unit
+    )
+  }
   if (!f.pack) return ''
   const count = q(row.buy).div(f.pack).valueOf()
   if (f.unit === 'each' && q(f.pack).equals(1)) return ''
   return fmt(count) + ' × ' + quantity(f.pack, f.unit)
 }
-export function itemRows(data: PlannedWeek, who = '') {
+export function itemRows(data: PlannedWeek, who = '', pricing?: Pricing) {
   return Object.entries(data.groceries)
     .filter(([, row]) => !who || Object.hasOwn(row.shares, who))
     .map(([id, row]) => {
       const { name, aisle } = food(id)
-      const { form, unit } = purchase(id, row)
-      const amount = quantity(who ? row.shares[who] : row.buy, unit)
+      const { form, unit, buy } = purchase(id, row, pricing)
+      const amount = quantity(who ? row.shares[who] : buy, unit)
       const parts: string[] = []
       if (!who) {
-        if (q(row.surplus).gt(0))
-          parts.push('Need ' + quantity(row.required, unit), quantity(row.surplus, unit) + ' extra')
-        const packs = packText(id, row)
+        const surplus = q(buy).sub(row.required)
+        if (surplus.gt(0))
+          parts.push('Need ' + quantity(row.required, unit), quantity(exact(surplus), unit) + ' extra')
+        const packs = packText(id, row, pricing)
         if (packs) parts.push(packs)
       }
       return { id, name, aisle, form, amount, details: parts.join(' · '), row }

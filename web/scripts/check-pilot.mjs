@@ -1,0 +1,55 @@
+// Read-only smoke check. No cookies, API credentials, emails or cart writes.
+import assert from 'node:assert/strict'
+import { readFile } from 'node:fs/promises'
+
+const config = await readFile('../supabase/config.toml', 'utf8')
+const origin = config.match(/^site_url\s*=\s*"(https:\/\/[a-z0-9.-]+)"$/m)?.[1]
+assert(origin, 'Expected the pilot HTTPS origin in supabase/config.toml')
+function get(path, purpose, extra = {}) {
+  return fetch(new URL(path, origin), {
+    redirect: 'manual',
+    signal: AbortSignal.timeout(15000),
+    headers: purpose ? { 'X-Meal-Tally': purpose, ...extra } : extra,
+  })
+}
+const index = await readFile('dist/index.html', 'utf8')
+const bundle = index.match(/src="(\/assets\/index-[\w-]+\.js)"/)?.[1]
+assert(bundle, 'Build the app first')
+for (const path of ['/', '/groceries/next-week']) {
+  const response = await get(path, undefined, { 'Sec-Fetch-Mode': 'navigate', Accept: 'text/html' })
+  assert.equal(response.status, 200, path)
+  assert.match(response.headers.get('content-type') ?? '', /text\/html/)
+  assert((await response.text()).includes(bundle), 'Hosted release does not match local build')
+  assert.match(response.headers.get('content-security-policy') ?? '', /frame-ancestors 'none'/)
+  assert.match(response.headers.get('x-robots-tag') ?? '', /noindex/)
+}
+const script = await get(bundle)
+assert.equal(script.status, 200)
+assert.match(script.headers.get('content-type') ?? '', /javascript/)
+for (const [path, kind, expected] of [
+  ['/api/auth/session', 'auth', 200],
+  ['/api/kroger/status', 'pricing', 401],
+  ['/api/kroger/cart/status', 'cart', 401],
+  ['/api/unavailable', 'auth', 404],
+]) {
+  const result = await get(path, kind)
+  assert.equal(result.status, expected, path)
+  assert.match(result.headers.get('content-type') ?? '', /application\/json/)
+  assert.match(result.headers.get('cache-control') ?? '', /no-store/)
+  assert(!result.headers.has('set-cookie'))
+  if (path === '/api/auth/session') assert.deepEqual(await result.json(), { status: 'signed-out' })
+}
+const household = await fetch(new URL('/api/household', origin), {
+  method: 'POST',
+  headers: { 'X-Meal-Tally': 'household', 'Content-Type': 'application/json', Origin: origin },
+  body: JSON.stringify({ action: 'read', known: null }),
+  signal: AbortSignal.timeout(15000),
+  redirect: 'manual',
+})
+assert.equal(household.status, 401)
+assert.match(household.headers.get('cache-control') ?? '', /no-store/)
+const callback = await get('/api/auth/callback')
+assert.equal(callback.status, 303)
+assert(!callback.headers.has('set-cookie'))
+assert.equal(new URL(callback.headers.get('location'), origin).href, origin + '/?signin=retry')
+console.log('Live release, signed-out access and callback checks passed for ' + origin)

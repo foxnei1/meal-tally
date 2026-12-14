@@ -1,0 +1,16 @@
+{
+  "version": "5",
+  "specifiers": {
+    "npm:valibot@1.6.0": "1.6.0"
+  },
+  "npm": {
+    "valibot@1.6.0": {
+      "integrity": "sha512-r8Cpu38zehdfONp8KbtWDDAFR3S3sklmSm0hAn61yC5WUKJvMr4LTds+c3kQqkjw4bKliHlo29doqZk0mbiTXQ=="
+    }
+  },
+  "workspace": {
+    "dependencies": [
+      "npm:valibot@1.6.0"
+    ]
+  }
+}

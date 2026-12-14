@@ -1,0 +1,336 @@
+import { lazy, useCallback, useEffect, useRef, useState } from 'react'
+import { ArrowRight, LockKeyhole, LogOut, Mail } from 'lucide-react'
+import { auth, LinkLimit, recheck, setSessionTag, type Session } from './session'
+import './auth.css'
+
+export const Planner = lazy(async () => {
+  try {
+    return { default: (await import('../../app/App')).App }
+  } catch {
+    return {
+      default: () => (
+        <main className="wrap">
+          <h1>Couldn’t load your planner</h1>
+          <p className="muted">Check your connection, then reload Meal Tally.</p>
+          <button className="primary" onClick={() => window.location.reload()}>
+            Reload
+          </button>
+        </main>
+      ),
+    }
+  }
+})
+
+function SignIn({ refresh, resendAfter }: { refresh: () => Promise<void>; resendAfter?: number }) {
+  const [email, setEmail] = useState('')
+  const input = useRef<HTMLInputElement>(null)
+  const address = email.trim().toLowerCase()
+  const dottedGmail = address.endsWith('@gmail.com') && address.split('@')[0].includes('.')
+  const [lastAddress, setLastAddress] = useState('')
+  const [sent, setSent] = useState(resendAfter !== undefined)
+  const [retryAt, setRetryAt] = useState(() => Date.now() + (resendAfter ?? 0) * 1000)
+  const [now, setNow] = useState(() => Date.now())
+  const remaining = Math.max(0, Math.ceil((retryAt - now) / 1000))
+  const waiting = remaining > 0
+  const blocked = waiting && (!lastAddress || !address || lastAddress === address)
+  const countdown = Math.floor(remaining / 60) + ':' + String(remaining % 60).padStart(2, '0')
+  function wait(seconds: number) {
+    const start = Date.now()
+    setNow(start)
+    setRetryAt(start + seconds * 1000)
+  }
+  useEffect(() => {
+    if (!waiting) return
+    const tick = () => setNow(Date.now())
+    const timer = window.setInterval(tick, 1000)
+    document.addEventListener('visibilitychange', tick)
+    return () => {
+      window.clearInterval(timer)
+      document.removeEventListener('visibilitychange', tick)
+    }
+  }, [waiting])
+  const [error, setError] = useState(() =>
+    new URLSearchParams(location.search).get('signin') === 'retry'
+      ? 'This link couldn’t sign you in. Open the latest email in the same browser that requested it, or request a new link.'
+      : '',
+  )
+  const [busy, setBusy] = useState(false)
+  useEffect(() => {
+    const resume = () => {
+      if (!document.hidden) void refresh()
+    }
+    document.addEventListener('visibilitychange', resume)
+    window.addEventListener('focus', resume)
+    return () => {
+      document.removeEventListener('visibilitychange', resume)
+      window.removeEventListener('focus', resume)
+    }
+  }, [refresh])
+  function editEmail() {
+    setSent(false)
+    setError('')
+    requestAnimationFrame(() => input.current?.select())
+  }
+  async function submit(resend = false) {
+    if (busy || (resend && !address) || ((!sent || resend) && blocked)) return
+    setError('')
+    setBusy(true)
+    try {
+      if (sent && !resend) {
+        await refresh()
+        setError(
+          'Still waiting for sign-in. Open the newest link in the browser profile that requested it. This check doesn’t send another email.',
+        )
+      } else {
+        await auth('link', { email: address })
+        // Keep the address in component memory only. A correction can be sent
+        // immediately, while an identical request still observes the timer.
+        setLastAddress(address)
+        wait(60)
+        setSent(true)
+      }
+    } catch (e) {
+      if (e instanceof LinkLimit) {
+        setLastAddress('')
+        wait(e.seconds)
+      }
+      setError(
+        e instanceof Error && e.name === 'Error' && e.message
+          ? e.message
+          : 'Couldn’t reach Meal Tally. Try again.',
+      )
+    } finally {
+      setBusy(false)
+    }
+  }
+  return (
+    <form
+      onSubmit={(e) => {
+        e.preventDefault()
+        void submit()
+      }}
+    >
+      <h1>{sent ? 'Check your email' : 'Sign in to Meal Tally'}</h1>
+      {sent ? (
+        <>
+          {address && (
+            <div className="link-address">
+              <strong dir="ltr">{address}</strong>
+              <button type="button" onClick={editEmail} disabled={busy}>
+                Change email
+              </button>
+            </div>
+          )}
+          <p className="muted">
+            Only your exact approved address receives a link. Check the spelling, including dots and any +
+            alias.
+          </p>
+          <p className="muted">
+            Open the newest link once in this browser profile. If you started in a private window, open it
+            there too.
+          </p>
+        </>
+      ) : (
+        <p className="muted">
+          This pilot is invite-only. Enter your approved email and open the one-time link in this browser.
+        </p>
+      )}
+      {!sent && (
+        <label>
+          Email address
+          <input
+            ref={input}
+            type="email"
+            autoComplete="email"
+            aria-describedby={dottedGmail ? 'gmail-spelling' : undefined}
+            autoCapitalize="none"
+            spellCheck={false}
+            placeholder="you@example.com"
+            maxLength={254}
+            required
+            value={email}
+            disabled={busy}
+            onChange={(e) => setEmail(e.target.value)}
+          />
+        </label>
+      )}
+      {!sent && dottedGmail && (
+        <p className="notice" id="gmail-spelling" role="status">
+          Gmail ignores dots in the username. Meal Tally needs the dots to match your approved address
+          exactly.
+        </p>
+      )}
+      {error && (
+        <p role="alert" className="notice">
+          {error}
+        </p>
+      )}
+      <button type="submit" disabled={busy || (!sent && blocked)} className="primary">
+        {busy
+          ? 'Please wait…'
+          : sent
+            ? 'Check sign-in status'
+            : blocked
+              ? 'Try again in ' + countdown
+              : 'Email me a link'}
+        {sent ? <ArrowRight size={18} /> : <Mail size={18} />}
+      </button>
+      {sent && (
+        <button
+          type="button"
+          className="switch-account"
+          disabled={busy || (waiting && !!address)}
+          onClick={() => (address ? void submit(true) : editEmail())}
+        >
+          {!address
+            ? 'Enter email again'
+            : waiting
+              ? 'Resend available in ' + countdown
+              : 'Email me another link'}
+        </button>
+      )}
+      <div className="sign-in-note">
+        <LockKeyhole size={17} />
+        Use a trusted device. Browser copies stay here after sign-out. Choose Sync devices to connect a
+        cloud plan.
+      </div>
+    </form>
+  )
+}
+
+export function HostedApp() {
+  const [current, setCurrent] = useState<Session>()
+  const [error, setError] = useState('')
+  const [leaving, setLeaving] = useState(false)
+  const sequence = useRef(0)
+  const channel = useRef<BroadcastChannel | null>(null)
+  const apply = useCallback((state?: Session) => {
+    sequence.current++
+    setSessionTag(state?.status === 'active' ? state.tag : undefined)
+    setCurrent(state)
+    setError('')
+  }, [])
+  const refresh = useCallback(async () => {
+    const request = ++sequence.current
+    try {
+      const next = await auth('session')
+      if (request === sequence.current) apply(next)
+    } catch {
+      if (request !== sequence.current) return
+      setError('Couldn’t verify this session. Check your connection or the hosted sign-in setup.')
+    }
+  }, [apply])
+  useEffect(() => {
+    void refresh()
+    if (typeof BroadcastChannel !== 'undefined') {
+      channel.current = new BroadcastChannel('meal-tally.sign-in')
+      channel.current.onmessage = () => {
+        apply()
+        void refresh()
+      }
+    }
+    return () => {
+      sequence.current++
+      channel.current?.close()
+      setSessionTag()
+    }
+  }, [apply, refresh])
+
+  const tag = current?.status === 'active' ? current.tag : undefined
+  const expires = current?.status === 'active' ? current.expires : undefined
+  useEffect(() => {
+    if (!tag || !expires) return
+    const resume = () => {
+      if (!document.hidden) void refresh()
+    }
+    const enforce = () => {
+      apply()
+      void refresh()
+    }
+    const timer = window.setTimeout(enforce, Math.max(0, expires - Date.now()))
+    const interval = window.setInterval(resume, 300000)
+    window.addEventListener(recheck, enforce)
+    window.addEventListener('pageshow', resume)
+    window.addEventListener('online', resume)
+    document.addEventListener('visibilitychange', resume)
+    return () => {
+      window.clearTimeout(timer)
+      window.clearInterval(interval)
+      window.removeEventListener(recheck, enforce)
+      window.removeEventListener('pageshow', resume)
+      window.removeEventListener('online', resume)
+      document.removeEventListener('visibilitychange', resume)
+    }
+  }, [tag, expires, apply, refresh])
+
+  const changed = (next: Session) => {
+    apply(next)
+    channel.current?.postMessage('changed')
+  }
+  async function signOut() {
+    setLeaving(true)
+    try {
+      const result = await auth('logout', {})
+      if (result) changed(result)
+    } catch {
+      setError('Sign-out failed. Reconnect and try again before leaving this device.')
+    } finally {
+      setLeaving(false)
+    }
+  }
+  if (current?.status === 'local') return <Planner />
+  if (current?.status === 'active')
+    return (
+      <>
+        <div className="account-strip">
+          <div className="wrap">
+            <span>{current.email}</span>
+            <button onClick={() => void signOut()} disabled={leaving}>
+              <LogOut size={15} />
+              {leaving ? 'Signing out…' : 'Sign out'}
+            </button>
+          </div>
+          {error && (
+            <p className="wrap" role="alert">
+              {error}
+            </p>
+          )}
+        </div>
+        <Planner key={current.tag} account={current.id} />
+      </>
+    )
+  return (
+    <main className="access">
+      <section className="access-card">
+        <div className="access-photo">
+          <span>
+            <img src="/bowl.svg" alt="" />
+            Meal Tally
+          </span>
+        </div>
+        {current ? (
+          <SignIn refresh={refresh} resendAfter={current.resendAfter} />
+        ) : (
+          <div className="access-message">
+            {error ? (
+              <>
+                <p role="alert">{error}</p>
+                <button
+                  className="primary"
+                  onClick={() => {
+                    setError('')
+                    void refresh()
+                  }}
+                >
+                  Try again
+                </button>
+              </>
+            ) : (
+              <p role="status">Checking sign-in…</p>
+            )}
+          </div>
+        )}
+      </section>
+    </main>
+  )
+}

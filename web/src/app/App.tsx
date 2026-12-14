@@ -1,5 +1,8 @@
-import { useState } from 'react'
+import { HouseholdSync } from '../features/sync/HouseholdSync'
+import type { Cloud } from '../features/sync/mode'
+import { useEffect, useState } from 'react'
 import { BackupView } from '../features/backups/BackupView'
+import { PriceProvider } from '../features/pricing/PriceContext'
 import { LibraryView } from '../features/library/LibraryView'
 import { sourceFor, withSwap, diners, type Selection, type OpenSwap } from './swaps'
 import { labels, recipe } from './sample'
@@ -34,9 +37,9 @@ import { namesOf } from './household'
 import { NamesContext } from './names'
 import type { Adult } from './sample'
 
-function openPlanner(today?: string) {
+function openPlanner(today?: string, account?: string, approved?: LocalPlan) {
   try {
-    const saved = loadPlan()
+    const saved = approved ?? loadPlan(account)
     try {
       const dates = calendar(today ?? householdToday(saved.settings.home.zone), saved.settings)
       if (dates.weeks.some((week) => week.status === 'infeasible'))
@@ -53,8 +56,16 @@ function openPlanner(today?: string) {
   }
 }
 
-export function App({ today }: { today?: string }) {
-  const [state, setState] = useState(() => openPlanner(today))
+export function App({ today, account }: { today?: string; account?: string }) {
+  if (!account) return <Workspace today={today} />
+  return (
+    <HouseholdSync account={account}>
+      {(cloud) => <Workspace today={today} account={account} cloud={cloud} />}
+    </HouseholdSync>
+  )
+}
+function Workspace({ today, account, cloud }: { today?: string; account?: string; cloud?: Cloud }) {
+  const [state, setState] = useState(() => openPlanner(today, account, cloud?.plan))
   const [member, setMember] = useState<Adult>(state.saved?.settings.home.lead ?? 'A')
   const [weekIndex, setWeekIndex] = useState(0)
   const [day, setDay] = useState(state.dates?.todayIndex ?? 0)
@@ -67,6 +78,18 @@ export function App({ today }: { today?: string }) {
   const prompt = pending ? <RecheckDialog pending={pending} cancel={() => setPending(undefined)} /> : null
   const [error, setError] = useState('')
   const [restored, setRestored] = useState(false)
+  const editing = cloud?.editing
+  useEffect(() => {
+    editing?.(!!pending || !['Today', 'Week', 'Groceries'].includes(page))
+  }, [editing, pending, page])
+  if (cloud && cloud.plan !== state.saved) {
+    const updated = openPlanner(today, account, cloud.plan)
+    setState(updated)
+    if (!cloud.plan.settings.home.profiles[member]) setMember(cloud.plan.settings.home.lead)
+    setChangedMeal(undefined)
+    setRestored(false)
+    return null
+  }
   function afterRestore(saved: LocalPlan, dates: Calendar) {
     setState({ saved, dates })
     setMember(saved.settings.home.lead)
@@ -87,7 +110,9 @@ export function App({ today }: { today?: string }) {
             Try again
           </button>
         </section>
-        {state.recovery && <BackupView current={state.recovery} today={today} restored={afterRestore} />}
+        {state.recovery && (
+          <BackupView account={account} current={state.recovery} today={today} restored={afterRestore} />
+        )}
       </main>
     )
   const { home } = saved.settings
@@ -106,12 +131,16 @@ export function App({ today }: { today?: string }) {
     setUpcoming(false)
     go('Today')
   }
-  function store(next: LocalPlan, nextDates: Calendar, after?: () => void) {
-    const { next: shopping, changed } = reconcile(next.shopping, nextDates)
+  function store(next: LocalPlan, nextDates: Calendar, after?: () => void, shoppingOnly = false) {
+    const { next: shopping, changed } = reconcile(next.shopping, nextDates, next.pricing)
     const commit = () => {
-      const result = savePlan({ ...next, shopping })
-      setState({ saved: result, dates: nextDates })
-      after?.()
+      const applied = (result: LocalPlan) => {
+        setState({ saved: result, dates: nextDates })
+        after?.()
+      }
+      const plan = { ...next, shopping }
+      if (cloud) cloud.save(plan, applied, shoppingOnly && !changed.length)
+      else applied(savePlan(plan, account))
     }
     if (changed.length) setPending({ changes: changed, commit })
     else commit()
@@ -137,7 +166,7 @@ export function App({ today }: { today?: string }) {
           today={today}
           save={finishSetup}
         />
-        <BackupView current={saved} today={today} restored={afterRestore} />
+        <BackupView account={account} current={saved} today={today} restored={afterRestore} cloud={cloud} />
         {prompt}
       </main>
     )
@@ -173,7 +202,7 @@ export function App({ today }: { today?: string }) {
     else if (next === 'Week') showWeek(weekIndex)
     else if (next === 'Recipes' || next === 'Progress' || next === 'Groceries' || next === 'Prep') {
       if (!today && householdToday(home.zone) !== weeks[0].plans[member].dates[todayIndex]) {
-        const fresh = openPlanner()
+        const fresh = openPlanner(today, account, cloud?.plan)
         setState(fresh)
         if (fresh.saved && !fresh.saved.settings.home.profiles[member])
           setMember(fresh.saved.settings.home.lead)
@@ -185,232 +214,248 @@ export function App({ today }: { today?: string }) {
   }
   return (
     <NamesContext.Provider value={namesOf(home)}>
-      <PageShell
-        page={page === 'Today' && !isToday ? 'Week' : page}
-        member={member}
-        onMember={(id) => {
-          setMember(id)
-          setChangedMeal(undefined)
-          setSwapStart(undefined)
-        }}
-        go={navigate}
+      <PriceProvider
+        key={home.lead}
+        pricing={saved.pricing}
+        save={(pricing, done) => store({ ...saved, pricing }, dates, done)}
       >
-        {page === 'Today' && (
-          <Summary
-            plan={plan}
-            gapHours={plannedGap(weeks, weekIndex, member, plan)?.hours}
-            person={week.members[member]}
-            day={day}
-            setDay={setDay}
-            week={() => showWeek(weekIndex)}
-          />
-        )}
-      </PageShell>
-      <main className={'wrap ' + page}>
-        {error && (
-          <p className="notice" role="alert">
-            {error}
-          </p>
-        )}
-        {page === 'Today' && (
-          <>
-            {restored && (
-              <p className="meal-saved" role="status">
-                Backup restored · {saved.configured ? home.name : 'Sample plan'}
-              </p>
-            )}
-            {(!saved.configured || saved.draft) && (
-              <div className="welcome">
-                <UsersRound size={23} />
-                {saved.draft ? (
-                  <span>
-                    <strong>Household draft saved</strong> The current plan is unchanged.
-                  </span>
-                ) : (
-                  <span>
-                    <strong>Exploring the sample plan</strong> Add your own names, targets and meal
-                    preferences.
-                  </span>
-                )}
-                <button onClick={setup}>
-                  {saved.draft ? 'Resume setup' : 'Set up household'} <ArrowRight size={17} />
-                </button>
-              </div>
-            )}
-            {changedMeal?.date === plan.dates[day] && (
-              <p className="meal-saved" role="status">
-                {labels[changedMeal.slot]} updated · {changedMeal.name}
-              </p>
-            )}
-            <Meals
-              swap={(slot, source) => openSwap(weekIndex, day, slot, source)}
-              initialSlot={changedMeal?.date === plan.dates[day] ? changedMeal.slot : undefined}
-              key={plan.dates[day] + member}
-              member={member}
-              data={weeks[weekIndex]}
+        <PageShell
+          page={page === 'Today' && !isToday ? 'Week' : page}
+          member={member}
+          onMember={(id) => {
+            setMember(id)
+            setChangedMeal(undefined)
+            setSwapStart(undefined)
+          }}
+          go={navigate}
+        >
+          {page === 'Today' && (
+            <Summary
+              plan={plan}
+              gapHours={plannedGap(weeks, weekIndex, member, plan)?.hours}
+              person={week.members[member]}
               day={day}
-              isToday={isToday}
-              changeAdult={setMember}
-              edit={edit}
-              upcoming={showUpcoming}
+              setDay={setDay}
+              week={() => showWeek(weekIndex)}
             />
-          </>
-        )}
-        {page === 'Week' && (
-          <WeekView
-            swap={openSwap}
-            weeks={weeks}
-            weekIndex={weekIndex}
-            todayIndex={todayIndex}
-            upcoming={upcoming}
-            showWeek={showWeek}
-            showUpcoming={showUpcoming}
-            member={member}
-            choose={choose}
-            edit={edit}
-          />
-        )}
-        {page === 'Recipes' && (
-          <LibraryView
-            key={member + (swapStart ? 'swap' : 'browse')}
-            initial={swapStart?.selection}
-            fallback={selectionFor(weekIndex, day, 2)}
-            dates={dates}
-            saved={saved}
-            member={member}
-            leave={() => go(swapStart?.from ?? 'Today')}
-            apply={(selection, id, after) => {
-              if (after.status !== 'optimal' && after.status !== 'approximate')
-                throw new Error('Choose a compatible recipe.')
-              if (!today && householdToday(home.zone) !== weeks[0].plans[member].dates[todayIndex])
-                throw new Error('The household date changed. Reopen Recipes to review the current week.')
-              const { index, day, slot } = selection
-              const settings = withSwap(saved.settings, weeks[index], selection, id)
-              const updated = weeks.slice()
-              updated[index] = after
-              store({ ...saved, settings }, { todayIndex, weeks: updated }, () => {
-                const participants = diners(after, selection)
-                if (!participants.includes(member)) {
-                  const first = participants.find((person) => !!after.plans[person])
-                  if (first) setMember(first)
-                }
-                choose(index, day)
-                setChangedMeal({ date: after.plans[week.lead].dates[day], slot, name: recipe(id).name })
-              })
-            }}
-          />
-        )}
-        {(page === 'Groceries' || page === 'Prep') && (
-          <Kitchen
-            key={week.week_start + page}
-            page={page}
-            data={weeks[weekIndex]}
-            saved={saved}
-            index={weekIndex}
-            changeWeek={(i) => {
-              setWeekIndex(i)
-              window.scrollTo(0, 0)
-            }}
-            navigate={navigate}
-            saveChecks={(shopping) => store({ ...saved, shopping }, dates)}
-            applyBags={(value) => {
-              const next = weeks.slice()
-              next[weekIndex] = value
-              store({ ...saved, settings: withBags(saved.settings, value) }, { todayIndex, weeks: next })
-            }}
-          />
-        )}
-        {page === 'Progress' && (
-          <ProgressView
-            key={member + weeks[0].plans[member].dates[todayIndex]}
-            dates={dates}
-            member={member}
-            saved={saved}
-            edit={() => {
-              setup()
-              if (!saved.draft) setEditMember(member)
-            }}
-            commit={(next, updated) => {
-              if (!today && householdToday(home.zone) !== weeks[0].plans[member].dates[todayIndex])
-                throw new Error(
-                  'The household date changed. Open Progress again to refresh the daily plan before saving.',
-                )
-              store(next, updated)
-            }}
-          />
-        )}
-        {page === 'Backups' && <BackupView current={saved} today={today} restored={afterRestore} />}
-        {page === 'Household' && (
-          <HouseholdView
-            settings={saved.settings}
-            configured={saved.configured}
-            today={today}
-            save={finishSetup}
-            startMember={editMember}
-            cancel={() => go(editMember ? 'Progress' : 'Today')}
-            draft={saved.draft}
-            saveDraft={(draft) => {
-              store({ ...saved, draft }, dates, () => go('Today'))
-            }}
-          />
-        )}
-        {page === 'Schedule' && (
-          <ScheduleView
-            weeks={weeks}
-            weekIndex={weekIndex}
-            member={member}
-            select={setMember}
-            apply={(value, days) => {
-              const next = weeks.slice()
-              next[weekIndex] = planWeek(value, days, weeks[weekIndex].first)
-              try {
-                store(
-                  { ...saved, settings: withSchedule(saved.settings, value, days) },
-                  { todayIndex, weeks: next },
-                  () => showWeek(weekIndex),
-                )
-              } catch (e) {
-                setError(storageMessage(e))
-                window.scrollTo(0, 0)
+          )}
+        </PageShell>
+        <main className={'wrap ' + page}>
+          {error && (
+            <p className="notice" role="alert">
+              {error}
+            </p>
+          )}
+          {page === 'Today' && (
+            <>
+              {restored && (
+                <p className="meal-saved" role="status">
+                  Backup restored · {saved.configured ? home.name : 'Sample plan'}
+                </p>
+              )}
+              {(!saved.configured || saved.draft) && (
+                <div className="welcome">
+                  <UsersRound size={23} />
+                  {saved.draft ? (
+                    <span>
+                      <strong>Household draft saved</strong> The current plan is unchanged.
+                    </span>
+                  ) : (
+                    <span>
+                      <strong>Exploring the sample plan</strong> Add your own names, targets and meal
+                      preferences.
+                    </span>
+                  )}
+                  <button onClick={setup}>
+                    {saved.draft ? 'Resume setup' : 'Set up household'} <ArrowRight size={17} />
+                  </button>
+                </div>
+              )}
+              {changedMeal?.date === plan.dates[day] && (
+                <p className="meal-saved" role="status">
+                  {labels[changedMeal.slot]} updated · {changedMeal.name}
+                </p>
+              )}
+              <Meals
+                swap={(slot, source) => openSwap(weekIndex, day, slot, source)}
+                initialSlot={changedMeal?.date === plan.dates[day] ? changedMeal.slot : undefined}
+                key={plan.dates[day] + member}
+                member={member}
+                data={weeks[weekIndex]}
+                day={day}
+                isToday={isToday}
+                changeAdult={setMember}
+                edit={edit}
+                upcoming={showUpcoming}
+              />
+            </>
+          )}
+          {page === 'Week' && (
+            <WeekView
+              swap={openSwap}
+              weeks={weeks}
+              weekIndex={weekIndex}
+              todayIndex={todayIndex}
+              upcoming={upcoming}
+              showWeek={showWeek}
+              showUpcoming={showUpcoming}
+              member={member}
+              choose={choose}
+              edit={edit}
+            />
+          )}
+          {page === 'Recipes' && (
+            <LibraryView
+              key={member + (swapStart ? 'swap' : 'browse')}
+              initial={swapStart?.selection}
+              fallback={selectionFor(weekIndex, day, 2)}
+              dates={dates}
+              saved={saved}
+              member={member}
+              leave={() => go(swapStart?.from ?? 'Today')}
+              apply={(selection, id, after) => {
+                if (after.status !== 'optimal' && after.status !== 'approximate')
+                  throw new Error('Choose a compatible recipe.')
+                if (!today && householdToday(home.zone) !== weeks[0].plans[member].dates[todayIndex])
+                  throw new Error('The household date changed. Reopen Recipes to review the current week.')
+                const { index, day, slot } = selection
+                const settings = withSwap(saved.settings, weeks[index], selection, id)
+                const updated = weeks.slice()
+                updated[index] = after
+                store({ ...saved, settings }, { todayIndex, weeks: updated }, () => {
+                  const participants = diners(after, selection)
+                  if (!participants.includes(member)) {
+                    const first = participants.find((person) => !!after.plans[person])
+                    if (first) setMember(first)
+                  }
+                  choose(index, day)
+                  setChangedMeal({ date: after.plans[week.lead].dates[day], slot, name: recipe(id).name })
+                })
+              }}
+            />
+          )}
+          {(page === 'Groceries' || page === 'Prep') && (
+            <Kitchen
+              key={
+                week.week_start + page + Object.keys(home.family).join() + Object.keys(home.profiles).join()
               }
-            }}
-            back={() => go('Today')}
-          />
-        )}
-        {prompt}
-      </main>
-      {page !== 'Household' && (
-        <footer className="wrap">
-          <span>
-            {saved.configured ? home.name : 'Sample plan'} ·{' '}
-            {saved.revision ? 'Saved in this browser only' : 'Local preview'}
-          </span>
-          {saved.configured ? (
-            <button onClick={setup}>
-              <UsersRound size={16} />
-              Edit household
-            </button>
-          ) : (
-            <button
-              onClick={() => {
+              page={page}
+              data={weeks[weekIndex]}
+              saved={saved}
+              index={weekIndex}
+              changeWeek={(i) => {
+                setWeekIndex(i)
+                window.scrollTo(0, 0)
+              }}
+              navigate={navigate}
+              saveChecks={(shopping) => store({ ...saved, shopping }, dates, undefined, true)}
+              applyBags={(value) => {
+                const next = weeks.slice()
+                next[weekIndex] = value
+                store({ ...saved, settings: withBags(saved.settings, value) }, { todayIndex, weeks: next })
+              }}
+            />
+          )}
+          {page === 'Progress' && (
+            <ProgressView
+              key={member + weeks[0].plans[member].dates[todayIndex]}
+              dates={dates}
+              member={member}
+              saved={saved}
+              edit={() => {
+                setup()
+                if (!saved.draft) setEditMember(member)
+              }}
+              commit={(next, updated, done) => {
+                if (!today && householdToday(home.zone) !== weeks[0].plans[member].dates[todayIndex])
+                  throw new Error(
+                    'The household date changed. Open Progress again to refresh the daily plan before saving.',
+                  )
+                store(next, updated, done)
+              }}
+            />
+          )}
+          {page === 'Backups' && (
+            <BackupView
+              account={account}
+              current={saved}
+              today={today}
+              restored={afterRestore}
+              cloud={cloud}
+            />
+          )}
+          {page === 'Household' && (
+            <HouseholdView
+              settings={saved.settings}
+              configured={saved.configured}
+              today={today}
+              save={finishSetup}
+              startMember={editMember}
+              cancel={() => go(editMember ? 'Progress' : 'Today')}
+              draft={saved.draft}
+              saveDraft={(draft) => {
+                store({ ...saved, draft }, dates, () => go('Today'))
+              }}
+            />
+          )}
+          {page === 'Schedule' && (
+            <ScheduleView
+              weeks={weeks}
+              weekIndex={weekIndex}
+              member={member}
+              select={setMember}
+              apply={(value, days) => {
+                const next = weeks.slice()
+                next[weekIndex] = planWeek(value, days, weeks[weekIndex].first)
                 try {
-                  const fresh = calendar(today ?? householdToday())
-                  store({ ...saved, settings: initialSettings }, fresh, () => {
-                    setMember('A')
-                    choose(0, fresh.todayIndex)
-                  })
+                  store(
+                    { ...saved, settings: withSchedule(saved.settings, value, days) },
+                    { todayIndex, weeks: next },
+                    () => showWeek(weekIndex),
+                  )
                 } catch (e) {
                   setError(storageMessage(e))
                   window.scrollTo(0, 0)
                 }
               }}
-            >
-              <RotateCcw size={15} />
-              Reset sample
-            </button>
+              back={() => go('Today')}
+            />
           )}
-        </footer>
-      )}
+          {prompt}
+        </main>
+        {page !== 'Household' && (
+          <footer className="wrap">
+            <span>
+              {saved.configured ? home.name : 'Sample plan'} ·{' '}
+              {cloud ? 'Cloud plan' : saved.revision ? 'Saved in this browser only' : 'Local preview'}
+            </span>
+            {saved.configured ? (
+              <button onClick={setup}>
+                <UsersRound size={16} />
+                Edit household
+              </button>
+            ) : (
+              <button
+                onClick={() => {
+                  try {
+                    const fresh = calendar(today ?? householdToday())
+                    store({ ...saved, settings: initialSettings }, fresh, () => {
+                      setMember('A')
+                      choose(0, fresh.todayIndex)
+                    })
+                  } catch (e) {
+                    setError(storageMessage(e))
+                    window.scrollTo(0, 0)
+                  }
+                }}
+              >
+                <RotateCcw size={15} />
+                Reset sample
+              </button>
+            )}
+          </footer>
+        )}
+      </PriceProvider>
     </NamesContext.Provider>
   )
 }

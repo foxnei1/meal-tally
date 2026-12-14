@@ -15,7 +15,7 @@ type Props = {
   planned: number
   revision: number
   select: (day: string) => void
-  commit: (j: Journal) => void
+  commit: (j: Journal, done: () => void) => void
 }
 export function DailyLog({ p, journal, day, today, planned, revision, select, commit }: Props) {
   const current = journal[day]
@@ -36,11 +36,13 @@ export function DailyLog({ p, journal, day, today, planned, revision, select, co
     try {
       const log = deleting ? { ...journal } : updateJournal(journal, p, entry, today, planned, revision)
       if (deleting) delete log[day]
-      commit(log)
-      setEntry(inputFor(log, p, day, today))
-      setError('')
-      setMessage((deleting ? 'Removed entry for ' : 'Saved entry for ') + shortDate(day))
-      setRemove(false)
+      setMessage('')
+      commit(log, () => {
+        setEntry(inputFor(log, p, day, today))
+        setError('')
+        setMessage((deleting ? 'Removed entry for ' : 'Saved entry for ') + shortDate(day))
+        setRemove(false)
+      })
     } catch (e) {
       setMessage('')
       setError(storageMessage(e))

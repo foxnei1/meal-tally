@@ -2,6 +2,34 @@
 
 **Selected design · [Cove](docs/design/README.md)** · [Interactive studies](docs/design/meal-tally.html) · [Screen comparison PDF](docs/design/design-studies.pdf)
 
+## Private pilot
+
+[Open Meal Tally](https://meal-tally.turntally-family.workers.dev/) and request a sign-in link with your approved address. Open the link in the same browser. [Desktop](docs/web-pilot/hosted-sign-in.png) · [Phone](docs/web-pilot/hosted-sign-in-phone.png) · [Sign-in help](docs/web-pilot/hosting.md)
+
+The [local app](http://127.0.0.1:5173/) still opens without an account. The hosted app starts with a separate browser plan. Connecting a cloud plan is optional.
+
+## Milestone 3A · Sync devices
+
+On the first device, select **Sync devices → Start with sample**. On the other device, sign in to the same account and choose **Sync devices → Open cloud plan**. Try checking off different groceries. Both lists refresh within about ten seconds while open and connected.
+
+Use **Review browser plan** to review a saved hosted copy before uploading it. For a plan saved at the local address, use **Backups** to download it there, then review it in the connected app before replacing the cloud plan. Your original stays on its device. See [sync, conflicts and recovery](docs/web-pilot/hosting.md#sync-devices).
+
+## Kroger cart
+
+Open **Groceries → Review Kroger cart** to select pickup or delivery, skip pantry items and adjust package counts. Connect your Kroger account, review the final list and choose **Add to Kroger cart**. Checkout happens on Kroger. See the [cart walkthrough](web/README.md#review-a-kroger-cart) and [sign-in setup](supabase/README.md#kroger-cart-setup).
+
+Simulated previews · [Desktop](docs/web-pilot/kroger-cart.png) · [Phone](docs/web-pilot/kroger-cart-phone.png) · [Confirm items](docs/web-pilot/kroger-confirm.png)
+
+Use **Groceries → Compare with Kroger** to [check quantities and savings](web/README.md#compare-with-kroger) without sending another cart. Preview the comparison on [desktop](docs/web-pilot/cart-audit.png) or [phone](docs/web-pilot/cart-audit-phone.png).
+
+## Grocery prices and weekly budgets
+
+[Weekly estimate](docs/web-pilot/prices.png) · [Phone](docs/web-pilot/prices-phone.png) · [Enter a package price](docs/web-pilot/manual-price.png)
+
+Open **Groceries → Store & budget** to set a weekly limit or change it for one week. Use **Price** beside an ingredient to price whole packages or a measured amount. The shopping list shows how many prices are known and how much of the budget remains. A meal swap previews the change in the cost of priced items.
+
+Manual pricing works immediately. The local pilot uses a [private Supabase function](supabase/README.md) for [Kroger store selection, product matching and price refresh](web/README.md#connect-kroger). These previews use simulated Kroger responses for [store selection](docs/web-pilot/store-setup.png), [product search](docs/web-pilot/price-match.png) and [phone search](docs/web-pilot/price-match-phone.png).
+
 ## Household backups
 
 [Download a backup](docs/web-pilot/backups.png) · [Phone](docs/web-pilot/backups-phone.png) · [Review a restore](docs/web-pilot/restore.png) · [Phone preview](docs/web-pilot/restore-phone.png)
@@ -44,7 +72,7 @@ Open **Set up household** and find **Who’s eating?** Keep at least one adult p
 
 Open a shared recipe to see the full batch, the amount for the family bowl and the amount to set aside for each measured plate. The [family guide](web/README.md#cook-one-dinner-for-the-family) walks through an example with Greek chicken.
 
-**The live plan is saved in this browser profile.** Everyone using it can see the household’s details. Use the same browser and app address to reopen them. Download a backup before clearing site data or changing devices. Automatic two-phone sync is still to come.
+**Browser-only plans are saved in this browser profile.** Everyone using it can see the household’s details. Use the same browser and app address to reopen them. Download a backup before clearing site data or changing devices.
 
 ## Milestone 2A · Cove web pilot
 
@@ -52,7 +80,7 @@ Open a shared recipe to see the full batch, the amount for the family bowl and t
 
 The React app starts with two sample adults. Open **Today** to compare portions and read a recipe. **Next 14 days** shows every meal and time from tomorrow onward. **Week** lets you browse the current week and both following weeks. In **Schedule**, change an adult's daily 18:6 window, fast, refeed or feast for the selected week. From a fresh checkout with Node 24, run `npm ci` followed by `npm run dev` inside `web/`.
 
-The three sample menus rotate on Sundays in the household time zone, initially Chicago. Together they feature all [48 illustrated recipes](docs/web-pilot/photography.md). The TypeScript engine reproduces all 39 golden examples. Its stress test also checks all 450 household outcomes and 540 individual results against the 1C ledgers. Deployment is a later piece of Milestone 2.
+The three sample menus rotate on Sundays in the household time zone, initially Chicago. Together they feature all [48 illustrated recipes](docs/web-pilot/photography.md). The TypeScript engine reproduces all 39 golden examples. Its stress test also checks all 450 household outcomes and 540 individual results against the 1C ledgers.
 
 ## Milestone 1D · Golden test fixtures
 

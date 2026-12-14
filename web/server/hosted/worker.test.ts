@@ -1,0 +1,411 @@
+import { createHash } from 'node:crypto'
+import { afterEach, expect, it, vi } from 'vitest'
+import { cartEndpoint } from '../../../supabase/functions/kroger-cart/handler'
+import { route, ShopperSession } from './worker'
+import { project, type Bindings, type State } from './http'
+import { recordFor, sample } from '../../src/data/planRecord'
+
+const origin = 'https://planner.example.test'
+const id = '11111111-1111-4111-8111-111111111111'
+const email = 'alex@example.test'
+const cartKey = 'a'.repeat(64)
+const pricingKey = 'b'.repeat(64)
+const shopper = { id, email, email_confirmed_at: '2026-01-01T00:00:00Z' }
+const access = {
+  user: shopper,
+  access_token: 'private-access',
+  refresh_token: 'private-refresh',
+  expires_in: 3600,
+}
+const callback = 'auth/callback?code=one-time-auth-code'
+const items = [{ upc: '0001111041700', quantity: 2, modality: 'PICKUP' }]
+afterEach(() => vi.restoreAllMocks())
+
+function memory(): State {
+  const entries = new Map<string, unknown>()
+  let ready = Promise.resolve()
+  return {
+    storage: {
+      get: async <T>(key: string) => structuredClone(entries.get(key)) as T | undefined,
+      put: async (key, value) => {
+        entries.set(key, structuredClone(value))
+      },
+      delete: async (key) => entries.delete(key),
+      deleteAll: async () => {
+        entries.clear()
+      },
+      setAlarm: async () => {},
+      deleteAlarm: async () => {},
+    },
+    blockConcurrencyWhile(fn) {
+      const result = ready.then(fn)
+      ready = result.then(
+        () => {},
+        () => {},
+      )
+      return result
+    },
+  }
+}
+function fixture() {
+  const objects = new Map<unknown, ShopperSession>()
+  const vendor = vi.fn<typeof fetch>(async (url) =>
+    String(url).endsWith('/token')
+      ? Response.json({ access_token: 'private-cart', expires_in: 3600 })
+      : new Response(null, { status: 204 }),
+  )
+  const edge = cartEndpoint(
+    {
+      KROGER_HOSTED_ORIGIN: origin,
+      KROGER_CLIENT_ID: 'example',
+      KROGER_CLIENT_SECRET: 'private-secret',
+      KROGER_CART_TOKEN_SHA256: createHash('sha256').update(cartKey).digest('hex'),
+    },
+    vendor,
+  )
+  const send = vi.fn<typeof fetch>(async (url, init) => {
+    if (init?.redirect !== 'error' || !String(url).startsWith(project + '/')) throw new Error()
+    const path = new URL(String(url)).pathname
+    if (path.endsWith('/otp') || path.endsWith('/logout')) return Response.json({})
+    if (path.endsWith('/verify') || path.endsWith('/token')) return Response.json(access)
+    if (path.endsWith('/user')) return Response.json(shopper)
+    if (path.endsWith('/kroger-pricing')) return Response.json({ configured: true })
+    if (path.endsWith('/kroger-cart')) return edge(new Request(url, init))
+    throw new Error('Unexpected request')
+  })
+  const env: Bindings = {
+    APP_ORIGIN: origin,
+    PILOT_ACCOUNTS: JSON.stringify({ [id]: email }),
+    SUPABASE_PUBLISHABLE_KEY: 'sb_publishable_test',
+    KROGER_CART_TOKEN: cartKey,
+    KROGER_PROXY_TOKEN: pricingKey,
+    AUTH_LIMIT: { limit: async () => ({ success: true }) },
+    SHOPPERS: {
+      idFromName: (n) => n,
+      get(key) {
+        if (!objects.has(key)) objects.set(key, new ShopperSession(memory(), env))
+        return { fetch: (req) => objects.get(key)!.handle(req, send) }
+      },
+    },
+  }
+  function browser() {
+    let cookie = '',
+      tag = ''
+    async function call(path: string, body?: unknown, overrides: Record<string, string> = {}) {
+      const headers = {
+        'x-meal-tally':
+          path === 'household'
+            ? 'household'
+            : path.startsWith('auth/')
+              ? 'auth'
+              : path.startsWith('kroger/cart/')
+                ? 'cart'
+                : 'pricing',
+        'x-meal-session': tag,
+        'content-type': 'application/json',
+        origin,
+        cookie,
+        ...overrides,
+      }
+      const r = await route(
+        new Request(origin + '/api/' + path, {
+          method: body ? 'POST' : 'GET',
+          headers,
+          body: body ? JSON.stringify(body) : undefined,
+        }),
+        env,
+        send,
+      )
+      expect(r.headers.get('cache-control')).toContain('no-store')
+      const raw = await r.text()
+      expect(raw).not.toMatch(/private-|ticket|verifier|sb_publishable|refresh_token|access_token/)
+      expect(raw).not.toContain(cartKey)
+      expect(raw).not.toContain(pricingKey)
+      const result = raw.startsWith('{') ? JSON.parse(raw) : {}
+      const set = r.headers.get('set-cookie')
+      if (set) cookie = set.split(';')[0]
+      if (result.tag) tag = result.tag
+      return {
+        result,
+        status: r.status,
+        set,
+        location: r.headers.get('location'),
+        retry: r.headers.get('retry-after'),
+      }
+    }
+    async function login() {
+      await call('auth/link', { email })
+      const r = await call(callback)
+      expect(r.status).toBe(303)
+      expect(r.location).toBe('/')
+      expect((await call('auth/session')).result).toMatchObject({ id, email, status: 'active' })
+      expect(r.set).toMatch(/^__Host-meal-session=[\w-]{43}; Secure; HttpOnly; SameSite=Lax; Path=\//)
+      return { cookie, tag }
+    }
+    return { call, login }
+  }
+  return { env, vendor, send, browser, ...browser() }
+}
+
+it('requires the correct session and a valid plan before calling the private household RPC', async () => {
+  const { login, call, send } = fixture()
+  const read = { action: 'read', known: null }
+  expect((await call('household', read)).status).toBe(401)
+  await login()
+  send.mockClear()
+  expect((await call('household', read, { 'x-meal-session': 'wrong' })).status).toBe(401)
+  expect((await call('household', read, { origin: 'https://elsewhere.test' })).status).toBe(403)
+  expect((await call('household', { ...read, user: id })).status).toBe(400)
+  const save = { action: 'save', house: id, version: 0, plan: recordFor(sample, 1) }
+  expect(
+    (await call('household', { ...save, plan: { ...save.plan, token: 'private-token' } })).status,
+  ).toBe(400)
+  expect(send).not.toHaveBeenCalled()
+  send.mockResolvedValueOnce(
+    Response.json({ status: 'loaded', version: 0, house: id, savedAt: null, plan: null }),
+  )
+  expect((await call('household', read)).result).toMatchObject({ status: 'loaded', version: 0 })
+  expect(send.mock.calls[0][0]).toBe(project + '/rest/v1/rpc/meal_read')
+  expect(new Headers(send.mock.calls[0][1]?.headers).get('authorization')).toBe('Bearer private-access')
+  send.mockResolvedValueOnce(Response.json({ status: 'conflict' }))
+  expect((await call('household', save)).status).toBe(409)
+  expect(send.mock.calls[1][0]).toBe(project + '/rest/v1/rpc/meal_write')
+  send.mockResolvedValueOnce(Response.json({ status: 'denied' }))
+  expect((await call('household', read)).status).toBe(403)
+  send.mockResolvedValueOnce(new Response('private-details', { status: 500 }))
+  expect((await call('household', read)).status).toBe(503)
+})
+it('requires the registered origin and a valid session before contacting either Kroger relay', async () => {
+  const { env, send, call } = fixture()
+  expect((await call('auth/session')).result.status).toBe('signed-out')
+  expect((await call('kroger/status')).status).toBe(401)
+  expect((await call('kroger/cart/start', {})).status).toBe(401)
+  expect((await call('auth/link', { email }, { origin: 'https://elsewhere.test' })).status).toBe(403)
+  expect((await call('auth/link', { email }, { 'sec-fetch-site': 'cross-site' })).status).toBe(403)
+  expect((await call('other')).status).toBe(404)
+  expect((await call('auth/link', { email: 'other@example.test' })).result.status).toBe('sent')
+  expect((await call(callback)).location).toBe('/?signin=retry')
+  env.AUTH_LIMIT.limit = async () => ({ success: false })
+  expect(await call('auth/link', { email })).toMatchObject({
+    status: 429,
+    result: { limit: 'requests' },
+    retry: '60',
+  })
+  env.APP_ORIGIN = 'http://planner.example.test'
+  expect((await call('auth/session')).status).toBe(503)
+  expect(send).not.toHaveBeenCalled()
+})
+it('restores the inbox prompt on reload and keeps a pending link usable after a rejected resend', async () => {
+  const { send, call } = fixture()
+  const now = Date.now()
+  const clock = vi.spyOn(Date, 'now').mockReturnValue(now)
+  const link = await call('auth/link', { email })
+  clock.mockReturnValue(now + 45000)
+  expect((await call('auth/session')).result).toEqual({ status: 'signed-out', resendAfter: 15 })
+  send.mockResolvedValueOnce(
+    Response.json(
+      {
+        error_code: 'over_email_send_rate_limit',
+        msg: 'For security purposes, you can only request this after 15 seconds.',
+      },
+      { status: 429 },
+    ),
+  )
+  expect(await call('auth/link', { email })).toMatchObject({
+    status: 429,
+    result: { limit: 'resend' },
+    set: null,
+    retry: '15',
+  })
+  clock.mockReturnValue(now + 80000)
+  expect((await call('auth/session')).result.resendAfter).toBe(0)
+  send.mockResolvedValueOnce(
+    Response.json({ code: 'over_email_send_rate_limit', message: 'private-details' }, { status: 429 }),
+  )
+  expect(await call('auth/link', { email })).toMatchObject({
+    status: 429,
+    result: { limit: 'email' },
+    set: null,
+    retry: null,
+  })
+  const legacy = link.set!.split(';')[0].replace(/\.\d{10}$/, '')
+  expect((await call('auth/session', undefined, { cookie: legacy })).result.resendAfter).toBe(0)
+  expect((await call(callback, undefined, { cookie: legacy })).location).toBe('/')
+})
+it('forwards only safe retry times and keeps network limits distinct from email limits', async () => {
+  const { send, call } = fixture()
+  const now = Date.UTC(2026, 11, 12)
+  vi.spyOn(Date, 'now').mockReturnValue(now)
+  send.mockResolvedValueOnce(
+    new Response(null, {
+      status: 429,
+      headers: {
+        'x-sb-error-code': 'over_email_send_rate_limit',
+        'Retry-After': new Date(now + 72000).toUTCString(),
+      },
+    }),
+  )
+  expect(await call('auth/link', { email })).toMatchObject({ result: { limit: 'email' }, retry: '72' })
+  send.mockResolvedValueOnce(
+    Response.json({ code: 'over_request_rate_limit' }, { status: 429, headers: { 'Retry-After': '23' } }),
+  )
+  expect(await call('auth/link', { email })).toMatchObject({ result: { limit: 'requests' }, retry: '23' })
+  send.mockResolvedValueOnce(
+    new Response('private-details', { status: 429, headers: { 'Retry-After': '9999999' } }),
+  )
+  expect(await call('auth/link', { email })).toMatchObject({ result: { limit: 'requests' }, retry: null })
+})
+it('never creates accounts and matches both the confirmed email and the immutable account ID', async () => {
+  const { send, call } = fixture()
+  expect((await call('auth/link', { email })).status).toBe(200)
+  expect(JSON.parse(String(send.mock.calls[0][1]?.body))).toMatchObject({
+    email,
+    create_user: false,
+    code_challenge_method: 's256',
+  })
+  expect(new URL(String(send.mock.calls[0][0])).searchParams.get('redirect_to')).toBe(
+    origin + '/api/auth/callback',
+  )
+  for (const change of [
+    { id: '22222222-2222-4222-8222-222222222222' },
+    { email: 'other@example.test' },
+    { email_confirmed_at: null },
+    { is_anonymous: true },
+  ]) {
+    send.mockResolvedValueOnce(Response.json({ ...access, user: { ...shopper, ...change } }))
+    const denied = await call(callback)
+    expect(denied.status).toBe(303)
+    expect(denied.location).toBe('/?signin=retry')
+    expect(denied.set).toBeNull()
+  }
+})
+it('rechecks access, renews only once and invalidates just this browser on logout', async () => {
+  const { login, browser, call, send } = fixture()
+  const time = vi.spyOn(Date, 'now')
+  const now = Date.now()
+  const original = await login()
+  const second = browser()
+  const other = await second.login()
+  expect((await call('kroger/status', undefined, { 'x-meal-session': other.tag })).status).toBe(401)
+  expect((await call('kroger/status?action=search')).status).toBe(400)
+  expect((await call('kroger/status')).result).toEqual({ configured: true, hosted: true })
+  expect(new Headers(send.mock.calls.at(-1)?.[1]?.headers).get('authorization')).toBe(
+    'Bearer ' + pricingKey,
+  )
+  time.mockReturnValue(now + 310000)
+  await call('auth/session')
+  expect(send.mock.calls.at(-1)?.[0]).toBe(project + '/auth/v1/user')
+  time.mockReturnValue(now + 3600000)
+  await Promise.all([call('auth/session'), call('auth/session')])
+  expect(send.mock.calls.filter(([u]) => String(u).includes('grant_type=refresh_token'))).toHaveLength(1)
+  expect((await call('auth/logout', {})).set).toContain('Max-Age=0')
+  expect((await call('auth/session', undefined, { cookie: original.cookie })).result.status).toBe(
+    'signed-out',
+  )
+  expect((await second.call('auth/session')).result.status).toBe('active')
+  time.mockReturnValue(now + 8 * 86400000)
+  expect((await second.call('auth/session')).result.status).toBe('signed-out')
+})
+it('blocks a removed pilot account immediately and keeps failures separate from local mode', async () => {
+  const { env, call, login, send } = fixture()
+  await login()
+  env.PILOT_ACCOUNTS = JSON.stringify({ [id]: 'other@example.test' })
+  expect((await call('kroger/cart/status')).status).toBe(401)
+  expect((await call('auth/session')).result.status).toBe('signed-out')
+  expect(send).toHaveBeenCalledTimes(2)
+  env.PILOT_ACCOUNTS = undefined
+  expect((await call('auth/session')).status).toBe(503)
+})
+
+it('binds the HTTPS callback to one login and submits each cart intent at most once', async () => {
+  const { login, call, vendor, browser } = fixture()
+  await login()
+  const other = browser()
+  await other.login()
+  const start = await call('kroger/cart/start', {})
+  const p = new URL(start.result.url).searchParams
+  expect(p.get('redirect_uri')).toBe(origin + '/api/kroger/cart/callback')
+  const callback = 'kroger/cart/callback?code=allow&state=' + p.get('state')
+  await other.call(callback)
+  await call(callback + '&state=second')
+  expect(vendor).not.toHaveBeenCalled()
+  const redirect = await call(callback)
+  expect(redirect.status).toBe(303)
+  expect(redirect.location).toBe('/api/kroger/cart/result')
+  await call(callback)
+  expect(vendor).toHaveBeenCalledTimes(1)
+  const token = new URLSearchParams(String(vendor.mock.calls[0][1]?.body))
+  expect(token.get('redirect_uri')).toBe(p.get('redirect_uri'))
+  expect(createHash('sha256').update(token.get('code_verifier')!).digest('base64url')).toBe(
+    p.get('code_challenge'),
+  )
+  const { intent } = (await call('kroger/cart/status')).result
+  expect((await other.call('kroger/cart/status')).result.status).toBe('signed-out')
+  expect((await call('kroger/cart/add', { items: [], intent })).status).toBe(400)
+  const attempts = await Promise.all([
+    call('kroger/cart/add', { items, intent }),
+    call('kroger/cart/add', { items, intent }),
+  ])
+  expect(attempts.map((r) => r.status).sort()).toEqual([200, 409])
+  expect((await call('kroger/cart/status')).result.status).toBe('added')
+  expect(vendor).toHaveBeenCalledTimes(2)
+  const another = (await call('kroger/cart/another', {})).result.intent
+  vendor.mockRejectedValueOnce(new Error('Timeout'))
+  expect((await call('kroger/cart/add', { items, intent: another })).result.status).toBe('uncertain')
+  expect((await call('kroger/cart/add', { items, intent: another })).status).toBe(409)
+  expect(vendor).toHaveBeenCalledTimes(3)
+  expect((await call('kroger/cart/disconnect', {})).result.status).toBe('signed-out')
+})
+it('keeps hosted redirects disabled until the Edge Function has an exact HTTPS origin', async () => {
+  const { login, call, env } = fixture()
+  await login()
+  for (const origin of [
+    undefined,
+    'http://test.invalid',
+    'https://test.invalid/path',
+    'https://test.invalid/',
+  ]) {
+    const edge = cartEndpoint({
+      KROGER_CLIENT_ID: 'sample',
+      KROGER_CLIENT_SECRET: 'sample',
+      KROGER_HOSTED_ORIGIN: origin,
+      KROGER_CART_TOKEN_SHA256: createHash('sha256').update(cartKey).digest('hex'),
+    })
+    const request = (fields: object) =>
+      new Request(project + '/functions/v1/kroger-cart', {
+        method: 'POST',
+        headers: { Authorization: 'Bearer ' + cartKey, 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          action: 'start',
+          challenge: 'a'.repeat(43),
+          state: 'b'.repeat(43),
+          hosted: true,
+          ...fields,
+        }),
+      })
+    expect((await edge(request({}))).status).toBe(503)
+    expect((await edge(request({ redirect_uri: 'https://test.invalid/' }))).status).toBe(400)
+  }
+  env.KROGER_CART_TOKEN = undefined
+  expect((await call('kroger/cart/status')).result.status).toBe('unconfigured')
+  expect((await call('kroger/cart/start', {})).status).toBe(503)
+})
+it('binds the email link to a secure cookie and exchanges the code only with the fixed project', async () => {
+  const { call, send, browser } = fixture()
+  const requested = await call('auth/link', { email })
+  expect(requested.set).toContain('Secure; HttpOnly; SameSite=Lax; Path=/')
+  expect(requested.set).not.toContain(email)
+  expect((await browser().call(callback)).location).toBe('/?signin=retry')
+  expect((await call(callback + '&code=duplicate')).location).toBe('/?signin=retry')
+  expect(send).toHaveBeenCalledTimes(1)
+  const signedIn = await call(callback)
+  expect(signedIn.location).toBe('/')
+  expect(send.mock.calls[1][0]).toBe(project + '/auth/v1/token?grant_type=pkce')
+  const proof = JSON.parse(String(send.mock.calls[1][1]?.body))
+  expect(proof.auth_code).toBe('one-time-auth-code')
+  expect(createHash('sha256').update(proof.code_verifier).digest('base64url')).toBe(
+    JSON.parse(String(send.mock.calls[0][1]?.body)).code_challenge,
+  )
+  expect((await call(callback)).location).toBe('/?signin=retry')
+  expect(send).toHaveBeenCalledTimes(2)
+})

@@ -1,0 +1,249 @@
+.cart-review h2 {
+  letter-spacing: -0.035em;
+}
+.cart-review .cart-warning {
+  color: #95400e;
+  font-weight: 750;
+  font-size: 0.82rem;
+  margin: 5px 0;
+}
+.comparison-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(92px, 1fr);
+  align-items: center;
+  font-size: 0.86rem;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+  gap: 7px 6px;
+  color: var(--sea);
+}
+.comparison-grid label {
+  display: grid;
+  grid-template-columns: subgrid;
+  grid-column: 1 / -1;
+  align-items: center;
+  color: var(--ink);
+}
+.comparison-grid input {
+  width: 100%;
+  text-align: right;
+  font-size: 1rem;
+  padding: 8px;
+  border: 1px solid var(--border);
+  border-radius: 9px;
+}
+.comparison-grid input[aria-invalid='true'] {
+  border-color: #95400e;
+}
+.comparison-grid > strong {
+  align-self: start;
+  padding-top: 8px;
+  border-top: 1px solid var(--border);
+}
+.comparison-grid label > :first-child,
+.comparison-grid > strong:first-of-type {
+  text-align: left;
+}
+.cart-review .k-note {
+  margin: 10px 0;
+  line-height: 1.5;
+}
+.cart-total,
+.cart-account,
+.cart-account span,
+.cart-numbers,
+.cart-steps,
+.cart-item,
+.cart-item label {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  justify-content: space-between;
+}
+.cart-total {
+  background: #edf7fb;
+  color: var(--sea);
+  border-radius: 14px;
+  padding: 14px 16px;
+  margin-top: 14px;
+  font-size: 0.93rem;
+}
+.cart-total > strong {
+  font-size: 1.22rem;
+}
+.cart-review small {
+  display: block;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--muted);
+  line-height: 1.45;
+  margin-top: 3px;
+}
+.cart-rows {
+  max-height: 34dvh;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+.cart-item {
+  border-top: 1px solid var(--border);
+  padding: 12px 3px;
+  gap: 16px;
+  font-size: 0.88rem;
+}
+.cart-item label {
+  align-items: flex-start;
+  justify-content: flex-start;
+  cursor: pointer;
+  min-width: 0;
+}
+.cart-item input {
+  width: 19px;
+  height: 19px;
+  flex: none;
+  accent-color: var(--sea);
+  margin: 1px 0;
+}
+.cart-item.skipped label {
+  color: var(--muted);
+}
+.cart-numbers {
+  flex-direction: column;
+  flex: none;
+  align-items: flex-end;
+  color: var(--sea);
+}
+.cart-steps {
+  background: var(--soft);
+  border-radius: 12px;
+  gap: 0;
+}
+.cart-steps button {
+  width: 34px;
+  height: 36px;
+  display: grid;
+  place-items: center;
+  color: var(--sea);
+  border-radius: 12px;
+}
+.cart-steps button:enabled:hover {
+  background: #cde7f0;
+}
+.cart-steps b {
+  min-width: 24px;
+  text-align: center;
+}
+.cart-extras {
+  border-block: 1px solid var(--border);
+  padding: 12px 0;
+  color: var(--sea);
+  font-size: 0.85rem;
+}
+.cart-extras summary {
+  font-weight: 750;
+  cursor: pointer;
+}
+.cart-extras div {
+  padding: 9px 10px 1px;
+}
+.cart-review .cart-link {
+  color: var(--sea);
+  font-weight: 750;
+  font-size: 0.84rem;
+  padding: 10px 0;
+}
+.cart-review .cart-link:hover {
+  text-decoration: underline;
+}
+.cart-review a.cart-link {
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+}
+.cart-review > .cart-link {
+  display: block;
+  margin: auto;
+}
+.cart-review .cart-account {
+  margin-block: 9px;
+  color: #087061;
+  font-weight: 700;
+  font-size: 0.82rem;
+}
+.cart-review .price-actions {
+  margin-top: 12px;
+  gap: 8px;
+  position: sticky;
+  bottom: 0;
+  padding-block: 10px;
+  background: white;
+  border-top: 1px solid var(--border);
+}
+.cart-review .price-actions:last-child {
+  margin-bottom: -10px;
+}
+.cart-review .price-actions .primary {
+  gap: 8px;
+}
+.cart-review a.cart-visit {
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+  align-items: center;
+  color: white;
+  text-decoration: none;
+  margin-top: 20px;
+}
+.grocery-budget .k-button.kroger-cart {
+  background: var(--sea);
+  color: white;
+  border: 1px solid var(--sea);
+  min-height: 42px;
+}
+.grocery-budget .k-button.kroger-cart:hover {
+  background: var(--ink);
+}
+@media (max-width: 550px) {
+  .cart-rows {
+    max-height: none;
+    overflow: visible;
+  }
+  .cart-review button,
+  .cart-review input {
+    scroll-margin-bottom: 76px;
+  }
+  .cart-item {
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .cart-item label {
+    width: 100%;
+  }
+  .cart-numbers {
+    flex-direction: row;
+    align-items: center;
+    width: 100%;
+    padding-left: 28px;
+  }
+  .cart-total {
+    padding: 12px 10px;
+    font-size: 0.82rem;
+  }
+  .cart-total > strong {
+    font-size: 1.05rem;
+  }
+  .cart-review .price-actions {
+    flex-wrap: wrap;
+  }
+  .cart-review .price-actions .primary {
+    font-size: 0.85rem;
+    padding: 12px;
+    flex-grow: 1;
+  }
+  .cart-steps button {
+    width: 42px;
+    height: 40px;
+  }
+  .cart-review .price-actions .secondary {
+    padding-inline: 6px;
+  }
+}

@@ -1,3 +1,4 @@
+import type { Cloud } from '../sync/mode'
 import { useEffect, useRef, useState } from 'react'
 import {
   ArrowRight,
@@ -22,12 +23,14 @@ import { reviewMessages } from '../planner/review'
 import './backups.css'
 
 type Props = {
+  cloud?: Cloud
+  account?: string
   current: LocalPlan | UnreadablePlan
   today?: string
   restored: (saved: LocalPlan, dates: Calendar) => void
 }
 
-function download(text: string, filename: string) {
+export function download(text: string, filename: string) {
   const link = document.createElement('a')
   const url = URL.createObjectURL(new Blob([text], { type: 'application/json' }))
   link.href = url
@@ -50,7 +53,7 @@ function readFile(file: File) {
   })
 }
 
-function Summary({ plan }: { plan: LocalPlan }) {
+export function Summary({ plan }: { plan: LocalPlan }) {
   const { settings: s } = plan,
     h = s.home
   const names = [...Object.values(h.profiles), ...Object.values(h.family)].map((p) => p.name)
@@ -95,10 +98,12 @@ function Summary({ plan }: { plan: LocalPlan }) {
 }
 
 function Review({
+  cloud,
   preview,
   restore,
   cancel,
 }: {
+  cloud?: Cloud
   preview: BackupPreview
   restore: () => void
   cancel: () => void
@@ -135,8 +140,8 @@ function Review({
       <label className="backup-confirm">
         <input type="checkbox" checked={confirm} onChange={(e) => setConfirm(e.target.checked)} />
         <span>
-          Replace the entire household in this browser, including history, grocery checks and drafts. This
-          cannot be undone.
+          Replace the entire household {cloud ? 'on all connected devices' : 'in this browser'}, including
+          history, grocery checks and drafts. This cannot be undone.
         </span>
       </label>
       <div className="backup-actions">
@@ -151,7 +156,7 @@ function Review({
   )
 }
 
-export function BackupView({ current, today, restored }: Props) {
+export function BackupView({ current, today, restored, account, cloud }: Props) {
   const [preview, setPreview] = useState<BackupPreview>()
   const [busy, setBusy] = useState<'read' | 'write'>()
   const [error, setError] = useState('')
@@ -166,7 +171,7 @@ export function BackupView({ current, today, restored }: Props) {
     try {
       const file = recovery
         ? { text: current.original, filename: 'meal-tally-unreadable.json' }
-        : await exportBackup(readCurrent(current))
+        : await exportBackup(cloud ? cloud.plan : readCurrent(current, account))
       download(file.text, file.filename)
       setFilename(file.filename)
     } catch (e) {
@@ -202,7 +207,11 @@ export function BackupView({ current, today, restored }: Props) {
         throw new Error(
           'The planning date changed. Cancel and choose the file again to refresh the preview.',
         )
-      const saved = replacePlan(current, preview.plan)
+      if (cloud) {
+        cloud.save(preview.plan, (saved) => restored(saved, preview.dates))
+        return
+      }
+      const saved = replacePlan(current, preview.plan, account)
       restored(saved, preview.dates)
     } catch (e) {
       setError(storageMessage(e))
@@ -218,7 +227,7 @@ export function BackupView({ current, today, restored }: Props) {
         <section className="panel backup-current">
           <div className="backup-eyebrow">
             <Download size={20} />
-            In this browser
+            {cloud ? 'Current cloud plan' : 'In this browser'}
           </div>
           {recovery ? (
             <>
@@ -232,8 +241,8 @@ export function BackupView({ current, today, restored }: Props) {
             <>
               <Summary plan={current} />
               <p className="muted">
-                Save profiles, goals, schedules, meals, prep settings and history in one unencrypted JSON
-                file. Keep it private.
+                Save profiles, meals, budgets, product matches, manual prices and history in one unencrypted
+                JSON file. Keep it private.
               </p>
             </>
           )}
@@ -262,6 +271,7 @@ export function BackupView({ current, today, restored }: Props) {
         <section className="panel backup-load" aria-live="polite">
           {preview ? (
             <Review
+              cloud={cloud}
               preview={preview}
               restore={apply}
               cancel={() => {
@@ -313,7 +323,8 @@ export function BackupView({ current, today, restored }: Props) {
                 <small>Or drop a JSON file here · Up to 16 MB</small>
               </button>
               <p className="backup-caption">
-                Restoring replaces the saved household on this device. Download a copy first to keep your
+                Restoring replaces the saved household{' '}
+                {cloud ? 'on all connected devices' : 'on this device'}. Download a copy first to keep your
                 current plan.
               </p>
             </>
@@ -331,7 +342,10 @@ export function BackupView({ current, today, restored }: Props) {
           <strong>Keep your backup private</strong>
           <p>
             Files are unencrypted. Anyone with the file can read names, measurements, goals, weigh-ins and
-            intake. Store it somewhere private. Meal Tally processes the file in this browser.
+            intake. Store it somewhere private.{' '}
+            {cloud
+              ? 'Meal Tally checks the file here and uploads the plan only after you confirm.'
+              : 'Meal Tally processes the file in this browser.'}
           </p>
         </div>
       </div>

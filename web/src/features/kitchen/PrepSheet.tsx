@@ -5,6 +5,7 @@ import type { Home } from '../../app/household'
 import {
   bagModes,
   bagPreview,
+  purchase,
   bagTime,
   quantity,
   ratio,
@@ -22,7 +23,14 @@ import { Modal } from '../../components/Modal'
 import { Detail, Plate } from '../planner/Meals'
 import { Print, Purchases } from './Actions'
 
-type Props = { data: PlannedWeek; home: Home; applyBags: (data: PlannedWeek) => void; shopping: Shopping }
+import type { Pricing } from '../../app/pricing'
+type Props = {
+  data: PlannedWeek
+  home: Home
+  applyBags: (data: PlannedWeek) => void
+  shopping: Shopping
+  pricing?: Pricing
+}
 const fishCode = 'https://www.fda.gov/media/194741/download?attachment=#page=98'
 const guide = 'https://www.fda.gov/food/buy-store-serve-safe-food/safe-food-handling'
 function Handling({ bag }: { bag: Bag }) {
@@ -138,12 +146,12 @@ function BagLabel({
   )
 }
 
-export function PrepSheet({ data: base, home, applyBags, shopping }: Props) {
+export function PrepSheet({ data: base, home, applyBags, shopping, pricing }: Props) {
   const [mode, setMode] = useState(base.week.bagging)
   const [selected, setSelected] = useState<Dish>()
   const [error, setError] = useState('')
-  const { data, changes } = useMemo(() => bagPreview(base, mode), [base, mode])
-  const checked = checkedFor(base, shopping)
+  const { data, changes } = useMemo(() => bagPreview(base, mode, pricing), [base, mode, pricing])
+  const checked = checkedFor(base, shopping, pricing)
   const preview = base.week.bagging !== mode
   const extras = dinnerExtras(data)
   const grains = useMemo(() => staples(data), [data])
@@ -232,7 +240,7 @@ export function PrepSheet({ data: base, home, applyBags, shopping }: Props) {
                   <div key={id} className="prep-sum">
                     <span>{food(id).name}</span>
                     <b>{quantity(row.required, 'oz')}</b>
-                    <b>{quantity(row.buy, 'oz')}</b>
+                    <b>{quantity(purchase(id, row, pricing).buy, 'oz')}</b>
                   </div>
                 )
               })}

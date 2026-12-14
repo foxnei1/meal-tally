@@ -1,0 +1,206 @@
+import { hostedCallback } from '../cart-contract'
+import { ApiFailure, failed } from '../kroger-api'
+import { hostedPricing, pricingInput } from '../kroger'
+import { accounts, authApi, session, linkCookie, limited, pendingLink, type Account } from './auth'
+import { cartAction, currentCart } from './cart'
+import { household } from './household'
+import {
+  cookie,
+  cookieName,
+  expired,
+  headers,
+  json,
+  problem,
+  random,
+  readInput,
+  signedOut,
+  unavailable,
+  type Bindings,
+  type State,
+} from './http'
+
+const auth = '/api/auth/'
+const sync = '/api/household'
+const shop = '/api/kroger/'
+const cart = shop + 'cart/'
+const view = auth + 'session'
+const verify = auth + 'callback'
+const link = auth + 'link'
+function finishLink(id?: string) {
+  // Redirect immediately so the browser never mounts the planner on an auth code URL.
+  const response = new Response(null, {
+    status: 303,
+    headers: { ...headers, Location: id ? '/' : '/?signin=retry' },
+  })
+  if (id) {
+    cookie(response, id)
+    response.headers.append(
+      'Set-Cookie',
+      linkCookie + '=; Secure; HttpOnly; SameSite=Lax; Path=/; Max-Age=0',
+    )
+  }
+  return response
+}
+const logout = auth + 'logout'
+const cartPosts = ['start', 'add', 'disconnect', 'another']
+const safePage = (path: string) => path === cart + 'callback' || path === cart + 'result'
+const invalid = () => problem('Open Meal Tally to continue.', 403)
+function accessDenied(path: string, request: Request) {
+  if (path === view) return json({ status: 'signed-out', resendAfter: pendingLink(request) })
+  return path === logout ? signedOut() : expired()
+}
+
+export async function route(request: Request, env: Bindings, send: typeof fetch = fetch) {
+  const url = new URL(request.url)
+  const path = url.pathname
+  const isCart = path.startsWith(cart)
+  const isAuth = path.startsWith(auth)
+  const page = safePage(path) || path === verify
+  const post = isCart
+    ? cartPosts.includes(path.slice(cart.length))
+    : path === link || path === logout || path === sync
+  if (
+    !(isAuth
+      ? [view, link, verify, logout].includes(path)
+      : isCart
+        ? post || page || path === cart + 'status'
+        : [sync, shop + 'status', shop + 'locations', shop + 'search', shop + 'product'].includes(path))
+  )
+    return problem('Unknown API route.', 404)
+  if (request.method !== (post ? 'POST' : 'GET')) return problem('Method unavailable.', 405)
+  if (!hostedCallback(env.APP_ORIGIN) || !accounts(env) || !env.SHOPPERS || !env.AUTH_LIMIT)
+    return problem('Hosted sign-in needs to be configured.', 503)
+  if (url.origin !== env.APP_ORIGIN) return invalid()
+  const h = request.headers
+  if (
+    !page &&
+    (h.get('x-meal-tally') !==
+      (path === sync ? 'household' : isAuth ? 'auth' : isCart ? 'cart' : 'pricing') ||
+      (h.has('sec-fetch-site') && h.get('sec-fetch-site') !== 'same-origin') ||
+      ((post || h.has('origin')) && h.get('origin') !== url.origin) ||
+      (post && h.get('content-type') !== 'application/json'))
+  )
+    return invalid()
+  try {
+    if (path === link || path === verify) {
+      const ip = h.get('cf-connecting-ip') ?? 'local'
+      if (!(await env.AUTH_LIMIT.limit({ key: ip })).success)
+        return path === verify ? finishLink() : limited('requests', 60)
+      if (path === link) return await authApi(env, send).requestLink(request)
+    }
+    const value = h
+      .get('cookie')
+      ?.split(';')
+      .map((x) => x.trim())
+      .find((x) => x.startsWith(cookieName + '='))
+      ?.slice(cookieName.length + 1)
+    const id = path === verify ? random() : value
+    if (!id || !/^[\w-]{43}$/.test(id)) return accessDenied(path, request)
+    const stub = env.SHOPPERS.get(env.SHOPPERS.idFromName(id))
+    const result = await stub.fetch(request)
+    if (path === verify) return finishLink(result.ok ? id : undefined)
+    if (path === logout && result.ok) {
+      const response = new Response(result.body, result)
+      return cookie(response)
+    }
+    return result
+  } catch {
+    return path === verify ? finishLink() : unavailable()
+  }
+}
+
+export default { fetch: (request: Request, env: Bindings) => route(request, env) }
+
+// One object per successful browser login. All operations are private to its
+// binding. Only the outer Worker may issue an opaque session cookie.
+export class ShopperSession {
+  private readonly ctx: State
+  private readonly env: Bindings
+  constructor(ctx: State, env: Bindings) {
+    this.ctx = ctx
+    this.env = env
+  }
+
+  private async clear() {
+    await this.ctx.storage.deleteAll()
+    await this.ctx.storage.deleteAlarm()
+  }
+  private async schedule(account: Account) {
+    const connection = await currentCart(this.ctx.storage)
+    await this.ctx.storage.setAlarm(Math.min(account.until, connection?.until ?? Infinity))
+  }
+  async alarm() {
+    const account = await this.ctx.storage.get<Account>('account')
+    if (!account || account.until <= Date.now()) return this.clear()
+    await this.schedule(account)
+  }
+  async fetch(request: Request) {
+    return this.handle(request, fetch)
+  }
+
+  async handle(request: Request, send: typeof fetch) {
+    const url = new URL(request.url)
+    const path = url.pathname
+    const env = this.env
+    const storage = this.ctx.storage
+    const authClient = authApi(env, send)
+    try {
+      if (path === verify) {
+        const result = await authClient.signIn(request)
+        if (result instanceof Response) return result
+        await storage.put('account', result)
+        await this.schedule(result)
+        return session(result)
+      }
+      const validated = await this.ctx.blockConcurrencyWhile(async () => {
+        try {
+          const existing = await storage.get<Account>('account')
+          if (!existing) return accessDenied(path, request)
+          if (path !== view && !safePage(path) && request.headers.get('X-Meal-Session') !== existing.tag)
+            return expired()
+          if (path === logout) {
+            await this.clear()
+            await authClient.revoke(existing)
+            return signedOut()
+          }
+          const current = await authClient.validate(existing)
+          if (!current) {
+            await this.clear()
+            return accessDenied(path, request)
+          }
+          if (current !== existing) await storage.put('account', current)
+          return current
+        } catch {
+          return unavailable()
+        }
+      })
+      if (validated instanceof Response) return validated
+      if (path === view) return session(validated)
+      if (path === sync) return await household(request, env, validated, send)
+      if (path.startsWith(cart)) {
+        const body = path === cart + 'add' ? await readInput(request, 16000) : undefined
+        // Serialize cart operations without holding the session lock for price lookups.
+        return await this.ctx.blockConcurrencyWhile(async () => {
+          try {
+            const live = await storage.get<Account>('account')
+            if (!live || live.until <= Date.now() || live.tag !== validated.tag) return expired()
+            const response = await cartAction(url, body, env, storage, send)
+            await this.schedule(live)
+            return response
+          } catch {
+            return unavailable()
+          }
+        })
+      }
+      if (!env.KROGER_PROXY_TOKEN)
+        return path === shop + 'status'
+          ? json({ configured: false, hosted: true })
+          : problem('Pricing is unavailable.', 503)
+      const run = hostedPricing(env.KROGER_PROXY_TOKEN, send)
+      return json(await run(pricingInput(url)))
+    } catch (error) {
+      if (error instanceof ApiFailure) return problem(error.message, error.status)
+      return problem(failed, 502)
+    }
+  }
+}
