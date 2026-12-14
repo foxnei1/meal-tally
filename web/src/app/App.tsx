@@ -16,6 +16,8 @@ import { ScheduleView } from '../features/planner/ScheduleView'
 import { Kitchen, RecheckDialog, type Pending } from '../features/kitchen/Kitchen'
 import { reconcile, withBags } from './kitchen'
 import { ProgressView } from '../features/progress/ProgressView'
+import { PlanBuilder } from '../features/household/PlanBuilder'
+import type { Proposal } from './regenerate'
 import { HouseholdView } from '../features/household/HouseholdView'
 import {
   calendar,
@@ -87,14 +89,15 @@ function Workspace({ today, account, cloud }: { today?: string; account?: string
   const [changedMeal, setChangedMeal] = useState<{ date: string; slot: number; name: string }>()
   const [editMember, setEditMember] = useState<string>()
   const [upcoming, setUpcoming] = useState(false)
+  const [builder, setBuilder] = useState<Proposal>()
   const [pending, setPending] = useState<Pending>()
   const prompt = pending ? <RecheckDialog pending={pending} cancel={() => setPending(undefined)} /> : null
   const [error, setError] = useState('')
   const [restored, setRestored] = useState(false)
   const editing = cloud?.editing
   useEffect(() => {
-    editing?.(!!pending || !['Today', 'Week', 'Groceries'].includes(page))
-  }, [editing, pending, page])
+    editing?.(!!pending || !!builder || !['Today', 'Week', 'Groceries'].includes(page))
+  }, [editing, pending, page, builder])
   if (cloud && cloud.plan !== state.saved) {
     const updated = openPlanner(today, account, cloud.plan)
     setState(updated)
@@ -130,6 +133,7 @@ function Workspace({ today, account, cloud }: { today?: string; account?: string
     )
   const { home } = saved.settings
   function go(next: Page) {
+    setBuilder(undefined)
     setError('')
     setRestored(false)
     setEditMember(undefined)
@@ -303,8 +307,30 @@ function Workspace({ today, account, cloud }: { today?: string; account?: string
               />
             </>
           )}
-          {page === 'Week' && (
+          {builder && (
+            <section className="panel setup-panel regeneration">
+              <div className="kicker">Household menu</div>
+              <h2>Preview your plan</h2>
+              <PlanBuilder
+                base={builder}
+                initialWeek={weekIndex}
+                cancel={() => setBuilder(undefined)}
+                save={({ settings, dates }) => {
+                  try {
+                    store({ ...saved, settings }, dates, () => showWeek(weekIndex))
+                  } catch (e) {
+                    setError(storageMessage(e))
+                  }
+                }}
+              />
+            </section>
+          )}
+          {page === 'Week' && !builder && (
             <WeekView
+              regenerate={() => {
+                setBuilder({ settings: saved.settings, dates })
+                window.scrollTo(0, 0)
+              }}
               swap={openSwap}
               weeks={weeks}
               weekIndex={weekIndex}
@@ -413,27 +439,36 @@ function Workspace({ today, account, cloud }: { today?: string; account?: string
             />
           )}
           {page === 'Schedule' && (
-            <ScheduleView
-              weeks={weeks}
-              weekIndex={weekIndex}
-              member={member}
-              select={setMember}
-              apply={(value, days) => {
-                const next = weeks.slice()
-                next[weekIndex] = planWeek(value, days, weeks[weekIndex].first)
-                try {
-                  store(
-                    { ...saved, settings: withSchedule(saved.settings, value, days) },
-                    { todayIndex, weeks: next },
-                    () => showWeek(weekIndex),
-                  )
-                } catch (e) {
-                  setError(storageMessage(e))
+            <div hidden={!!builder}>
+              <ScheduleView
+                rescue={(value, days) => {
+                  const settings = withSchedule(saved.settings, value, days)
+                  const next = weeks.slice()
+                  next[weekIndex] = planWeek(value, days, weeks[weekIndex].first)
+                  setBuilder({ settings, dates: { todayIndex, weeks: next } })
                   window.scrollTo(0, 0)
-                }
-              }}
-              back={() => go('Today')}
-            />
+                }}
+                weeks={weeks}
+                weekIndex={weekIndex}
+                member={member}
+                select={setMember}
+                apply={(value, days) => {
+                  const next = weeks.slice()
+                  next[weekIndex] = planWeek(value, days, weeks[weekIndex].first)
+                  try {
+                    store(
+                      { ...saved, settings: withSchedule(saved.settings, value, days) },
+                      { todayIndex, weeks: next },
+                      () => showWeek(weekIndex),
+                    )
+                  } catch (e) {
+                    setError(storageMessage(e))
+                    window.scrollTo(0, 0)
+                  }
+                }}
+                back={() => go('Today')}
+              />
+            </div>
           )}
           {prompt}
         </main>

@@ -33,6 +33,7 @@ export type Member = {
   mode: 'household' | 'dinner_only' | 'independent'
   exclude: string[]
   menu?: string[][]
+  second?: (0 | 1 | undefined)[]
 }
 export type WeekSettings = {
   members: Record<string, Member>
@@ -116,7 +117,8 @@ export type Targets = {
   fiber_floor_mg: number
 }
 export type Validation = { status: 'invalid'; reason: { member: string; code: string } }
-export type Serving = { recipe: string; quantities: Record<string, Amount> }
+// Quantities always represent the full plate, including both servings when marked.
+export type Serving = { recipe: string; quantities: Record<string, Amount>; count?: 2 }
 export type Day = {
   meals: Serving[]
   kcal: number

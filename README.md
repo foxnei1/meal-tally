@@ -44,6 +44,12 @@ Open **Backups** or **More → Backups** on a phone. **Download backup** saves t
 
 To move a plan, open **Choose backup** in the destination browser. Check the names and counts in the preview before replacing the household. Download the destination household first if you want to keep it. The [backup guide](web/README.md#back-up-or-restore-a-household) covers validation, cancellation and recovery.
 
+## Regenerate a meal plan
+
+After editing your household, open **Review**. If meals conflict, use **Find matching menus** to try other dishes from the full library. For an existing plan, choose **Week → Regenerate meal plan** to recalculate portions, change a week or replace the repeating rotation. [Review the options](web/README.md#regenerate-a-meal-plan) before saving.
+
+[Phone controls](docs/web-pilot/regenerate-select.png) · [Second servings in the preview](docs/web-pilot/regenerate-preview.png) · [Fast day in Week](docs/web-pilot/regenerate-week.png)
+
 ## Recipes and meal swaps
 
 [Recipe library](docs/web-pilot/recipes.png) · [Phone](docs/web-pilot/recipes-phone.png) · [Swap a meal](docs/web-pilot/swaps.png) · [Review a swap](docs/web-pilot/swap-review.png) · [Print a scheduled recipe](docs/web-pilot/greek-chicken-scheduled.pdf)

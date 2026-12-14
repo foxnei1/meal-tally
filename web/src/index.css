@@ -721,6 +721,15 @@ body:has(dialog[open]) {
   padding: 15px 0;
   font-size: 0.91rem;
 }
+.week-list .fast-icon {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  aspect-ratio: 1;
+  border-radius: 12px;
+  background: #edf3fc;
+  color: var(--sea);
+}
 .week-list button img {
   width: 100%;
   aspect-ratio: 1;

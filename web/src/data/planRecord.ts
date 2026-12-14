@@ -10,7 +10,19 @@ import { pricingSchema, validatePrices, type Pricing } from '../app/pricing'
 export const recordVersion = 6
 const menuEntry = v.pipe(v.number(), v.integer(), v.minValue(0), v.maxValue(rotation.length - 1))
 const menu = v.pipe(v.array(menuEntry), v.length(rotation.length))
-const draftSchema = v.strictObject({ home: homeSchema, menu })
+const slotKey = (slot: number) =>
+  v.picklist(Object.keys(catalog.meals).filter((key) => catalog.meals[key as MealID].slot === slot))
+const generated = v.record(
+  v.pipe(v.string(), v.regex(/^(?:r(?:[0-9]|1[0-9]|20)|\d{4}-\d\d-\d\d)$/)),
+  v.strictObject({
+    rows: v.record(
+      v.union([v.literal('household'), adultKey]),
+      v.strictTuple([slotKey(0), slotKey(1), slotKey(2)]),
+    ),
+    extra: v.record(adultKey, v.picklist([0, 1])),
+  }),
+)
+const draftSchema = v.strictObject({ home: homeSchema, menu, generated: v.optional(generated) })
 const swaps = v.array(
   v.strictObject({
     day: v.pipe(v.string(), v.regex(/^\d{4}-\d\d-\d\d$/)),
@@ -32,6 +44,7 @@ const recordSchema = v.strictObject({
     home: homeSchema,
     menu,
     swaps: v.optional(swaps),
+    generated: v.optional(generated),
     baggingByWeek: v.optional(v.record(sunday, v.picklist(['shared_dinner', 'individual']))),
     exceptions: v.record(
       v.pipe(v.string(), v.regex(/^\d{4}-\d\d-\d\d$/)),
@@ -76,6 +89,16 @@ export function checked(value: unknown, allowSample = false) {
       date(iso)
       if (entry.weightLb === null && (entry.goalLoss !== null || entry.intake.status === 'untracked'))
         throw new Error('Invalid log')
+    }
+  }
+  for (const item of [plan.settings, plan.draft]) {
+    if (!item?.generated) continue
+    for (const [key, day] of Object.entries(item.generated)) {
+      if (!key.startsWith('r')) date(key)
+      if (!day.rows.household) throw new Error('Missing household menu')
+      for (const id of [...Object.keys(day.rows), ...Object.keys(day.extra)])
+        if (id !== 'household' && !Object.hasOwn(item.home.profiles, id))
+          throw new Error('Unknown menu member')
     }
   }
   const seen = new Set<string>()

@@ -17,7 +17,7 @@ import {
   sourceFor,
   withSwap,
 } from './swaps'
-import { matchMenus } from './matches'
+import { regenerate } from './regenerate'
 import { checkedFor, reconcile, toggleItem } from './kitchen'
 import { mealEnergy } from '../domain/nutrition/scaler'
 import { catalog } from '../domain/catalog/generated'
@@ -104,8 +104,10 @@ it('keeps a fasting parent out of the exclusion check, honors a child conflict a
   }
   s.home.profiles.A.exclude = ['chicken']
   const monday = { ...shared, day: 1 }
-  s.menu = matchMenus(s, calendar(today, s))
-  const start = calendar(today, s).weeks[0]
+  const start = regenerate(
+    { settings: s, dates: calendar(today, s) },
+    { scope: 'repair', week: 0, allowSeconds: true, keepSwaps: true, seed: 1 },
+  ).dates.weeks[0]
   const people = diners(start, monday)
   expect(people).toEqual(['B', 'family-aa'])
   expect(conflicts(s.home, people, 'greek')).toEqual([])

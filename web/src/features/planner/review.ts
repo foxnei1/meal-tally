@@ -31,7 +31,13 @@ export function reviewMessages(plans: Record<string, Plan>, names: Names) {
           : ''
       return [
         ...warnings,
-        `${name} cannot meet the target for ${where} with this menu.${bound} Try another day or review the profile.`,
+        `${name} · ${where} · ${
+          reason.code === 'PROTEIN_MAX' || reason.code === 'FIBER_MAX'
+            ? 'This menu falls short on ' + (reason.code === 'PROTEIN_MAX' ? 'protein' : 'fiber') + '.'
+            : reason.code === 'WEEKLY_DRIFT'
+              ? 'This combination misses the weekly calorie range.'
+              : 'These portions don’t fit the daily target.' + bound
+        }`,
       ]
     }
     if (p.status === 'optimal') return warnings

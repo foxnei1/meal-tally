@@ -35,7 +35,11 @@ export function dateRange(dates: string[]) {
 export const rotation = [example, ...rotations].flatMap((w) => w.menu)
 export const originalMenu = rotation.map((_, i) => i)
 export type Swap = { day: string; source: string; slot: number; recipe: string }
+export type MenuRow = [string, string, string]
+export type GeneratedDay = { rows: Record<string, MenuRow>; extra: Record<string, 0 | 1> }
+export type Generated = Record<string, GeneratedDay>
 export type Settings = {
+  generated?: Generated
   swaps?: Swap[]
   home: Home
   exceptions: Exceptions
@@ -70,9 +74,52 @@ export function withSchedule(settings: Settings, week: Week, days: RememberedDay
   return { ...settings, exceptions }
 }
 
-export function menuRow(settings: Settings, choice: number, iso: string, source: string) {
+// Weekly edits were saved as complete routines. A week that only moved the
+// eating window should inherit a new fast day rather than freeze the old one.
+export function updateExceptions(settings: Settings, home: Home): Exceptions {
+  const result: Exceptions = {}
+  for (const [date, entries] of Object.entries(settings.exceptions)) {
+    for (const [id, entry] of Object.entries(entries)) {
+      const old = settings.home.profiles[id]?.routine
+      const next = home.profiles[id]?.routine
+      if (!old || !next || !entry) continue
+      const merged = { ...entry }
+      for (const keys of [
+        ['fast', 'lastFast'],
+        ['feast', 'lastFeast'],
+        ['refeed'],
+        ['daily_18_6', 'window_start'],
+      ] as const) {
+        if (keys.every((k) => entry[k] === old[k]))
+          for (const k of keys) Object.assign(merged, { [k]: next[k] })
+      }
+      if ((Object.keys(next) as (keyof Routine)[]).some((k) => merged[k] !== next[k])) {
+        try {
+          scheduleFields(merged)
+        } catch {
+          throw new Error(
+            home.profiles[id].name +
+              ' has conflicting weekly settings for ' +
+              date +
+              '. Review the special days or clear weekly exceptions under Basics.',
+          )
+        }
+        result[date] ??= {}
+        result[date][id] = merged
+      }
+    }
+  }
+  return result
+}
+
+export function generatedDay(settings: Settings, iso: string, index: number) {
+  return settings.generated?.[iso] ?? settings.generated?.['r' + index]
+}
+
+export function menuRow(settings: Settings, choice: number, iso: string, source: string, index?: number) {
   const offset = source === 'household' ? 0 : settings.home.offset
-  const result = rotation[(choice + 7 * offset) % rotation.length].slice()
+  const row = index === undefined ? undefined : generatedDay(settings, iso, index)?.rows[source]
+  const result = (row ?? rotation[(choice + 7 * offset) % rotation.length]).slice()
   for (const edit of settings.swaps ?? [])
     if (edit.day === iso && edit.source === source) result[edit.slot] = edit.recipe
   return result
@@ -106,7 +153,7 @@ export function calendar(today: string, settings: Settings = initialSettings) {
     const choices = menu.slice(first, first + 7)
     const days = choices.map((_, i) => sunday.add({ days: i + index * 7 }).toString())
     const menuFor = (source: string) =>
-      choices.map((choice, i) => menuRow(settings, choice, days[i], source))
+      choices.map((choice, i) => menuRow(settings, choice, days[i], source, first + i))
     const members: Week['members'] = {}
     const remembered = {} as RememberedDays
     for (const id of Object.keys(home.profiles)) {
@@ -116,6 +163,8 @@ export function calendar(today: string, settings: Settings = initialSettings) {
       const mode = id === home.lead ? 'household' : home.sharing
       members[id] = { ...asMember(p, mode, week_start), ...scheduleFields(routine) }
       if (mode !== 'household') members[id].menu = menuFor(id)
+      const second = days.map((iso, i) => generatedDay(settings, iso, first + i)?.extra[id])
+      if (second.some((slot) => slot !== undefined)) members[id].second = second
     }
     const week: Week = {
       week_start,

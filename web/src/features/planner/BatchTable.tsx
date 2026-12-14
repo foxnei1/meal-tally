@@ -63,6 +63,13 @@ export function BatchTable({
           )}
         </div>
       )}
+      {ids
+        .filter((id) => meal.measured[id].count === 2)
+        .map((id) => (
+          <p className="extra-portions" key={id}>
+            {names[id]} · 2 servings. The amounts below already include both.
+          </p>
+        ))}
       <table className="batch-table">
         <thead>
           <tr>

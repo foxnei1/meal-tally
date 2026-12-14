@@ -70,6 +70,7 @@ export function RecipePrint({ id, scheduled }: { id: string; scheduled?: Schedul
                 <div key={who}>
                   <b>
                     {names[who] ?? scheduled.family[who].name}
+                    {plate.count === 2 ? ' · 2 servings combined' : ''}
                     {scheduled.family[who] ? ' · Family estimate' : ''}
                   </b>
                   <p>

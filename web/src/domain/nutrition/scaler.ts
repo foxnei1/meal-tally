@@ -44,6 +44,25 @@ export function mealEnergy(catalog: Catalog, meal: Serving) {
   )
 }
 
+// A fast candidate filter for the menu generator. The published plan always
+// goes through dayOptions and combine with exact quantities and rounding.
+export function mealChoices(catalog: Catalog, id: string) {
+  let picks = [{ kcal: 0, protein: 0, fiber: 0 }]
+  const meal = catalog.meals[id]
+  for (const [key, line] of Object.entries(meal.lines)) {
+    const [kcal, protein, fiber] = perUnit(catalog.ingredients[key]).map((n) => n.valueOf())
+    const values = grid(meal.slot, key, line).values.map((n) => n.valueOf())
+    picks = picks.flatMap((prev) =>
+      values.map((x) => ({
+        kcal: prev.kcal + x * kcal,
+        protein: prev.protein + x * protein,
+        fiber: prev.fiber + x * fiber,
+      })),
+    )
+  }
+  return picks.sort((a, b) => a.kcal - b.kcal)
+}
+
 function lcm(a: bigint, b: bigint) {
   let x = a,
     y = b
@@ -88,6 +107,7 @@ export function dayOptions(
   index: number,
   refeed: boolean,
   feast: boolean,
+  second?: 0 | 1,
 ): Daily {
   const target = p.targets[index],
     protein = p.protein_floor_mg,
@@ -102,7 +122,11 @@ export function dayOptions(
     const items = catalog.meals[recipe].lines
     return Object.keys(items)
       .sort()
-      .map((key) => grid(slot, key, items[key]))
+      .map((key) => {
+        const line = grid(slot, key, items[key])
+        if (slot === second) line.values = line.values.map((value) => value.mul(2))
+        return line
+      })
   })
   // Scale the grid once to a common integer denominator before enumerating combinations.
   const base = [zero(), zero(), zero()]
@@ -182,6 +206,7 @@ export function dayOptions(
     // Traversal is lexicographic, so an exact tie keeps the earlier quantity vector.
     if (old && compare(score, old.score) >= 0) return
     const meals: Serving[] = menu.map((recipe) => ({ recipe, quantities: {} }))
+    if (second !== undefined) meals[second].count = 2
     let cursor = 0
     for (const line of lines) {
       const k = line.values.length === 1 ? 0 : positions[cursor++]

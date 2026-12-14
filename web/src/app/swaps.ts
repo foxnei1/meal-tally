@@ -81,7 +81,14 @@ export function conflicts(home: Home, people: string[], key: string) {
 }
 export function original(settings: Settings, data: PlannedWeek, selection: Selection) {
   const { day, slot, source } = selection
-  return menuRow({ ...settings, swaps: [] }, settings.menu[data.first + day], '', source)[slot] as MealID
+  const index = data.first + day
+  return menuRow(
+    { ...settings, swaps: [] },
+    settings.menu[index],
+    data.plans[data.week.lead].dates[day],
+    source,
+    index,
+  )[slot] as MealID
 }
 
 // Keep one assignment per menu, local date and slot. Restoring the rotation

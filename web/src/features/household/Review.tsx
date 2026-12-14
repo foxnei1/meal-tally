@@ -1,7 +1,7 @@
 import { useCloudMode } from '../sync/mode'
 import { ArrowRight, CheckCircle2, CircleAlert } from 'lucide-react'
 import { dateRange, plannedGap, type Calendar, type Settings } from '../../app/calendar'
-import { food, labels, fmt, hours, recipe } from '../../app/sample'
+import { food, labels, fmt, hours, recipe, weekdays } from '../../app/sample'
 import { sourceFor } from '../../app/swaps'
 import { namesOf } from '../../app/household'
 import { reviewMessages } from '../planner/review'
@@ -10,16 +10,20 @@ import { TargetsChart } from '../planner/WeekView'
 export function Review({
   settings,
   dates,
-  find,
-  attempted,
+  previous,
+  focusWeek,
+  standalone,
+  changed: changedDates,
   save,
   saveDraft,
 }: {
   saveDraft?: () => void
   settings: Settings
   dates: Calendar
-  find: () => void
-  attempted: boolean
+  previous?: Calendar
+  focusWeek?: number
+  standalone: boolean
+  changed: string[]
   save: () => void
 }) {
   const cloud = useCloudMode()
@@ -32,8 +36,10 @@ export function Review({
   return (
     <>
       <p className="muted">
-        Review the household’s meals and targets for the next three calendar weeks. The rotation repeats
-        every three weeks. Meal swaps apply only to the selected date.
+        {focusWeek !== undefined
+          ? 'Review the selected week. Your other weeks stay the same.'
+          : 'Review the next three calendar weeks. The rotation repeats every three weeks.'}{' '}
+        Expand Daily meals for individual dishes and calories.
       </p>
       {family.length > 0 && (
         <section className="local-note family-review">
@@ -49,25 +55,15 @@ export function Review({
           </div>
         </section>
       )}
-      {blocked && (
-        <div className="notice" role="alert">
-          <strong>Some meals don’t fit this household.</strong>
-          <p>
-            {attempted
-              ? 'The remaining conflicts need a different menu or profile. Your saved plan is unchanged.'
-              : 'Check the 21 preset daily menus for alternatives. Everyone’s exclusions and goals stay in place.'}
-          </p>
-          {!attempted && (
-            <button type="button" className="secondary" onClick={find}>
-              Find matching menus <ArrowRight size={16} />
-            </button>
-          )}
-        </div>
-      )}
-      {attempted && !blocked && (
-        <p className="review-good">Review the proposed menus below. Nothing changes until you save.</p>
-      )}
       {dates.weeks.map(({ week, first, plans, bags, status, conflicts }, i) => {
+        if (
+          focusWeek !== undefined &&
+          focusWeek !== i &&
+          status === 'optimal' &&
+          !adults.some((id) => plans[id].warnings.length)
+        )
+          return null
+        const old = previous?.weeks[i].week
         const ready = status === 'optimal'
         const messages = [
           ...reviewMessages(plans, names),
@@ -79,8 +75,31 @@ export function Review({
         const swapDates = new Set(
           settings.swaps?.filter((s) => sourceFor(week, s.slot, s.source) === s.source).map((s) => s.day),
         )
+        const doubles = adults.flatMap((id) => {
+          const p = plans[id]
+          if (p.status === 'infeasible') return []
+          return p.days.flatMap((d, i) =>
+            d.meals.flatMap((m, slot) =>
+              m.count === 2
+                ? [
+                    names[id] +
+                      ' · ' +
+                      weekdays[i] +
+                      ' (' +
+                      p.dates[i] +
+                      ') · ' +
+                      labels[slot] +
+                      ' · ' +
+                      recipe(m.recipe).name +
+                      ' × 2',
+                  ]
+                : [],
+            ),
+          )
+        })
         const changed = plans[week.lead].dates.filter(
-          (iso, day) => settings.menu[first + day] !== first + day || swapDates.has(iso),
+          (iso, day) =>
+            changedDates.includes(iso) || settings.menu[first + day] !== first + day || swapDates.has(iso),
         ).length
         return (
           <section className="review-week" key={week.week_start}>
@@ -105,6 +124,15 @@ export function Review({
                 return (
                   <div key={id}>
                     <strong>{names[id]}</strong>
+                    {week.members[id].fast !== settings.home.profiles[id].routine.fast && (
+                      <p className="notice">
+                        Weekly override ·{' '}
+                        {week.members[id].fast == null
+                          ? 'No fast day'
+                          : 'Fast on ' + weekdays[week.members[id].fast!]}
+                        . Use Schedule to change this week or reset weekly exceptions in Household.
+                      </p>
+                    )}
                     <p>
                       {fmt(p.energy.budget)} kcal target · {hours(p)}
                     </p>
@@ -122,24 +150,56 @@ export function Review({
                 )
               })}
             </div>
+            {!!doubles.length && (
+              <div className="extra-portions">
+                <strong>Two servings at the same meal</strong>
+                {doubles.map((text) => (
+                  <p key={text}>{text}</p>
+                ))}
+                <p>Plate amounts and groceries already include both servings.</p>
+              </div>
+            )}
             {messages.map((t) => (
               <p className="notice" key={t}>
                 {t}
               </p>
             ))}
             {status !== 'infeasible' && (
-              <details open={changed > 0 || undefined}>
+              <details open={focusWeek === i || undefined}>
                 <summary>
                   Daily meals · {bags} prep bags
                   {changed ? ' · ' + changed + (changed === 1 ? ' edited day' : ' edited days') : ''}
                 </summary>
-                {week.menu.map((_, day) => (
+                {plans[week.lead].dates.map((iso, day) => (
                   <div className="review-day" key={day}>
                     <b>
-                      {plans[week.lead].dates[day]}
-                      {settings.menu[first + day] !== first + day ? ' · Alternate menu' : ''}
+                      {weekdays[day]} · {iso}
+                      {changedDates.includes(iso)
+                        ? ' · New menu'
+                        : settings.menu[first + day] !== first + day
+                          ? ' · Alternate menu'
+                          : ''}
                       {swapDates.has(plans[week.lead].dates[day]) ? ' · Meal swap' : ''}
                     </b>
+                    {old &&
+                      changedDates.includes(iso) &&
+                      ['household', ...adults].map((source) => {
+                        const changes = labels.flatMap((label, slot) => {
+                          if (sourceFor(week, slot, source) !== source) return []
+                          const before = (source === 'household' ? old : old.members[source]).menu![day][
+                            slot
+                          ]
+                          const after = (source === 'household' ? week : week.members[source]).menu![day][
+                            slot
+                          ]
+                          return before === after ? [] : [label + ' was ' + recipe(before).name]
+                        })
+                        return changes.length ? (
+                          <p key={source}>
+                            {source === 'household' ? 'Household' : names[source]} · {changes.join(' · ')}
+                          </p>
+                        ) : null
+                      })}
                     {week.menu[day].map((key, slot) => {
                       const diners = family.filter((d) => d.slots.includes(slot))
                       return diners.length ? (
@@ -156,7 +216,9 @@ export function Review({
                         <p key={id}>
                           {names[id]} ·{' '}
                           {d.kcal
-                            ? d.meals.map((m) => recipe(m.recipe).name).join(' / ') +
+                            ? d.meals
+                                .map((m) => recipe(m.recipe).name + (m.count === 2 ? ' × 2' : ''))
+                                .join(' / ') +
                               ' · ' +
                               fmt(d.kcal) +
                               ' kcal'
@@ -193,7 +255,9 @@ export function Review({
               ? 'Accept shortfalls and save'
               : warnings
                 ? 'Acknowledge warnings and save'
-                : 'Save household'}
+                : standalone
+                  ? 'Save meal plan'
+                  : 'Save household'}
             <ArrowRight size={18} />
           </button>
         </>

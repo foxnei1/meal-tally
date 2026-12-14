@@ -10,14 +10,21 @@ import {
   UserRound,
   UsersRound,
 } from 'lucide-react'
-import { calendar, householdToday, originalMenu, type Settings, type Calendar } from '../../app/calendar'
+import {
+  calendar,
+  householdToday,
+  originalMenu,
+  updateExceptions,
+  type Settings,
+  type Calendar,
+} from '../../app/calendar'
 import { dinerError, namesOf, profilePreview, validateHome, zones, type Home } from '../../app/household'
-import { matchMenus } from '../../app/matches'
+import { pruneMenus, type Proposal } from '../../app/regenerate'
 import { Roster, DinerForm } from './Family'
 import { storageMessage, type LocalPlan } from '../../data/localStorageRepository'
 import { Field, Select } from './Fields'
 import { ProfileForm } from './ProfileForm'
-import { Review } from './Review'
+import { PlanBuilder } from './PlanBuilder'
 import './household.css'
 
 const zoneOptions = Object.fromEntries(zones.map((z) => [z, z.replaceAll('_', ' ')]))
@@ -123,7 +130,7 @@ export function HouseholdView({
   const [clear, setClear] = useState(false)
   const [clearSwaps, setClearSwaps] = useState(false)
   const [resetMenu, setResetMenu] = useState(false)
-  const [review, setReview] = useState<{ settings: Settings; dates: Calendar; attempted: boolean }>()
+  const [review, setReview] = useState<Proposal>()
   const people = { ...home.profiles, ...home.family }
   const ids = Object.keys(people)
   const id = ids[step - 1]
@@ -133,7 +140,8 @@ export function HouseholdView({
   const hasExceptions =
     Object.keys(settings.exceptions).length > 0 || Object.keys(settings.baggingByWeek ?? {}).length > 0
   const currentMenu = draft?.menu ?? settings.menu
-  const hasMatches = currentMenu.some((choice, i) => choice !== i)
+  const generated = draft?.generated ?? settings.generated
+  const hasMatches = !!generated || currentMenu.some((choice, i) => choice !== i)
   const profile = id && home.profiles[id]
   function move(target: number) {
     setError('')
@@ -141,7 +149,7 @@ export function HouseholdView({
 
     window.scrollTo(0, 0)
   }
-  function prepare(find = false) {
+  function prepare() {
     try {
       const valid = validateHome(home)
       const candidate: Settings = {
@@ -152,27 +160,12 @@ export function HouseholdView({
               (item) => item.source === 'household' || Object.hasOwn(valid.profiles, item.source),
             ),
         baggingByWeek: clear ? {} : settings.baggingByWeek,
-        exceptions: clear
-          ? {}
-          : Object.fromEntries(
-              Object.entries(settings.exceptions)
-                .map(([date, entries]) => [
-                  date,
-                  Object.fromEntries(
-                    Object.entries(entries).filter(([key]) => Object.hasOwn(valid.profiles, key)),
-                  ),
-                ])
-                .filter(([, entries]) => Object.keys(entries).length),
-            ),
+        exceptions: clear ? {} : updateExceptions(settings, valid),
         menu: resetMenu ? originalMenu : currentMenu,
       }
       const now = today ?? householdToday(home.zone)
-      let dates = calendar(now, candidate)
-      if (find) {
-        candidate.menu = matchMenus(candidate, dates)
-        dates = calendar(now, candidate)
-      }
-      setReview({ settings: candidate, dates, attempted: find })
+      if (!resetMenu) candidate.generated = pruneMenus(generated, candidate)
+      setReview({ settings: candidate, dates: calendar(now, candidate) })
       move(last)
     } catch (e) {
       setError(storageMessage(e))
@@ -317,23 +310,26 @@ export function HouseholdView({
             />
           )}
           {step === last && review && (
-            <Review
-              {...review}
-              find={() => prepare(true)}
+            <PlanBuilder
+              base={review}
               saveDraft={
                 saveDraft
-                  ? () => {
+                  ? ({ settings }) => {
                       try {
-                        saveDraft({ home: review.settings.home, menu: review.settings.menu })
+                        saveDraft({
+                          home: settings.home,
+                          menu: settings.menu,
+                          generated: settings.generated,
+                        })
                       } catch (e) {
                         setError(storageMessage(e))
                       }
                     }
                   : undefined
               }
-              save={() => {
+              save={({ settings, dates }) => {
                 try {
-                  save(review.settings, review.dates)
+                  save(settings, dates)
                 } catch (e) {
                   setError(storageMessage(e))
                 }

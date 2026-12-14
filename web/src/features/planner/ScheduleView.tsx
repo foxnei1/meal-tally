@@ -20,6 +20,7 @@ export function ScheduleView({
   weekIndex,
   select,
   apply,
+  rescue,
   back,
 }: {
   member: Adult
@@ -27,6 +28,7 @@ export function ScheduleView({
   weekIndex: number
   select: (id: Adult) => void
   apply: (week: Week, days: RememberedDays) => void
+  rescue: (week: Week, days: RememberedDays) => void
   back: () => void
 }) {
   const names = useNames()
@@ -197,6 +199,11 @@ export function ScheduleView({
               {t}
             </p>
           ))}
+          {blocked && (
+            <button type="button" className="primary" onClick={() => rescue(draft, last)}>
+              Regenerate meal plan
+            </button>
+          )}
           <button disabled={blocked} className="primary" onClick={() => apply(draft, last)}>
             {review ? 'Accept shortfalls and apply' : 'Use schedule'}
             <ArrowRight size={19} />

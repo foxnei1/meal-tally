@@ -1,6 +1,6 @@
 import type { OpenSwap } from '../../app/swaps'
 import { useNames } from '../../app/names'
-import { ArrowLeftRight, ArrowRight, ChevronRight, Clock3 } from 'lucide-react'
+import { ArrowLeftRight, ArrowRight, ChevronRight, Clock3, Moon, RefreshCw } from 'lucide-react'
 import { dateRange, type PlannedWeek } from '../../app/calendar'
 import { dayType, fmt, hours, recipe, weekdays, type Adult } from '../../app/sample'
 import { Plate } from './Meals'
@@ -36,6 +36,7 @@ export function WeekView({
   showUpcoming,
   choose,
   edit,
+  regenerate,
   swap,
 }: {
   weeks: PlannedWeek[]
@@ -47,6 +48,7 @@ export function WeekView({
   showUpcoming: () => void
   choose: (index: number, day: number) => void
   edit: () => void
+  regenerate: () => void
   swap: OpenSwap
 }) {
   const names = useNames()
@@ -96,6 +98,9 @@ export function WeekView({
             <button className="primary" onClick={edit}>
               Edit my schedule <ArrowRight size={19} />
             </button>
+            <button className="swap-link" onClick={regenerate}>
+              <RefreshCw size={17} /> Regenerate meal plan
+            </button>
             <button
               className="swap-link"
               onClick={() => swap(weekIndex, weekIndex === 0 ? todayIndex : 0, 2)}
@@ -115,17 +120,29 @@ export function WeekView({
                   {weekdays[i].slice(0, 3)}
                   <b>{Number(plan.dates[i].slice(-2))}</b>
                 </span>
-                <Plate id={day.meals[2]?.recipe ?? week.menu[i][2]} />
+                {day.meals.length ? (
+                  <Plate id={day.meals[2].recipe} />
+                ) : (
+                  <span className="fast-icon">
+                    <Moon size={22} />
+                  </span>
+                )}
                 <span className="week-dish">
-                  {recipe(day.meals[2]?.recipe ?? week.menu[i][2]).name}
+                  {day.meals.length ? recipe(day.meals[2].recipe).name : 'Full fast'}
                   {day.meals[2] && day.meals[2].recipe !== week.menu[i][2] && (
                     <small>Household · {recipe(week.menu[i][2]).name}</small>
                   )}
                   <small className="mobile-type">{dayType(person, i)} day</small>
+                  {day.meals.map(
+                    (m, slot) =>
+                      m.count === 2 && (
+                        <small key={slot}>{slot === 0 ? 'Meal 1' : 'Snack'} · 2 servings</small>
+                      ),
+                  )}
                   <small>
                     {day.kcal
                       ? `${Math.round(day.protein_mg / 1000)} g protein · ${Math.round(day.fiber_mg / 1000)} g fiber`
-                      : 'Household menu only'}
+                      : 'No meals for ' + names[member]}
                   </small>
                 </span>
                 <Badge person={person} index={i} />

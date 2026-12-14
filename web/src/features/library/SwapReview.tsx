@@ -126,6 +126,7 @@ export function SwapReview({ saved, before, after, selection, show, cancel, appl
                 <details key={id} className="plate-changes" open={id === ids[0] || undefined}>
                   <summary>
                     {people[id].name}
+                    {right.count === 2 ? ' · 2 servings' : ''}
                     <span>
                       {measured
                         ? fmt(mealCalories(old.days[day])[slot]) +

@@ -1,7 +1,7 @@
 import { it, expect } from 'vitest'
 import { calendar, initialSettings } from './calendar'
 import { newProfile, validateHome } from './household'
-import { matchMenus } from './matches'
+import { regenerate } from './regenerate'
 import { batch } from '../domain/nutrition/family'
 import { solve } from '../domain/nutrition/household'
 import { catalog } from '../domain/catalog/generated'
@@ -68,8 +68,10 @@ it('blocks a child exclusion even when the only adult is fasting and checks menu
   expect(w.status).toBe('infeasible')
   expect(w.conflicts).toContainEqual({ id: 'family-ab', day: 1, slot: 2, ingredient: 'steak' })
   expect(w.prep).toEqual([])
-  const menu = matchMenus(settings, dates)
-  const result = calendar(today, { ...settings, menu })
+  const { dates: result } = regenerate(
+    { settings, dates },
+    { scope: 'repair', week: 0, allowSeconds: true, keepSwaps: true, seed: 1 },
+  )
   expect(result.weeks.flatMap((w) => w.conflicts)).toEqual([])
   expect(() => batch(catalog, w.week, w.plans, 1, 2, 'pepper')).toThrow('EXCLUSION_CONFLICT')
 })

@@ -44,7 +44,15 @@ function solveMember(
     if (cancelled?.(id, i)) return null
     const menu = target ? resolve(catalog, week, id, i) : []
     if (!Array.isArray(menu)) return fail(menu, i)
-    const daily = dayOptions(catalog, menu, p, i, i === (person.refeed ?? 2), i === person.feast)
+    const daily = dayOptions(
+      catalog,
+      menu,
+      p,
+      i,
+      i === (person.refeed ?? 2),
+      i === person.feast,
+      person.second?.[i],
+    )
     if ('failure' in daily) return fail(daily.failure, i)
     options.push(daily.bands)
   }

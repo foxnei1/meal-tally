@@ -1,7 +1,7 @@
 import { expect, it } from 'vitest'
 import { calendar, initialSettings } from './calendar'
 import { asMember, profilePreview, sampleHome, validateHome } from './household'
-import { matchMenus } from './matches'
+import { regenerate } from './regenerate'
 import { catalog, type MealID } from '../domain/catalog/generated'
 import { reviewMessages } from '../features/planner/review'
 
@@ -53,10 +53,14 @@ it('checks both adults before offering replacements and keeps the original rotat
   settings.home.profiles.A.exclude = ['fish']
   const before = calendar('2026-06-16', settings)
   expect(before.weeks[0].status).toBe('infeasible')
-  const menu = matchMenus(settings, before)
-  expect(menu).not.toEqual(settings.menu)
+  const preview = regenerate(
+    { settings, dates: before },
+    { scope: 'repair', week: 0, allowSeconds: true, keepSwaps: true, seed: 1 },
+  )
+  expect(preview.dates.weeks[0].week.menu).not.toEqual(before.weeks[0].week.menu)
   expect(settings.menu).toEqual(initialSettings.menu)
-  for (const w of calendar('2026-06-16', { ...settings, menu }).weeks) {
+  expect(settings.generated).toBeUndefined()
+  for (const w of calendar('2026-06-16', preview.settings).weeks) {
     expect(w.status).toBe('optimal')
     const p = w.plans.A
     if (p.status === 'infeasible') throw Error()

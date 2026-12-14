@@ -180,6 +180,7 @@ export function Meals({
             <span className="meal-name">
               <span className="kicker">
                 {labels[i]} · {localTime(plan.schedule.meal_times[day][i])}
+                {m.count === 2 ? ' · 2 servings' : ''}
               </span>
               <strong>{recipe(m.recipe).name}</strong>
             </span>

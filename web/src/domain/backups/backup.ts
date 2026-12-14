@@ -115,12 +115,22 @@ function remap(plan: LocalPlan): LocalPlan {
   function home(h: Home): Home {
     return { ...h, lead: id(h.lead), profiles: rename(h.profiles), family: rename(h.family) }
   }
+  function generated(rows: LocalPlan['settings']['generated']) {
+    if (!rows) return
+    return Object.fromEntries(
+      Object.entries(rows).map(([day, entry]) => {
+        const { household, ...personal } = entry.rows
+        return [day, { rows: { household, ...rename(personal) }, extra: rename(entry.extra) }]
+      }),
+    )
+  }
   const s = plan.settings
   return {
     ...plan,
     settings: {
       ...s,
       home: home(s.home),
+      generated: generated(s.generated),
       exceptions: Object.fromEntries(
         Object.entries(s.exceptions).map(([day, people]) => [day, rename(people)]),
       ),
@@ -129,7 +139,11 @@ function remap(plan: LocalPlan): LocalPlan {
       ),
     },
     journals: rename(plan.journals),
-    draft: plan.draft && { ...plan.draft, home: home(plan.draft.home) },
+    draft: plan.draft && {
+      ...plan.draft,
+      home: home(plan.draft.home),
+      generated: generated(plan.draft.generated),
+    },
   }
 }
 

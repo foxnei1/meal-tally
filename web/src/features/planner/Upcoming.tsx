@@ -56,6 +56,7 @@ export function Upcoming({
                   <span>
                     <span className="kicker">
                       {labels[slot]} · {localTime(plan.schedule.meal_times[day][slot])}
+                      {serving.count === 2 ? ' · 2 servings' : ''}
                     </span>
                     <strong>{recipe(serving.recipe).name}</strong>
                   </span>

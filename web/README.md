@@ -116,10 +116,22 @@ Print the [example shopping list](../docs/web-pilot/family-groceries.pdf) and [m
 2. For each adult plan, enter a name and replace the sample numbers. Enter maintenance calories or select **Use measurements** to estimate maintenance from age, height, weight, equation and activity. Choose **Lose**, **Maintain**, **Gain** or **Custom**. The calculation uses only the selected inputs. Warnings based on the equation and body weight require measurements.
 3. Enter protein in grams or as a goal weight in pounds multiplied by grams per pound. Set the fiber minimum, daily eating window, fast, feast and refeed. Select exclusions by ingredient or food group. Only the diners eating a given meal participate in its exclusion checks.
 4. For each family adult or [child](../docs/web-pilot/child-serving.png), choose the shared meals to include, an amount per dish and any exclusions. Dinner starts selected. The same amount applies to each selected meal. Children also need an age group. A parent’s fast never removes another person’s meal.
-5. Review the current week and the next two. Expand **Daily meals** to see each person’s selections. **Find matching menus** checks the 21 preset daily combinations for alternatives when a week cannot be solved. It can repeat a dinner. Confirm the proposed menus and any shortfalls before saving. If conflicts remain, **Save draft** preserves the proposed profiles and menu choices separately. **Resume setup** reopens them. The active plan stays available.
-6. **Household** changes the recurring defaults. **Schedule** changes the selected week. That adult’s weekly exception keeps its own complete routine until you restore the defaults or replace weekly exceptions in setup.
+5. In **Review**, expand **Daily meals** to see each person’s dishes. If a week is blocked, choose **Find matching menus** under **New rotation**. The planner looks for alternatives across all 48 recipes and favors keeping dishes that fit. If conflicts remain, **Save draft** preserves the proposed profiles and menu choices separately. **Resume setup** reopens them. The active plan stays available.
+6. **Household** changes recurring defaults. **Schedule** changes the selected week. A weekly edit to meal times inherits later changes to the usual fast day. A different fast day selected for that week remains in effect and appears in the review. To clear all weekly exceptions and prep overrides, use the checkbox under **Basics**.
 
 **Local storage and privacy.** Anyone using the same browser profile can see every saved profile and plan. [The repository](src/data/localStorageRepository.ts) saves profiles, menu choices, dated exceptions and any saved draft together in a versioned local storage record. Older two-adult records and drafts open with their original adult IDs. Saving writes the newer format. Reloading the same origin reconstructs portions from those inputs. The app checks the catalog digest, data shape and previous revision before replacing the record. Invalid data and stale writes trigger an error. Keep the same browser, host and port. Download a backup before clearing site data or closing a private session. The hosted app also supports [optional household sync](../docs/web-pilot/hosting.md#sync-devices).
+
+## Regenerate a meal plan
+
+Open **Week → Regenerate meal plan** or use the same [controls](../docs/web-pilot/regenerate-select.png) in **Household → Review**. If a schedule change blocks the week, choose **Regenerate meal plan** in Schedule to include that edit in the preview.
+
+- **Recalculate portions** keeps the dishes and reviews serving sizes across all three weeks.
+- **New week** only changes the selected seven dates.
+- **New rotation** creates a repeating three-week menu. Weekly exceptions and manual swaps still apply to their own dates. Leave **Keep my manual meal swaps** checked to protect those selections.
+
+The planner tries one serving per meal first. With second servings enabled, an adult can have two equal servings of either Meal 1 or Snack at the same time. The [preview](../docs/web-pilot/regenerate-preview.png) names the person, date and dish. Plate quantities, prep and grocery totals already include both servings. A [full fast](../docs/web-pilot/regenerate-week.png) has no personal meals. Others can still eat the family meal.
+
+Review changes, warnings and any shortfalls before choosing **Save meal plan** or **Save household**. If checked grocery amounts change, review the list update too. **Discard preview** leaves the saved plan intact. Regenerating a week preserves recorded intake.
 
 ## Track progress for an adult
 
