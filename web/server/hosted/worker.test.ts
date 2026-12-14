@@ -1,4 +1,5 @@
 import { createHash } from 'node:crypto'
+import { delivery } from '../../../supabase/functions/household-access/handler'
 import { afterEach, expect, it, vi } from 'vitest'
 import { cartEndpoint } from '../../../supabase/functions/kroger-cart/handler'
 import { route, ShopperSession } from './worker'
@@ -93,14 +94,13 @@ function fixture() {
       tag = ''
     async function call(path: string, body?: unknown, overrides: Record<string, string> = {}) {
       const headers = {
-        'x-meal-tally':
-          path === 'household'
-            ? 'household'
-            : path.startsWith('auth/')
-              ? 'auth'
-              : path.startsWith('kroger/cart/')
-                ? 'cart'
-                : 'pricing',
+        'x-meal-tally': path.startsWith('household')
+          ? 'household'
+          : path.startsWith('auth/')
+            ? 'auth'
+            : path.startsWith('kroger/cart/')
+              ? 'cart'
+              : 'pricing',
         'x-meal-session': tag,
         'content-type': 'application/json',
         origin,
@@ -146,6 +146,90 @@ function fixture() {
   }
   return { env, vendor, send, browser, ...browser() }
 }
+
+it('only provisions after an approved reservation and sends invitations through Auth', async () => {
+  const send = vi.fn<typeof fetch>()
+  const invitation = '33333333-3333-4333-8333-333333333333'
+  const denied = () => Response.json({ status: 'denied' })
+  send.mockResolvedValueOnce(denied())
+  expect(await delivery({ email, invitation }, project, 'key', send)).toEqual({ status: 'denied' })
+  expect(send).toHaveBeenCalledTimes(1)
+  send
+    .mockResolvedValueOnce(Response.json({ status: 'provision' }))
+    .mockResolvedValueOnce(Response.json({ id }))
+    .mockResolvedValueOnce(Response.json({ status: 'eligible', id }))
+  expect(await delivery({ email, invitation }, project, 'key', send)).toEqual({ status: 'sent' })
+  expect(String(send.mock.calls[2][0])).toContain('/auth/v1/invite?redirect_to=')
+  expect(JSON.parse(String(send.mock.calls[2][1]?.body))).toEqual({ email })
+  send
+    .mockResolvedValueOnce(Response.json({ status: 'eligible', id }))
+    .mockResolvedValueOnce(Response.json(shopper))
+    .mockResolvedValueOnce(Response.json({}))
+  expect(await delivery({ email, invitation }, project, 'key', send)).toEqual({ status: 'sent' })
+  expect(String(send.mock.calls[6][0])).toContain('/auth/v1/otp?redirect_to=')
+  expect(JSON.parse(String(send.mock.calls[6][1]?.body))).toEqual({ email, create_user: false })
+})
+it('only resends a pending code to the address from the owner roster', async () => {
+  const { call, send, env, login } = fixture()
+  await login()
+  env.HOUSEHOLD_ACCESS_TOKEN = 'private-bridge'
+  const pending = { id: '44444444-4444-4444-8444-444444444444', email: 'sam@example.test' }
+  const auth = () => Response.json({ status: 'member', role: 'owner', profile: 'A' })
+  send.mockResolvedValueOnce(auth())
+  expect((await call('household/people', { action: 'resend', id: pending.id, email })).status).toBe(400)
+  send
+    .mockResolvedValueOnce(auth())
+    .mockResolvedValueOnce(Response.json({ status: 'roster', members: [], pending: [pending] }))
+    .mockResolvedValueOnce(Response.json({ status: 'sent' }))
+  expect((await call('household/people', { action: 'resend', id: pending.id })).result.delivered).toBe(true)
+  expect(JSON.parse(String(send.mock.calls.at(-1)?.[1]?.body))).toEqual({
+    invitation: pending.id,
+    email: pending.email,
+  })
+})
+it('keeps pending invitees out of shopping and plans, then checks live membership on each request', async () => {
+  const { call, send, env } = fixture()
+  const guest = { id: '33333333-3333-4333-8333-333333333333', email: 'invited@example.test' }
+  const invite = '44444444-4444-4444-8444-444444444444'
+  env.HOUSEHOLD_ACCESS_TOKEN = 'private-bridge'
+  let state = 'pending'
+  send.mockImplementation(async (url, init) => {
+    const path = String(url)
+    if (path.endsWith('/household-access')) return Response.json({ status: 'eligible', id: guest.id })
+    if (path.endsWith('/verify')) return Response.json({ ...access, user: { ...shopper, ...guest } })
+    if (path.endsWith('/meal_people')) {
+      const { command } = JSON.parse(String(init?.body))
+      if (command.action === 'join') {
+        expect(command.proof).toMatch(/^[a-f0-9]{64}$/)
+        state = 'member'
+        return Response.json({ status: 'joined' })
+      }
+      return Response.json(
+        state === 'member'
+          ? { status: state, role: 'adult', profile: 'B' }
+          : { status: state, id: invite, owner: email, expires: '2027-01-01' },
+      )
+    }
+    throw new Error('Unexpected request')
+  })
+  expect(
+    (await call('auth/invite', { email: guest.email, token: '12345678' })).result.membership.status,
+  ).toBe('pending')
+  expect((await call('kroger/status')).status).toBe(403)
+  expect((await call('household', { action: 'read', known: null })).status).toBe(403)
+  expect((await call('household/people', { action: 'join', id: invite })).status).toBe(400)
+  expect(
+    (await call('household/people', { action: 'join', id: invite, consent: true })).result.status,
+  ).toBe('joined')
+  expect((await call('auth/session')).result.membership.profile).toBe('B')
+  expect((await call('household/people', { action: 'list' })).status).toBe(403)
+  expect(
+    (await call('household', { action: 'save', house: id, version: 1, plan: recordFor(sample, 2) })).status,
+  ).toBe(403)
+  state = 'denied'
+  expect((await call('kroger/status')).status).toBe(401)
+  expect((await call('auth/session')).result.status).toBe('signed-out')
+})
 
 it('requires the correct session and a valid plan before calling the private household RPC', async () => {
   const { login, call, send } = fixture()

@@ -40,6 +40,52 @@ afterEach(() => {
   vi.unstubAllGlobals()
   setSessionTag()
 })
+it('lets an owner invite to a free profile, disclose sharing and revoke a pending invitation', async () => {
+  const u = user()
+  localStorage.setItem('meal-tally.sync.' + account, 'cloud')
+  const members = [{ id: account, email: 'owner@example.test', profile: 'A', role: 'owner' }]
+  const pending = [{ id: house, email: 'sam@example.test', profile: 'B', expires: '2027-01-01' }]
+  send
+    .mockResolvedValueOnce(load())
+    .mockResolvedValueOnce(Response.json({ members, pending: [] }))
+    .mockResolvedValueOnce(Response.json({ members, pending, delivered: true }))
+    .mockResolvedValueOnce(Response.json({ members, pending: [] }))
+  render(
+    <App today="2026-06-16" account={account} access={{ status: 'member', role: 'owner', profile: 'A' }} />,
+  )
+  await u.click(await screen.findByRole('button', { name: 'Sync settings' }))
+  await u.click(button('Household access'))
+  await u.click(await screen.findByRole('button', { name: 'Invite an adult' }))
+  expect(screen.getByText(/weigh-ins and food logs/)).toBeTruthy()
+  await u.type(screen.getByLabelText('Email address'), 'sam@example.test')
+  const list = screen.getByLabelText('Their adult profile') as HTMLSelectElement
+  expect([...list.options].map((x) => x.value)).toEqual(['', 'B'])
+  await u.selectOptions(list, 'B')
+  await u.click(button('Send invitation'))
+  expect(JSON.parse(String(send.mock.calls[2][1]?.body))).toEqual({
+    action: 'invite',
+    email: 'sam@example.test',
+    profile: 'B',
+  })
+  await u.click(await screen.findByRole('button', { name: 'Cancel invite' }))
+  await u.click(button('Cancel invitation'))
+  expect(await screen.findByText('Invitation canceled.')).toBeTruthy()
+  expect(screen.queryByText('sam@example.test')).toBeNull()
+})
+it('opens the linked adult on the shared plan without browser upload or backup replacement', async () => {
+  const u = user()
+  send.mockResolvedValueOnce(load())
+  render(
+    <App today="2026-06-16" account={account} access={{ status: 'member', role: 'adult', profile: 'B' }} />,
+  )
+  await u.click(await screen.findByRole('button', { name: 'Sync settings' }))
+  expect(screen.queryByText('Household access')).toBeNull()
+  expect(screen.queryByText('Switch to browser copy')).toBeNull()
+  await u.click(button('Cancel'))
+  await u.click(button('Backups'))
+  expect(await screen.findByText(/Only the household owner/)).toBeTruthy()
+  expect(screen.queryByLabelText('Backup file')).toBeNull()
+})
 it('only uploads the reviewed browser plan after confirmation, preserving the original', async () => {
   const p = structuredClone(sample)
   p.settings.home.name = 'Island House'

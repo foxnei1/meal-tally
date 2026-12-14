@@ -1,0 +1,12 @@
+{{ if eq .RedirectTo "https://meal-tally.turntally-family.workers.dev/join" }}
+<h2>You’re invited to a Meal Tally household</h2>
+<p>Use this one-time code to review the invitation for {{ .Email }}.</p>
+<p style="font-size:24px;letter-spacing:3px;font-weight:bold">{{ .Token }}</p>
+<p><a href="{{ .SiteURL }}/join">Review invitation</a></p>
+<p>Joining is optional. If the code has expired, request a fresh sign-in link using this address in Meal Tally. You’ll still be able to review a pending invitation.</p>
+{{ else }}
+<h2>Sign in to Meal Tally</h2>
+<p>Open this single-use link in the browser where you requested it.</p>
+<p><a href="{{ .ConfirmationURL }}">Sign in</a></p>
+{{ end }}
+<p>If you weren’t expecting this email, you can ignore it. Never share sign-in codes or links.</p>

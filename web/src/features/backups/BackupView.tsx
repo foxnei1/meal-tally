@@ -269,7 +269,12 @@ export function BackupView({ current, today, restored, account, cloud }: Props) 
           </div>
         </section>
         <section className="panel backup-load" aria-live="polite">
-          {preview ? (
+          {cloud?.adult ? (
+            <>
+              <h2>Restore a household</h2>
+              <p className="muted">Only the household owner can replace the cloud plan from a backup.</p>
+            </>
+          ) : preview ? (
             <Review
               cloud={cloud}
               preview={preview}

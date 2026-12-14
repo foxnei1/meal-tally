@@ -5,6 +5,8 @@ import { loadPlan, readCurrent, sample, type LocalPlan } from '../../data/localS
 import { exportBackup } from '../../domain/backups/backup'
 import { download, Summary } from '../backups/BackupView'
 import { CloudMode, type Cloud } from './mode'
+import type { MemberAccess } from '../auth/session'
+import { People } from './People'
 import './sync.css'
 
 const preference = (account: string) => 'meal-tally.sync.' + account
@@ -22,7 +24,7 @@ function prefersCloud(account: string) {
     return false
   }
 }
-type Panel = 'options' | 'copy' | 'problem' | 'switch' | 'refresh'
+type Panel = 'options' | 'copy' | 'problem' | 'switch' | 'refresh' | 'people'
 function Dialog({ close, children }: { close: () => void; children: ReactNode }) {
   const ref = useRef<HTMLDialogElement>(null)
   useEffect(() => {
@@ -53,12 +55,17 @@ function Dialog({ close, children }: { close: () => void; children: ReactNode })
 }
 export function HouseholdSync({
   account,
+  access,
   children,
 }: {
   account: string
+  access?: MemberAccess
   children: (cloud?: Cloud) => ReactNode
 }) {
-  const [boot, setBoot] = useState(() => prefersCloud(account))
+  const adult = access?.role === 'adult'
+  const [profile, setProfile] = useState(access?.profile ?? undefined)
+  const manageAccess = access?.role === 'owner' ? () => setPanel('people') : undefined
+  const [boot, setBoot] = useState(() => adult || prefersCloud(account))
   const [active, setActive] = useState<Published>()
   const [preview, setPreview] = useState<Head>()
   const [local, setLocal] = useState<LocalPlan>()
@@ -152,9 +159,9 @@ export function HouseholdSync({
     })
   }
   useEffect(() => {
-    if (prefersCloud(account)) void openCloud()
+    if (adult || prefersCloud(account)) void openCloud()
     // This component is keyed by login. Subsequent switches are explicit.
-  }, [account])
+  }, [account, adult])
   function options() {
     setPanel('options')
     setPreview(undefined)
@@ -235,7 +242,7 @@ export function HouseholdSync({
       let result: Published
       try {
         if (stale.current) throw new SyncError('conflict')
-        result = await writeCloud(active, next, shoppingOnly)
+        result = await writeCloud(active, next, shoppingOnly, adult)
       } catch (e) {
         if (e instanceof SyncError && e.kind === 'offline') setOffline(true)
         setDraft(next)
@@ -270,9 +277,11 @@ export function HouseholdSync({
               <button className="primary" disabled={busy} onClick={() => void openCloud()}>
                 Try again
               </button>
-              <button className="secondary" disabled={busy} onClick={() => switchPlan()}>
-                Open browser copy
-              </button>
+              {!adult && (
+                <button className="secondary" disabled={busy} onClick={() => switchPlan()}>
+                  Open browser copy
+                </button>
+              )}
             </>
           ) : (
             <p role="status">Opening your cloud plan…</p>
@@ -320,13 +329,16 @@ export function HouseholdSync({
               {error}
             </p>
           )}
+          {panel === 'people' && active && manageAccess && (
+            <People home={active.plan.settings.home} linked={setProfile} />
+          )}
           {panel === 'options' &&
             (active ? (
               <>
                 <h2>{active.plan.configured ? active.plan.settings.home.name : 'Sample plan'}</h2>
                 <p>
-                  Changes sync between devices signed in to this account. Keep Meal Tally open to see
-                  updates about every ten seconds.
+                  Changes sync across the household. Keep Meal Tally open to see updates about every ten
+                  seconds.
                 </p>
                 <p>
                   Saved {time(active.savedAt!)} · Version {active.version}
@@ -334,9 +346,16 @@ export function HouseholdSync({
                 <button className="primary" disabled={busy} onClick={() => setPanel('refresh')}>
                   <RefreshCw size={17} /> Refresh plan
                 </button>
-                <button className="secondary" disabled={busy} onClick={() => setPanel('switch')}>
-                  Switch to browser copy
-                </button>
+                {manageAccess && (
+                  <button className="secondary" disabled={busy} onClick={manageAccess}>
+                    Household access
+                  </button>
+                )}
+                {!adult && (
+                  <button className="secondary" disabled={busy} onClick={() => setPanel('switch')}>
+                    Switch to browser copy
+                  </button>
+                )}
               </>
             ) : (
               <>
@@ -446,12 +465,16 @@ export function HouseholdSync({
             </>
           )}
           <button className="sync-cancel" disabled={busy} onClick={dismiss}>
-            {panel === 'problem' ? 'Keep editing' : 'Cancel'}
+            {panel === 'problem' ? 'Keep editing' : panel === 'people' ? 'Done' : 'Cancel'}
           </button>
         </Dialog>
       )}
       <div key={reset} className="sync-content" inert={busy && connected}>
-        {children(active ? { plan: active.plan, save, editing: setEditing } : undefined)}
+        {children(
+          active
+            ? { plan: active.plan, save, editing: setEditing, adult, profile, manageAccess }
+            : undefined,
+        )}
       </div>
     </CloudMode.Provider>
   )

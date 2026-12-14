@@ -1,6 +1,7 @@
 import { lazy, useCallback, useEffect, useRef, useState } from 'react'
 import { ArrowRight, LockKeyhole, LogOut, Mail } from 'lucide-react'
 import { auth, LinkLimit, recheck, setSessionTag, type Session } from './session'
+import { Invitation } from './Invitation'
 import './auth.css'
 
 export const Planner = lazy(async () => {
@@ -189,6 +190,11 @@ function SignIn({ refresh, resendAfter }: { refresh: () => Promise<void>; resend
               : 'Email me another link'}
         </button>
       )}
+      {!sent && (
+        <a href="/join" className="switch-account">
+          Have an invitation code?
+        </a>
+      )}
       <div className="sign-in-note">
         <LockKeyhole size={17} />
         Use a trusted device. Browser copies stay here after sign-out. Choose Sync devices to connect a
@@ -296,7 +302,15 @@ export function HostedApp() {
             </p>
           )}
         </div>
-        <Planner key={current.tag} account={current.id} />
+        {current.membership?.status === 'pending' ? (
+          <main className="access">
+            <section className="access-card">
+              <Invitation pending={current.membership} refresh={refresh} changed={changed} />
+            </section>
+          </main>
+        ) : (
+          <Planner key={current.tag} account={current.id} access={current.membership} />
+        )}
       </>
     )
   return (
@@ -309,7 +323,11 @@ export function HostedApp() {
           </span>
         </div>
         {current ? (
-          <SignIn refresh={refresh} resendAfter={current.resendAfter} />
+          location.pathname === '/join' ? (
+            <Invitation refresh={refresh} changed={changed} />
+          ) : (
+            <SignIn refresh={refresh} resendAfter={current.resendAfter} />
+          )
         ) : (
           <div className="access-message">
             {error ? (

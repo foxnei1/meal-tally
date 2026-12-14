@@ -139,6 +139,66 @@
     grid-template-columns: repeat(2, 1fr);
   }
 }
+.people h3 {
+  margin: 20px 0 8px;
+  font-size: 1rem;
+}
+.people-row {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  border-top: 1px solid var(--border);
+  font-size: 0.9rem;
+  padding: 13px 0;
+}
+.people-row svg,
+.people-row button {
+  flex: none;
+  color: var(--sea);
+}
+.people-row small {
+  display: block;
+  color: var(--muted);
+  margin-top: 4px;
+  font-size: 0.8rem;
+}
+.people-row button {
+  font-weight: 750;
+  min-height: 44px;
+  margin-left: auto;
+  font-size: 0.82rem;
+}
+.invite-actions {
+  margin-left: auto;
+  display: grid;
+  flex: none;
+}
+.people label {
+  display: block;
+  margin-top: 14px;
+  font-weight: 750;
+  font-size: 0.87rem;
+}
+.people input,
+.people select {
+  display: block;
+  width: 100%;
+  color: var(--ink);
+  background: white;
+  font: inherit;
+  font-size: 1rem;
+  font-weight: 500;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 11px;
+  margin-top: 7px;
+}
+.people .people-note {
+  color: var(--sea);
+  background: var(--canvas);
+  padding: 12px;
+  border-radius: 12px;
+}
 @media print {
   .sync-strip,
   .sync-dialog {

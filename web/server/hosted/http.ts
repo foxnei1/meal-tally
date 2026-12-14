@@ -51,6 +51,7 @@ export type Bindings = {
   APP_ORIGIN?: string
   SUPABASE_PUBLISHABLE_KEY?: string
   PILOT_ACCOUNTS?: string
+  HOUSEHOLD_ACCESS_TOKEN?: string
   KROGER_PROXY_TOKEN?: string
   KROGER_CART_TOKEN?: string
   AUTH_LIMIT: { limit(input: { key: string }): Promise<{ success: boolean }> }

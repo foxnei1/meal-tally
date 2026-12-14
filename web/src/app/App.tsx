@@ -1,5 +1,6 @@
 import { HouseholdSync } from '../features/sync/HouseholdSync'
 import type { Cloud } from '../features/sync/mode'
+import type { MemberAccess } from '../features/auth/session'
 import { useEffect, useState } from 'react'
 import { BackupView } from '../features/backups/BackupView'
 import { PriceProvider } from '../features/pricing/PriceContext'
@@ -56,17 +57,29 @@ function openPlanner(today?: string, account?: string, approved?: LocalPlan) {
   }
 }
 
-export function App({ today, account }: { today?: string; account?: string }) {
+export function App({
+  today,
+  account,
+  access,
+}: {
+  today?: string
+  account?: string
+  access?: MemberAccess
+}) {
   if (!account) return <Workspace today={today} />
   return (
-    <HouseholdSync account={account}>
+    <HouseholdSync account={account} access={access}>
       {(cloud) => <Workspace today={today} account={account} cloud={cloud} />}
     </HouseholdSync>
   )
 }
 function Workspace({ today, account, cloud }: { today?: string; account?: string; cloud?: Cloud }) {
   const [state, setState] = useState(() => openPlanner(today, account, cloud?.plan))
-  const [member, setMember] = useState<Adult>(state.saved?.settings.home.lead ?? 'A')
+  const [member, setMember] = useState<Adult>(
+    cloud?.profile && state.saved?.settings.home.profiles[cloud.profile]
+      ? cloud.profile
+      : (state.saved?.settings.home.lead ?? 'A'),
+  )
   const [weekIndex, setWeekIndex] = useState(0)
   const [day, setDay] = useState(state.dates?.todayIndex ?? 0)
   const [page, setPage] = useState<Page>('Today')
@@ -393,6 +406,7 @@ function Workspace({ today, account, cloud }: { today?: string; account?: string
               startMember={editMember}
               cancel={() => go(editMember ? 'Progress' : 'Today')}
               draft={saved.draft}
+              manageAccess={cloud?.manageAccess}
               saveDraft={(draft) => {
                 store({ ...saved, draft }, dates, () => go('Today'))
               }}

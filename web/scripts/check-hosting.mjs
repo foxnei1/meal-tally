@@ -27,6 +27,7 @@ const secrets = [parseEnv(localEnv), process.env].flatMap((env) =>
     'SUPABASE_SERVICE_ROLE_KEY',
     'SUPABASE_SECRET_KEY',
     'PILOT_ACCOUNTS',
+    'HOUSEHOLD_ACCESS_TOKEN',
   ]
     .map((key) => env[key])
     .filter((value) => value && value.length >= 12),

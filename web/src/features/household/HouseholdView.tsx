@@ -103,7 +103,9 @@ export function HouseholdView({
   saveDraft,
   draft,
   startMember,
+  manageAccess,
 }: {
+  manageAccess?: () => void
   startMember?: string
   draft?: LocalPlan['draft']
   saveDraft?: (value: LocalPlan['draft']) => void
@@ -216,7 +218,6 @@ export function HouseholdView({
                 <button
                   key={i}
                   type="button"
-
                   aria-current={i === step ? 'step' : undefined}
                   onClick={() => (i === last ? prepare() : move(i))}
                 >
@@ -265,6 +266,11 @@ export function HouseholdView({
                     </button>
                   </div>
                 </div>
+              )}
+              {manageAccess && (
+                <button type="button" className="secondary" onClick={manageAccess}>
+                  <UsersRound size={17} /> Household access
+                </button>
               )}
               <HomeForm home={home} change={setHome} />
               <Roster home={home} change={setHome} open={(key) => move(ids.indexOf(key) + 1)} />

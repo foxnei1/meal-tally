@@ -4,6 +4,7 @@ import { hostedPricing, pricingInput } from '../kroger'
 import { accounts, authApi, session, linkCookie, limited, pendingLink, type Account } from './auth'
 import { cartAction, currentCart } from './cart'
 import { household } from './household'
+import { people, membership } from './membership'
 import {
   cookie,
   cookieName,
@@ -26,6 +27,8 @@ const cart = shop + 'cart/'
 const view = auth + 'session'
 const verify = auth + 'callback'
 const link = auth + 'link'
+const redeem = auth + 'invite'
+const roster = '/api/household/people'
 function finishLink(id?: string) {
   // Redirect immediately so the browser never mounts the planner on an auth code URL.
   const response = new Response(null, {
@@ -58,13 +61,15 @@ export async function route(request: Request, env: Bindings, send: typeof fetch 
   const page = safePage(path) || path === verify
   const post = isCart
     ? cartPosts.includes(path.slice(cart.length))
-    : path === link || path === logout || path === sync
+    : path === link || path === logout || path === sync || path === redeem || path === roster
   if (
     !(isAuth
-      ? [view, link, verify, logout].includes(path)
+      ? [view, link, verify, logout, redeem].includes(path)
       : isCart
         ? post || page || path === cart + 'status'
-        : [sync, shop + 'status', shop + 'locations', shop + 'search', shop + 'product'].includes(path))
+        : [sync, roster, shop + 'status', shop + 'locations', shop + 'search', shop + 'product'].includes(
+            path,
+          ))
   )
     return problem('Unknown API route.', 404)
   if (request.method !== (post ? 'POST' : 'GET')) return problem('Method unavailable.', 405)
@@ -75,14 +80,14 @@ export async function route(request: Request, env: Bindings, send: typeof fetch 
   if (
     !page &&
     (h.get('x-meal-tally') !==
-      (path === sync ? 'household' : isAuth ? 'auth' : isCart ? 'cart' : 'pricing') ||
+      (path === sync || path === roster ? 'household' : isAuth ? 'auth' : isCart ? 'cart' : 'pricing') ||
       (h.has('sec-fetch-site') && h.get('sec-fetch-site') !== 'same-origin') ||
       ((post || h.has('origin')) && h.get('origin') !== url.origin) ||
       (post && h.get('content-type') !== 'application/json'))
   )
     return invalid()
   try {
-    if (path === link || path === verify) {
+    if (path === link || path === verify || path === redeem) {
       const ip = h.get('cf-connecting-ip') ?? 'local'
       if (!(await env.AUTH_LIMIT.limit({ key: ip })).success)
         return path === verify ? finishLink() : limited('requests', 60)
@@ -94,11 +99,19 @@ export async function route(request: Request, env: Bindings, send: typeof fetch 
       .map((x) => x.trim())
       .find((x) => x.startsWith(cookieName + '='))
       ?.slice(cookieName.length + 1)
-    const id = path === verify ? random() : value
+    const id = path === verify || path === redeem ? random() : value
     if (!id || !/^[\w-]{43}$/.test(id)) return accessDenied(path, request)
     const stub = env.SHOPPERS.get(env.SHOPPERS.idFromName(id))
     const result = await stub.fetch(request)
     if (path === verify) return finishLink(result.ok ? id : undefined)
+    if (path === redeem && result.ok) {
+      const response = cookie(new Response(result.body, result), id)
+      response.headers.append(
+        'Set-Cookie',
+        linkCookie + '=; Secure; HttpOnly; SameSite=Lax; Path=/; Max-Age=0',
+      )
+      return response
+    }
     if (path === logout && result.ok) {
       const response = new Response(result.body, result)
       return cookie(response)
@@ -145,9 +158,13 @@ export class ShopperSession {
     const storage = this.ctx.storage
     const authClient = authApi(env, send)
     try {
-      if (path === verify) {
-        const result = await authClient.signIn(request)
+      if (path === verify || path === redeem) {
+        const result = await (path === verify ? authClient.signIn(request) : authClient.redeem(request))
         if (result instanceof Response) return result
+        if (env.HOUSEHOLD_ACCESS_TOKEN) {
+          result.membership = await membership(env, send, result)
+          if (!result.membership) return expired()
+        }
         await storage.put('account', result)
         await this.schedule(result)
         return session(result)
@@ -163,7 +180,21 @@ export class ShopperSession {
             await authClient.revoke(existing)
             return signedOut()
           }
-          const current = await authClient.validate(existing)
+          let current = await authClient.validate(existing)
+          if (
+            current &&
+            env.HOUSEHOLD_ACCESS_TOKEN &&
+            (current.invited ||
+              current.membership?.status !== 'member' ||
+              current.membership.role !== 'owner' ||
+              path === view ||
+              path === roster)
+          ) {
+            const access = await membership(env, send, current)
+            if (!access) current = undefined
+            else if (JSON.stringify(current.membership) !== JSON.stringify(access))
+              current = { ...current, membership: access }
+          }
           if (!current) {
             await this.clear()
             return accessDenied(path, request)
@@ -176,6 +207,8 @@ export class ShopperSession {
       })
       if (validated instanceof Response) return validated
       if (path === view) return session(validated)
+      if (path === roster) return await people(request, env, validated, send)
+      if (validated.membership?.status === 'pending') return problem('Review your invitation first.', 403)
       if (path === sync) return await household(request, env, validated, send)
       if (path.startsWith(cart)) {
         const body = path === cart + 'add' ? await readInput(request, 16000) : undefined

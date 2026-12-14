@@ -93,6 +93,22 @@
   font-weight: 550;
   color: var(--ink);
 }
+.access .access-consent {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  line-height: 1.5;
+}
+.access-consent input {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  margin: 1px 0;
+  accent-color: var(--sea);
+}
+.access a.switch-account {
+  text-align: center;
+}
 .access input:focus {
   outline: 2px solid var(--sea);
 }

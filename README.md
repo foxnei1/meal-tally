@@ -8,6 +8,12 @@
 
 The [local app](http://127.0.0.1:5173/) still opens without an account. The hosted app starts with a separate browser plan. Connecting a cloud plan is optional.
 
+## Milestone 3B · Household access
+
+In the cloud plan, choose **Sync settings → Household access**. Link your own starting profile, then **Invite an adult** to an unclaimed adult plan. The invitation email includes a one-time code. Each adult can shop and sign in independently. All adults with access share planning and progress data.
+
+[Invite an adult](docs/web-pilot/invite-adult.png) · [Pending invitations](docs/web-pilot/invite-pending.png) · [How joining works](docs/web-pilot/hosting.md#household-access) · [Roadmap and future dish ratings](meal_tally_technical_specification.md#milestone-4-backlog)
+
 ## Milestone 3A · Sync devices
 
 On the first device, select **Sync devices → Start with sample**. On the other device, sign in to the same account and choose **Sync devices → Open cloud plan**. Try checking off different groceries. Both lists refresh within about ten seconds while open and connected.

@@ -11,6 +11,7 @@ const base = { house, version }
 const input = v.variant('action', [
   v.strictObject({ action: v.literal('read'), known: v.nullable(v.strictObject(base)) }),
   v.strictObject({ action: v.literal('save'), ...base, plan: v.unknown() }),
+  v.strictObject({ action: v.literal('edit'), ...base, plan: v.unknown() }),
   v.strictObject({
     action: v.literal('check'),
     ...base,
@@ -37,8 +38,14 @@ export async function household(request: Request, env: Bindings, account: Accoun
       operation = 'meal_read'
       args = { known_house: value.known?.house ?? null, known_version: value.known?.version ?? null }
     } else {
-      operation = 'meal_write'
-      const plan = value.action === 'save' ? checked(value.plan) : null
+      if (
+        value.action === 'save' &&
+        account.membership?.status === 'member' &&
+        account.membership.role !== 'owner'
+      )
+        return problem('Only the owner can replace the household.', 403)
+      operation = value.action === 'edit' ? 'meal_edit' : 'meal_write'
+      const plan = value.action !== 'check' ? checked(value.plan) : null
       if (plan && plan.version !== recordVersion) return invalid()
       args = {
         target: value.house,
@@ -68,6 +75,7 @@ export async function household(request: Request, env: Bindings, account: Accoun
     const data = await res.json()
     if (data?.status === 'denied') return problem('Access denied.', 403)
     if (data?.status === 'invalid') return invalid()
+    if (data?.status === 'linked') return problem('An adult profile still has account access.', 422)
     if (data?.status === 'conflict') return problem('The cloud plan changed.', 409)
     if (data?.status === 'current' && operation === 'meal_read') return json({ status: 'current' })
     if (data?.status !== 'loaded' || !v.is(house, data.house) || !v.is(version, data.version))

@@ -1,4 +1,5 @@
 import { createHash } from 'node:crypto'
+import { approvedAdult, type Membership } from './membership'
 import * as v from 'valibot'
 import { json, problem, project, random, readInput, unavailable, type Bindings } from './http'
 
@@ -64,6 +65,8 @@ export type Account = {
   renewAt: number
   checkAt: number
   until: number
+  membership?: Membership
+  invited?: boolean
 }
 export function accounts(env: Bindings) {
   if (!env.SUPABASE_PUBLISHABLE_KEY?.startsWith('sb_publishable_')) return
@@ -82,6 +85,7 @@ export function session(account: Account) {
     email: account.email,
     tag: account.tag,
     expires: account.until,
+    membership: account.membership,
   })
 }
 
@@ -101,21 +105,24 @@ export function authApi(env: Bindings, send: typeof fetch) {
     })
   }
   // Accept credentials only from a direct HTTPS response from our Auth project.
-  // Both the immutable Auth ID and confirmed email must match the private pilot roster.
-  function accept(raw: unknown, address: string, previous?: Account): Account | undefined {
+  // Invited adults also need a live UUID and address match in the private database roster.
+  async function accept(raw: unknown, address: string, previous?: Account): Promise<Account | undefined> {
     const result = v.safeParse(grant, raw)
     if (!result.success) return
     const { user, access_token, refresh_token, expires_in } = result.output
     if (
       !users ||
-      users[user.id] !== address ||
       user.email !== address ||
+      (users[user.id] !== address &&
+        (users[user.id] || (await approvedAdult(env, send, address)) !== user.id)) ||
       (previous && user.id !== previous.id)
     )
       return
     const now = Date.now()
     return {
       id: user.id,
+      invited: !users[user.id],
+      membership: previous?.membership,
       email: address,
       tag: previous?.tag ?? random(),
       access: access_token,
@@ -146,7 +153,7 @@ export function authApi(env: Bindings, send: typeof fetch) {
       return response
     }
     if (!users) return unavailable()
-    if (!Object.values(users).includes(address)) return sent()
+    if (!Object.values(users).includes(address) && !(await approvedAdult(env, send, address))) return sent()
     const target = encodeURIComponent(env.APP_ORIGIN + '/api/auth/callback')
     const response = await auth('otp?redirect_to=' + target, {
       email: address,
@@ -172,14 +179,40 @@ export function authApi(env: Bindings, send: typeof fetch) {
       code.length > 512
     )
       return invalid
-    const address = Object.values(users).find((value) => digest(proof[1] + value) === proof[2])
-    if (!address) return invalid
+    const known = Object.values(users).find((value) => digest(proof[1] + value) === proof[2])
+    if (!known && !env.HOUSEHOLD_ACCESS_TOKEN) return invalid
     const response = await auth('token?grant_type=pkce', { auth_code: code, code_verifier: proof[1] })
     if (!response.ok) return invalid
-    return accept(await response.json(), address) ?? invalid
+    const data = await response.json()
+    const address = known ?? data?.user?.email?.trim().toLowerCase()
+    if (!address || digest(proof[1] + address) !== proof[2]) return invalid
+    return (await accept(data, address)) ?? invalid
+  }
+  async function redeem(request: Request) {
+    const parsed = v.safeParse(
+      v.strictObject({ email, token: v.pipe(v.string(), v.regex(/^\d{6,10}$/)) }),
+      await readInput(request, 1024),
+    )
+    const invalid = problem('This code is invalid or expired. Ask the owner to resend it.')
+    if (!parsed.success || !env.HOUSEHOLD_ACCESS_TOKEN) return invalid
+    const { email: address, token } = parsed.output
+    const recipient = await approvedAdult(env, send, address)
+    if (!recipient) return invalid
+    const result = await auth('verify', { type: 'email', email: address, token })
+    if (result.status === 429) return limited('requests', 60)
+    if (!result.ok) return invalid
+    const account = await accept(await result.json(), address)
+    return account?.id === recipient ? account : invalid
   }
   async function validate(account: Account): Promise<Account | undefined> {
-    if (!users || users[account.id] !== account.email || account.until <= Date.now()) return
+    if (!users || (!account.invited && users[account.id] !== account.email) || account.until <= Date.now())
+      return
+    if (
+      account.invited &&
+      (!env.HOUSEHOLD_ACCESS_TOKEN ||
+        (account.checkAt <= Date.now() && (await approvedAdult(env, send, account.email)) !== account.id))
+    )
+      return
     const refresh = account.renewAt <= Date.now()
     if (!refresh && account.checkAt > Date.now()) return account
     const r = refresh
@@ -196,5 +229,5 @@ export function authApi(env: Bindings, send: typeof fetch) {
     // The local object and cookie are invalidated even when Auth is unreachable.
     await auth('logout?scope=local', {}, account.access).catch(() => undefined)
   }
-  return { requestLink, signIn, validate, revoke }
+  return { requestLink, signIn, redeem, validate, revoke }
 }

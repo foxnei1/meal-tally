@@ -1,5 +1,20 @@
 import * as v from 'valibot'
 
+const membership = v.variant('status', [
+  v.object({
+    status: v.literal('pending'),
+    id: v.pipe(v.string(), v.uuid()),
+    owner: v.pipe(v.string(), v.email()),
+    expires: v.string(),
+  }),
+  v.object({
+    status: v.literal('member'),
+    role: v.picklist(['owner', 'adult']),
+    profile: v.nullable(v.string()),
+  }),
+])
+export type Access = v.InferOutput<typeof membership>
+export type MemberAccess = Extract<Access, { status: 'member' }>
 const current = v.variant('status', [
   v.object({
     status: v.literal('active'),
@@ -7,6 +22,7 @@ const current = v.variant('status', [
     email: v.pipe(v.string(), v.email()),
     tag: v.pipe(v.string(), v.regex(/^[\w-]{43}$/)),
     expires: v.number(),
+    membership: v.optional(membership),
   }),
   v.object({ status: v.literal('signed-out'), resendAfter: v.optional(v.number()) }),
   v.object({ status: v.literal('local') }),
@@ -50,7 +66,10 @@ export class LinkLimit extends Error {
   }
 }
 
-export async function auth(action: 'session' | 'link' | 'logout', input?: Record<string, string>) {
+export async function auth(
+  action: 'session' | 'link' | 'logout' | 'invite',
+  input?: Record<string, string>,
+) {
   const response = await fetch('/api/auth/' + action, {
     method: input ? 'POST' : 'GET',
     cache: 'no-store',
@@ -65,6 +84,12 @@ export async function auth(action: 'session' | 'link' | 'logout', input?: Record
   })
   const data: unknown = await response.json()
   if (!response.ok) {
+    if (action === 'invite')
+      throw new Error(
+        response.status === 429
+          ? 'Wait a minute before trying again.'
+          : 'Couldn’t verify this code. Check your email address and use the newest code.',
+      )
     if (response.status === 429 && action === 'link')
       throw new LinkLimit(data, response.headers.get('Retry-After'))
     if (response.status === 400 && action === 'link') throw new Error('Enter a valid email address.')

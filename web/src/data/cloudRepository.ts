@@ -18,11 +18,13 @@ const reply = v.strictObject({
 export type Head = { house: string; version: number; savedAt: string | null; plan: LocalPlan | null }
 export type Published = Head & { plan: LocalPlan }
 export class SyncError extends Error {
-  kind: 'denied' | 'conflict' | 'invalid' | 'offline'
+  kind: 'denied' | 'conflict' | 'invalid' | 'offline' | 'linked'
   constructor(kind: SyncError['kind']) {
     super(
       {
         denied: 'Household access is unavailable. Sign in again or check membership.',
+        linked:
+          'This change would delete a linked adult profile. The owner must change the link, cancel the invitation or remove access first.',
         conflict: 'Another device saved changes first. Your edit was not applied.',
         invalid: 'This plan could not be verified. Check the data and reload the latest app.',
         offline: 'Couldn’t reach your cloud plan. Check your connection and try again.',
@@ -49,6 +51,7 @@ async function request(body: unknown): Promise<Head | null> {
   }
   if (res.status === 403 || res.status === 401) throw new SyncError('denied')
   if (res.status === 409) throw new SyncError('conflict')
+  if (res.status === 422) throw new SyncError('linked')
   if (res.status === 400) throw new SyncError('invalid')
   if (!res.ok) throw new SyncError('offline')
   try {
@@ -88,14 +91,19 @@ export function singleCheck(before: Shopping, after: Shopping) {
   return changes.length === 1 ? changes[0] : null
 }
 
-export async function writeCloud(base: Head, next: LocalPlan, shoppingOnly = false): Promise<Published> {
+export async function writeCloud(
+  base: Head,
+  next: LocalPlan,
+  shoppingOnly = false,
+  adult = false,
+): Promise<Published> {
   const { house, version } = base
   const item = shoppingOnly && base.plan && singleCheck(base.plan.shopping, next.shopping)
   const result = await request(
     item
       ? { action: 'check', house, version, item }
       : {
-          action: 'save',
+          action: adult ? 'edit' : 'save',
           house,
           version,
           plan: recordFor(next, Math.max(base.plan?.revision ?? 0, next.revision) + 1),

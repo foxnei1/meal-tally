@@ -1,12 +1,35 @@
 // @vitest-environment jsdom
 import { afterEach, it, expect, vi } from 'vitest'
 import { cleanup, render, screen, fireEvent } from '@testing-library/react'
+import { Invitation } from './Invitation'
 import userEvent from '@testing-library/user-event'
 import { HostedApp } from './HostedApp'
 
 afterEach(() => {
   cleanup()
   vi.unstubAllGlobals()
+})
+
+it('requires consent before joining and keeps the plan hidden during review', async () => {
+  const u = userEvent.setup()
+  const id = '33333333-3333-4333-8333-333333333333'
+  const send = vi.fn().mockResolvedValue(Response.json({ status: 'joined' }))
+  const refresh = vi.fn()
+  vi.stubGlobal('fetch', send)
+  render(
+    <Invitation
+      pending={{ id, owner: 'alex@example.test', expires: '2027-02-01', status: 'pending' }}
+      refresh={refresh}
+      changed={vi.fn()}
+    />,
+  )
+  expect(screen.getByText(/weigh-ins and food logs/)).toBeTruthy()
+  await u.click(button('Join household'))
+  expect(send).not.toHaveBeenCalled()
+  await u.click(screen.getByRole('checkbox'))
+  await u.click(button('Join household'))
+  expect(JSON.parse(send.mock.calls[0][1].body)).toEqual({ action: 'join', consent: true, id })
+  expect(refresh).toHaveBeenCalledTimes(1)
 })
 
 function mount(resendAfter?: number) {

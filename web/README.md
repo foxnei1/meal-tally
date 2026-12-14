@@ -4,6 +4,8 @@
 
 ## Sync a hosted household
 
+[Household access](../docs/web-pilot/hosting.md#household-access) lets the owner invite adults, assign starting profiles, resend codes and revoke access. Each adult signs in independently. Only the owner can replace the shared plan with a backup.
+
 See the [3A guide](../docs/web-pilot/hosting.md#sync-devices) to connect devices, copy an existing plan or recover from a conflict. The local instructions below describe browser storage. In cloud mode, confirmed changes and backup replacements affect every connected device.
 
 ## Run locally

@@ -3,11 +3,27 @@ project_id = "meal-tally"
 [auth]
 enable_signup = false
 site_url = "https://meal-tally.turntally-family.workers.dev"
-additional_redirect_urls = ["https://meal-tally.turntally-family.workers.dev/api/auth/callback"]
+additional_redirect_urls = ["https://meal-tally.turntally-family.workers.dev/api/auth/callback", "https://meal-tally.turntally-family.workers.dev/join"]
+
+[auth.email.template.magic_link]
+subject = "Your Meal Tally link"
+content_path = "./supabase/templates/magic_link.html"
+
+[auth.email.template.confirmation]
+subject = "Confirm your email address"
+content_path = "./supabase/templates/confirmation.html"
+
+[auth.email.template.invite]
+subject = "Your Meal Tally household invitation"
+content_path = "./supabase/templates/invite.html"
 
 [functions.kroger-pricing]
 # Machine-to-machine endpoint. The function verifies a dedicated pricing token
 # before parsing input. Browser Supabase keys cannot authorize this route.
+verify_jwt = false
+
+[functions.household-access]
+# Worker-only bridge. Checks a dedicated service credential before any action.
 verify_jwt = false
 
 [functions.kroger-cart]
