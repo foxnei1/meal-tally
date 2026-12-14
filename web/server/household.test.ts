@@ -1,3 +1,5 @@
+import { copyForm, saveRecipe, emptyLibrary } from '../src/domain/catalog/library'
+import { withSwap } from '../src/app/swaps'
 import { createHash, randomUUID } from 'node:crypto'
 import { readFile } from 'node:fs/promises'
 import { PGlite } from '@electric-sql/pglite'
@@ -47,6 +49,12 @@ beforeAll(async () => {
   await db.exec(
     await readFile(
       new URL('../../supabase/migrations/20261214053533_weekly_plan_history.sql', import.meta.url),
+      'utf8',
+    ),
+  )
+  await db.exec(
+    await readFile(
+      new URL('../../supabase/migrations/20261214060350_weekly_recipe_versions.sql', import.meta.url),
       'utf8',
     ),
   )
@@ -310,4 +318,33 @@ it('wakes a waiting phone on publication and reads its original saved week throu
   await as(outsider)
   expect((await request({ action: 'history', house, version: 2, offset: 0 })).status).toBe(403)
   expect((await request({ action: 'watch', house, version: 2 })).status).toBe(403)
+})
+
+it('publishes only matching household recipe versions and preserves them on another device', async () => {
+  await write(0, first)
+  const root = 'dish-' + 'c'.repeat(24)
+  const key = root + '-v1'
+  const today = '2026-12-15'
+  const original = calendar(today).weeks[0].week.menu[2][2]
+  const recipe = { ...copyForm(original), name: 'Family favorite' }
+  const library = saveRecipe(emptyLibrary, root, recipe, true)
+  const candidate = { ...sample.settings, library }
+  const settings = withSwap(
+    candidate,
+    calendar(today, candidate).weeks[0],
+    { day: 2, index: 0, source: 'household', slot: 2 },
+    key,
+  )
+  const plan = recordFor({ ...sample, configured: true, settings }, 2)
+  const row = snapshot(plan, calendar(today, settings).weeks[0], 2)
+  const publish = (entry: unknown) =>
+    run('meal_publish($1,$2,$3,$4,$5)', [house, 1, plan, JSON.stringify([entry]), false])
+  expect((await publish({ ...row, editions: { [key]: { ...recipe, name: 'Replaced' } } })).status).toBe(
+    'invalid',
+  )
+  expect((await publish(row)).status).toBe('loaded')
+  await as(b)
+  expect(await run('meal_history($1,$2,$3)', [house, 2, 0])).toEqual({ status: 'history', weeks: [row] })
+  await as(outsider)
+  expect((await run('meal_history($1,$2,$3)', [house, 2, 0])).status).toBe('denied')
 })

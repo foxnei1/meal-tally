@@ -133,9 +133,9 @@ export function WeekView({
                   </span>
                 )}
                 <span className="week-dish">
-                  {day.meals.length ? recipe(day.meals[2].recipe).name : 'Full fast'}
+                  {day.meals.length ? recipe(day.meals[2].recipe, week.editions).name : 'Full fast'}
                   {day.meals[2] && day.meals[2].recipe !== week.menu[i][2] && (
-                    <small>Household · {recipe(week.menu[i][2]).name}</small>
+                    <small>Household · {recipe(week.menu[i][2], week.editions).name}</small>
                   )}
                   <small className="mobile-type">{dayType(person, i)} day</small>
                   {day.meals.map(

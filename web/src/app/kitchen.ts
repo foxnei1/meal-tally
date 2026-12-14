@@ -1,3 +1,4 @@
+import { catalogFor, dishes } from '../domain/catalog/library'
 import * as v from 'valibot'
 import type { Calendar, PlannedWeek, Settings } from './calendar'
 import { food, fmt, localTime } from './sample'
@@ -100,7 +101,7 @@ export function toggleItem(
 export function bagPreview(data: PlannedWeek, bagging: Bagging, pricing?: Pricing) {
   if (data.week.bagging === bagging) return { data, changes: [] as Change[] }
   const week = { ...data.week, bagging }
-  const { bags, groceries } = supplies(catalog, week, data.plans)
+  const { bags, groceries } = supplies(catalogFor(week.editions), week, data.plans)
   const changes: Change[] = []
   for (const [id, row] of Object.entries(groceries)) {
     const before = purchase(id, data.groceries[id], pricing)
@@ -202,7 +203,8 @@ export function staples(data: PlannedWeek) {
       plan.status === 'infeasible' ? [] : plan.days[day].meals,
     )
     for (const diner of Object.values(data.week.family ?? {})) {
-      for (const slot of diner.slots) servings.push(familyServing(catalog, menu[slot], diner))
+      for (const slot of diner.slots)
+        servings.push(familyServing(catalogFor(data.week.editions), menu[slot], diner))
     }
     return servings
   })
@@ -215,7 +217,7 @@ export function staples(data: PlannedWeek) {
 }
 export function bagTime(data: PlannedWeek, bag: Bag) {
   const id = Object.keys(bag.portions).find((key) => data.plans[key])
-  const slot = catalog.meals[bag.recipe as keyof typeof catalog.meals].slot
+  const slot = dishes(data.week.editions)[bag.recipe].slot
   if (id) return localTime(data.plans[id].schedule.meal_times[bag.day][slot])
   return 'Family dinner'
 }

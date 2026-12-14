@@ -1,3 +1,4 @@
+import { catalogFor, type Editions } from '../domain/catalog/library'
 import { catalog, type MealID } from '../domain/catalog/generated'
 import { excludedIngredient, familyServing } from '../domain/nutrition/family'
 import { q, rounded, zero } from '../domain/nutrition/exact'
@@ -28,8 +29,8 @@ export function nutrition(serving: Serving) {
   }
   return { energy: rounded(energy), protein: rounded(protein), fiber: rounded(fiber) }
 }
-export function baseMeal(key: string) {
-  return familyServing(catalog, key, { quarters: 4 })
+export function baseMeal(key: string, editions?: Editions) {
+  return familyServing(catalogFor(editions), key, { quarters: 4 })
 }
 const searchable = new Map(
   recipeIds.map((key) => [
@@ -37,12 +38,16 @@ const searchable = new Map(
     [recipe(key).name, ...Object.keys(recipe(key).lines).map((k) => food(k).name)].join(' ').toLowerCase(),
   ]),
 )
-export function search(key: MealID, text: string) {
+export function search(key: string, text: string, editions?: Editions) {
+  const dish = recipe(key, editions)
+  const words =
+    searchable.get(key as MealID) ??
+    [dish.name, ...Object.keys(dish.lines).map((k) => food(k).name)].join(' ').toLowerCase()
   return text
     .trim()
     .toLowerCase()
     .split(/\s+/)
-    .every((part) => searchable.get(key)!.includes(part))
+    .every((part) => words.includes(part))
 }
 function personal(mode: Member['mode'], slot: number) {
   return mode === 'independent' || (mode === 'dinner_only' && slot !== 2)
@@ -59,7 +64,7 @@ export function menuAt(week: Week, { source, day, slot }: Selection) {
   const value = source === 'household' ? week.menu : week.members[source]?.menu
   const current = value?.[day]?.[slot]
   if (!current || sourceFor(week, slot, source) !== source) throw new Error('Choose a valid menu and meal.')
-  return current as MealID
+  return current
 }
 export function diners(data: PlannedWeek, selection: Selection) {
   const { day, slot, source } = selection
@@ -72,10 +77,10 @@ export function diners(data: PlannedWeek, selection: Selection) {
       : []
   return [...measured, ...family]
 }
-export function conflicts(home: Home, people: string[], key: string) {
+export function conflicts(home: Home, people: string[], key: string, editions?: Editions) {
   return people.flatMap((id) => {
     const person = home.profiles[id] ?? home.family[id]
-    const problem = excludedIngredient(catalog, key, person.exclude)
+    const problem = excludedIngredient(catalogFor(editions), key, person.exclude)
     return problem ? [person.name + ' · ' + food(problem).name] : []
   })
 }
@@ -88,15 +93,15 @@ export function original(settings: Settings, data: PlannedWeek, selection: Selec
     data.plans[data.week.lead].dates[day],
     source,
     index,
-  )[slot] as MealID
+  )[slot]
 }
 
 // Keep one assignment per menu, local date and slot. Restoring the rotation
 // removes the assignment, allowing later menu matching to change that date.
-export function withSwap(settings: Settings, data: PlannedWeek, selection: Selection, key: MealID) {
+export function withSwap(settings: Settings, data: PlannedWeek, selection: Selection, key: string) {
   const { day, source, slot } = selection
   menuAt(data.week, selection)
-  if (recipe(key).slot !== slot) throw new Error('Choose a recipe for this meal.')
+  if (recipe(key, data.week.editions)?.slot !== slot) throw new Error('Choose a recipe for this meal.')
   const edit: Swap = {
     source,
     slot,
@@ -110,10 +115,10 @@ export function withSwap(settings: Settings, data: PlannedWeek, selection: Selec
   return { ...settings, swaps }
 }
 
-export function previewSwap(base: PlannedWeek, selection: Selection, key: MealID) {
+export function previewSwap(base: PlannedWeek, selection: Selection, key: string) {
   const { day, slot, source } = selection
   if (menuAt(base.week, selection) === key) return base
-  if (recipe(key).slot !== slot) throw new Error('Choose a recipe for this meal.')
+  if (recipe(key, base.week.editions)?.slot !== slot) throw new Error('Choose a recipe for this meal.')
   const week = { ...base.week, members: { ...base.week.members } }
   const member = week.members[source]
   const menu = (source === 'household' ? week.menu : member.menu!).slice()
@@ -138,7 +143,12 @@ export function purchaseChanges(before: PlannedWeek, after: PlannedWeek, pricing
 }
 export function portionsFor(data: PlannedWeek, choice: Selection, person: string) {
   const p = data.plans[person]
-  if (!p) return familyServing(catalog, menuAt(data.week, choice), data.week.family![person])
+  if (!p)
+    return familyServing(
+      catalogFor(data.week.editions),
+      menuAt(data.week, choice),
+      data.week.family![person],
+    )
   if (p.status === 'infeasible') throw new Error('Unresolved portions')
   return p.days[choice.day].meals[choice.slot]
 }

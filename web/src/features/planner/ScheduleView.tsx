@@ -3,7 +3,7 @@ import { useMemo, useState } from 'react'
 import { ArrowRight, Clock3, CookingPot, Moon, Zap } from 'lucide-react'
 import { fmt, weekdays, type Adult, type RememberedDays } from '../../app/sample'
 import { dateRange, plannedGap, type PlannedWeek } from '../../app/calendar'
-import { catalog } from '../../domain/catalog/generated'
+import { catalogFor } from '../../domain/catalog/library'
 import { windows, Toggle } from '../../components/ScheduleControls'
 import { preview } from '../../domain/nutrition/schedule'
 import { solve } from '../../domain/nutrition/household'
@@ -37,7 +37,7 @@ export function ScheduleView({
   const [conflict, setConflict] = useState<{ member: Adult; text: string } | null>(null)
   const [last, setLast] = useState(remembered)
   const p = draft.members[member]
-  const result = useMemo(() => solve(catalog, draft), [draft])
+  const result = useMemo(() => solve(catalogFor(draft.editions), draft), [draft])
   const plan = result.plans[member],
     gap = plannedGap(weeks, weekIndex, member, plan)
   function change(fields: Partial<Member>) {

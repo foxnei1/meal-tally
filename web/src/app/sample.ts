@@ -1,4 +1,5 @@
-import { catalog, type MealID, type FoodID } from '../domain/catalog/generated'
+import { dishes, type Editions } from '../domain/catalog/library'
+import { catalog, type FoodID } from '../domain/catalog/generated'
 import { mealEnergy } from '../domain/nutrition/scaler'
 import { sum, q } from '../domain/nutrition/exact'
 import type { Amount, Day, Member, Plan } from '../domain/nutrition/types'
@@ -9,7 +10,7 @@ export const labels = ['Meal 1', 'Snack', 'Dinner']
 export const fmt = (n: number) => n.toLocaleString('en-US')
 export const dayType = (p: Member, i: number) =>
   i === p.fast ? 'Fast' : i === p.feast ? 'Feast' : i === (p.refeed ?? 2) ? 'Refeed' : 'Standard'
-export const recipe = (id: string) => catalog.meals[id as MealID]
+export const recipe = (id: string, editions?: Editions) => dishes(editions)[id]
 export const food = (key: string) => catalog.ingredients[key as FoodID]
 export const portions = (v: Amount, key: string) => {
   const amount = q(v)
@@ -18,7 +19,9 @@ export const portions = (v: Amount, key: string) => {
       ? fmt(amount.valueOf())
       : 1000n % amount.d === 0n
         ? fmt(amount.valueOf())
-        : amount.toFraction(true)
+        : amount.d > 100n && amount.gte('1/1000')
+          ? '≈ ' + fmt(amount.valueOf())
+          : amount.toFraction(true)
   return text + ' ' + food(key).unit
 }
 export const localTime = (time: string) => {

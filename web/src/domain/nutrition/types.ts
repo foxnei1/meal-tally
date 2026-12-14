@@ -51,6 +51,7 @@ export type Diner = {
 }
 export type FamilyConflict = { id: string; day: number; slot: number; ingredient: string }
 export type Week = WeekSettings & {
+  editions?: import('../catalog/library').Editions
   family?: Record<string, Diner>
   lead: string
   menu: string[][]

@@ -1,3 +1,4 @@
+import { keepMembers } from '../../domain/catalog/library'
 import { useCloudMode } from '../sync/mode'
 import { useState } from 'react'
 import {
@@ -154,6 +155,10 @@ export function HouseholdView({
       const valid = validateHome(home)
       const candidate: Settings = {
         home: valid,
+        library: keepMembers(settings.library, [
+          ...Object.keys(valid.profiles),
+          ...Object.keys(valid.family),
+        ]),
         swaps: clearSwaps
           ? []
           : settings.swaps?.filter(

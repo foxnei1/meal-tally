@@ -1,8 +1,17 @@
 import { useEffect, useMemo, useState } from 'react'
-import { ArrowLeft, ArrowLeftRight, BookOpen, ChevronRight, Search, Undo2 } from 'lucide-react'
+import {
+  ArrowLeft,
+  ArrowLeftRight,
+  BookOpen,
+  ChevronRight,
+  Search,
+  Undo2,
+  FileUp,
+  Plus,
+} from 'lucide-react'
 import { type Calendar, type PlannedWeek } from '../../app/calendar'
 import { date } from '../../domain/nutrition/schedule'
-import type { LocalPlan } from '../../data/localStorageRepository'
+import { storageMessage, type LocalPlan } from '../../data/localStorageRepository'
 import { recipe, labels } from '../../app/sample'
 import {
   baseMeal,
@@ -13,18 +22,20 @@ import {
   nutrition,
   original,
   previewSwap,
-  recipeIds,
+  recipeIds as seedIds,
   search,
   sourceFor,
   type Selection,
 } from '../../app/swaps'
-import { catalog, type MealID } from '../../domain/catalog/generated'
+import { catalog } from '../../domain/catalog/generated'
 import { Plate } from '../planner/Meals'
 import { RecipeDetails } from './RecipeDetails'
 import { SwapReview } from './SwapReview'
 import './library.css'
 
-const stats = new Map(recipeIds.map((id) => [id, nutrition(baseMeal(id))]))
+import { copyForm, latest, rootOf, summary } from '../../domain/catalog/library'
+import { RecipeEditor, type EditorStart } from './RecipeEditor'
+import { Score, useCookbook } from './Ratings'
 const categories = ['A', 'B', 'C', 'D'] as const
 type Props = {
   saved: LocalPlan
@@ -33,16 +44,41 @@ type Props = {
   initial?: Selection
   fallback: Selection
   leave: () => void
-  apply: (selection: Selection, id: MealID, after: PlannedWeek) => void
+  apply: (selection: Selection, id: string, after: PlannedWeek) => void
 }
 
 export function LibraryView({ saved, dates, member, initial, fallback, leave, apply }: Props) {
+  const { library, save } = useCookbook()
+  const [discard, confirmDiscard] = useState<string>()
+  function discardDraft(root: string) {
+    const pending = { ...library.drafts }
+    delete pending[root]
+    try {
+      save({ ...library, drafts: pending }, () => {
+        note('Draft discarded.')
+        confirmDiscard(undefined)
+      })
+    } catch (e) {
+      note(storageMessage(e))
+    }
+  }
+  const { editions, drafts } = library
+  const recipeIds = [...latest(editions).values(), ...seedIds]
+  const [start, edit] = useState<EditorStart>()
+  const [notice, note] = useState('')
+  const [filter, filterBy] = useState('')
+  function begin(value: EditorStart) {
+    setDetails(undefined)
+    note('')
+    edit(value)
+    window.scrollTo(0, 0)
+  }
   const [choose, setChoose] = useState(!!initial)
   const [selection, setSelection] = useState(initial ?? fallback)
   const [text, setText] = useState('')
   const [tier, setTier] = useState('')
-  const [details, setDetails] = useState<MealID>()
-  const [candidate, setCandidate] = useState<MealID>()
+  const [details, setDetails] = useState<string>()
+  const [candidate, setCandidate] = useState<string>()
   const [fits, setFits] = useState(false)
   const { settings } = saved
   const home = settings.home
@@ -62,15 +98,23 @@ export function LibraryView({ saved, dates, member, initial, fallback, leave, ap
   const selectedIndex = selection.index * 7 + day
   const options = recipeIds.filter(
     (k) =>
-      (!choose || recipe(k).slot === slot) &&
+      (!choose || recipe(k, editions).slot === slot) &&
       k !== (choose ? active : '') &&
-      (!tier || recipe(k).tier === tier) &&
-      search(k, text),
+      (!tier || recipe(k, editions).tier === tier) &&
+      (!filter ||
+        (filter === 'household'
+          ? !!editions[k]
+          : filter === 'rated'
+            ? !!summary(library, k).count
+            : !summary(library, k).count)) &&
+      search(k, text, editions),
   )
   const tiers = categories.filter(
-    (t) => !choose || recipeIds.some((k) => recipe(k).tier === t && recipe(k).slot === slot),
+    (t) =>
+      !choose || recipeIds.some((k) => recipe(k, editions).tier === t && recipe(k, editions).slot === slot),
   )
   function reset() {
+    filterBy('')
     setTier('')
     setFits(false)
     setText('')
@@ -80,10 +124,10 @@ export function LibraryView({ saved, dates, member, initial, fallback, leave, ap
     setCandidate(undefined)
     reset()
   }
-  function pick(id: MealID) {
+  function pick(id: string) {
     setDetails(undefined)
     if (!choose) {
-      const slot = recipe(id).slot
+      const slot = recipe(id, editions).slot
       setSelection({ ...selection, slot, source: sourceFor(data.week, slot, member) })
       setChoose(true)
       reset()
@@ -95,12 +139,37 @@ export function LibraryView({ saved, dates, member, initial, fallback, leave, ap
     setCandidate(undefined)
     window.scrollTo(0, 0)
   }
+  if (start)
+    return (
+      <RecipeEditor
+        start={start}
+        close={() => {
+          edit(undefined)
+          window.scrollTo(0, 0)
+        }}
+        finish={(message, approved) => {
+          edit(undefined)
+          reset()
+          note(message)
+          if (approved) filterBy('household')
+          window.scrollTo(0, 0)
+        }}
+      />
+    )
   const recipeModal = details && (
     <RecipeDetails
       id={details}
       close={() => setDetails(undefined)}
       plan={candidate ? undefined : () => pick(details)}
-      issues={conflicts(home, choose ? participating : [member], details)}
+      issues={conflicts(home, choose ? participating : [member], details, editions)}
+      edit={
+        choose
+          ? undefined
+          : () => {
+              const root = editions[details] ? rootOf(details) : undefined
+              begin({ root, form: (root && drafts[root]) || copyForm(details, editions) })
+            }
+      }
     />
   )
   return (
@@ -128,6 +197,58 @@ export function LibraryView({ saved, dates, member, initial, fallback, leave, ap
           </div>
         )}
       </div>
+      {!choose && (
+        <>
+          <div className="cookbook-tools">
+            <button className="primary" onClick={() => begin({})}>
+              <Plus size={17} /> Add recipe
+            </button>
+            <button className="k-button" onClick={() => begin({ importing: true })}>
+              <FileUp size={16} /> Import recipe
+            </button>
+            <select
+              aria-label="Recipe collection"
+              value={filter}
+              onChange={(e) => filterBy(e.target.value)}
+            >
+              <option value="">All collections</option>
+              <option value="household">Household recipes</option>
+              <option value="rated">Rated</option>
+              <option value="unrated">Unrated</option>
+            </select>
+          </div>
+          {notice && (
+            <p className="notice" role="status">
+              {notice}
+            </p>
+          )}
+          {Object.entries(drafts).map(([root, form]) => (
+            <div className="draft-row panel" key={root}>
+              <strong>{form.name || 'Untitled recipe'}</strong>
+              {discard === root ? (
+                <>
+                  <span>Discard this draft?</span>
+                  <button className="text-link" onClick={() => confirmDiscard(undefined)}>
+                    Keep draft
+                  </button>
+                  <button className="k-button" onClick={() => discardDraft(root)}>
+                    Confirm discard
+                  </button>
+                </>
+              ) : (
+                <>
+                  <button className="text-link" onClick={() => confirmDiscard(root)}>
+                    Discard
+                  </button>
+                  <button className="k-button" onClick={() => begin({ root, form })}>
+                    Resume draft
+                  </button>
+                </>
+              )}
+            </div>
+          ))}
+        </>
+      )}
       {choose && (
         <section className="panel meal-picker">
           <div className="meal-selectors">
@@ -187,13 +308,13 @@ export function LibraryView({ saved, dates, member, initial, fallback, leave, ap
           <div className="active-dish">
             {!candidate && <Plate id={active} />}
             <div>
-              {!candidate && <b>Replacing {recipe(active).name}</b>}
+              {!candidate && <b>Replacing {recipe(active, editions).name}</b>}
               <p>{names ? 'For ' + names : 'No diners scheduled. This changes the menu only.'}</p>
             </div>
             {base !== active && candidate !== base && (
               <button className="restore-meal" onClick={() => pick(base)}>
                 <Undo2 size={15} />
-                Restore {recipe(base).name}
+                Restore {recipe(base, editions).name}
               </button>
             )}
             {!candidate && initial && (
@@ -274,27 +395,32 @@ type GridProps = {
   selection: Selection
   choose: boolean
   fits: boolean
-  options: MealID[]
+  options: string[]
   people: string[]
-  open: (key: MealID) => void
+  open: (key: string) => void
   reset: () => void
 }
 function RecipeGrid({ saved, data, selection, choose, fits, options, people, open, reset }: GridProps) {
-  const [checks, setChecks] = useState<Partial<Record<MealID, Status>>>({})
+  const [checks, setChecks] = useState<Partial<Record<string, Status>>>({})
+  const {
+    library: { editions },
+  } = useCookbook()
   const home = saved.settings.home
   const current = menuAt(data.week, selection)
   // Check a full week per candidate and yield between recipes. Unmounting the
   // grid on a date, slot or scope change cancels the previous search.
   useEffect(() => {
     if (!choose) return
-    const ids = recipeIds.filter((key) => recipe(key).slot === selection.slot && key !== current)
+    const ids = [...latest(editions).values(), ...seedIds].filter(
+      (key) => recipe(key, editions).slot === selection.slot && key !== current,
+    )
     const dinersForMeal = diners(data, selection)
     let job: number
     function step() {
       const id = ids.shift()
       if (!id) return
       let status: Status = 'Excluded'
-      if (!conflicts(home, dinersForMeal, id).length) {
+      if (!conflicts(home, dinersForMeal, id, editions).length) {
         const result = previewSwap(data, selection, id)
         status =
           result.status === 'optimal'
@@ -308,7 +434,7 @@ function RecipeGrid({ saved, data, selection, choose, fits, options, people, ope
     }
     job = window.setTimeout(step, 0)
     return () => window.clearTimeout(job)
-  }, [choose, selection, current, data, home])
+  }, [choose, selection, current, data, home, editions])
   const list = fits ? options.filter((key) => checks[key] === 'Fits targets') : options
   const pending = choose && options.some((id) => !checks[id])
   return (
@@ -330,9 +456,9 @@ function RecipeGrid({ saved, data, selection, choose, fits, options, people, ope
       )}
       <div className="recipe-grid">
         {list.map((key) => {
-          const dish = recipe(key),
-            n = stats.get(key)!
-          const blocked = conflicts(home, people, key)
+          const dish = recipe(key, editions),
+            n = nutrition(baseMeal(key, editions))
+          const blocked = conflicts(home, people, key, editions)
           const state = blocked.length ? 'Excluded' : choose ? (checks[key] ?? 'Checking…') : null
           return (
             <button
@@ -344,6 +470,7 @@ function RecipeGrid({ saved, data, selection, choose, fits, options, people, ope
               <div className="dish-image">
                 <Plate id={key} large />
                 <span>
+                  {editions[key] ? 'Household v' + dish.version + ' · ' : ''}
                   {labels[dish.slot]} · {dish.tier}
                 </span>
               </div>
@@ -352,6 +479,7 @@ function RecipeGrid({ saved, data, selection, choose, fits, options, people, ope
                 <p>
                   {n.energy} kcal · {n.protein} g protein · {n.fiber} g fiber
                 </p>
+                <Score dish={key} />
                 <div className="recipe-card-bottom">
                   {state ? (
                     <span

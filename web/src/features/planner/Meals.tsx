@@ -10,17 +10,19 @@ import {
   Moon,
   UsersRound,
 } from 'lucide-react'
-import book from '../../../../reference/python/recipes.json'
+import { methodFor, catalogFor } from '../../domain/catalog/library'
+import { Ratings } from '../library/Ratings'
 import { food, hours, labels, localTime, mealCalories, recipe, type Adult } from '../../app/sample'
 import { Modal } from '../../components/Modal'
 import type { Serving } from '../../domain/nutrition/types'
 import { RecipePrint } from '../library/RecipePrint'
 import { BatchTable } from './BatchTable'
 import type { PlannedWeek } from '../../app/calendar'
-import { catalog } from '../../domain/catalog/generated'
+
 import { batch } from '../../domain/nutrition/family'
 
 export function Plate({ id, large = false }: { id: string; large?: boolean }) {
+  if (id.startsWith('dish-')) return <img src="/household-dish.svg" loading="lazy" alt="" />
   return <img src={`/cove/${large ? '' : 'thumb/'}${id}.webp`} loading="lazy" alt="" />
 }
 
@@ -50,9 +52,9 @@ export function Detail({
   swap,
 }: { directions: boolean; open?: () => void; swap?: () => void } & PortionsProps) {
   const key = serving.recipe
-  const dish = recipe(key)
-  const method = book.recipes[key as keyof typeof book.recipes]
-  const meal = batch(catalog, data.week, data.plans, day, slot, key)
+  const dish = recipe(key, data.week.editions)
+  const method = methodFor(key, data.week.editions)
+  const meal = batch(catalogFor(data.week.editions), data.week, data.plans, day, slot, key)
   const lines = Object.keys(dish.lines)
   const count = Object.keys(meal.servings).length
   const note = lines.some((id) => food(id).unit === 'oz') ? 'Meat and seafood weights are cooked.' : ''
@@ -82,6 +84,7 @@ export function Detail({
           </button>
         )}
         <BatchTable key={key} meal={meal} data={data} day={day} recipe={key} member={member} />
+        {directions && <Ratings dish={key} />}
         {directions && (
           <section className="directions">
             <RecipePrint
@@ -92,14 +95,16 @@ export function Detail({
                 family: data.week.family ?? {},
               }}
             />
-            <div className="kicker">Kitchen draft</div>
+            <div className="kicker">
+              {data.week.editions?.[key] ? 'Household recipe · v' + dish.version : 'Kitchen draft'}
+            </div>
             <h3>How to make it</h3>
             <p>
               {method.tools}. {note} {count > 1 ? 'Set aside any measured portions before serving.' : ''}
             </p>
             <ol>
-              {method.steps.map((step) => (
-                <li key={step.text}>{step.text}</li>
+              {method.steps.map((step, index) => (
+                <li key={index}>{step.text}</li>
               ))}
             </ol>
           </section>
@@ -182,7 +187,7 @@ export function Meals({
                 {labels[i]} · {localTime(plan.schedule.meal_times[day][i])}
                 {m.count === 2 ? ' · 2 servings' : ''}
               </span>
-              <strong>{recipe(m.recipe).name}</strong>
+              <strong>{recipe(m.recipe, data.week.editions).name}</strong>
             </span>
             <span className="meal-kcal">
               <b>{energy[i]}</b>kcal
@@ -200,7 +205,7 @@ export function Meals({
         <Detail {...detail} directions={false} open={open} />
       </div>
       {modal && (
-        <Modal close={() => setModal(null)} label={recipe(meals[slot].recipe).name}>
+        <Modal close={() => setModal(null)} label={recipe(meals[slot].recipe, data.week.editions).name}>
           <Detail {...detail} directions={modal === 'recipe'} open={open} />
         </Modal>
       )}
@@ -219,7 +224,9 @@ function FamilyMeals({ day, data, member, swap }: Pick<Props, 'day' | 'data' | '
       {menu.map((key, slot) => {
         const included = diners.filter((d) => d.slots.includes(slot))
         if (!included.length) return null
-        const count = Object.keys(batch(catalog, data.week, data.plans, day, slot, key).servings).length
+        const count = Object.keys(
+          batch(catalogFor(data.week.editions), data.week, data.plans, day, slot, key).servings,
+        ).length
         return (
           <button key={slot} onClick={() => setChosen(slot)}>
             <Plate id={key} />
@@ -227,14 +234,14 @@ function FamilyMeals({ day, data, member, swap }: Pick<Props, 'day' | 'data' | '
               <span className="kicker">
                 {labels[slot]} · {count} {count === 1 ? 'person' : 'people'}
               </span>
-              <strong>{recipe(key).name}</strong>
+              <strong>{recipe(key, data.week.editions).name}</strong>
             </span>
             <ChevronRight size={18} />
           </button>
         )
       })}
       {chosen !== null && (
-        <Modal close={() => setChosen(null)} label={recipe(menu[chosen]).name}>
+        <Modal close={() => setChosen(null)} label={recipe(menu[chosen], data.week.editions).name}>
           <Detail
             day={day}
             data={data}
@@ -264,7 +271,7 @@ function FastDay({ data, day, member, changeAdult, edit, upcoming, swap }: Omit<
       <h1>No meals planned for {names[member]}</h1>
       <p>
         {dinner && other
-          ? `${names[other]} has ${recipe(dinner.recipe).name} for dinner.`
+          ? `${names[other]} has ${recipe(dinner.recipe, data.week.editions).name} for dinner.`
           : 'No measured plates are scheduled for this date.'}
       </p>
       <button className="primary" onClick={other ? () => changeAdult(other) : edit}>

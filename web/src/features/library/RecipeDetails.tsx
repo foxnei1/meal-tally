@@ -1,6 +1,8 @@
 import { ArrowRight } from 'lucide-react'
-import book from '../../../../reference/python/recipes.json'
-import { catalog, type MealID } from '../../domain/catalog/generated'
+import { download } from '../backups/BackupView'
+import { copyForm, methodFor } from '../../domain/catalog/library'
+import { Ratings, useCookbook } from './Ratings'
+import { catalog } from '../../domain/catalog/generated'
 import type { Line } from '../../domain/nutrition/types'
 import { food, portions, recipe } from '../../app/sample'
 import { tags } from '../../app/household'
@@ -14,15 +16,20 @@ export function RecipeDetails({
   issues,
   close,
   plan,
+  edit,
 }: {
-  id: MealID
+  id: string
   issues: string[]
   close: () => void
+  edit?: () => void
   plan?: () => void
 }) {
-  const dish = recipe(id)
-  const method = book.recipes[id]
-  const base = baseMeal(id)
+  const {
+    library: { editions },
+  } = useCookbook()
+  const dish = recipe(id, editions)
+  const method = methodFor(id, editions)
+  const base = baseMeal(id, editions)
   const stats = nutrition(base)
   const lines: Record<string, Line> = dish.lines
   const ingredients = Object.keys(lines)
@@ -44,11 +51,19 @@ export function RecipeDetails({
             One base serving · {stats.energy} kcal · {stats.protein} g protein · {stats.fiber} g fiber
           </p>
           {issues.length > 0 && <p className="notice">Exclusions · {issues.join(', ')}</p>}
-          {plan && (
-            <button className="primary recipe-plan" onClick={plan}>
-              Choose a date <ArrowRight size={18} />
-            </button>
-          )}
+          <div className="recipe-actions">
+            {plan && (
+              <button className="primary recipe-plan" onClick={plan}>
+                Choose a date <ArrowRight size={18} />
+              </button>
+            )}
+            {edit && (
+              <button className="k-button" onClick={edit}>
+                {editions[id] ? 'Edit recipe' : 'Make a copy'}
+              </button>
+            )}
+          </div>
+          <Ratings dish={id} />
           <table>
             <thead>
               <tr>
@@ -73,7 +88,7 @@ export function RecipeDetails({
                     <td>
                       {typeof l === 'object' ? (
                         <>
-                          {l.min}–{l.max} {item.unit}
+                          {portions(l.min, k)}–{portions(l.max, k)}
                           <small>{portions(l.step, k)} steps</small>
                         </>
                       ) : (
@@ -91,17 +106,31 @@ export function RecipeDetails({
           </p>
           <section className="directions">
             <RecipePrint id={id} />
-            <div className="kicker">Kitchen draft</div>
+            <div className="kicker">{editions[id] ? 'Household recipe' : 'Kitchen draft'}</div>
             <h3>How to make it</h3>
             <p>{method.tools}. Use the ingredient states listed above.</p>
             <ol>
-              {method.steps.map((step) => (
-                <li key={step.text}>{step.text}</li>
+              {method.steps.map((step, i) => (
+                <li key={i}>{step.text}</li>
               ))}
             </ol>
           </section>
+          {edit && (
+            <button
+              className="k-button"
+              onClick={() =>
+                download(
+                  JSON.stringify(copyForm(id, editions), null, 2),
+                  'meal-tally-recipe-v' + dish.version + '.json',
+                )
+              }
+            >
+              Download recipe
+            </button>
+          )}
           <details className="recipe-sources">
             <summary>Ingredient data</summary>
+            {editions[id]?.source && <p>{editions[id].source}</p>}
             <p>{catalog.source}. Nutrients are listed per 100 g.</p>
             {ingredients.map((k) => (
               <p key={k}>

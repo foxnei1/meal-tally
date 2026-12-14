@@ -1,24 +1,23 @@
+import { dishes, latest, librarySchema, recipeKey, numberOf, rootOf } from '../domain/catalog/library'
 import { historySchema, type Snapshot } from './history'
 import * as v from 'valibot'
 import { initialSettings, rotation, type Settings } from '../app/calendar'
 import { adultKey, homeSchema, routineSchema, scheduleFields, validateHome } from '../app/household'
 import { journalSchema, type Journal } from '../app/progress'
 import { shoppingSchema, sunday, type Shopping } from '../app/kitchen'
-import { catalog, sha256, type MealID } from '../domain/catalog/generated'
+import { sha256 } from '../domain/catalog/generated'
 import { date } from '../domain/nutrition/schedule'
 import { pricingSchema, validatePrices, type Pricing } from '../app/pricing'
 
 export const recordVersion = 6
 const menuEntry = v.pipe(v.number(), v.integer(), v.minValue(0), v.maxValue(rotation.length - 1))
 const menu = v.pipe(v.array(menuEntry), v.length(rotation.length))
-const slotKey = (slot: number) =>
-  v.picklist(Object.keys(catalog.meals).filter((key) => catalog.meals[key as MealID].slot === slot))
 const generated = v.record(
   v.pipe(v.string(), v.regex(/^(?:r(?:[0-9]|1[0-9]|20)|\d{4}-\d\d-\d\d)$/)),
   v.strictObject({
     rows: v.record(
       v.union([v.literal('household'), adultKey]),
-      v.strictTuple([slotKey(0), slotKey(1), slotKey(2)]),
+      v.strictTuple([recipeKey, recipeKey, recipeKey]),
     ),
     extra: v.record(adultKey, v.picklist([0, 1])),
   }),
@@ -29,7 +28,7 @@ const swaps = v.array(
     day: v.pipe(v.string(), v.regex(/^\d{4}-\d\d-\d\d$/)),
     source: v.union([v.literal('household'), adultKey]),
     slot: v.picklist([0, 1, 2]),
-    recipe: v.picklist(Object.keys(catalog.meals)),
+    recipe: recipeKey,
   }),
 )
 const recordSchema = v.strictObject({
@@ -43,6 +42,7 @@ const recordSchema = v.strictObject({
   configured: v.boolean(),
   draft: v.optional(draftSchema),
   settings: v.strictObject({
+    library: v.optional(librarySchema),
     home: homeSchema,
     menu,
     swaps: v.optional(swaps),
@@ -96,10 +96,32 @@ export function checked(value: unknown, allowSample = false) {
         throw new Error('Invalid log')
     }
   }
+  const lib = plan.settings.library
+  const recipes = dishes(lib?.editions)
+  if (lib) {
+    const active = latest(lib.editions)
+    for (const key of Object.keys(lib.editions)) {
+      const n = numberOf(key)
+      if (n > 1 && !lib.editions[rootOf(key) + '-v' + (n - 1)])
+        throw Error('Missing previous recipe version')
+    }
+    for (const [key, scores] of Object.entries(lib.ratings)) {
+      if (!recipes[key] && !active.has(key)) throw Error('Missing rated dish')
+      for (const id of Object.keys(scores)) {
+        if (
+          !Object.hasOwn(plan.settings.home.profiles, id) &&
+          !Object.hasOwn(plan.settings.home.family, id)
+        )
+          throw Error('Unknown rating member')
+      }
+    }
+  }
   for (const item of [plan.settings, plan.draft]) {
     if (!item?.generated) continue
     for (const [key, day] of Object.entries(item.generated)) {
       if (!key.startsWith('r')) date(key)
+      for (const row of Object.values(day.rows))
+        if (row.some((key, i) => recipes[key]?.slot !== i)) throw Error('Unknown recipe or meal slot')
       if (!day.rows.household) throw new Error('Missing household menu')
       for (const id of [...Object.keys(day.rows), ...Object.keys(day.extra)])
         if (id !== 'household' && !Object.hasOwn(item.home.profiles, id))
@@ -112,7 +134,7 @@ export function checked(value: unknown, allowSample = false) {
     const key = [edit.day, edit.source, edit.slot].join('/')
     if (
       seen.has(key) ||
-      catalog.meals[edit.recipe as MealID].slot !== edit.slot ||
+      recipes[edit.recipe]?.slot !== edit.slot ||
       (edit.source !== 'household' && !Object.hasOwn(plan.settings.home.profiles, edit.source))
     )
       throw new Error('Invalid meal swap')

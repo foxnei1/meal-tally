@@ -100,14 +100,17 @@ function BagLabel({
   const cooked = exact(addAmounts(Object.values(bag.portions)))
   const openRecipe = () => open({ day: bag.day, key: bag.recipe, member: split[0][0] })
   return (
-    <article className="panel bag-card" aria-label={'Bag ' + n + ' · ' + recipe(bag.recipe).name}>
+    <article
+      className="panel bag-card"
+      aria-label={'Bag ' + n + ' · ' + recipe(bag.recipe, data.week.editions).name}
+    >
       <div className="bag-title">
         <Plate id={bag.recipe} />
         <div>
           <div className="kicker">
             {dayLabel(data, bag.day)} · {bagTime(data, bag)}
           </div>
-          <h3>{recipe(bag.recipe).name}</h3>
+          <h3>{recipe(bag.recipe, data.week.editions).name}</h3>
         </div>
         <b className="bag-no">#{n}</b>
       </div>
@@ -349,7 +352,7 @@ export function PrepSheet({ data: base, home, applyBags, shopping, pricing }: Pr
                   <Plate id={d.key} />
                   <span>
                     {dayLabel(data, d.day)}
-                    <b>{recipe(d.key).name}</b>
+                    <b>{recipe(d.key, data.week.editions).name}</b>
                   </span>
                   <BookOpen size={17} />
                 </button>
@@ -359,7 +362,7 @@ export function PrepSheet({ data: base, home, applyBags, shopping, pricing }: Pr
         </div>
       </div>
       {selected && (
-        <Modal label={recipe(selected.key).name} close={() => setSelected(undefined)}>
+        <Modal label={recipe(selected.key, data.week.editions).name} close={() => setSelected(undefined)}>
           <Detail
             data={data}
             member={selected.member}

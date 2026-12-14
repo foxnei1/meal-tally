@@ -1,7 +1,7 @@
 import { Temporal } from '@js-temporal/polyfill'
 import example from '../../../reference/python/example_week.json'
 import rotations from '../../../reference/python/rotations.json'
-import { catalog } from '../domain/catalog/generated'
+import { catalogFor, type Library } from '../domain/catalog/library'
 import { solve } from '../domain/nutrition/household'
 import { date } from '../domain/nutrition/schedule'
 import type { Plan, Week, Member } from '../domain/nutrition/types'
@@ -39,6 +39,7 @@ export type MenuRow = [string, string, string]
 export type GeneratedDay = { rows: Record<string, MenuRow>; extra: Record<string, 0 | 1> }
 export type Generated = Record<string, GeneratedDay>
 export type Settings = {
+  library?: Library
   generated?: Generated
   swaps?: Swap[]
   home: Home
@@ -126,7 +127,7 @@ export function menuRow(settings: Settings, choice: number, iso: string, source:
 }
 
 export function planWeek(week: Week, remembered: RememberedDays, first: number) {
-  const result = solve(catalog, week)
+  const result = solve(catalogFor(week.editions), week)
   return {
     week,
     remembered,
@@ -167,6 +168,7 @@ export function calendar(today: string, settings: Settings = initialSettings) {
       if (second.some((slot) => slot !== undefined)) members[id].second = second
     }
     const week: Week = {
+      ...(settings.library ? { editions: settings.library.editions } : {}),
       week_start,
       time_zone: home.zone,
       lead: home.lead,

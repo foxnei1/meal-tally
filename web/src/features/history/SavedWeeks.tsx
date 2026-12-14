@@ -11,7 +11,7 @@ import type { LocalPlan } from '../../data/planRecord'
 import type { Cloud } from '../sync/mode'
 import { Handling } from '../kitchen/PrepSheet'
 import { Plate } from '../planner/Meals'
-import book from '../../../../reference/python/recipes.json'
+import { methodFor } from '../../domain/catalog/library'
 import './saved.css'
 
 type Link = { day: string; revision?: number }
@@ -283,8 +283,8 @@ function SavedWeeks({
               </p>
             )}
             {d.meals.map((m) => {
-              const dish = recipe(m.recipe)
-              const method = book.recipes[m.recipe as keyof typeof book.recipes]
+              const dish = recipe(m.recipe, w.editions)
+              const method = methodFor(m.recipe, w.editions)
               const batch = Object.values(w.people).flatMap((person) =>
                 person.days[day].meals.filter((x) => x.recipe === m.recipe),
               )
@@ -322,8 +322,8 @@ function SavedWeeks({
                   </p>
                   <h3>How to make it</h3>
                   <ol>
-                    {method.steps.map((step) => (
-                      <li key={step.text}>{step.text}</li>
+                    {method.steps.map((step, index) => (
+                      <li key={index}>{step.text}</li>
                     ))}
                   </ol>
                 </details>
@@ -379,7 +379,7 @@ function SavedWeeks({
                     {weekdays[bag.day]} · {food(bag.ingredient).name} · {portions(bag.raw, bag.ingredient)}{' '}
                     raw
                   </small>
-                  <b>{recipe(bag.recipe).name}</b>
+                  <b>{recipe(bag.recipe, w.editions).name}</b>
                 </span>
                 <ChevronDown size={18} />
               </summary>

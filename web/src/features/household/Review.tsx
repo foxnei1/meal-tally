@@ -90,7 +90,7 @@ export function Review({
                       ') · ' +
                       labels[slot] +
                       ' · ' +
-                      recipe(m.recipe).name +
+                      recipe(m.recipe, week.editions).name +
                       ' × 2',
                   ]
                 : [],
@@ -192,7 +192,9 @@ export function Review({
                           const after = (source === 'household' ? week : week.members[source]).menu![day][
                             slot
                           ]
-                          return before === after ? [] : [label + ' was ' + recipe(before).name]
+                          return before === after
+                            ? []
+                            : [label + ' was ' + recipe(before, week.editions).name]
                         })
                         return changes.length ? (
                           <p key={source}>
@@ -204,7 +206,7 @@ export function Review({
                       const diners = family.filter((d) => d.slots.includes(slot))
                       return diners.length ? (
                         <p key={slot}>
-                          {recipe(key).name} · {diners.map((d) => d.name).join(', ')}
+                          {recipe(key, week.editions).name} · {diners.map((d) => d.name).join(', ')}
                         </p>
                       ) : null
                     })}
@@ -217,7 +219,10 @@ export function Review({
                           {names[id]} ·{' '}
                           {d.kcal
                             ? d.meals
-                                .map((m) => recipe(m.recipe).name + (m.count === 2 ? ' × 2' : ''))
+                                .map(
+                                  (m) =>
+                                    recipe(m.recipe, week.editions).name + (m.count === 2 ? ' × 2' : ''),
+                                )
                                 .join(' / ') +
                               ' · ' +
                               fmt(d.kcal) +

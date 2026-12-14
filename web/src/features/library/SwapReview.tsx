@@ -14,7 +14,7 @@ import {
   purchaseChanges,
   type Selection,
 } from '../../app/swaps'
-import type { MealID } from '../../domain/catalog/generated'
+
 import { type LocalPlan, storageMessage } from '../../data/localStorageRepository'
 import { reviewMessages } from '../planner/review'
 import { Plate } from '../planner/Meals'
@@ -26,7 +26,7 @@ type Props = {
   before: PlannedWeek
   after: PlannedWeek
   selection: Selection
-  show: (key: MealID) => void
+  show: (key: string) => void
   cancel: () => void
   apply: () => void
 }
@@ -42,7 +42,7 @@ export function SwapReview({ saved, before, after, selection, show, cancel, appl
     b = menuAt(after.week, selection)
   const blocked = after.status === 'infeasible' || after.status === 'search_incomplete'
   const current = b === a
-  const exclusions = conflicts(home, ids, b)
+  const exclusions = conflicts(home, ids, b, after.week.editions)
   const messages = reviewMessages(after.plans, namesOf(home))
   const changes = blocked ? [] : purchaseChanges(before, after, saved.pricing)
   const checked = checkedFor(before, saved.shopping, saved.pricing)
@@ -60,7 +60,7 @@ export function SwapReview({ saved, before, after, selection, show, cancel, appl
     return rows
       .map(
         (bag) =>
-          recipe(bag.recipe).name +
+          recipe(bag.recipe, after.week.editions).name +
           ' · ' +
           quantity(bag.raw, 'oz') +
           ' raw (' +
@@ -71,7 +71,7 @@ export function SwapReview({ saved, before, after, selection, show, cancel, appl
       )
       .join(' / ')
   }
-  function picture(key: MealID, label: string) {
+  function picture(key: string, label: string) {
     return (
       <button
         className="compare-dish"
@@ -81,7 +81,7 @@ export function SwapReview({ saved, before, after, selection, show, cancel, appl
         <Plate id={key} large />
         <span>
           <small>{label}</small>
-          <strong>{recipe(key).name}</strong>
+          <strong>{recipe(key, after.week.editions).name}</strong>
         </span>
         <BookOpen size={17} />
       </button>
@@ -166,7 +166,8 @@ export function SwapReview({ saved, before, after, selection, show, cancel, appl
                 {more.map((c) => (
                   <div key={c.id + c.day + c.slot}>
                     <b>
-                      {people[c.id].name} · {weekdays[c.day]} · {recipe(c.meal.recipe).name}
+                      {people[c.id].name} · {weekdays[c.day]} ·{' '}
+                      {recipe(c.meal.recipe, after.week.editions).name}
                     </b>
                     {c.changed.map((k) => (
                       <p key={k}>

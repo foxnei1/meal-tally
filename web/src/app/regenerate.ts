@@ -1,4 +1,5 @@
-import { catalog } from '../domain/catalog/generated'
+import { catalogFor, latest } from '../domain/catalog/library'
+import { catalog as seedCatalog } from '../domain/catalog/generated'
 import { excludedIngredient } from '../domain/nutrition/family'
 import { mealChoices } from '../domain/nutrition/scaler'
 import type { Targets } from '../domain/nutrition/types'
@@ -22,20 +23,16 @@ export type RegenerateOptions = {
   seed?: number
 }
 export type Proposal = { settings: Settings; dates: Calendar }
-const slots = [0, 1, 2].map((slot) =>
-  Object.entries(catalog.meals)
-    .filter(([, m]) => m.slot === slot)
-    .map(([id]) => id),
-)
-const grids = new Map<string, ReturnType<typeof mealChoices>>()
-function choices(id: string) {
-  if (!grids.has(id)) grids.set(id, mealChoices(catalog, id))
-  return grids.get(id)!
-}
-
 // Nutrition per recipe is independent of the diner. Binary search narrows
 // the dinner grid to the reachable calorie band for each meal/snack pair.
-function fits(row: MenuRow, p: Targets, day: number, second: 0 | 1 | undefined, strict: boolean) {
+function fits(
+  choices: (id: string) => ReturnType<typeof mealChoices>,
+  row: MenuRow,
+  p: Targets,
+  day: number,
+  second: 0 | 1 | undefined,
+  strict: boolean,
+) {
   const [first, snack, dinner] = row.map(choices)
   const x = second === 0 ? 2 : 1,
     y = second === 1 ? 2 : 1
@@ -73,7 +70,16 @@ function fits(row: MenuRow, p: Targets, day: number, second: 0 | 1 | undefined, 
 }
 
 type Pick = { row: MenuRow; extra: GeneratedDay['extra'] }
-function search(options: RegenerateOptions) {
+function search(options: RegenerateOptions, settings: Settings) {
+  const editions = settings.library?.editions
+  const catalog = catalogFor(editions)
+  const active = [...Object.keys(seedCatalog.meals), ...latest(editions).values()]
+  const slots = [0, 1, 2].map((slot) => active.filter((id) => catalog.meals[id].slot === slot))
+  const grids = new Map<string, ReturnType<typeof mealChoices>>()
+  function choices(id: string) {
+    if (!grids.has(id)) grids.set(id, mealChoices(catalog, id))
+    return grids.get(id)!
+  }
   const cache = new Map<string, boolean>()
   let seed = options.seed ?? Math.floor(Math.random() * 0xffffffff)
   function random() {
@@ -144,7 +150,7 @@ function search(options: RegenerateOptions) {
           const key = [...row, p.targets[day], p.protein_floor_mg, p.fiber_floor_mg, strict].join('/')
           const legal = (second?: 0 | 1) => {
             const k = key + '/' + second
-            if (!cache.has(k)) cache.set(k, fits(row, p, day, second, strict))
+            if (!cache.has(k)) cache.set(k, fits(choices, row, p, day, second, strict))
             return cache.get(k)
           }
           if (legal()) continue
@@ -238,7 +244,7 @@ export function regenerate(base: Proposal, options: RegenerateOptions): Proposal
         if (scope !== 'week' && generated[key]) generated[key] = { ...generated[key], extra: {} }
       }
   }
-  const select = search(options)
+  const select = search(options, settings)
   if (scope !== 'week') {
     const regular = { ...settings, generated: { ...generated }, swaps: [], exceptions: {} }
     for (const iso of selected) delete regular.generated[iso]

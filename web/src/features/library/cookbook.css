@@ -1,0 +1,349 @@
+.rating-box {
+  background: var(--soft);
+  padding: 15px 17px;
+  border-radius: 16px;
+  margin: 14px 0;
+  font-size: 0.86rem;
+}
+.rating-box > div,
+.rating-person,
+.dish-score,
+.rate-stars {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 7px;
+  flex-wrap: wrap;
+}
+.rating-box .rate-controls {
+  margin-top: 12px;
+  justify-content: flex-start;
+  gap: 12px;
+}
+.rate-controls label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+.rate-controls select {
+  font: inherit;
+  font-weight: 700;
+  color: var(--ink);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: white;
+  padding: 9px;
+  max-width: min(185px, 43vw);
+}
+.dish-score {
+  display: inline-flex;
+  gap: 5px;
+  font-size: 0.8rem;
+  color: var(--sea);
+  font-weight: 700;
+}
+.dish-score svg,
+.rate-stars button {
+  color: #aa6506;
+}
+.rate-stars {
+  gap: 0;
+}
+.rate-stars button {
+  display: grid;
+  place-items: center;
+  min-width: 42px;
+  height: 44px;
+}
+.rate-stars button:hover {
+  background: white;
+  border-radius: 11px;
+}
+.rating-box p,
+.rating-box details {
+  margin: 6px 0 0;
+  font-size: 0.8rem;
+  line-height: 1.5;
+}
+.rating-box summary {
+  cursor: pointer;
+  color: var(--sea);
+  font-weight: 700;
+}
+.rating-person {
+  padding: 7px 0;
+  border-bottom: 1px solid var(--border);
+}
+.cookbook-tools,
+.draft-row,
+.recipe-actions,
+.recipe-nutrients {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.cookbook-tools,
+.recipe-actions {
+  margin: 16px 0;
+}
+.cookbook-tools select {
+  margin-left: auto;
+  max-width: 100%;
+}
+.cookbook-tools .primary,
+.recipe-editor .primary,
+.recipe-editor .secondary {
+  width: auto;
+  margin: 0;
+  min-height: 43px;
+  font-size: 0.89rem;
+  justify-content: center;
+}
+.draft-row {
+  padding: 12px 16px;
+  margin-bottom: 12px;
+  justify-content: flex-end;
+  overflow-wrap: anywhere;
+}
+.dish-caption .dish-score {
+  justify-content: flex-start;
+  margin: 0 0 12px;
+}
+.recipe-actions .recipe-plan {
+  margin: 0;
+  width: auto;
+}
+.recipe-editor {
+  max-width: 795px;
+  margin: 0 auto;
+}
+.recipe-editor .panel {
+  padding: clamp(16px, 3vw, 32px);
+  overflow-wrap: anywhere;
+}
+.recipe-editor h2 {
+  font-size: 1.5rem;
+  margin: 24px 0 7px;
+}
+.recipe-editor h2:first-child {
+  margin-top: 0;
+}
+.recipe-editor h3 {
+  margin: 24px 0 10px;
+}
+.recipe-editor p,
+.recipe-editor li {
+  font-size: 0.93rem;
+  line-height: 1.6;
+  color: var(--muted);
+  margin: 6px 0 12px;
+}
+.recipe-editor ol {
+  padding-left: 22px;
+}
+.recipe-editor label:not(.k-button) {
+  display: grid;
+  min-width: 0;
+  gap: 6px;
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--ink);
+}
+.recipe-editor .panel > label + label {
+  margin-top: 15px;
+}
+.recipe-editor input:not([type='checkbox'], [type='file']),
+.recipe-editor select,
+.recipe-editor textarea,
+.cookbook-tools select {
+  font: inherit;
+  font-size: 0.95rem;
+  font-weight: 500;
+  border: 1px solid var(--line);
+  background: white;
+  color: var(--ink);
+  min-width: 0;
+  padding: 10px 11px;
+  border-radius: 10px;
+  min-height: 43px;
+}
+.recipe-editor :is(input:not([type='checkbox'], [type='file']), select, textarea) {
+  width: 100%;
+}
+.recipe-editor textarea {
+  resize: vertical;
+  line-height: 1.6;
+}
+.recipe-editor label.k-button {
+  position: relative;
+  cursor: pointer;
+  overflow: hidden;
+}
+.recipe-editor label.k-button:focus-within {
+  outline: 2px solid var(--sea);
+}
+.recipe-editor input[type='file'] {
+  opacity: 0;
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  cursor: pointer;
+}
+.editor-pair,
+.ingredient-controls,
+.range-options {
+  display: grid;
+  gap: 12px;
+  align-items: end;
+}
+.editor-pair {
+  grid-template-columns: 2fr 1fr;
+  margin: 15px 0;
+}
+.ingredient-line {
+  min-inline-size: 0;
+  background: var(--soft);
+  border: none;
+  border-radius: 16px;
+  padding: 16px;
+  margin: 17px 0 14px;
+}
+.ingredient-line legend {
+  font-size: 0.8rem;
+  padding: 4px 10px;
+  background: var(--soft);
+  color: var(--sea);
+  font-weight: 700;
+  border-radius: 12px;
+}
+.ingredient-controls {
+  grid-template-columns: minmax(0, 2.5fr) 1fr 0.9fr 38px;
+}
+.remove-line {
+  height: 43px;
+  display: grid;
+  place-items: center;
+  color: var(--muted);
+}
+.remove-line:hover {
+  color: #a53625;
+}
+.range-options {
+  grid-template-columns: 1.5fr repeat(3, 1fr);
+  margin-top: 10px;
+}
+.range-options small {
+  grid-column: span 3;
+  align-self: center;
+  color: var(--muted);
+  line-height: 1.5;
+  margin-top: 21px;
+}
+.recipe-editor .original-line {
+  margin-top: -5px;
+}
+.recipe-editor .match-needed,
+.recipe-editor [role='alert'] {
+  color: #923e23;
+}
+.recipe-editor .recipe-actions:last-child {
+  margin: 23px 0 0;
+  padding-top: 19px;
+  justify-content: flex-end;
+  border-top: 1px solid var(--line);
+}
+.recipe-editor .confirm-recipe {
+  grid-template-columns: auto 1fr;
+  align-items: start;
+  line-height: 1.5;
+  padding: 14px;
+  background: var(--soft);
+  border-radius: 12px;
+}
+.confirm-recipe input {
+  width: 18px;
+  height: 18px;
+  margin: 1px 7px 0 0;
+  accent-color: var(--sea);
+}
+.recipe-nutrients {
+  padding: 14px;
+  background: var(--soft);
+  color: var(--sea);
+  border-radius: 12px;
+  margin-bottom: 9px;
+  font-size: 0.93rem;
+}
+.review-ingredient {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  padding: 12px 3px;
+  border-bottom: 1px solid var(--line);
+  font-size: 0.95rem;
+}
+.review-ingredient > div:last-child {
+  text-align: right;
+}
+.review-ingredient small {
+  display: block;
+  color: var(--muted);
+  margin-top: 5px;
+}
+.recipe-card,
+.dish-caption,
+.base-recipe,
+.recipe-editor {
+  overflow-wrap: anywhere;
+}
+@media (max-width: 650px) {
+  .cookbook-tools,
+  .recipe-actions,
+  .editor-pair,
+  .ingredient-controls,
+  .range-options {
+    gap: 8px;
+  }
+  .cookbook-tools select {
+    flex: 1 1 100%;
+  }
+  .cookbook-tools button,
+  .recipe-actions button {
+    flex: auto;
+  }
+  .ingredient-controls,
+  .range-options {
+    grid-template-columns: 1fr 1fr 38px;
+  }
+  .range-options {
+    grid-template-columns: repeat(3, 1fr);
+  }
+  .ingredient-controls > label:first-child,
+  .range-options > label:first-child {
+    grid-column: span 3;
+  }
+  .ingredient-line {
+    padding: 13px;
+  }
+  .range-options small {
+    margin-top: 0;
+  }
+  .recipe-editor .library-header {
+    align-items: flex-start;
+  }
+  .recipe-editor :is(select, textarea, input:not([type='checkbox'], [type='file'])) {
+    font-size: 16px;
+    padding-inline: 7px;
+  }
+  .recipe-editor .panel {
+    padding: 14px;
+  }
+  .rate-stars button {
+    min-width: 40px;
+  }
+}
+.draft-row strong {
+  margin-right: auto;
+}

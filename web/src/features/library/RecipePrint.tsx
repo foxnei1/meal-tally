@@ -1,6 +1,7 @@
 import { createPortal } from 'react-dom'
 import { Printer } from 'lucide-react'
-import book from '../../../../reference/python/recipes.json'
+import { methodFor } from '../../domain/catalog/library'
+import { useCookbook } from './Ratings'
 import { useNames } from '../../app/names'
 import { food, portions, recipe } from '../../app/sample'
 import { baseMeal, nutrition } from '../../app/swaps'
@@ -10,8 +11,11 @@ import type { Week } from '../../domain/nutrition/types'
 type Schedule = { meal: ReturnType<typeof batch>; date: string; family: NonNullable<Week['family']> }
 export function RecipePrint({ id, scheduled }: { id: string; scheduled?: Schedule }) {
   const names = useNames()
-  const method = book.recipes[id as keyof typeof book.recipes]
-  const serving = baseMeal(id)
+  const {
+    library: { editions },
+  } = useCookbook()
+  const method = methodFor(id, editions)
+  const serving = baseMeal(id, editions)
   const stats = nutrition(serving)
   const quantities = scheduled?.meal.total ?? serving.quantities
   const ingredients = Object.keys(quantities)
@@ -24,8 +28,11 @@ export function RecipePrint({ id, scheduled }: { id: string; scheduled?: Schedul
       </button>
       {createPortal(
         <article className="recipe-paper">
-          <small>MEAL TALLY · KITCHEN DRAFT · RECIPE V{recipe(id).version}</small>
-          <h1>{recipe(id).name}</h1>
+          <small>
+            MEAL TALLY · {editions[id] ? 'HOUSEHOLD' : 'KITCHEN DRAFT'} · RECIPE V
+            {recipe(id, editions).version}
+          </small>
+          <h1>{recipe(id, editions).name}</h1>
           <p>
             {scheduled
               ? scheduled.date + ' · ' + diners.length + ' ' + (diners.length === 1 ? 'person' : 'people')
@@ -58,8 +65,8 @@ export function RecipePrint({ id, scheduled }: { id: string; scheduled?: Schedul
           <h2>How to make it</h2>
           <p>{method.tools}. Use ingredients in the states listed above.</p>
           <ol>
-            {method.steps.map((s) => (
-              <li key={s.text}>{s.text}</li>
+            {method.steps.map((s, i) => (
+              <li key={i}>{s.text}</li>
             ))}
           </ol>
           {scheduled && diners.length > 1 && (

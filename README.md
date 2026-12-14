@@ -8,6 +8,14 @@
 
 The [local app](http://127.0.0.1:5173/) still opens without an account. The hosted app starts with a separate browser plan. Connecting a cloud plan is optional.
 
+## Milestones 4A and 4B · Household recipes and ratings
+
+Open **Recipes** to add a dish, make a copy of a starter recipe, or choose **Import recipe → Use an example**. Review the ingredients, yield, portions and instructions before approving it. Approval makes the recipe available for future menus and swaps. Existing meals keep their original version.
+
+Open a dish and choose **Rate for** to give it one to five stars, including on a child's behalf. **Everyone’s ratings** shows each person's response. Only submitted ratings count toward the family average. Milestone 4C will use these preferences when generating menus.
+
+[Recipe guide](web/README.md#household-recipes-and-ratings) · [Editor](docs/web-pilot/recipe-edit.png) · [Phone review](docs/web-pilot/recipe-review.png) · [Family ratings](docs/web-pilot/family-stars.png)
+
 ## Milestones 3C and 3D · Offline viewing and plan history
 
 On each trusted device, open **Sync settings** in the cloud plan and select **Keep a read-only copy on this device**. Wait for **Ready offline**. Reopen the app in the same browser to see the last confirmed meals, recipes, grocery checks and prep bags without a connection. [How offline access works](docs/web-pilot/hosting.md#offline-viewing)
@@ -20,7 +28,7 @@ Choose **Week → Plan history** to keep your current plan and browse saved vers
 
 In the cloud plan, choose **Sync settings → Household access**. Link your own starting profile, then **Invite an adult** to an unclaimed adult plan. The invitation email includes a one-time code. Each adult can shop and sign in independently. All adults with access share planning and progress data.
 
-[Invite an adult](docs/web-pilot/invite-adult.png) · [Pending invitations](docs/web-pilot/invite-pending.png) · [How joining works](docs/web-pilot/hosting.md#household-access) · [Roadmap and future dish ratings](meal_tally_technical_specification.md#milestone-4-backlog)
+[Invite an adult](docs/web-pilot/invite-adult.png) · [Pending invitations](docs/web-pilot/invite-pending.png) · [How joining works](docs/web-pilot/hosting.md#household-access) · [Roadmap and family preferences](meal_tally_technical_specification.md#milestone-4-progress)
 
 ## Milestone 3A · Sync devices
 
@@ -62,7 +70,7 @@ After editing your household, open **Review**. If meals conflict, use **Find mat
 
 [Recipe library](docs/web-pilot/recipes.png) · [Phone](docs/web-pilot/recipes-phone.png) · [Swap a meal](docs/web-pilot/swaps.png) · [Review a swap](docs/web-pilot/swap-review.png) · [Print a scheduled recipe](docs/web-pilot/greek-chicken-scheduled.pdf)
 
-Open **Recipes** to browse 48 dishes or search by ingredient. Select **Swap meal** from a planned dish to compare portions, weekly targets, purchases and prep bags. The change applies to the selected date. Reopen the meal to restore its place in the rotation.
+Open **Recipes** to browse 48 starter dishes and your household recipes or search by ingredient. Select **Swap meal** from a planned dish to compare portions, weekly targets, purchases and prep bags. The change applies to the selected date. Reopen the meal to restore its place in the rotation.
 
 In the [sample dinner swap](web/README.md#browse-recipes-and-swap-a-meal), changing Wednesday’s salmon to Greek chicken for both adults raises the weekly chicken purchase from 52 to 68 oz. Both adults still meet their weekly targets.
 

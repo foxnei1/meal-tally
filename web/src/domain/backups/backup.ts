@@ -139,6 +139,12 @@ function remap(plan: LocalPlan): LocalPlan {
     settings: {
       ...s,
       home: home(s.home),
+      library: s.library && {
+        ...s.library,
+        ratings: Object.fromEntries(
+          Object.entries(s.library.ratings).map(([key, scores]) => [key, rename(scores)]),
+        ),
+      },
       generated: generated(s.generated),
       exceptions: Object.fromEntries(
         Object.entries(s.exceptions).map(([day, people]) => [day, rename(people)]),

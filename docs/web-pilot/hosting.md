@@ -136,3 +136,11 @@ Apply the [weekly history migration](../../supabase/migrations/20261214053533_we
 A visible phone opens an authenticated long poll. After the database confirms membership and the current version, a household-specific Durable Object waits up to 20 seconds. A successful write wakes subscribers. A signal carries no meal or user data. The client reads the authoritative version through the normal membership check. The app also rechecks on focus, reconnect and a fallback timer. Edits on different grocery items still merge under the existing database lock.
 
 Use the production build for offline testing. Development mode skips service worker installation. Run `npm test -- server/household.test.ts src/data/history.test.ts` to exercise the notification, saved-week permissions, restore mapping, device cache and complete and incomplete progress examples.
+
+## Household recipes and ratings
+
+Apply the [recipe version migration](../../supabase/migrations/20261214060350_weekly_recipe_versions.sql) after weekly history and before updating the Worker. It extends the existing private publication function to accept the household recipe versions included in a saved week. An ordinary publication checks that these versions are in the submitted household library. Restore retains its owner check. Existing weeks require no backfill.
+
+The current household document holds approved recipe versions, drafts and ratings under the optional `settings.library` field. The same household permissions and revision checks apply to recipe changes and ratings. Entering feedback or approving a recipe saves the document without publishing a new menu. A frozen week contains only the custom recipes served that week. Drafts and feedback stay out of those snapshots. Refresh open tabs on each device before editing a household with the new fields.
+
+Run `npm test -- src/domain/catalog/library.test.ts src/app/App.test.tsx server/household.test.ts` in `web` to cover approval, member ratings, versioned swaps, backup recovery and database access. For manual checks, [try the sample import](../../web/README.md#household-recipes-and-ratings) in a separate browser plan.

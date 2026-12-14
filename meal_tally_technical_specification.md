@@ -526,7 +526,7 @@ Milestone 0 is a short proof before the original five milestones. Its purpose is
 | **1. Reference engine and catalog** | Complete the Tier A–D seed catalog, bounded solver, exclusion checks, yield conversions and versioned fixtures. | Pass §4.8, including independent feasible and impossible cases. Review the slowest searches and all unexpected failures. |
 | **2. Local web pilot** | Vite, React, TypeScript, local repository, planner, groceries, prep, validated backups and Cloudflare hosting. | Match Python fixtures. A household can plan, swap, print, reload and restore the same week without changing totals. Verify family servings alongside measured plates. Block unsafe substitutions and unreviewed cooking instructions. |
 | **3. Household sync and tracking** | Supabase migrations, authentication, adult invites, plan revisions, shared checks, offline viewing, intake and weigh-ins. | Both phones retain concurrent shopping changes. Stale edits are recoverable. Access tests pass. A complete 21-day example yields the expected estimate and an incomplete one explains the missing inputs. |
-| **4. Custom library and family preferences** | Versioned ingredient and recipe editor, recipe imports, household dish ratings and preference-aware weekly menus. | Changes apply to future drafts. Historical quantities and logged intake stay fixed. An incompatible shared recipe cannot be published. See the Milestone 4 backlog below. |
+| **4. Custom library and family preferences** | Versioned ingredient and recipe editor, recipe imports, household dish ratings and preference-aware weekly menus. | Changes apply to future drafts. Historical quantities and logged intake stay fixed. An incompatible shared recipe cannot be published. See the Milestone 4 progress below. |
 | **5. Android** | Capacitor project, six notification categories, preference controls and signed internal test release. | Complete §7.4 on both devices. Missing cooking evidence suppresses timers. A replacement plan cancels stale alerts after refresh. |
 
 ### Milestone 3 delivery
@@ -534,8 +534,11 @@ Milestone 0 is a short proof before the original five milestones. Its purpose is
 * **3C · Offline viewing and live updates.** Available in the [hosted pilot](docs/web-pilot/hosting.md#offline-viewing). Offline storage is optional per device. Session and membership checks resume on reconnection.
 * **3D · Plan history and progress.** Open [Plan history](web/README.md#plan-history) to browse saved weeks or follow a confirmed intake entry to its original portions. [Tests](web/src/data/history.test.ts) cover full and incomplete 21-day reviews, backups and offline copies.
 
-### Milestone 4 backlog
+### Milestone 4 progress
 
-* **4A · Load new recipes.** Add manual entry and import with a review screen for ingredients, units, yield, portions, instructions and exclusions. Keep incomplete recipes in draft. Make approved versions available to the generator and swaps without rewriting past plans.
-* **4B · Rate dishes.** Let each household member record and revise a rating for a dish. An adult can enter a child's feedback on their behalf. Show individual preferences and the family summary. Missing feedback stays neutral.
+* **4A · Load new recipes · Delivered.** [Add, copy or import a recipe](web/README.md#household-recipes-and-ratings). Review the batch yield, quantities, preparation states, adjustable portions, tags, exclusions and instructions. Drafts stay outside the planner. Swaps and generation use the latest approved version. Previously scheduled meals and saved weeks keep the version they used. Ingredients currently come from the 54-food catalog. Adding new nutrition records remains future work.
+* **4B · Rate dishes · Delivered.** [Family ratings](docs/web-pilot/family-stars.png) show a one-to-five-star vote for each participating member and the average of submitted scores. An adult can enter or change feedback for a child. Scores follow the dish across edits and travel with household sync and backups.
+
+**Next on the roadmap**
+
 * **4C · Use ratings when generating a week.** Rank eligible menus using the ratings of the people eating each meal. Balance favorites with variety and give new dishes a chance. Keep exclusions, portion limits and nutrition checks in force. Explain recommendations and allow swaps. Test split opinions, skipped meals, an unrated import and a favorite that one diner cannot eat.

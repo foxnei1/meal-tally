@@ -1,8 +1,9 @@
+import { editionsSchema, recipeKey, dishes, catalogFor } from '../domain/catalog/library'
 import * as v from 'valibot'
 import type { Calendar, PlannedWeek } from '../app/calendar'
 import { checkedFor, purchase, sunday } from '../app/kitchen'
 import { adultKey, zones } from '../app/household'
-import { catalog, sha256, type MealID } from '../domain/catalog/generated'
+import { catalog, sha256 } from '../domain/catalog/generated'
 import { familyServing } from '../domain/nutrition/family'
 import type { LocalPlan } from './planRecord'
 
@@ -11,7 +12,7 @@ import type { LocalPlan } from './planRecord'
 const n = v.pipe(v.number(), v.safeInteger(), v.minValue(0))
 const amount = v.union([n, v.pipe(v.string(), v.maxLength(48), v.regex(/^\d+(?:\.\d+|\/[1-9]\d*)?$/))])
 const food = v.picklist(Object.keys(catalog.ingredients))
-const dish = v.picklist(Object.keys(catalog.meals))
+const dish = recipeKey
 const diner = v.union([adultKey, v.pipe(v.string(), v.regex(/^family-[a-f0-9]+$/))])
 const title = v.pipe(v.string(), v.minLength(1), v.maxLength(160))
 const serving = v.strictObject({
@@ -28,6 +29,7 @@ const day = v.strictObject({
   fiber: v.nullable(n),
 })
 export const snapshotSchema = v.strictObject({
+  editions: v.optional(editionsSchema),
   start: sunday,
   revision: v.pipe(n, v.minValue(1)),
   at: v.pipe(v.string(), v.isoTimestamp()),
@@ -70,6 +72,8 @@ export const historySchema = v.pipe(
       const key = row.start + '/' + row.revision
       if (keys.has(key) || !Object.keys(row.people).length) return false
       keys.add(key)
+      const meals = dishes(row.editions)
+      if (row.bags.some((b) => !meals[b.recipe])) return false
       for (const [id, p] of Object.entries(row.people)) {
         const family = id.startsWith('family-')
         if (family !== (p.budget === null)) return false
@@ -77,7 +81,8 @@ export const historySchema = v.pipe(
           if (family !== (d.kcal === null) || (!family && d.meals.length !== (d.kcal ? 3 : 0))) return false
           const slots = new Set<number>()
           for (const m of d.meals) {
-            const recipe = catalog.meals[m.recipe as MealID]
+            const recipe = meals[m.recipe]
+            if (!recipe) return false
             if (slots.has(recipe.slot) || (m.count && (family || recipe.slot === 2))) return false
             slots.add(recipe.slot)
             if (
@@ -137,7 +142,9 @@ export function snapshot(
         kcal: null,
         protein: null,
         fiber: null,
-        meals: row.flatMap((key, i) => (p.slots.includes(i) ? [familyServing(catalog, key, p)] : [])),
+        meals: row.flatMap((key, i) =>
+          p.slots.includes(i) ? [familyServing(catalogFor(week.editions), key, p)] : [],
+        ),
       })),
     }
   }
@@ -155,7 +162,12 @@ export function snapshot(
     portions,
     fish: fish_warning,
   }))
+  const used = new Set(
+    Object.values(people).flatMap((p) => p.days.flatMap((d) => d.meals.map((m) => m.recipe))),
+  )
+  const editions = Object.fromEntries(Object.entries(week.editions ?? {}).filter(([key]) => used.has(key)))
   return {
+    ...(Object.keys(editions).length ? { editions } : {}),
     engine: 1,
     catalog: sha256,
     start: week.week_start,

@@ -58,7 +58,7 @@ export function Upcoming({
                       {labels[slot]} · {localTime(plan.schedule.meal_times[day][slot])}
                       {serving.count === 2 ? ' · 2 servings' : ''}
                     </span>
-                    <strong>{recipe(serving.recipe).name}</strong>
+                    <strong>{recipe(serving.recipe, week.editions).name}</strong>
                   </span>
                 </button>
               ))
@@ -73,7 +73,10 @@ export function Upcoming({
         )
       })}
       {selected && (
-        <Modal label={recipe(selected.serving.recipe).name} close={() => setSelected(null)}>
+        <Modal
+          label={recipe(selected.serving.recipe, weeks[selected.index].week.editions).name}
+          close={() => setSelected(null)}
+        >
           <Detail
             data={weeks[selected.index]}
             member={member}

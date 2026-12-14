@@ -5,7 +5,9 @@ import { createHash } from 'node:crypto'
 // a cache key for account data, auth callbacks or a request containing a query.
 const files = (await readdir('dist', { recursive: true }))
   .map((f) => f.replaceAll('\\', '/'))
-  .filter((f) => /^(?:assets\/.*\.(?:js|css)|cove\/.*\.(?:woff2|webp|svg)|bowl\.svg)$/.test(f))
+  .filter((f) =>
+    /^(?:assets\/.*\.(?:js|css)|cove\/.*\.(?:woff2|webp|svg)|(?:bowl|household-dish)\.svg)$/.test(f),
+  )
   .sort()
 const hash = createHash('sha256')
 for (const name of ['index.html', ...files]) hash.update(name).update(await readFile('dist/' + name))
