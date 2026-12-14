@@ -13,17 +13,19 @@ type Props = {
   day: string
   today: string
   planned: number
+  history: (day: string, revision?: number) => void
   revision: number
   select: (day: string) => void
   commit: (j: Journal, done: () => void) => void
 }
-export function DailyLog({ p, journal, day, today, planned, revision, select, commit }: Props) {
+export function DailyLog({ p, journal, day, today, planned, revision, select, commit, history }: Props) {
   const current = journal[day]
   const [entry, setEntry] = useState(() => inputFor(journal, p, day, today))
   const [error, setError] = useState('')
   const [message, setMessage] = useState('')
   const [remove, setRemove] = useState(false)
   const unit = p.units === 'metric' ? 'kg' : 'lb'
+  const original = current?.intake.status === 'as_planned' ? Number(current.intake.revision) : undefined
   const asSaved = current?.intake.status === 'as_planned' ? current.intake.kcal : null
   const rate = weeklyLoss(p)
   const change = (edits: Partial<LogInput>) => {
@@ -128,6 +130,11 @@ export function DailyLog({ p, journal, day, today, planned, revision, select, co
             {previousGoal && !entry.confirmGoal ? ' The earlier goal stays on record.' : ''}
           </span>
         </label>
+      )}
+      {original !== undefined && (
+        <button type="button" className="text-link" onClick={() => history(day, original)}>
+          View original portions · #{original}
+        </button>
       )}
       <p className="log-hint">
         Confirm intake only after the day is complete. A fast counts as zero only when confirmed.

@@ -1,4 +1,5 @@
 import * as v from 'valibot'
+import { historySchema } from '../../src/data/history'
 import { checked, recordVersion } from '../../src/data/planRecord'
 import { sunday, purchaseSchema } from '../../src/app/kitchen'
 import { catalog } from '../../src/domain/catalog/generated'
@@ -10,8 +11,21 @@ const version = v.pipe(v.number(), v.integer(), v.minValue(0), v.maxValue(214748
 const base = { house, version }
 const input = v.variant('action', [
   v.strictObject({ action: v.literal('read'), known: v.nullable(v.strictObject(base)) }),
-  v.strictObject({ action: v.literal('save'), ...base, plan: v.unknown() }),
-  v.strictObject({ action: v.literal('edit'), ...base, plan: v.unknown() }),
+  v.strictObject({ action: v.literal('watch'), ...base }),
+  v.strictObject({ action: v.literal('history'), ...base, offset: version }),
+  v.strictObject({
+    action: v.literal('save'),
+    ...base,
+    plan: v.unknown(),
+    weeks: v.optional(historySchema),
+    restore: v.optional(v.boolean()),
+  }),
+  v.strictObject({
+    action: v.literal('edit'),
+    ...base,
+    plan: v.unknown(),
+    weeks: v.optional(historySchema),
+  }),
   v.strictObject({
     action: v.literal('check'),
     ...base,
@@ -28,13 +42,24 @@ export async function household(request: Request, env: Bindings, account: Accoun
   const invalid = () => problem('Check the household data and try again.')
   let args
   let operation
+  let watch: { house: string; version: number } | undefined
   try {
     const bytes = Number(request.headers.get('content-length'))
     const value = v.parse(
       input,
-      await readInput(request, bytes > 0 && bytes <= 4096 ? 4096 : 2 * 1024 * 1024),
+      await readInput(
+        request,
+        bytes > 0 ? Math.min(Math.max(bytes, 4096), 17 * 1024 * 1024) : 2 * 1024 * 1024,
+      ),
     )
-    if (value.action === 'read') {
+    if (value.action === 'history') {
+      operation = 'meal_history'
+      args = { target: value.house, expected: value.version, skip_rows: value.offset }
+    } else if (value.action === 'watch') {
+      operation = 'meal_read'
+      watch = value
+      args = { known_house: value.house, known_version: value.version }
+    } else if (value.action === 'read') {
       operation = 'meal_read'
       args = { known_house: value.known?.house ?? null, known_version: value.known?.version ?? null }
     } else {
@@ -46,13 +71,23 @@ export async function household(request: Request, env: Bindings, account: Accoun
         return problem('Only the owner can replace the household.', 403)
       operation = value.action === 'edit' ? 'meal_edit' : 'meal_write'
       const plan = value.action !== 'check' ? checked(value.plan) : null
-      if (plan && plan.version !== recordVersion) return invalid()
-      args = {
-        target: value.house,
-        expected: value.version,
-        incoming: plan,
-        item: value.action === 'check' ? value.item : null,
-      }
+      if (plan && (plan.version !== recordVersion || plan.history)) return invalid()
+      if (value.action !== 'check' && (value.weeks || ('restore' in value && value.restore))) {
+        operation = 'meal_publish'
+        args = {
+          target: value.house,
+          expected: value.version,
+          incoming: plan,
+          weeks: value.weeks ?? [],
+          restoring: value.action === 'save' && !!value.restore,
+        }
+      } else
+        args = {
+          target: value.house,
+          expected: value.version,
+          incoming: plan,
+          item: value.action === 'check' ? value.item : null,
+        }
     }
   } catch {
     return invalid()
@@ -77,12 +112,66 @@ export async function household(request: Request, env: Bindings, account: Accoun
     if (data?.status === 'invalid') return invalid()
     if (data?.status === 'linked') return problem('An adult profile still has account access.', 422)
     if (data?.status === 'conflict') return problem('The cloud plan changed.', 409)
+    if (operation === 'meal_history') {
+      if (data?.status !== 'history' || !v.is(historySchema, data.weeks)) return unavailable()
+      return json({ status: 'history', weeks: data.weeks })
+    }
+    if (watch && data?.status === 'loaded' && data.house !== watch.house)
+      return problem('Access denied.', 403)
+    if (watch && data?.status === 'current') {
+      try {
+        const signal = await changeSignal(env, watch.house, watch.version, 'listen')
+        return json({ status: signal.status === 200 ? 'changed' : 'current' })
+      } catch {
+        return unavailable()
+      }
+    }
     if (data?.status === 'current' && operation === 'meal_read') return json({ status: 'current' })
     if (data?.status !== 'loaded' || !v.is(house, data.house) || !v.is(version, data.version))
       return unavailable()
     const plan = data.version === 0 && data.plan === null ? null : checked(data.plan)
+    if (operation !== 'meal_read') {
+      // A missed notification must never turn a committed edit into a failed save.
+      try {
+        await changeSignal(env, data.house, data.version, 'notify')
+      } catch {
+        /* timed recheck */
+      }
+    }
     return json({ status: 'loaded', house: data.house, version: data.version, savedAt: data.savedAt, plan })
   } catch {
     return unavailable()
+  }
+}
+
+function changeSignal(env: Bindings, house: string, version: number, action: 'listen' | 'notify') {
+  const channel = env.SHOPPERS.get(env.SHOPPERS.idFromName('changes:' + house))
+  return channel.fetch(new Request('https://internal.invalid/' + action + '?version=' + version))
+}
+
+// Private per-household wake-ups carry no plan or session information. A fresh
+// membership-checked read is required after a signal or a timeout.
+export class ChangeSignal {
+  private latest = 0
+  private listeners = new Set<() => void>()
+  async handle(url: URL) {
+    const version = Number(url.searchParams.get('version'))
+    if (url.pathname === '/notify') {
+      this.latest = Math.max(this.latest, version)
+      for (const wake of this.listeners) wake()
+      return new Response(null, { status: 204 })
+    }
+    if (this.latest <= version) {
+      await new Promise<void>((resolve) => {
+        const wake = () => {
+          clearTimeout(timer)
+          this.listeners.delete(wake)
+          resolve()
+        }
+        const timer = setTimeout(wake, 20000)
+        this.listeners.add(wake)
+      })
+    }
+    return new Response(null, { status: this.latest > version ? 200 : 204 })
   }
 }

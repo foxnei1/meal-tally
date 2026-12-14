@@ -1,0 +1,228 @@
+.saved-view {
+  max-width: 980px;
+  margin-inline: auto;
+  padding-bottom: 100px;
+  overflow-wrap: anywhere;
+}
+.saved-view .page-title,
+.offline-head,
+.offline-head strong,
+.saved-controls,
+.saved-view summary,
+.saved-line,
+.saved-days button {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.saved-view .page-title,
+.offline-head,
+.saved-controls {
+  flex-wrap: wrap;
+  justify-content: space-between;
+}
+.offline-head {
+  background: #fff2d4;
+  color: #784814;
+  padding: 10px 16px;
+  border-radius: 14px;
+  margin-top: 20px;
+  font-size: 0.9rem;
+}
+.offline-head button {
+  padding: 9px 14px;
+  background: white;
+}
+.saved-controls {
+  margin: 0 0 20px;
+  align-items: flex-end;
+}
+.saved-view label {
+  display: grid;
+  gap: 6px;
+  font-size: 0.82rem;
+  font-weight: 750;
+  color: var(--muted);
+  flex: 1;
+  min-width: 0;
+}
+.saved-view select {
+  font: inherit;
+  color: var(--ink);
+  padding: 11px;
+  background: white;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  width: 100%;
+  min-width: 0;
+}
+.saved-controls .segmented button {
+  white-space: nowrap;
+  width: auto;
+  font-size: 0.83rem;
+  padding: 11px 16px;
+}
+.saved-columns {
+  display: grid;
+  grid-template-columns: minmax(235px, 0.85fr) minmax(0, 2fr);
+  gap: 20px;
+  align-items: start;
+}
+.saved-days {
+  margin: 14px 0;
+}
+.saved-days button {
+  width: 100%;
+  padding: 10px;
+  border-radius: 10px;
+  font-size: 0.85rem;
+}
+.saved-days button[aria-pressed='true'] {
+  background: var(--sea);
+  color: white;
+}
+.saved-days small {
+  margin-left: auto;
+  font-size: 0.8rem;
+}
+.saved-days span {
+  min-width: 33px;
+}
+.saved-view .muted,
+.saved-view li {
+  font-size: 0.85rem;
+  line-height: 1.6;
+}
+.saved-view .muted {
+  margin: 7px 0 13px;
+}
+.saved-view details {
+  border-top: 1px solid var(--border);
+}
+.saved-view summary {
+  cursor: pointer;
+  list-style: none;
+  padding: 15px 0;
+}
+.saved-view summary::-webkit-details-marker {
+  display: none;
+}
+.saved-view summary img {
+  width: 55px;
+  height: 55px;
+  object-fit: cover;
+  border-radius: 13px;
+}
+.saved-line svg,
+.saved-view summary svg {
+  flex: none;
+  color: var(--sea);
+}
+.saved-view summary svg,
+.saved-line b {
+  margin-left: auto;
+}
+.saved-view details[open] summary svg {
+  transform: rotate(180deg);
+}
+.saved-view summary b,
+.saved-line b {
+  font-size: 0.91rem;
+}
+.saved-line b {
+  text-align: right;
+}
+.saved-view summary small,
+.saved-line small {
+  display: block;
+  font-size: 0.8rem;
+  color: var(--muted);
+  line-height: 1.5;
+}
+.saved-view h3 {
+  font-size: 1rem;
+  margin: 18px 0 7px;
+  color: var(--sea);
+}
+.saved-view ol {
+  padding-left: 1.3rem;
+  margin-bottom: 22px;
+}
+.saved-items > div {
+  display: grid;
+  grid-template-columns: 1.2fr 1fr 1fr;
+  gap: 6px;
+  font-size: 0.8rem;
+  padding: 8px;
+  border-bottom: 1px solid var(--border);
+}
+.saved-items > div:first-child {
+  background: var(--soft);
+}
+.saved-line {
+  border-top: 1px solid var(--border);
+  padding: 12px 0;
+  font-size: 0.9rem;
+}
+.empty-check {
+  border: 1px solid #97afbd;
+  width: 17px;
+  height: 17px;
+  border-radius: 100%;
+  flex: none;
+}
+@media (max-width: 760px) {
+  .saved-controls label,
+  .saved-controls .segmented {
+    flex: 1 1 100%;
+  }
+  .saved-controls .segmented button {
+    flex: 1;
+    padding: 10px;
+  }
+  .saved-columns {
+    grid-template-columns: 100%;
+    gap: 14px;
+  }
+  .saved-days {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: 2px;
+    margin: 10px 0;
+  }
+  .saved-days button {
+    padding: 8px 1px;
+    flex-direction: column;
+    gap: 5px;
+  }
+  .saved-days small {
+    margin: 0;
+    font-size: 0.66rem;
+  }
+  .saved-days span {
+    font-size: 0.73rem;
+  }
+  .saved-people .muted {
+    margin-bottom: 0;
+    font-size: 0.77rem;
+  }
+  .saved-view .panel {
+    padding: 16px;
+  }
+  .offline-head {
+    gap: 5px;
+    font-size: 0.8rem;
+    padding: 8px;
+  }
+}
+.saved-list h2 {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.offline-head .secondary {
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  font-weight: 700;
+  color: var(--sea);
+}

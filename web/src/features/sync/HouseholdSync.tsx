@@ -1,11 +1,20 @@
-import { useEffect, useEffectEvent, useRef, useState, type ReactNode } from 'react'
+import { useEffect, useMemo, useEffectEvent, useRef, useState, type ReactNode } from 'react'
 import { Cloud as CloudIcon, CloudCheck, Monitor, RefreshCw, X } from 'lucide-react'
-import { readCloud, writeCloud, SyncError, type Head, type Published } from '../../data/cloudRepository'
+import {
+  readHistory,
+  readCloud,
+  writeCloud,
+  SyncError,
+  type Head,
+  type Published,
+} from '../../data/cloudRepository'
 import { loadPlan, readCurrent, sample, type LocalPlan } from '../../data/localStorageRepository'
 import { exportBackup } from '../../domain/backups/backup'
 import { download, Summary } from '../backups/BackupView'
 import { CloudMode, type Cloud } from './mode'
 import type { MemberAccess } from '../auth/session'
+import { cacheCopy, forgetCopy, frozenWeeks, readCopy, offlineKey } from '../../data/offline'
+import { OfflineView } from '../history/SavedWeeks'
 import { People } from './People'
 import './sync.css'
 
@@ -56,10 +65,12 @@ function Dialog({ close, children }: { close: () => void; children: ReactNode })
 export function HouseholdSync({
   account,
   access,
+  expires,
   children,
 }: {
   account: string
   access?: MemberAccess
+  expires?: number
   children: (cloud?: Cloud) => ReactNode
 }) {
   const adult = access?.role === 'adult'
@@ -73,6 +84,58 @@ export function HouseholdSync({
   const [approved, setApproved] = useState(false)
   const [error, setError] = useState('')
   const [offline, setOffline] = useState(false)
+  const [trusted, setTrusted] = useState(() => readCopy()?.account === account)
+  const [ready, setReady] = useState(false)
+  const [cacheIssue, setCacheIssue] = useState('')
+  useEffect(() => {
+    let live = true
+    if ('serviceWorker' in navigator)
+      void navigator.serviceWorker.ready.then(() => {
+        if (live) setReady(true)
+      })
+    const changed = (ev: StorageEvent) => {
+      if (!ev.key || ev.key === offlineKey) setTrusted(readCopy()?.account === account)
+    }
+    window.addEventListener('storage', changed)
+    return () => {
+      live = false
+      window.removeEventListener('storage', changed)
+    }
+  }, [account])
+  function discard() {
+    forgetCopy()
+    setTrusted(false)
+    setCacheIssue('')
+  }
+  function cache(enable: boolean) {
+    if (!active || !expires) return
+    try {
+      setTrusted(cacheCopy(active, account, expires, profile ?? active.plan.settings.home.lead, enable))
+      setCacheIssue('')
+    } catch {
+      discard()
+      setCacheIssue('Couldn’t save an offline copy. Check browser storage and try again.')
+    }
+  }
+  useEffect(() => {
+    if (trusted && active) cache(false)
+  }, [active, expires, profile])
+  const viewer = useMemo(() => {
+    if (!offline) return
+    if (active) {
+      try {
+        return {
+          weeks: frozenWeeks(active),
+          member: profile ?? active.plan.settings.home.lead,
+          savedAt: active.savedAt!,
+        }
+      } catch {
+        return
+      }
+    }
+    const copy = readCopy()
+    if (copy?.account === account && copy.expires === expires) return copy
+  }, [offline, active, profile, account, expires])
   const [newer, setNewer] = useState(false)
   const [busy, setBusy] = useState(false)
   const [draft, setDraft] = useState<LocalPlan>()
@@ -103,6 +166,8 @@ export function HouseholdSync({
   }
   function switchPlan(next?: Published) {
     serial.current++
+    const cached = readCopy()
+    if (!next || (cached && cached.house !== next.house)) discard()
     remember(!!next)
     setActive(next)
     setBoot(false)
@@ -119,7 +184,10 @@ export function HouseholdSync({
     window.scrollTo(0, 0)
   }
   function failed(e: unknown) {
+    if (e instanceof SyncError && e.kind === 'offline') setOffline(true)
     if (e instanceof SyncError && e.kind === 'denied') {
+      discard()
+      setOffline(false)
       setActive(undefined)
       setPreview(undefined)
       setDraft(undefined)
@@ -177,23 +245,23 @@ export function HouseholdSync({
   function start(base: Head, source: LocalPlan) {
     void run(async () => {
       if (source !== sample) readCurrent(source, account)
-      const result = await writeCloud(base, source)
+      const result = await writeCloud(base, source, false, false, true)
       switchPlan(result)
     })
   }
 
   // A poll never supersedes a write, an editor or a household switch.
-  const refresh = useEffectEvent(async () => {
-    if (!active || lock.current || reading.current || document.hidden) return
+  const refresh = useEffectEvent(async (watch?: AbortSignal) => {
+    if (!active || lock.current || (!watch && reading.current) || document.hidden) return
     if (!navigator.onLine) {
       setOffline(true)
       return
     }
     const id = serial.current
-    reading.current = true
+    if (!watch) reading.current = true
     try {
-      const next = await readCloud(active)
-      if (id !== serial.current) return
+      const next = await readCloud(active, watch)
+      if (id !== serial.current || watch?.aborted) return
       setOffline(false)
       if (next === active) return
       if (!next.plan) throw new SyncError('denied')
@@ -207,21 +275,28 @@ export function HouseholdSync({
         stale.current = true
         return
       }
+      serial.current++
       setActive({ ...next, plan: next.plan })
     } catch (e) {
-      if (id !== serial.current) return
+      if (id !== serial.current || watch?.aborted) return
       if (e instanceof SyncError && e.kind === 'offline') setOffline(true)
       else failed(e)
     } finally {
-      reading.current = false
+      if (!watch) reading.current = false
     }
   })
+  useEffect(() => {
+    if (!boot || !offline) return
+    const retry = () => void openCloud()
+    window.addEventListener('online', retry)
+    return () => window.removeEventListener('online', retry)
+  }, [boot, offline])
   const connected = !!active
   useEffect(() => {
     if (!connected) return
     const resume = () => void refresh()
     const stop = () => setOffline(true)
-    const timer = window.setInterval(resume, 10000)
+    const timer = window.setInterval(resume, offline || newer ? 10000 : 60000)
     document.addEventListener('visibilitychange', resume)
     window.addEventListener('focus', resume)
     window.addEventListener('online', resume)
@@ -233,16 +308,41 @@ export function HouseholdSync({
       window.removeEventListener('online', resume)
       window.removeEventListener('offline', stop)
     }
-  }, [connected])
+  }, [connected, offline, newer])
+  // Events only trigger an authoritative read. Resume and periodic checks also
+  // cover sleeping tabs, dropped connections and older deployments.
+  useEffect(() => {
+    if (!active || offline || newer || busy || draft) return
+    let controller: AbortController | undefined
+    let timer: number
+    function listen() {
+      window.clearTimeout(timer)
+      controller?.abort()
+      if (document.hidden) return
+      const job = new AbortController()
+      controller = job
+      timer = window.setTimeout(async () => {
+        await refresh(job.signal)
+        if (!job.signal.aborted) listen()
+      }, 1000)
+    }
+    listen()
+    document.addEventListener('visibilitychange', listen)
+    return () => {
+      document.removeEventListener('visibilitychange', listen)
+      window.clearTimeout(timer)
+      controller?.abort()
+    }
+  }, [active, busy, offline, newer, draft])
 
-  function save(next: LocalPlan, done: (plan: LocalPlan) => void, shoppingOnly = false) {
+  function save(next: LocalPlan, done: (plan: LocalPlan) => void, shoppingOnly = false, restore = false) {
     if (!active || lock.current) throw new Error('Wait for the current save to finish.')
     if (offline || !navigator.onLine) throw new Error('Your cloud plan is read-only until you reconnect.')
     void run(async () => {
       let result: Published
       try {
         if (stale.current) throw new SyncError('conflict')
-        result = await writeCloud(active, next, shoppingOnly, adult)
+        result = await writeCloud(active, next, shoppingOnly, adult, restore)
       } catch (e) {
         if (e instanceof SyncError && e.kind === 'offline') setOffline(true)
         setDraft(next)
@@ -266,6 +366,14 @@ export function HouseholdSync({
       setError('Couldn’t download the draft. Keep this window open.')
     }
   }
+  function reconnect() {
+    if (active) window.dispatchEvent(new Event('online'))
+    else void openCloud()
+  }
+  const offlinePage = viewer ? (
+    <OfflineView rows={viewer.weeks} member={viewer.member} savedAt={viewer.savedAt} retry={reconnect} />
+  ) : null
+  if (boot && offlinePage) return offlinePage
   if (boot)
     return (
       <main className="wrap sync-loading">
@@ -291,190 +399,244 @@ export function HouseholdSync({
     )
   return (
     <CloudMode.Provider value={connected}>
-      <div className={'sync-strip' + (offline || newer || draft ? ' attention' : '')}>
-        <div className="wrap">
-          {active ? <CloudCheck size={17} /> : <Monitor size={17} />}
-          <span role="status">
-            {busy && active
-              ? 'Syncing…'
-              : offline
-                ? 'Offline · Read only'
-                : newer
-                  ? 'Newer plan available'
-                  : draft
-                    ? 'Unconfirmed edit'
-                    : active
-                      ? 'Synced · ' + time(active.savedAt!)
-                      : 'This browser only'}
-          </span>
-          {active && (newer || draft) && (
-            <button disabled={busy} onClick={() => setPanel('refresh')}>
-              Review
+      {offline &&
+        active &&
+        (offlinePage ?? (
+          <main className="wrap">
+            <p role="alert">Offline · Saved weeks unavailable. Reconnect to reopen your plan.</p>
+            <button className="primary" onClick={() => void openCloud()}>
+              Reconnect
             </button>
-          )}
-          <button disabled={busy} onClick={options}>
-            {active ? 'Sync settings' : 'Sync devices'}
-          </button>
-        </div>
-        {error && !panel && (
-          <p className="wrap" role="alert">
-            {error}
-          </p>
-        )}
-      </div>
-      {panel && (
-        <Dialog close={dismiss}>
-          {error && (
-            <p role="alert" className="notice">
+          </main>
+        ))}
+      <div hidden={offline && connected} inert={offline && connected}>
+        <div className={'sync-strip' + (offline || newer || draft ? ' attention' : '')}>
+          <div className="wrap">
+            {active ? <CloudCheck size={17} /> : <Monitor size={17} />}
+            <span role="status">
+              {busy && active
+                ? 'Syncing…'
+                : offline
+                  ? 'Offline · Read only'
+                  : newer
+                    ? 'Newer plan available'
+                    : draft
+                      ? 'Unconfirmed edit'
+                      : active
+                        ? 'Synced · ' + time(active.savedAt!)
+                        : 'This browser only'}
+            </span>
+            {active && (newer || draft) && (
+              <button disabled={busy} onClick={() => setPanel('refresh')}>
+                Review
+              </button>
+            )}
+            <button disabled={busy} onClick={options}>
+              {active ? 'Sync settings' : 'Sync devices'}
+            </button>
+          </div>
+          {error && !panel && (
+            <p className="wrap" role="alert">
               {error}
             </p>
           )}
-          {panel === 'people' && active && manageAccess && (
-            <People home={active.plan.settings.home} linked={setProfile} />
-          )}
-          {panel === 'options' &&
-            (active ? (
-              <>
-                <h2>{active.plan.configured ? active.plan.settings.home.name : 'Sample plan'}</h2>
-                <p>
-                  Changes sync across the household. Keep Meal Tally open to see updates about every ten
-                  seconds.
-                </p>
-                <p>
-                  Saved {time(active.savedAt!)} · Version {active.version}
-                </p>
-                <button className="primary" disabled={busy} onClick={() => setPanel('refresh')}>
-                  <RefreshCw size={17} /> Refresh plan
-                </button>
-                {manageAccess && (
-                  <button className="secondary" disabled={busy} onClick={manageAccess}>
-                    Household access
-                  </button>
-                )}
-                {!adult && (
-                  <button className="secondary" disabled={busy} onClick={() => setPanel('switch')}>
-                    Switch to browser copy
-                  </button>
-                )}
-              </>
-            ) : (
-              <>
-                <h2>One plan across devices</h2>
-                <p>
-                  Keep meals, schedules, grocery checks and saved prices together. Your current browser copy
-                  stays separate.
-                </p>
-                {busy && <p role="status">Checking for a cloud plan…</p>}
-                {preview && (
-                  <>
-                    {preview.plan ? (
-                      <div className="sync-preview">
-                        <strong>
-                          {preview.plan.configured ? preview.plan.settings.home.name : 'Sample plan'}
-                        </strong>
-                        <p>Cloud plan · Saved {time(preview.savedAt!)}</p>
-                      </div>
-                    ) : (
+        </div>
+        {panel && (
+          <Dialog close={dismiss}>
+            {error && (
+              <p role="alert" className="notice">
+                {error}
+              </p>
+            )}
+            {panel === 'people' && active && manageAccess && (
+              <People home={active.plan.settings.home} linked={setProfile} />
+            )}
+            {panel === 'options' &&
+              (active ? (
+                <>
+                  <h2>{active.plan.configured ? active.plan.settings.home.name : 'Sample plan'}</h2>
+                  <p>
+                    Changes sync while Meal Tally is open. Reconnecting checks for the latest saved plan.
+                  </p>
+                  <p>
+                    Saved {time(active.savedAt!)} · Version {active.version}
+                  </p>
+                  {expires && (
+                    <div className="offline-choice">
+                      <label>
+                        <input
+                          type="checkbox"
+                          checked={trusted}
+                          disabled={!trusted && !ready}
+                          onChange={(e) => (e.target.checked ? cache(true) : discard())}
+                        />{' '}
+                        Keep a read-only copy on this device
+                      </label>
                       <p>
-                        Start with a fresh sample to try sync without uploading any of your saved details.
+                        {trusted
+                          ? 'Ready offline. '
+                          : ready
+                            ? 'Use a trusted device. '
+                            : 'Waiting for offline support in this browser. '}
+                        Anyone using this browser offline can view the last three-week plan, portions and
+                        shopping list until sign-out or session expiry. Access changes take effect on
+                        reconnect.
                       </p>
-                    )}
-                    <p>
-                      Once connected, changes including measurements, health logs and drafts are saved to
-                      Supabase and visible on signed-in devices.
-                    </p>
-                    <button
-                      className="primary"
-                      disabled={busy}
-                      onClick={() => (preview.plan ? void openCloud() : start(preview, sample))}
-                    >
-                      {preview.plan ? 'Open cloud plan' : 'Start with sample'}
+                      {cacheIssue && <p role="alert">{cacheIssue}</p>}
+                    </div>
+                  )}
+                  <button className="primary" disabled={busy} onClick={() => setPanel('refresh')}>
+                    <RefreshCw size={17} /> Refresh plan
+                  </button>
+                  {manageAccess && (
+                    <button className="secondary" disabled={busy} onClick={manageAccess}>
+                      Household access
                     </button>
-                    {!!local?.revision && (
-                      <button className="secondary" disabled={busy} onClick={() => setPanel('copy')}>
-                        Review browser plan
+                  )}
+                  {!adult && (
+                    <button className="secondary" disabled={busy} onClick={() => setPanel('switch')}>
+                      Switch to browser copy
+                    </button>
+                  )}
+                </>
+              ) : (
+                <>
+                  <h2>One plan across devices</h2>
+                  <p>
+                    Keep meals, schedules, grocery checks and saved prices together. Your current browser
+                    copy stays separate.
+                  </p>
+                  {busy && <p role="status">Checking for a cloud plan…</p>}
+                  {preview && (
+                    <>
+                      {preview.plan ? (
+                        <div className="sync-preview">
+                          <strong>
+                            {preview.plan.configured ? preview.plan.settings.home.name : 'Sample plan'}
+                          </strong>
+                          <p>Cloud plan · Saved {time(preview.savedAt!)}</p>
+                        </div>
+                      ) : (
+                        <p>
+                          Start with a fresh sample to try sync without uploading any of your saved details.
+                        </p>
+                      )}
+                      <p>
+                        Once connected, changes including measurements, health logs and drafts are saved to
+                        Supabase and visible on signed-in devices.
+                      </p>
+                      <button
+                        className="primary"
+                        disabled={busy}
+                        onClick={() => (preview.plan ? void openCloud() : start(preview, sample))}
+                      >
+                        {preview.plan ? 'Open cloud plan' : 'Start with sample'}
                       </button>
-                    )}
-                    <p className="sync-foot">
-                      For a plan from another browser, open the cloud plan and choose Backups to review a
-                      file.
-                    </p>
-                  </>
-                )}
-                {error && (
-                  <button className="secondary" disabled={busy} onClick={options}>
-                    Check again
+                      {!!local?.revision && (
+                        <button className="secondary" disabled={busy} onClick={() => setPanel('copy')}>
+                          Review browser plan
+                        </button>
+                      )}
+                      <p className="sync-foot">
+                        For a plan from another browser, open the cloud plan and choose Backups to review a
+                        file.
+                      </p>
+                    </>
+                  )}
+                  {error && (
+                    <button className="secondary" disabled={busy} onClick={options}>
+                      Check again
+                    </button>
+                  )}
+                </>
+              ))}
+            {panel === 'copy' && local && preview && (
+              <>
+                <div className="sync-preview">
+                  <Summary plan={local} />
+                </div>
+                <p>
+                  Copy this browser’s saved plan to Supabase, including profiles, measurements, budgets,
+                  product matches, progress and drafts. Anyone using the account can see them.
+                </p>
+                <label className="backup-confirm">
+                  <input
+                    type="checkbox"
+                    checked={approved}
+                    onChange={(e) => setApproved(e.target.checked)}
+                  />
+                  {preview.plan
+                    ? 'Replace the cloud plan and its history on all connected devices. This cannot be undone.'
+                    : 'Upload my saved household. Keep the original browser copy.'}
+                </label>
+                <button
+                  className="primary"
+                  disabled={busy || !approved || !!error}
+                  onClick={() => start(preview, local)}
+                >
+                  {preview.plan ? 'Replace cloud plan' : 'Copy to cloud'}
+                </button>
+                <button className="secondary" disabled={busy} onClick={options}>
+                  Back
+                </button>
+              </>
+            )}
+            {panel === 'switch' && (
+              <>
+                <h2>Open this browser’s plan?</h2>
+                <p>
+                  The cloud plan stays on Supabase. This device will use its separate browser copy or a
+                  fresh sample. Unsaved edits will be lost.
+                </p>
+                <button className="primary" onClick={() => switchPlan()}>
+                  Use browser copy
+                </button>
+              </>
+            )}
+            {(panel === 'problem' || panel === 'refresh') && (
+              <>
+                <h2>{draft ? 'Keep a copy of your edit?' : 'Refresh cloud plan?'}</h2>
+                <p>
+                  Loading the latest version will close open editors and discard unsaved changes on this
+                  device.
+                </p>
+                {draft && (
+                  <button className="secondary" disabled={busy} onClick={() => void saveDraft()}>
+                    Download my draft
                   </button>
                 )}
-              </>
-            ))}
-          {panel === 'copy' && local && preview && (
-            <>
-              <div className="sync-preview">
-                <Summary plan={local} />
-              </div>
-              <p>
-                Copy this browser’s saved plan to Supabase, including profiles, measurements, budgets,
-                product matches, progress and drafts. Anyone using the account can see them.
-              </p>
-              <label className="backup-confirm">
-                <input type="checkbox" checked={approved} onChange={(e) => setApproved(e.target.checked)} />
-                {preview.plan
-                  ? 'Replace the cloud plan and its history on all connected devices. This cannot be undone.'
-                  : 'Upload my saved household. Keep the original browser copy.'}
-              </label>
-              <button
-                className="primary"
-                disabled={busy || !approved || !!error}
-                onClick={() => start(preview, local)}
-              >
-                {preview.plan ? 'Replace cloud plan' : 'Copy to cloud'}
-              </button>
-              <button className="secondary" disabled={busy} onClick={options}>
-                Back
-              </button>
-            </>
-          )}
-          {panel === 'switch' && (
-            <>
-              <h2>Open this browser’s plan?</h2>
-              <p>
-                The cloud plan stays on Supabase. This device will use its separate browser copy or a fresh
-                sample. Unsaved edits will be lost.
-              </p>
-              <button className="primary" onClick={() => switchPlan()}>
-                Use browser copy
-              </button>
-            </>
-          )}
-          {(panel === 'problem' || panel === 'refresh') && (
-            <>
-              <h2>{draft ? 'Keep a copy of your edit?' : 'Refresh cloud plan?'}</h2>
-              <p>
-                Loading the latest version will close open editors and discard unsaved changes on this
-                device.
-              </p>
-              {draft && (
-                <button className="secondary" disabled={busy} onClick={() => void saveDraft()}>
-                  Download my draft
+                <button className="primary" disabled={busy} onClick={() => void openCloud()}>
+                  Load latest plan
                 </button>
-              )}
-              <button className="primary" disabled={busy} onClick={() => void openCloud()}>
-                Load latest plan
-              </button>
-            </>
-          )}
-          <button className="sync-cancel" disabled={busy} onClick={dismiss}>
-            {panel === 'problem' ? 'Keep editing' : panel === 'people' ? 'Done' : 'Cancel'}
-          </button>
-        </Dialog>
-      )}
-      <div key={reset} className="sync-content" inert={busy && connected}>
-        {children(
-          active
-            ? { plan: active.plan, save, editing: setEditing, adult, profile, manageAccess }
-            : undefined,
+              </>
+            )}
+            <button className="sync-cancel" disabled={busy} onClick={dismiss}>
+              {panel === 'problem' ? 'Keep editing' : panel === 'people' ? 'Done' : 'Cancel'}
+            </button>
+          </Dialog>
         )}
+        <div key={reset} className="sync-content" inert={busy && connected}>
+          {children(
+            active
+              ? {
+                  history: async () => {
+                    try {
+                      return await readHistory(active)
+                    } catch (e) {
+                      if (e instanceof SyncError && e.kind === 'denied') failed(e)
+                      throw e
+                    }
+                  },
+                  plan: active.plan,
+                  save,
+                  editing: setEditing,
+                  adult,
+                  profile,
+                  manageAccess,
+                }
+              : undefined,
+          )}
+        </div>
       </div>
     </CloudMode.Provider>
   )

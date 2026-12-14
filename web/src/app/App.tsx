@@ -1,3 +1,5 @@
+import { PlanHistory } from '../features/history/SavedWeeks'
+import { snapshot, publication, mergeHistory } from '../data/history'
 import { HouseholdSync } from '../features/sync/HouseholdSync'
 import type { Cloud } from '../features/sync/mode'
 import type { MemberAccess } from '../features/auth/session'
@@ -63,14 +65,16 @@ export function App({
   today,
   account,
   access,
+  expires,
 }: {
   today?: string
   account?: string
   access?: MemberAccess
+  expires?: number
 }) {
   if (!account) return <Workspace today={today} />
   return (
-    <HouseholdSync account={account} access={access}>
+    <HouseholdSync account={account} access={access} expires={expires}>
       {(cloud) => <Workspace today={today} account={account} cloud={cloud} />}
     </HouseholdSync>
   )
@@ -89,6 +93,11 @@ function Workspace({ today, account, cloud }: { today?: string; account?: string
   const [changedMeal, setChangedMeal] = useState<{ date: string; slot: number; name: string }>()
   const [editMember, setEditMember] = useState<string>()
   const [upcoming, setUpcoming] = useState(false)
+  const [history, setHistory] = useState<{ day: string; revision?: number }>()
+  function openHistory(day: string, revision?: number) {
+    setHistory({ day, revision })
+    window.scrollTo(0, 0)
+  }
   const [builder, setBuilder] = useState<Proposal>()
   const [pending, setPending] = useState<Pending>()
   const prompt = pending ? <RecheckDialog pending={pending} cancel={() => setPending(undefined)} /> : null
@@ -96,8 +105,8 @@ function Workspace({ today, account, cloud }: { today?: string; account?: string
   const [restored, setRestored] = useState(false)
   const editing = cloud?.editing
   useEffect(() => {
-    editing?.(!!pending || !!builder || !['Today', 'Week', 'Groceries'].includes(page))
-  }, [editing, pending, page, builder])
+    editing?.(!!history || !!pending || !!builder || !['Today', 'Week', 'Groceries'].includes(page))
+  }, [editing, pending, page, builder, history])
   if (cloud && cloud.plan !== state.saved) {
     const updated = openPlanner(today, account, cloud.plan)
     setState(updated)
@@ -131,8 +140,10 @@ function Workspace({ today, account, cloud }: { today?: string; account?: string
         )}
       </main>
     )
+  const prior = saved
   const { home } = saved.settings
   function go(next: Page) {
+    setHistory(undefined)
     setBuilder(undefined)
     setError('')
     setRestored(false)
@@ -156,6 +167,8 @@ function Workspace({ today, account, cloud }: { today?: string; account?: string
         after?.()
       }
       const plan = { ...next, shopping }
+      const weeksToSave = publication(prior, dates, plan, nextDates)
+      if (weeksToSave.length) plan.history = mergeHistory(plan.history ?? [], weeksToSave)
       if (cloud) cloud.save(plan, applied, shoppingOnly && !changed.length)
       else applied(savePlan(plan, account))
     }
@@ -325,8 +338,27 @@ function Workspace({ today, account, cloud }: { today?: string; account?: string
               />
             </section>
           )}
-          {page === 'Week' && !builder && (
+          {history && (
+            <PlanHistory
+              key={saved.revision}
+              keep={() => {
+                try {
+                  const rows = weeks.map((w) => snapshot(saved, w, saved.revision + 1))
+                  store({ ...saved, history: mergeHistory(saved.history ?? [], rows) }, dates)
+                } catch (e) {
+                  setError(storageMessage(e))
+                }
+              }}
+              saved={saved}
+              cloud={cloud}
+              member={member}
+              link={history}
+              back={() => setHistory(undefined)}
+            />
+          )}
+          {page === 'Week' && !builder && !history && (
             <WeekView
+              history={() => openHistory(week.week_start)}
               regenerate={() => {
                 setBuilder({ settings: saved.settings, dates })
                 window.scrollTo(0, 0)
@@ -396,23 +428,26 @@ function Workspace({ today, account, cloud }: { today?: string; account?: string
             />
           )}
           {page === 'Progress' && (
-            <ProgressView
-              key={member + weeks[0].plans[member].dates[todayIndex]}
-              dates={dates}
-              member={member}
-              saved={saved}
-              edit={() => {
-                setup()
-                if (!saved.draft) setEditMember(member)
-              }}
-              commit={(next, updated, done) => {
-                if (!today && householdToday(home.zone) !== weeks[0].plans[member].dates[todayIndex])
-                  throw new Error(
-                    'The household date changed. Open Progress again to refresh the daily plan before saving.',
-                  )
-                store(next, updated, done)
-              }}
-            />
+            <div hidden={!!history}>
+              <ProgressView
+                history={openHistory}
+                key={member + weeks[0].plans[member].dates[todayIndex]}
+                dates={dates}
+                member={member}
+                saved={saved}
+                edit={() => {
+                  setup()
+                  if (!saved.draft) setEditMember(member)
+                }}
+                commit={(next, updated, done) => {
+                  if (!today && householdToday(home.zone) !== weeks[0].plans[member].dates[todayIndex])
+                    throw new Error(
+                      'The household date changed. Open Progress again to refresh the daily plan before saving.',
+                    )
+                  store(next, updated, done)
+                }}
+              />
+            </div>
           )}
           {page === 'Backups' && (
             <BackupView

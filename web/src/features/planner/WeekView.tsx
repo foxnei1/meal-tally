@@ -1,6 +1,6 @@
 import type { OpenSwap } from '../../app/swaps'
 import { useNames } from '../../app/names'
-import { ArrowLeftRight, ArrowRight, ChevronRight, Clock3, Moon, RefreshCw } from 'lucide-react'
+import { ArrowLeftRight, ArrowRight, ChevronRight, Clock3, History, Moon, RefreshCw } from 'lucide-react'
 import { dateRange, type PlannedWeek } from '../../app/calendar'
 import { dayType, fmt, hours, recipe, weekdays, type Adult } from '../../app/sample'
 import { Plate } from './Meals'
@@ -37,6 +37,7 @@ export function WeekView({
   choose,
   edit,
   regenerate,
+  history,
   swap,
 }: {
   weeks: PlannedWeek[]
@@ -49,6 +50,7 @@ export function WeekView({
   choose: (index: number, day: number) => void
   edit: () => void
   regenerate: () => void
+  history: () => void
   swap: OpenSwap
 }) {
   const names = useNames()
@@ -107,6 +109,9 @@ export function WeekView({
             >
               <ArrowLeftRight size={17} />
               Swap a meal
+            </button>
+            <button className="swap-link" onClick={history}>
+              <History size={17} /> Plan history
             </button>
           </section>
           <section className="panel week-list">

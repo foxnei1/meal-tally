@@ -3,6 +3,8 @@ import { sha256 } from '../catalog/generated'
 import { q } from '../nutrition/exact'
 import type { Food } from '../nutrition/types'
 import { checked, recordFor, recordVersion, type LocalPlan } from '../../data/planRecord'
+import { shift } from '../../app/progress'
+import { date } from '../nutrition/schedule'
 import { food } from '../../app/sample'
 import { calendar, householdToday } from '../../app/calendar'
 import { reconcile } from '../../app/kitchen'
@@ -74,10 +76,17 @@ function parse(text: string) {
 
 function checkValues(plan: LocalPlan, today: string) {
   if (plan.revision >= Number.MAX_SAFE_INTEGER - 1) throw new Error('Invalid household revision.')
-  for (const log of Object.values(plan.journals)) {
+  for (const [id, log] of Object.entries(plan.journals)) {
     for (const [day, entry] of Object.entries(log)) {
       if (day < '0001-01-01' || day > today) throw new Error('A daily log is outside the allowed dates.')
       const row = entry.intake
+      if (row.status === 'as_planned' && plan.history) {
+        const week = plan.history.find(
+          (w) => String(w.revision) === row.revision && day >= w.start && day <= shift(w.start, 6),
+        )
+        if (week && week.people[id]?.days[date(day).dayOfWeek % 7].kcal !== row.kcal)
+          throw new Error('Logged calories disagree with the saved week.')
+      }
       if (
         row.status === 'as_planned' &&
         (!/^[1-9]\d*$/.test(row.revision) || Number(row.revision) > plan.revision)
@@ -138,6 +147,11 @@ function remap(plan: LocalPlan): LocalPlan {
         item.source === 'household' ? item : { ...item, source: id(item.source) },
       ),
     },
+    history: plan.history?.map((row) => ({
+      ...row,
+      people: rename(row.people),
+      bags: row.bags.map((b) => ({ ...b, portions: rename(b.portions) })),
+    })),
     journals: rename(plan.journals),
     draft: plan.draft && {
       ...plan.draft,

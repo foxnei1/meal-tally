@@ -16,3 +16,9 @@ createRoot(document.getElementById('root')!).render(
     </Suspense>
   </StrictMode>,
 )
+
+if (import.meta.env.PROD && 'serviceWorker' in navigator) {
+  void navigator.serviceWorker.register('/offline.js', { updateViaCache: 'none' }).catch(() => {
+    // The sign-in and online planner still work when storage is restricted.
+  })
+}

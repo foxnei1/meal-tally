@@ -1,9 +1,11 @@
 import { lazy, useCallback, useEffect, useRef, useState } from 'react'
 import { ArrowRight, LockKeyhole, LogOut, Mail } from 'lucide-react'
 import { auth, LinkLimit, recheck, setSessionTag, type Session } from './session'
+import { readCopy, checkAccount, forgetCopy, offlineKey, type Copy } from '../../data/offline'
 import { Invitation } from './Invitation'
 import './auth.css'
 
+const OfflineView = lazy(async () => ({ default: (await import('../history/SavedWeeks')).OfflineView }))
 export const Planner = lazy(async () => {
   try {
     return { default: (await import('../../app/App')).App }
@@ -206,6 +208,7 @@ function SignIn({ refresh, resendAfter }: { refresh: () => Promise<void>; resend
 
 export function HostedApp() {
   const [current, setCurrent] = useState<Session>()
+  const [copy, setCopy] = useState<Copy>()
   const [error, setError] = useState('')
   const [leaving, setLeaving] = useState(false)
   const sequence = useRef(0)
@@ -213,6 +216,10 @@ export function HostedApp() {
   const apply = useCallback((state?: Session) => {
     sequence.current++
     setSessionTag(state?.status === 'active' ? state.tag : undefined)
+    if (state?.status === 'active' && state.membership?.status !== 'pending')
+      checkAccount(state.id, state.expires)
+    else forgetCopy()
+    setCopy(undefined)
     setCurrent(state)
     setError('')
   }, [])
@@ -221,9 +228,20 @@ export function HostedApp() {
     try {
       const next = await auth('session')
       if (request === sequence.current) apply(next)
-    } catch {
+    } catch (failure) {
       if (request !== sequence.current) return
-      setError('Couldn’t verify this session. Check your connection or the hosted sign-in setup.')
+      if (
+        !navigator.onLine ||
+        failure instanceof TypeError ||
+        (failure instanceof DOMException && failure.name === 'TimeoutError')
+      ) {
+        const stored = readCopy()
+        if (stored) {
+          setCopy(stored)
+          return
+        }
+        setError('Offline · No saved cloud plan on this device. Reconnect to sign in.')
+      } else setError('Couldn’t verify this session. Check your connection or the hosted sign-in setup.')
     }
   }, [apply])
   useEffect(() => {
@@ -242,6 +260,33 @@ export function HostedApp() {
     }
   }, [apply, refresh])
 
+  useEffect(() => {
+    if (current) return
+    const retry = () => void refresh()
+    const cleared = (e: StorageEvent) => {
+      if (!e.key || e.key === offlineKey) {
+        setCopy(undefined)
+        retry()
+      }
+    }
+    const timer = copy
+      ? window.setTimeout(
+          () => {
+            forgetCopy()
+            setCopy(undefined)
+            retry()
+          },
+          Math.max(0, copy.expires - Date.now()),
+        )
+      : undefined
+    window.addEventListener('online', retry)
+    window.addEventListener('storage', cleared)
+    return () => {
+      window.removeEventListener('online', retry)
+      window.removeEventListener('storage', cleared)
+      window.clearTimeout(timer)
+    }
+  }, [current, copy, refresh])
   const tag = current?.status === 'active' ? current.tag : undefined
   const expires = current?.status === 'active' ? current.expires : undefined
   useEffect(() => {
@@ -284,6 +329,20 @@ export function HostedApp() {
       setLeaving(false)
     }
   }
+  if (!current && copy)
+    return (
+      <OfflineView
+        rows={copy.weeks}
+        member={copy.member}
+        savedAt={copy.savedAt}
+        retry={() => void refresh()}
+        remove={() => {
+          forgetCopy()
+          setCopy(undefined)
+          setError('Offline copy removed. Reconnect to sign in.')
+        }}
+      />
+    )
   if (current?.status === 'local') return <Planner />
   if (current?.status === 'active')
     return (
@@ -309,7 +368,12 @@ export function HostedApp() {
             </section>
           </main>
         ) : (
-          <Planner key={current.tag} account={current.id} access={current.membership} />
+          <Planner
+            key={current.tag}
+            account={current.id}
+            access={current.membership}
+            expires={current.expires}
+          />
         )}
       </>
     )

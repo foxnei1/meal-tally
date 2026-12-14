@@ -1,3 +1,4 @@
+import { historySchema, type Snapshot } from './history'
 import * as v from 'valibot'
 import { initialSettings, rotation, type Settings } from '../app/calendar'
 import { adultKey, homeSchema, routineSchema, scheduleFields, validateHome } from '../app/household'
@@ -33,6 +34,7 @@ const swaps = v.array(
 )
 const recordSchema = v.strictObject({
   version: v.picklist([1, 2, 3, 4, 5, recordVersion]),
+  history: v.optional(historySchema),
   pricing: v.optional(pricingSchema),
   shopping: v.optional(shoppingSchema, () => ({})),
   journals: v.optional(v.record(adultKey, journalSchema), () => ({})),
@@ -53,6 +55,7 @@ const recordSchema = v.strictObject({
   }),
 })
 export type LocalPlan = {
+  history?: Snapshot[]
   pricing?: Pricing
   shopping: Shopping
   journals: Record<string, Journal>
@@ -72,6 +75,8 @@ export const sample: LocalPlan = {
 export function checked(value: unknown, allowSample = false) {
   const plan = v.parse(recordSchema, value)
   if (plan.pricing) validatePrices(plan.pricing)
+  if (plan.history?.some((row) => row.revision > plan.revision))
+    throw new Error('Unknown historical revision')
   if (!plan.revision && (!allowSample || plan.configured)) throw new Error('Invalid revision')
   if (plan.version < 3) {
     for (const home of [plan.settings.home, plan.draft?.home]) {
@@ -130,6 +135,7 @@ export function recordFor(plan: LocalPlan, revision = plan.revision) {
   return checked(
     {
       version: recordVersion,
+      history: plan.history,
       pricing: plan.pricing,
       shopping: plan.shopping,
       journals: plan.journals,

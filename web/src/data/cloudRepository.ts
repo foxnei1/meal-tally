@@ -1,3 +1,4 @@
+import { historySchema, type Snapshot } from './history'
 import * as v from 'valibot'
 import { shopFetch } from '../features/auth/session'
 import { checked, recordFor, type LocalPlan } from './planRecord'
@@ -33,9 +34,9 @@ export class SyncError extends Error {
     this.kind = kind
   }
 }
-async function request(body: unknown): Promise<Head | null> {
+async function call(body: unknown, watch?: AbortSignal): Promise<unknown> {
   const text = JSON.stringify(body)
-  if (new TextEncoder().encode(text).length > 2 * 1024 * 1024) throw new SyncError('invalid')
+  if (new TextEncoder().encode(text).length > 17 * 1024 * 1024) throw new SyncError('invalid')
   let res: Response
   try {
     res = await shopFetch('/api/household', {
@@ -43,7 +44,7 @@ async function request(body: unknown): Promise<Head | null> {
       headers: { 'X-Meal-Tally': 'household', 'Content-Type': 'application/json' },
       cache: 'no-store',
       redirect: 'error',
-      signal: AbortSignal.timeout(13000),
+      signal: watch ? AbortSignal.any([watch, AbortSignal.timeout(37000)]) : AbortSignal.timeout(13000),
       body: text,
     })
   } catch {
@@ -55,7 +56,16 @@ async function request(body: unknown): Promise<Head | null> {
   if (res.status === 400) throw new SyncError('invalid')
   if (!res.ok) throw new SyncError('offline')
   try {
-    const raw: unknown = await res.json()
+    return await res.json()
+  } catch {
+    throw new SyncError('invalid')
+  }
+}
+async function request(body: unknown, watch?: AbortSignal): Promise<Head | null> {
+  const raw = await call(body, watch)
+  try {
+    if (watch && v.is(v.strictObject({ status: v.literal('changed') }), raw))
+      return request({ action: 'read', known: null })
     if (v.is(v.strictObject({ status: v.literal('current') }), raw)) return null
     const { house, version, savedAt, plan } = v.parse(reply, raw)
     if (version === 0 && plan === null && savedAt === null) return { house, version, savedAt, plan }
@@ -65,11 +75,29 @@ async function request(body: unknown): Promise<Head | null> {
     throw new SyncError('invalid')
   }
 }
-export async function readCloud(known?: Head) {
-  const result = await request({
-    action: 'read',
-    known: known ? { house: known.house, version: known.version } : null,
-  })
+export async function readHistory(base: Head) {
+  const weeks: Snapshot[] = []
+  while (true) {
+    const raw = await call({
+      action: 'history',
+      house: base.house,
+      version: base.version,
+      offset: weeks.length,
+    })
+    const page = v.safeParse(v.strictObject({ status: v.literal('history'), weeks: historySchema }), raw)
+    if (!page.success || page.output.weeks.length > 24) throw new SyncError('invalid')
+    weeks.push(...page.output.weeks)
+    if (page.output.weeks.length < 24) return weeks
+  }
+}
+export async function readCloud(known?: Head, watch?: AbortSignal) {
+  const result =
+    watch && known
+      ? await request({ action: 'watch', house: known.house, version: known.version }, watch)
+      : await request({
+          action: 'read',
+          known: known ? { house: known.house, version: known.version } : null,
+        })
   if (!result && !known) throw new SyncError('invalid')
   if (known && result && result.house !== known.house) throw new SyncError('denied')
   if (known && result && result.version < known.version) throw new SyncError('invalid')
@@ -96,6 +124,7 @@ export async function writeCloud(
   next: LocalPlan,
   shoppingOnly = false,
   adult = false,
+  restore = false,
 ): Promise<Published> {
   const { house, version } = base
   const item = shoppingOnly && base.plan && singleCheck(base.plan.shopping, next.shopping)
@@ -106,7 +135,12 @@ export async function writeCloud(
           action: adult ? 'edit' : 'save',
           house,
           version,
-          plan: recordFor(next, Math.max(base.plan?.revision ?? 0, next.revision) + 1),
+          ...(next.history?.length || restore ? { weeks: next.history ?? [] } : {}),
+          ...(restore && !adult ? { restore: true } : {}),
+          plan: recordFor(
+            { ...next, history: undefined },
+            Math.max(base.plan?.revision ?? 0, next.revision) + 1,
+          ),
         },
   )
   if (!result?.plan || result.house !== house || result.version < version) throw new SyncError('invalid')

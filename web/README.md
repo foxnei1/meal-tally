@@ -79,7 +79,7 @@ The estimate includes lower advertised prices only when enabled under **Store & 
 3. Review the creation time, names, record counts and planning dates. The app verifies the checksum, catalog, ingredient units, dates and household references. It recalculates three weeks and checks the grocery list before showing the preview. **Cancel** leaves your household untouched.
 4. To proceed, check the replacement box and choose **Replace household**. The file replaces the entire saved household, including its draft. Meal Tally opens Today with the restored menu lead. In browser mode, subsequent edits stay in this browser. In cloud mode the confirmed plan is saved to Supabase. Repeat the download when you want a newer copy.
 
-The file includes personal goals and schedules, family portions, the rotation and dated swaps, prep settings, checked purchases, weights, confirmed intake and any saved draft. Budgets, manual prices, package sizes and selected store and product IDs travel with the household. Live prices and credentials stay out of backups. The pilot preserves revision references on recorded intake. It keeps one active plan. Recipes, photographs and nutrition data come from the matching app catalog.
+The file includes personal goals and schedules, family portions, the rotation and dated swaps, prep settings, checked purchases, weights, confirmed intake and any saved draft. Budgets, manual prices, package sizes and selected store and product IDs travel with the household. Live prices and credentials stay out of backups. The file includes saved weekly versions and the original plan revision for confirmed intake. Recipes, photographs and nutrition data come from the matching app catalog.
 
 **Recovery.** If the browser cannot read its household, **Download original data** lets you keep the unreadable file before restoring a verified backup. If another tab saved changes, reload and review its household first. If the browser runs out of storage, the original stays in place. A damaged, incompatible or oversized file (over 16 MB) cannot replace the household.
 
@@ -133,6 +133,15 @@ The planner tries one serving per meal first. With second servings enabled, an a
 
 Review changes, warnings and any shortfalls before choosing **Save meal plan** or **Save household**. If checked grocery amounts change, review the list update too. **Discard preview** leaves the saved plan intact. Regenerating a week preserves recorded intake.
 
+## Plan history
+
+1. Select **Week → Plan history** or open **Progress → Plan history**. To start an empty history, select **Save current plan to history**. It captures three weeks with grocery checks, planned calories, plate amounts and prep bags.
+2. Choose the week, saved version and diner. Select a day and expand a dish to compare personal quantities and the batch. Open **Groceries** or **Prep** for the household totals at that revision. [Example saved week](../docs/web-pilot/week-history.png)
+3. Saving a menu, schedule or household change preserves the previous weeks and the changed results. The version number follows the household revision. Individual grocery checks can advance that number between saved versions.
+4. For an **As planned** entry, open that day in **Progress** and choose **View original portions**. Older entries without a matching snapshot keep their calorie totals. Meal Tally cannot recover the original portions for those days.
+
+History is read-only. A confirmed owner backup replacement replaces the archive. The offline copy contains the last confirmed three weeks. Open older versions while connected. [Enable offline viewing](../docs/web-pilot/hosting.md#offline-viewing)
+
 ## Track progress for an adult
 
 [Weight goals](../docs/web-pilot/goals.png) · [Chart](../docs/web-pilot/progress.png) · [Phone](../docs/web-pilot/progress-phone.png) · [Daily check-in](../docs/web-pilot/check-in.png) · [Preview a change](../docs/web-pilot/calorie-review.png)
@@ -145,7 +154,7 @@ Review changes, warnings and any shortfalls before choosing **Save meal plan** o
 
 These estimates use the simplified planning math in [`4.7](../meal_tally_technical_specification.md#47-intake-and-weight-trends-calibrationts). The [NIH Body Weight Planner](https://www.niddk.nih.gov/bwp) explains limitations and intended adult use. The chart and suggestions are for planning. Discuss medical concerns with a clinician.
 
-Journal entries are shared within the current household, including connected devices in cloud mode. Saving the removal of an adult also deletes that adult’s history. Renaming an adult keeps their history. Previously saved profiles and drafts open without a write. The next save upgrades the local record to version 6 and keeps older weekly rates in their original units.
+Journal entries are shared within the current household, including connected devices in cloud mode. Removing an adult deletes their journal. Prior saved meal plans retain the names and portions recorded at publication. Renaming an adult keeps their history. Previously saved profiles and drafts open without a write. The next save upgrades the local record to version 6 and keeps older weekly rates in their original units.
 
 ## Cook one dinner for the family
 

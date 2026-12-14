@@ -2,6 +2,10 @@ import { createHash, randomUUID } from 'node:crypto'
 import { readFile } from 'node:fs/promises'
 import { PGlite } from '@electric-sql/pglite'
 import { afterAll, beforeAll, beforeEach, expect, it } from 'vitest'
+import { calendar } from '../src/app/calendar'
+import { snapshot } from '../src/data/history'
+import { ChangeSignal, household } from './hosted/household'
+import type { Bindings } from './hosted/http'
 import { checked, recordFor, sample } from '../src/data/planRecord'
 
 const db = new PGlite()
@@ -37,6 +41,12 @@ beforeAll(async () => {
   await db.exec(
     await readFile(
       new URL('../../supabase/migrations/20261214004517_household_invitations.sql', import.meta.url),
+      'utf8',
+    ),
+  )
+  await db.exec(
+    await readFile(
+      new URL('../../supabase/migrations/20261214053533_weekly_plan_history.sql', import.meta.url),
       'utf8',
     ),
   )
@@ -187,4 +197,117 @@ it('reserves only available adult profiles and rejects duplicate, revoked or exp
   expect((await people('join', { id, proof })).status).toBe('denied')
   await db.exec('set role anon')
   await expect(people('status')).rejects.toThrow()
+})
+it('publishes immutable weeks atomically and limits reads and replacement to authorized users', async () => {
+  await write(0, first)
+  const row = {
+    revision: 1,
+    start: '2026-12-13',
+    catalog: first.catalog,
+    people: {},
+    list: {},
+    bags: [],
+    at: '2026-12-13T00:00:00Z',
+  }
+  const publish = (version: number, weeks: unknown[], restore = false) =>
+    run('meal_publish($1,$2,$3,$4,$5)', [
+      house,
+      version,
+      recordFor(sample, version + 1),
+      JSON.stringify(weeks),
+      restore,
+    ])
+  const history = (ver: number) => run('meal_history($1,$2,$3)', [house, ver, 0])
+  expect((await publish(1, [row])).status).toBe('loaded')
+  await as(b)
+  expect((await publish(1, [])).status).toBe('conflict')
+  expect((await publish(2, [], true)).status).toBe('denied')
+  expect((await publish(2, [{ ...row, revision: 1, name: 'changed' }])).status).toBe('invalid')
+  const two = { ...row, revision: 2 }
+  expect((await publish(2, [two])).status).toBe('loaded')
+  expect(await history(3)).toEqual({ status: 'history', weeks: [two, row] })
+  expect((await publish(3, [{ ...row, revision: 6 }])).status).toBe('invalid')
+  expect((await read(3)).status).toBe('current')
+  await expect(db.query('select * from meal_private.weekly_plans')).rejects.toThrow()
+  await as(outsider)
+  expect((await history(3)).status).toBe('denied')
+  expect((await publish(3, [])).status).toBe('denied')
+  await as(a)
+  expect((await publish(3, [], true)).status).toBe('loaded')
+  expect(await history(4)).toEqual({ status: 'history', weeks: [] })
+})
+
+it('wakes a waiting phone on publication and reads its original saved week through the Worker', async () => {
+  await write(0, first)
+  const signals = new ChangeSignal()
+  const account = {
+    id: a,
+    email: 'owner@example.test',
+    tag: 'session',
+    access: 'test-only',
+    refresh: 'test',
+    until: 0,
+    renewAt: 0,
+    checkAt: 0,
+  }
+  const env: Bindings = {
+    AUTH_LIMIT: { limit: async () => ({ success: true }) },
+    SHOPPERS: {
+      idFromName: (s) => s,
+      get: (key) => ({
+        fetch: (r) => {
+          expect(key).toBe('changes:' + house)
+          return signals.handle(new URL(r.url))
+        },
+      }),
+    },
+  }
+  const send: typeof fetch = async (url, options) => {
+    const args = JSON.parse(String(options!.body))
+    let result
+    switch (String(url).split('/').at(-1)) {
+      case 'meal_read':
+        result = await read(args.known_version)
+        break
+      case 'meal_publish':
+        result = await run('meal_publish($1,$2,$3,$4,$5)', [
+          args.target,
+          args.expected,
+          args.incoming,
+          JSON.stringify(args.weeks),
+          args.restoring,
+        ])
+        break
+      case 'meal_history':
+        result = await run('meal_history($1,$2,$3)', [args.target, args.expected, args.skip_rows])
+        break
+      default:
+        throw new Error('unexpected RPC')
+    }
+    return Response.json(result)
+  }
+  const request = (data: object) =>
+    household(
+      new Request('https://test.example/api/household', { method: 'POST', body: JSON.stringify(data) }),
+      env,
+      account,
+      send,
+    )
+  const waiting = request({ action: 'watch', house, version: 1 })
+  const week = snapshot(first, calendar('2026-12-13').weeks[0], 1)
+  const saved = await request({
+    action: 'save',
+    house,
+    version: 1,
+    weeks: [week],
+    plan: recordFor(sample, 2),
+  })
+  expect(saved.status).toBe(200)
+  expect(await (await waiting).json()).toEqual({ status: 'changed' })
+  await as(b)
+  const loaded = await request({ action: 'history', house, version: 2, offset: 0 })
+  expect(await loaded.json()).toEqual({ status: 'history', weeks: [week] })
+  await as(outsider)
+  expect((await request({ action: 'history', house, version: 2, offset: 0 })).status).toBe(403)
+  expect((await request({ action: 'watch', house, version: 2 })).status).toBe(403)
 })

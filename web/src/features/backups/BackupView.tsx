@@ -86,6 +86,10 @@ export function Summary({ plan }: { plan: LocalPlan }) {
           <dd>{checks}</dd>
         </div>
         <div>
+          <dt>Saved week versions</dt>
+          <dd>{plan.history?.length ?? 0}</dd>
+        </div>
+        <div>
           <dt>Edited weeks</dt>
           <dd>{weeks.size}</dd>
         </div>
@@ -171,7 +175,9 @@ export function BackupView({ current, today, restored, account, cloud }: Props) 
     try {
       const file = recovery
         ? { text: current.original, filename: 'meal-tally-unreadable.json' }
-        : await exportBackup(cloud ? cloud.plan : readCurrent(current, account))
+        : await exportBackup(
+            cloud ? { ...cloud.plan, history: await cloud.history() } : readCurrent(current, account),
+          )
       download(file.text, file.filename)
       setFilename(file.filename)
     } catch (e) {
@@ -208,7 +214,7 @@ export function BackupView({ current, today, restored, account, cloud }: Props) 
           'The planning date changed. Cancel and choose the file again to refresh the preview.',
         )
       if (cloud) {
-        cloud.save(preview.plan, (saved) => restored(saved, preview.dates))
+        cloud.save(preview.plan, (saved) => restored(saved, preview.dates), false, true)
         return
       }
       const saved = replacePlan(current, preview.plan, account)

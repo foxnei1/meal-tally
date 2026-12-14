@@ -3,7 +3,7 @@ import { ApiFailure, failed } from '../kroger-api'
 import { hostedPricing, pricingInput } from '../kroger'
 import { accounts, authApi, session, linkCookie, limited, pendingLink, type Account } from './auth'
 import { cartAction, currentCart } from './cart'
-import { household } from './household'
+import { household, ChangeSignal } from './household'
 import { people, membership } from './membership'
 import {
   cookie,
@@ -127,6 +127,7 @@ export default { fetch: (request: Request, env: Bindings) => route(request, env)
 // One object per successful browser login. All operations are private to its
 // binding. Only the outer Worker may issue an opaque session cookie.
 export class ShopperSession {
+  private signals = new ChangeSignal()
   private readonly ctx: State
   private readonly env: Bindings
   constructor(ctx: State, env: Bindings) {
@@ -148,6 +149,8 @@ export class ShopperSession {
     await this.schedule(account)
   }
   async fetch(request: Request) {
+    const url = new URL(request.url)
+    if (url.origin === 'https://internal.invalid') return this.signals.handle(url)
     return this.handle(request, fetch)
   }
 

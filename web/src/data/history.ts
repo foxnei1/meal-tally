@@ -1,0 +1,207 @@
+import * as v from 'valibot'
+import type { Calendar, PlannedWeek } from '../app/calendar'
+import { checkedFor, purchase, sunday } from '../app/kitchen'
+import { adultKey, zones } from '../app/household'
+import { catalog, sha256, type MealID } from '../domain/catalog/generated'
+import { familyServing } from '../domain/nutrition/family'
+import type { LocalPlan } from './planRecord'
+
+// A resolved week is deliberately separate from profiles, price credentials,
+// invitation data and journals. Never rerun the solver to display old portions.
+const n = v.pipe(v.number(), v.safeInteger(), v.minValue(0))
+const amount = v.union([n, v.pipe(v.string(), v.maxLength(48), v.regex(/^\d+(?:\.\d+|\/[1-9]\d*)?$/))])
+const food = v.picklist(Object.keys(catalog.ingredients))
+const dish = v.picklist(Object.keys(catalog.meals))
+const diner = v.union([adultKey, v.pipe(v.string(), v.regex(/^family-[a-f0-9]+$/))])
+const title = v.pipe(v.string(), v.minLength(1), v.maxLength(160))
+const serving = v.strictObject({
+  recipe: dish,
+  quantities: v.record(food, amount),
+  count: v.optional(v.literal(2)),
+  time: v.optional(v.pipe(v.string(), v.regex(/^(?:[01]?\d|2[0-3]):[0-5]\d$/))),
+})
+const day = v.strictObject({
+  meals: v.pipe(v.array(serving), v.maxLength(3)),
+  kcal: v.nullable(n),
+  target: v.nullable(n),
+  protein: v.nullable(n),
+  fiber: v.nullable(n),
+})
+export const snapshotSchema = v.strictObject({
+  start: sunday,
+  revision: v.pipe(n, v.minValue(1)),
+  at: v.pipe(v.string(), v.isoTimestamp()),
+  catalog: v.literal(sha256),
+  engine: v.literal(1),
+  name: title,
+  zone: v.picklist(zones),
+  people: v.record(
+    diner,
+    v.strictObject({
+      name: title,
+      days: v.pipe(v.array(day), v.length(7)),
+      budget: v.nullable(n),
+      protein: v.nullable(n),
+      fiber: v.nullable(n),
+    }),
+  ),
+  list: v.record(
+    food,
+    v.strictObject({ required: amount, buy: amount, form: title, unit: title, checked: v.boolean() }),
+  ),
+  bags: v.array(
+    v.strictObject({
+      day: v.pipe(n, v.maxValue(6)),
+      recipe: dish,
+      ingredient: food,
+      raw: amount,
+      portions: v.record(diner, amount),
+      fish: v.boolean(),
+    }),
+  ),
+  status: v.picklist(['optimal', 'approximate']),
+})
+export type Snapshot = v.InferOutput<typeof snapshotSchema>
+export const historySchema = v.pipe(
+  v.array(snapshotSchema),
+  v.check((rows) => {
+    const keys = new Set<string>()
+    for (const row of rows) {
+      const key = row.start + '/' + row.revision
+      if (keys.has(key) || !Object.keys(row.people).length) return false
+      keys.add(key)
+      for (const [id, p] of Object.entries(row.people)) {
+        const family = id.startsWith('family-')
+        if (family !== (p.budget === null)) return false
+        for (const d of p.days) {
+          if (family !== (d.kcal === null) || (!family && d.meals.length !== (d.kcal ? 3 : 0))) return false
+          const slots = new Set<number>()
+          for (const m of d.meals) {
+            const recipe = catalog.meals[m.recipe as MealID]
+            if (slots.has(recipe.slot) || (m.count && (family || recipe.slot === 2))) return false
+            slots.add(recipe.slot)
+            if (
+              Object.keys(m.quantities).length !== Object.keys(recipe.lines).length ||
+              Object.keys(recipe.lines).some((k) => !Object.hasOwn(m.quantities, k))
+            )
+              return false
+          }
+        }
+      }
+      if (
+        Object.entries(row.list).some(
+          ([id, r]) => r.unit !== catalog.ingredients[id as keyof typeof catalog.ingredients].unit,
+        )
+      )
+        return false
+      if (row.bags.some((b) => Object.keys(b.portions).some((id) => !row.people[id]))) return false
+    }
+    return true
+  }),
+)
+export function snapshot(
+  plan: LocalPlan,
+  data: PlannedWeek,
+  revision: number,
+  at = new Date().toISOString(),
+): Snapshot {
+  const { week, plans, status } = data
+  const { home } = plan.settings
+  if (status === 'search_incomplete' || status === 'infeasible')
+    throw new Error('Only complete weeks can be saved.')
+  const people: Snapshot['people'] = {}
+  for (const [id, p] of Object.entries(plans)) {
+    if (p.status === 'infeasible') throw new Error('Missing meal plan.')
+    people[id] = {
+      name: home.profiles[id].name,
+      budget: p.energy.budget,
+      protein: p.protein_floor_mg,
+      fiber: p.fiber_floor_mg,
+      days: p.days.map((d, i) => ({
+        kcal: d.kcal,
+        protein: d.protein_mg,
+        fiber: d.fiber_mg,
+        target: p.targets[i],
+        meals: d.meals.map((m, j) => ({ ...m, time: p.schedule.meal_times[i][j] })),
+      })),
+    }
+  }
+  for (const [id, p] of Object.entries(home.family)) {
+    people[id] = {
+      name: p.name,
+      budget: null,
+      protein: null,
+      fiber: null,
+      days: week.menu.map((row) => ({
+        target: null,
+        kcal: null,
+        protein: null,
+        fiber: null,
+        meals: row.flatMap((key, i) => (p.slots.includes(i) ? [familyServing(catalog, key, p)] : [])),
+      })),
+    }
+  }
+  const checks = checkedFor(data, plan.shopping, plan.pricing)
+  const list: Snapshot['list'] = {}
+  for (const [id, g] of Object.entries(data.groceries)) {
+    const { buy, required, form, unit } = purchase(id, g, plan.pricing)
+    list[id] = { buy, required, form, unit, checked: !!checks[id] }
+  }
+  const bags = data.prep.map(({ day, recipe, ingredient, raw, portions, fish_warning }) => ({
+    day,
+    recipe,
+    ingredient,
+    raw,
+    portions,
+    fish: fish_warning,
+  }))
+  return {
+    engine: 1,
+    catalog: sha256,
+    start: week.week_start,
+    name: home.name,
+    zone: home.zone,
+    revision,
+    at,
+    people,
+    list,
+    bags,
+    status,
+  }
+}
+export const keyOf = (w: Snapshot) => w.start + '/' + w.revision
+export function mergeHistory(rows: Snapshot[], add: Snapshot[]) {
+  const known = new Set(rows.map(keyOf))
+  return [...rows, ...add.filter((w) => !known.has(keyOf(w)))]
+}
+
+// The 'as planned' entry points to the revision on screen before the log write.
+// Capture that exact revision even if intervening edits were only groceries.
+export function publication(
+  old: LocalPlan,
+  before: Calendar | undefined,
+  next: LocalPlan,
+  after: Calendar,
+) {
+  const changed = old.settings !== next.settings || old.configured !== next.configured
+  const logged = Object.values(next.journals).some((log) =>
+    Object.values(log).some(
+      (e) => e.intake.status === 'as_planned' && e.intake.revision === String(old.revision),
+    ),
+  )
+  const result: Snapshot[] = []
+  const at = new Date().toISOString()
+  if (before && old.revision > 0 && (old.configured || !next.configured) && (changed || logged)) {
+    for (const w of changed ? before.weeks : before.weeks.slice(0, 1))
+      result.push(snapshot(old, w, old.revision, at))
+  }
+  if (changed) {
+    for (const w of after.weeks) {
+      const row = snapshot(next, w, old.revision + 1, at)
+      const prior = result.find((s) => s.start === row.start)
+      if (!prior || JSON.stringify({ ...prior, revision: row.revision }) !== JSON.stringify(row))
+        result.push(row)
+    }
+  }
+  return result
+}

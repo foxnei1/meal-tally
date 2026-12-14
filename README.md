@@ -8,6 +8,14 @@
 
 The [local app](http://127.0.0.1:5173/) still opens without an account. The hosted app starts with a separate browser plan. Connecting a cloud plan is optional.
 
+## Milestones 3C and 3D · Offline viewing and plan history
+
+On each trusted device, open **Sync settings** in the cloud plan and select **Keep a read-only copy on this device**. Wait for **Ready offline**. Reopen the app in the same browser to see the last confirmed meals, recipes, grocery checks and prep bags without a connection. [How offline access works](docs/web-pilot/hosting.md#offline-viewing)
+
+Choose **Week → Plan history** to keep your current plan and browse saved versions. For a confirmed **As planned** check-in, open **Progress → View original portions** to see what was on the plate at the time. [History and progress](web/README.md#plan-history)
+
+[Offline setup](docs/web-pilot/offline-enable.png) · [Meals](docs/web-pilot/offline-meals.png) · [Groceries](docs/web-pilot/offline-groceries.png) · [Prep](docs/web-pilot/offline-prep.png) · [Saved week](docs/web-pilot/week-history.png)
+
 ## Milestone 3B · Household access
 
 In the cloud plan, choose **Sync settings → Household access**. Link your own starting profile, then **Invite an adult** to an unclaimed adult plan. The invitation email includes a one-time code. Each adult can shop and sign in independently. All adults with access share planning and progress data.
@@ -16,7 +24,7 @@ In the cloud plan, choose **Sync settings → Household access**. Link your own 
 
 ## Milestone 3A · Sync devices
 
-On the first device, select **Sync devices → Start with sample**. On the other device, sign in to the same account and choose **Sync devices → Open cloud plan**. Try checking off different groceries. Both lists refresh within about ten seconds while open and connected.
+On the first device, select **Sync devices → Start with sample**. On the other device, sign in to the same account and choose **Sync devices → Open cloud plan**. Try checking off different groceries. Each open device listens for changes and fetches the latest confirmed list.
 
 Use **Review browser plan** to review a saved hosted copy before uploading it. For a plan saved at the local address, use **Backups** to download it there, then review it in the connected app before replacing the cloud plan. Your original stays on its device. See [sync, conflicts and recovery](docs/web-pilot/hosting.md#sync-devices).
 

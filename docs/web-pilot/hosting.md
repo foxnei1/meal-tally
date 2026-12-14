@@ -34,14 +34,22 @@ A new browser starts with its own sample plan. Sign out from the top bar. This e
 
 1. On one device choose **Sync devices → Start with sample**. This creates a new sample from the catalog. Your saved browser household stays separate.
 2. Sign in on your second device with the same approved account. Choose **Sync devices → Open cloud plan**. The app remembers the choice for that account in that browser.
-3. Try a meal swap, schedule change or grocery check. The other device checks for updates on return and about every ten seconds while visible. If a newer version arrives while editing, choose **Review** to load it when ready.
+3. Try a meal swap, schedule change or grocery check. The other device listens for changes while visible and checks again on return. If a newer version arrives while editing, choose **Review** to load it when ready.
 4. **Sync settings → Switch to browser copy** returns to the separate plan on this device. Changes to that copy stay local. Switching leaves the cloud plan in place.
 
 The shared cloud plan includes profiles, family servings, schedules, swaps, grocery checks, manual prices, product matches, budgets, saved drafts and progress history. All adult members can view them. Each device refreshes its own Kroger quotes and connects to Kroger separately. The app keeps the active cloud plan in memory and saves the device preference separately. It never uploads the existing browser plan automatically.
 
 **Moving an existing plan.** For a saved hosted plan, choose **Sync devices → Review browser plan**. Review the summary and confirm the upload. For a plan saved on localhost or another device, download it from **Backups** there. Open the cloud plan, choose **Backups** or **More → Backups** on mobile and review the file. Both replacement paths replace the whole cloud plan, including history, on all connected devices. Download the current cloud backup first if you need to keep it.
 
-**Connection loss and conflicts.** An open cloud plan stays readable while disconnected. Reopening after a reload requires a connection. If two devices check different items, both changes survive. A conflicting update leaves the saved version intact. Download the proposed edit as a private backup before loading the latest plan. If a save loses its response, verify the latest plan before trying again.
+**Connection loss and conflicts.** An open cloud plan stays readable while disconnected. For offline reopening, enable the trusted-device option below. If two devices check different items, both changes survive. A conflicting update leaves the saved version intact. Download the proposed edit as a private backup before loading the latest plan. If a save loses its response, verify the latest plan before trying again.
+
+## Offline viewing
+
+1. Open the hosted cloud plan on a trusted device. Under **Sync settings**, enable **Keep a read-only copy on this device**. Wait for **Ready offline**. Repeat for each browser you use.
+2. Go offline and reopen the home page. The screen shows the saved time, the exact dates covered, individual meals, recipe directions, the grocery list and prep bags. Editing and live pricing require a connection. Expired or missing copies require sign-in online.
+3. Reconnect to recheck account and household access. The app refreshes the plan and offers a review if a remote change conflicts with an open editor.
+
+The public app files and meal images use a versioned service worker cache. The browser saves an optional copy of three weeks separately. It includes household names, portions, calorie targets and grocery checks. It omits weigh-ins, journals, credentials, email and pricing accounts. Anyone with access to that browser profile can read the saved weeks. Sign-out, switching accounts, a confirmed denial or switching to the browser plan clears the offline copy. A disconnected device learns of remote revocation on reconnect. Turn the option off in **Sync settings** to remove the copy.
 
 ## Verification
 
@@ -93,7 +101,7 @@ These tests interleave requests in one database session. They exercise [row-leve
 
 ## Milestone 3A implementation
 
-The [migration](../../supabase/migrations/20261213224123_household_sync.sql) keeps one current versioned household document per household in a private schema. The plan format matches the version 6 browser record. It preserves historical intake references on import even if a file has a higher revision than the current cloud plan. The database uses a separate increasing version for concurrency control. There is no automatic cloud revision archive. Download a backup before replacing a plan.
+The [migration](../../supabase/migrations/20261213224123_household_sync.sql) keeps one current versioned household document per household in a private schema. The plan format matches the version 6 browser record. It preserves historical intake references on import even if a file has a higher revision than the current cloud plan. The database uses a separate increasing version for concurrency control. The 3D migration stores resolved weekly versions in a separate table. Download a backup before replacing a plan.
 
 The [Worker](../../web/server/hosted/household.ts) checks the browser session and passes the account’s access token to Supabase RPCs. The database checks membership on every read and commit. Only approved users with a corresponding membership can connect. The pilot supports one household per account. It never places database administrator keys in the Worker.
 
@@ -121,4 +129,10 @@ New invitees receive a Supabase Auth invitation. Reinvited confirmed accounts re
 
 Tested with simulated email delivery on desktop and phone. A disposable household on the hosted pilot verified a generated invitation code, consent, profile selection, a shared edit and revocation. The test did not send mail. Check delivery with the first real invitation.
 
-Live subscriptions, permanent weekly snapshots and offline reopening remain future work.
+## Live updates and plan history
+
+Apply the [weekly history migration](../../supabase/migrations/20261214053533_weekly_plan_history.sql) after 3B, before publishing the Worker. New functions check the household membership and expected generation. The private weekly table has row-level security enabled and no direct client grants. Publication and the household edit commit together. Only an owner can replace history during a confirmed import. Browser-only households keep the same snapshot format in their existing local record.
+
+A visible phone opens an authenticated long poll. After the database confirms membership and the current version, a household-specific Durable Object waits up to 20 seconds. A successful write wakes subscribers. A signal carries no meal or user data. The client reads the authoritative version through the normal membership check. The app also rechecks on focus, reconnect and a fallback timer. Edits on different grocery items still merge under the existing database lock.
+
+Use the production build for offline testing. Development mode skips service worker installation. Run `npm test -- server/household.test.ts src/data/history.test.ts` to exercise the notification, saved-week permissions, restore mapping, device cache and complete and incomplete progress examples.

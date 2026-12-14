@@ -12,7 +12,7 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "catalog": "node scripts/catalog.mjs --write",
-    "build": "node scripts/catalog.mjs && vite build",
+    "build": "node scripts/catalog.mjs && vite build && node scripts/offline.mjs",
     "check:worker": "wrangler deploy --dry-run",
     "check:pilot": "node scripts/check-pilot.mjs",
     "check": "npm run lint && npm run typecheck && npm test && npm run build && node scripts/check-hosting.mjs"

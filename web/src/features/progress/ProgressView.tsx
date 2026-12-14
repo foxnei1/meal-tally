@@ -18,11 +18,13 @@ export function ProgressView({
   dates,
   edit,
   commit,
+  history,
 }: {
   saved: LocalPlan
   member: string
   dates: Calendar
   edit: () => void
+  history: (day: string, revision?: number) => void
   commit: (next: LocalPlan, dates: Calendar, done?: () => void) => void
 }) {
   const cloud = useCloudMode()
@@ -55,6 +57,9 @@ export function ProgressView({
         </div>
         {saved.configured && (
           <div className="progress-tools">
+            <button type="button" className="secondary" onClick={() => history(day)}>
+              Plan history
+            </button>
             <button type="button" className="primary quick-log" onClick={() => select(today)}>
               <ClipboardPenLine size={16} />
               Log today
@@ -88,6 +93,7 @@ export function ProgressView({
           <div className="progress-grid">
             <WeightChart points={points} p={p} today={today} select={select} />
             <DailyLog
+              history={history}
               key={day}
               p={p}
               journal={journal}
