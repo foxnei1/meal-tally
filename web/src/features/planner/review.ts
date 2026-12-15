@@ -4,6 +4,16 @@ import { type Names } from '../../app/household'
 import { q } from '../../domain/nutrition/exact'
 
 function warningText(w: Warning) {
+  if (w.code === 'LIMIT_SHORTFALL')
+    return (
+      'Meal limits leave this week ' +
+      fmt(Number(w.threshold) - Number(w.value)) +
+      ' kcal below goal (' +
+      fmt(Number(w.value)) +
+      ' of ' +
+      fmt(Number(w.threshold)) +
+      '). Review your limits or schedule before saving.'
+    )
   const when = w.dates.length === 1 ? w.dates[0] : w.dates[0] + ' – ' + w.dates.at(-1)
   const what = {
     HIGH_IMPLIED_LOSS: 'Implied weekly loss',
@@ -23,7 +33,18 @@ export function reviewMessages(plans: Record<string, Plan>, names: Names) {
       if (reason.code === 'EXCLUSION_CONFLICT')
         return [
           ...warnings,
-          `${name} · ${where} · ${labels[reason.slot]} contains ${food(reason.ingredient).name}, which conflicts with a food exclusion.`,
+          `${name} · ${where} · ${reason.slot === 3 ? 'Breakfast' : labels[reason.slot]} contains ${food(reason.ingredient).name}, which conflicts with a food exclusion.`,
+        ]
+      if (reason.code === 'MEAL_LIMIT')
+        return [
+          ...warnings,
+          name +
+            ' · ' +
+            where +
+            ' · These portions cannot fit your meal and snack limits. ' +
+            (p.breakfast && p.limits && p.breakfast.kcal > p.limits.meal
+              ? 'Choose a smaller refeed breakfast.'
+              : 'Choose other dishes or regenerate the menu.'),
         ]
       const bound =
         'bound_kcal' in reason && reason.day !== null

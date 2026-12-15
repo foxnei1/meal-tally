@@ -95,13 +95,14 @@ export function supplies(
       }
     })
   const bags: Bag[] = []
-  for (const { day, recipe, ingredient, portions } of [...groups.values()].sort(groupOrder)) {
+  for (const { day, recipe, ingredient, portions, slot } of [...groups.values()].sort(groupOrder)) {
     const food = catalog.ingredients[ingredient],
       factor = positive(food.yield)
     if (factor.gt(1) || food.unit !== 'oz' || food.state !== 'cooked') throw new InputError('INVALID_YIELD')
     const cooked = addAmounts(Object.values(portions))
     const raw = cooked.div(factor).mul(2).ceil().div(2)
     bags.push({
+      ...(slot === 3 ? { breakfast: true as const } : {}),
       day,
       recipe,
       ingredient,

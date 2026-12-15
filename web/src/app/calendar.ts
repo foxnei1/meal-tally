@@ -53,7 +53,9 @@ export function routineFor(person: Member, last: RememberedDays[Adult]): Routine
   return {
     fast: person.fast ?? null,
     feast: person.feast ?? null,
-    refeed: person.refeed ?? 2,
+    refeed: person.refeed === undefined ? 2 : person.refeed,
+    lastRefeed: last.refeed,
+    breakfast: person.breakfast,
     daily_18_6: !!person.daily_18_6,
     window_start: person.window_start!,
     lastFast: last.fast,
@@ -61,13 +63,23 @@ export function routineFor(person: Member, last: RememberedDays[Adult]): Routine
   }
 }
 
+function sameSetting(a: Routine, b: Routine, k: keyof Routine) {
+  if (k === 'lastRefeed') return (a.lastRefeed ?? a.refeed ?? 2) === (b.lastRefeed ?? b.refeed ?? 2)
+  if (k === 'breakfast')
+    return (
+      a.breakfast?.time === b.breakfast?.time &&
+      a.breakfast?.recipe === b.breakfast?.recipe &&
+      a.breakfast?.quarters === b.breakfast?.quarters
+    )
+  return a[k] === b[k]
+}
 export function withSchedule(settings: Settings, week: Week, days: RememberedDays): Settings {
   const exceptions = { ...settings.exceptions }
   const changed: Exceptions[string] = {}
   for (const id of Object.keys(settings.home.profiles)) {
     const routine = routineFor(week.members[id], days[id])
     const standard = settings.home.profiles[id].routine
-    if ((Object.keys(routine) as (keyof Routine)[]).some((key) => routine[key] !== standard[key]))
+    if ((Object.keys(routine) as (keyof Routine)[]).some((key) => !sameSetting(routine, standard, key)))
       changed[id] = routine
   }
   if (Object.keys(changed).length) exceptions[week.week_start] = changed
@@ -88,13 +100,18 @@ export function updateExceptions(settings: Settings, home: Home): Exceptions {
       for (const keys of [
         ['fast', 'lastFast'],
         ['feast', 'lastFeast'],
-        ['refeed'],
+        ['refeed', 'lastRefeed'],
+        ['breakfast'],
         ['daily_18_6', 'window_start'],
       ] as const) {
-        if (keys.every((k) => entry[k] === old[k]))
+        if (keys.every((k) => sameSetting(entry, old, k)))
           for (const k of keys) Object.assign(merged, { [k]: next[k] })
       }
-      if ((Object.keys(next) as (keyof Routine)[]).some((k) => merged[k] !== next[k])) {
+      if (
+        Array.from(new Set([...Object.keys(merged), ...Object.keys(next)] as (keyof Routine)[])).some(
+          (k) => !sameSetting(merged, next, k),
+        )
+      ) {
         try {
           scheduleFields(merged)
         } catch {
@@ -160,7 +177,7 @@ export function calendar(today: string, settings: Settings = initialSettings) {
     for (const id of Object.keys(home.profiles)) {
       const p = home.profiles[id]
       const routine = exceptions[week_start]?.[id] ?? p.routine
-      remembered[id] = { fast: routine.lastFast, feast: routine.lastFeast }
+      remembered[id] = { fast: routine.lastFast, feast: routine.lastFeast, refeed: routine.lastRefeed }
       const mode = id === home.lead ? 'household' : home.sharing
       members[id] = { ...asMember(p, mode, week_start), ...scheduleFields(routine) }
       if (mode !== 'household') members[id].menu = menuFor(id)
@@ -217,7 +234,7 @@ export function plannedGap(weeks: PlannedWeek[], index: number, member: Adult, p
   }
   if (!plan.targets[6] && next) {
     const first = next.targets[0] ? 0 : 1
-    end = local(next.dates[first], next.schedule.meal_times[first][0])
+    end = local(next.dates[first], next.schedule.meal_times[first][3] ?? next.schedule.meal_times[first][0])
   }
   const label = (time: Temporal.ZonedDateTime) =>
     weekdays[time.dayOfWeek % 7] + ' at ' + localTime(time.hour + ':' + time.minute)

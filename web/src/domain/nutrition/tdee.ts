@@ -104,13 +104,18 @@ export function review(
     if (i !== fast && v < threshold) flag('LOW_EATING_DAY', v, i)
   })
   const limit = q(e.weight_lb).div(100)
-  if (stage === 'target' && q(e.implied_loss).gt(limit))
+  const resolvedLoss = q(e.tdee).mul(7).sub(sum(values)).div(3500)
+  if (
+    stage === 'target'
+      ? q(e.implied_loss).gt(limit)
+      : q(e.implied_loss).lte(limit) && resolvedLoss.gt(limit)
+  )
     flags.push({
       code: 'HIGH_IMPLIED_LOSS',
       member,
       stage,
       dates,
-      value: e.implied_loss,
+      value: stage === 'target' ? e.implied_loss : exact(resolvedLoss),
       threshold: exact(limit),
       unit: 'lb/week',
     })

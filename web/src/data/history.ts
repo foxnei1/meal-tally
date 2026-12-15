@@ -16,13 +16,14 @@ const dish = recipeKey
 const diner = v.union([adultKey, v.pipe(v.string(), v.regex(/^family-[a-f0-9]+$/))])
 const title = v.pipe(v.string(), v.minLength(1), v.maxLength(160))
 const serving = v.strictObject({
+  breakfast: v.optional(v.literal(true)),
   recipe: dish,
   quantities: v.record(food, amount),
   count: v.optional(v.literal(2)),
   time: v.optional(v.pipe(v.string(), v.regex(/^(?:[01]?\d|2[0-3]):[0-5]\d$/))),
 })
 const day = v.strictObject({
-  meals: v.pipe(v.array(serving), v.maxLength(3)),
+  meals: v.pipe(v.array(serving), v.maxLength(4)),
   kcal: v.nullable(n),
   target: v.nullable(n),
   protein: v.nullable(n),
@@ -58,6 +59,7 @@ export const snapshotSchema = v.strictObject({
       ingredient: food,
       raw: amount,
       portions: v.record(diner, amount),
+      breakfast: v.optional(v.literal(true)),
       fish: v.boolean(),
     }),
   ),
@@ -78,13 +80,29 @@ export const historySchema = v.pipe(
         const family = id.startsWith('family-')
         if (family !== (p.budget === null)) return false
         for (const d of p.days) {
-          if (family !== (d.kcal === null) || (!family && d.meals.length !== (d.kcal ? 3 : 0))) return false
+          if (
+            family !== (d.kcal === null) ||
+            (!family && d.meals.length !== (d.kcal ? (d.meals[3]?.breakfast ? 4 : 3) : 0))
+          )
+            return false
           const slots = new Set<number>()
-          for (const m of d.meals) {
+          for (const [i, m] of d.meals.entries()) {
             const recipe = meals[m.recipe]
             if (!recipe) return false
-            if (slots.has(recipe.slot) || (m.count && (family || recipe.slot === 2))) return false
-            slots.add(recipe.slot)
+            if (m.breakfast) {
+              if (
+                family ||
+                i !== 3 ||
+                recipe.slot >= 2 ||
+                m.count ||
+                !m.time ||
+                m.time >= (d.meals[0]?.time ?? '')
+              )
+                return false
+            } else {
+              if (slots.has(recipe.slot) || (m.count && (family || recipe.slot === 2))) return false
+              slots.add(recipe.slot)
+            }
             if (
               Object.keys(m.quantities).length !== Object.keys(recipe.lines).length ||
               Object.keys(recipe.lines).some((k) => !Object.hasOwn(m.quantities, k))
@@ -127,7 +145,11 @@ export function snapshot(
         protein: d.protein_mg,
         fiber: d.fiber_mg,
         target: p.targets[i],
-        meals: d.meals.map((m, j) => ({ ...m, time: p.schedule.meal_times[i][j] })),
+        meals: d.meals.map((m, j) => ({
+          ...m,
+          ...(j === 3 ? { breakfast: true as const } : {}),
+          time: p.schedule.meal_times[i][j],
+        })),
       })),
     }
   }
@@ -154,12 +176,13 @@ export function snapshot(
     const { buy, required, form, unit } = purchase(id, g, plan.pricing)
     list[id] = { buy, required, form, unit, checked: !!checks[id] }
   }
-  const bags = data.prep.map(({ day, recipe, ingredient, raw, portions, fish_warning }) => ({
+  const bags = data.prep.map(({ day, recipe, ingredient, raw, portions, fish_warning, breakfast }) => ({
     day,
     recipe,
     ingredient,
     raw,
     portions,
+    ...(breakfast ? { breakfast } : {}),
     fish: fish_warning,
   }))
   const used = new Set(

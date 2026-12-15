@@ -50,6 +50,8 @@ it('handles a single parent fast with family dinner and a third planned adult wi
   settings.home.profiles['adult-ac'] = newProfile('Lee')
   settings.home.lead = 'adult-ac'
   const third = settings.home.profiles['adult-ac'].routine
+  expect(third.refeed).toBeNull()
+  third.refeed = 2 // Keep Tuesday’s original higher target for this bag comparison.
   third.daily_18_6 = true
   third.window_start = '10:30'
   const three = calendar(today, settings).weeks[0]

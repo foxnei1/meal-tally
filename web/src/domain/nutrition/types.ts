@@ -11,7 +11,11 @@ export type Metrics = {
   height_in?: Amount
 }
 export type Goal = 'manual_average' | 'loss_rate' | 'maintain' | 'gain_rate'
+export type Limits = { meal: number; snack: number }
+export type Breakfast = { recipe: string; time: string; quarters: number }
 export type Member = {
+  lower_weight_target?: true
+  breakfast?: Breakfast
   biometrics?: Metrics
   tdee?: Amount
   goal_mode?: Goal
@@ -23,7 +27,8 @@ export type Member = {
   fiber?: Amount
   fast?: number | null
   feast?: number | null
-  refeed?: number
+  refeed?: number | null
+  limits?: Limits
   feast_kcal?: Amount
   daily_18_6?: boolean
   window_start?: string
@@ -94,13 +99,13 @@ export type Energy = {
   weight_lb: Amount | null
 }
 export type Warning = {
-  code: 'LOW_AVERAGE' | 'FAST_WITH_LOW_AVERAGE' | 'LOW_EATING_DAY' | 'HIGH_IMPLIED_LOSS'
+  code: 'LIMIT_SHORTFALL' | 'LOW_AVERAGE' | 'FAST_WITH_LOW_AVERAGE' | 'LOW_EATING_DAY' | 'HIGH_IMPLIED_LOSS'
   member: string
   stage: 'target' | 'resolved'
   dates: string[]
   value: Amount
   threshold: Amount
-  unit: 'lb/week' | 'kcal/day'
+  unit: 'lb/week' | 'kcal/day' | 'kcal/week'
 }
 export type Schedule = {
   daily_18_6: boolean
@@ -109,6 +114,9 @@ export type Schedule = {
   fast_interval: { window_close: string; next_meal: string; minutes: number } | null
 }
 export type Targets = {
+  breakfast?: { day: number; meal: Serving; kcal: number; protein: number; fiber: number }
+
+  limits?: Limits
   dates: string[]
   energy: Energy
   targets: number[]
@@ -130,6 +138,7 @@ export type Day = {
   delta_fiber_mg: number
 }
 export type Failure =
+  | { code: 'MEAL_LIMIT' }
   | { code: 'MISSING_SLOT'; slot: number }
   | { code: 'EXCLUSION_CONFLICT'; slot: number; ingredient: string }
   | { code: 'MIN_ENERGY' | 'MAX_ENERGY' | 'MIN_ENERGY_WITH_FLOORS'; bound_kcal: number }
@@ -141,6 +150,7 @@ export type Plan = Targets &
     | { status: 'optimal' | 'approximate'; days: Day[]; weekly_kcal: number; delta_kcal: number }
   )
 export type Bag = {
+  breakfast?: true
   day: number
   recipe: string
   ingredient: string

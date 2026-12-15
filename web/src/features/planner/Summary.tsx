@@ -6,7 +6,7 @@ import type { Day, Member, Plan } from '../../domain/nutrition/types'
 
 function Ring({ day }: { day: Day }) {
   const values = mealCalories(day)
-  const colors = ['#fffffb', '#85dbfc', '#ffda83']
+  const colors = ['#fffffb', '#85dbfc', '#ffda83', '#93eed2']
   let offset = 0
   return (
     <div className="ring">

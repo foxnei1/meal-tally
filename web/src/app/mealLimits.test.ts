@@ -1,0 +1,177 @@
+import { expect, it } from 'vitest'
+import { calendar, initialSettings, plannedGap, withSchedule, updateExceptions } from './calendar'
+import { regenerate } from './regenerate'
+import { previewSwap } from './swaps'
+import { dayType, mealCalories, hours } from './sample'
+import { estimate } from '../domain/nutrition/tdee'
+import { allocate } from '../domain/nutrition/zigzag'
+import { preview } from '../domain/nutrition/schedule'
+import { dayOptions, mealEnergy } from '../domain/nutrition/scaler'
+import { catalog } from '../domain/catalog/generated'
+import { batch } from '../domain/nutrition/family'
+import { q } from '../domain/nutrition/exact'
+import { asMember, newProfile } from './household'
+import { reviewMessages } from '../features/planner/review'
+import { exportBackup, previewBackup } from '../domain/backups/backup'
+import { snapshot } from '../data/history'
+import { recordFor, sample, checked } from '../data/planRecord'
+import type { Goal } from '../domain/nutrition/types'
+
+const today = '2026-12-14'
+const breakfast = { time: '08:00', recipe: 'raspberry', quarters: 4 }
+const limits = { enabled: true, meal: '1000', snack: '500' }
+function family(goal: Goal = 'loss_rate') {
+  const settings = structuredClone(initialSettings)
+  const { A, B } = settings.home.profiles
+  Object.assign(A, { maintenance: '1800', average: '1607.14' })
+  Object.assign(B, { goal, maintenance: '2788.29', average: '2288.29', rate: '1', limits })
+  Object.assign(B.routine, { fast: 1, feast: null, refeed: null })
+  settings.home.family['family-0a'] = {
+    name: 'Sam',
+    kind: 'child',
+    ageBand: '6-12',
+    slots: [2],
+    exclude: ['fish'],
+    quarters: 2,
+  }
+  return settings
+}
+function generate(settings = family()) {
+  return regenerate(
+    { settings, dates: calendar(today, settings) },
+    { scope: 'rotation', week: 0, keepSwaps: true, allowSeconds: true, seed: 21 },
+  )
+}
+
+it('spreads calories evenly without refeed, preserves the original goal and applies limits to only one adult', () => {
+  const { settings, dates } = generate()
+  const b = settings.home.profiles.B
+  expect(newProfile('Lee').routine.refeed).toBeNull()
+  expect(allocate(asMember(b), estimate(asMember(b)))).toEqual([2670, 0, 2670, 2670, 2670, 2669, 2669])
+  for (const week of dates.weeks) {
+    const { A, B } = week.plans
+    expect(week.status).toBe('optimal')
+    expect(A.limits).toBeUndefined()
+    expect(dayType(week.week.members.B, 2)).toBe('Standard')
+    if (B.status === 'infeasible') throw Error()
+    expect(B.energy.budget).toBe(16018)
+    expect(B.weekly_kcal).toBeLessThanOrEqual(15000)
+    expect(B.weekly_kcal).toBeGreaterThanOrEqual(14700)
+    expect(B.delta_kcal).toBe(B.weekly_kcal - 16018)
+    expect(B.warnings.some((w) => w.code === 'LIMIT_SHORTFALL')).toBe(false)
+    expect(B.schedule.fast_interval?.minutes).toBe(42 * 60)
+    expect(B.days[1].meals).toEqual([])
+    for (const d of B.days) {
+      if (!d.kcal) continue
+      expect(d.protein_mg).toBeGreaterThanOrEqual(B.protein_floor_mg)
+      expect(d.fiber_mg).toBeGreaterThanOrEqual(B.fiber_floor_mg)
+      expect(mealCalories(d).reduce((s, n) => s + n, 0)).toBe(d.kcal)
+      d.meals.forEach((m, i) => expect(mealEnergy(catalog, m).lte(i === 1 ? 500 : 1000)).toBe(true))
+    }
+    const blocked = previewSwap(week, { day: 2, index: 0, source: 'household', slot: 1 }, 'orange_crunch')
+    expect(blocked.status).toBe('infeasible')
+  }
+}, 15000)
+
+it.each(['maintain', 'gain_rate', 'manual_average'] as const)(
+  'alerts on a capped %s plan and leaves targets untouched',
+  (goal) => {
+    const { dates } = generate(family(goal))
+    const p = dates.weeks[0].plans.B
+    expect(p.status).toBe('optimal')
+    expect(p.warnings).toContainEqual(
+      expect.objectContaining({ code: 'LIMIT_SHORTFALL', threshold: p.energy.budget }),
+    )
+    expect(reviewMessages({ B: p }, { B: 'Blair' }).join(' ')).toContain('below goal')
+  },
+  15000,
+)
+
+it('enforces the whole plate ceiling on repeat servings and rejects invalid limits', () => {
+  const settings = family()
+  const B = settings.home.profiles.B
+  expect(() => asMember({ ...B, limits: { ...limits, meal: '-5' } })).toThrow(/positive/)
+  const w = calendar(today, settings).weeks[0]
+  const result = dayOptions(catalog, ['tortilla', 'raspberry', 'greek'], w.plans.B, 2, false, false, 1)
+  expect(result).toMatchObject({ failure: { code: 'MEAL_LIMIT' } })
+})
+
+it('calculates four separate meals, exact groceries, breakfast-only timing and an immutable restored snapshot', async () => {
+  const s = family()
+  Object.assign(s.home.profiles.B.routine, { refeed: 2, feast: 6, breakfast })
+  const { dates, settings } = generate(s)
+  const w = dates.weeks[0]
+  const { A, B } = w.plans
+  expect(w.status).toBe('optimal')
+  if (B.status === 'infeasible' || A.status === 'infeasible') throw Error()
+  expect(plannedGap(dates.weeks, 0, 'B', B)?.hours).toBe(38)
+  expect(plannedGap(dates.weeks, 0, 'A', A)?.hours).toBe(42)
+  expect(B.schedule.meal_times[2]).toEqual(['12:00', '15:00', '17:30', '08:00'])
+  expect(B.schedule.meal_times[3]).toEqual(['12:00', '15:00', '17:30'])
+  expect(hours(B, 2)).toBe('8 AM – 6 PM')
+  expect(hours(B, 3)).toBe('12 PM – 6 PM')
+  expect(A.days[2].meals).toHaveLength(3)
+  const day = B.days[2]
+  expect(day.meals.map((m) => m.recipe)).toEqual([...w.week.menu[2], breakfast.recipe])
+  expect(mealCalories(day).reduce((s, n) => s + n, 0)).toBe(day.kcal)
+  const meal = batch(catalog, w.week, w.plans, 2, 3, breakfast.recipe)
+  expect(Object.keys(meal.servings)).toEqual(['B'])
+  const sum = B.days.flatMap((d) => d.meals).reduce((n, m) => n.add(q(m.quantities.yogurt ?? 0)), q(0))
+  expect(sum.equals(w.groceries.yogurt.shares.B)).toBe(true)
+  const saved = { ...sample, configured: true, settings, revision: 4 }
+  const row = snapshot(saved, w, 4)
+  const plan = { ...saved, history: [row] }
+  expect(row.people.B.days[2].meals[3]).toMatchObject({
+    breakfast: true,
+    time: '08:00',
+    recipe: breakfast.recipe,
+  })
+  const broken = structuredClone(recordFor(plan))
+  delete broken.history![0].people.B.days[2].meals[3].breakfast
+  expect(() => checked(broken)).toThrow()
+  const file = await exportBackup(plan)
+  const restored = await previewBackup(file.text, today)
+  const id = Object.keys(restored.plan.settings.home.profiles).find(
+    (k) => k !== restored.plan.settings.home.lead,
+  )!
+  expect(restored.plan.history![0].people[id].days[2].meals).toEqual(row.people.B.days[2].meals)
+  expect(restored.plan.settings.home.profiles[id].limits).toEqual(limits)
+  expect(restored.dates.weeks[0].plans[id].breakfast).toEqual(B.breakfast)
+}, 15000)
+it('blocks excluded breakfasts, rejects a late time, and ignores breakfast while refeed is off', () => {
+  const s = family()
+  const b = s.home.profiles.B
+  b.routine.breakfast = breakfast
+  b.exclude = ['milk']
+  const off = calendar(today, s).weeks[0]
+  expect(off.plans.B.breakfast).toBeUndefined()
+  b.routine.refeed = 2
+  expect(calendar(today, s).weeks[0].plans.B).toMatchObject({
+    status: 'infeasible',
+    reason: { day: 2, slot: 3, code: 'EXCLUSION_CONFLICT' },
+  })
+  b.routine.breakfast = { ...breakfast, time: '12:00' }
+  expect(() => calendar(today, s)).toThrow(/before Meal 1/)
+  b.routine.refeed = 0
+  b.routine.breakfast = { ...breakfast, time: '02:30' }
+  expect(() => calendar('2026-03-08', s)).toThrow(/clock change/)
+})
+
+it('keeps the usual refeed off when a single week adds Sunday breakfast after a Saturday fast', () => {
+  const s = family()
+  const w = calendar(today, s).weeks[1]
+  const b = w.week.members.B
+  Object.assign(b, { fast: 1, refeed: 0, breakfast })
+  const next = withSchedule(s, w.week, w.remembered)
+  const prior = calendar(today, next).weeks[0]
+  prior.week.members.B.fast = 6
+  const effective = withSchedule(next, prior.week, prior.remembered)
+  const { weeks } = calendar(today, effective)
+  expect(plannedGap(weeks, 0, 'B', weeks[0].plans.B)?.hours).toBe(38)
+  expect(weeks[2].plans.B.breakfast).toBeUndefined()
+  const changed = structuredClone(s.home)
+  changed.profiles.B.routine.window_start = '11:30'
+  const revised = updateExceptions(effective, changed)[w.week.week_start].B
+  expect(revised).toMatchObject({ refeed: 0, breakfast, window_start: '11:30' })
+  expect(preview(w.week).status).toBe('valid')
+})

@@ -98,6 +98,15 @@ export function checked(value: unknown, allowSample = false) {
   }
   const lib = plan.settings.library
   const recipes = dishes(lib?.editions)
+  const routines = [
+    ...Object.values(plan.settings.home.profiles),
+    ...Object.values(plan.draft?.home.profiles ?? {}),
+  ].map((p) => p.routine)
+  for (const entries of Object.values(plan.settings.exceptions))
+    for (const routine of Object.values(entries)) if (routine) routines.push(routine)
+  for (const routine of routines)
+    if (routine.breakfast && !(recipes[routine.breakfast.recipe]?.slot < 2))
+      throw Error('Missing breakfast recipe')
   if (lib) {
     const active = latest(lib.editions)
     for (const key of Object.keys(lib.editions)) {

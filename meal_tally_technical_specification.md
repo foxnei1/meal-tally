@@ -9,8 +9,8 @@
 * Use [Cove](docs/design/README.md), the middle design study, for web and Android.
 * Use the strict and approximate tolerances in §4.3. Acknowledge any shortfall before publishing an approximate plan.
 * Keep at least one adult plan. Family adults and children can join shared meals with a cooking estimate and food exclusions (§2.2).
-* Each adult plan independently turns the fast and feast on or off and chooses any weekday for each. Menu sharing never copies schedule settings.
-* Each adult plan also has a separate **Daily 18:6** switch. When enabled, the same six-hour eating window applies every eating day, including refeed and feast days. The sample starts at noon and closes at 6 PM.
+* Each adult plan independently turns the fast, feast and refeed on or off and chooses any weekday for each. Menu sharing never copies schedule settings.
+* Each adult plan also has a separate **Daily 18:6** switch. When enabled, the usual six-hour window applies unless the adult opts into an earlier breakfast on refeed day. The sample starts at noon and closes at 6 PM.
 * Adults with household access share visibility of intake and weigh-ins under §5.4.
 * After losing connectivity, a cloud-connected phone can view the last confirmed shopping list. Editing resumes after reconnection (§5.1).
 
@@ -35,21 +35,24 @@ Energy estimates and user-entered goals are adult planning inputs. The app makes
 
 ### 2.1 Adult plan schedules and targets
 
-Use a Sunday–Saturday week in the household's IANA time zone. Key meals by local date and slot (`meal_1`, `snack`, `dinner`). Persist each member's meal times. Every profile has three independent switches. [Preview the Schedule screen](docs/design/cove-schedule.png).
+Use a Sunday–Saturday week in the household's IANA time zone. Key meals by local date and slot (`meal_1`, `snack`, `dinner` and optional personal `breakfast`). Persist each member's meal times. Daily 18:6, fast, feast and refeed are independent. [Preview the Schedule screen](docs/design/cove-schedule.png).
 
 | Eating schedule | Week composition | Timing |
 | --- | --- | --- |
 | Daily 18:6 off | Existing fast, refeed and feast choices stay active | Personal meal times, no six-hour restriction |
 | Daily 18:6 on | All seven days if the full fast is off | Noon–6 PM by default, including refeed and feast days |
 | Daily 18:6 on with Monday fast | Four standard days, Monday fast, Tuesday refeed, Saturday feast | Sunday closes at 6 PM. No Monday meals. Tuesday opens at noon as usual. |
+| Optional refeed breakfast after Monday fast | Same allocation, four Tuesday meals | Breakfast at 8 AM shortens the example gap to 38 hours. The other three times stay fixed. |
 
 **Daily 18:6** has one local start time and no weekday picker. Set the end six hours later. The pilot supports windows ending by midnight. The sample uses noon, 3 PM and 5:30 PM for meal 1, snack and dinner. Moving the window shifts these defaults together. Validate explicit meal times in order and within the window before solving. Preserve the chosen start while disabled. Toggling timing alone keeps meal selections, fast and feast settings, daily targets and portions intact. Recheck shared bag eligibility when dinner times differ.
 
-A full fast day has zero meal slots, zero planned calories and no protein or fiber requirement. Resume the regular window on the next eating day, even on a refeed. Display the preceding window close and next planned meal with the gap between them. In the Monday example this is 42 hours. A 6 AM Tuesday meal would be outside the noon–6 PM schedule. Never insert an early meal automatically. Use local wall times for the recurring window and elapsed instants for the gap, including time-zone transitions. Resolve ambiguous or missing clock times before generating the week. Never infer actual fasting from a schedule.
+A full fast day has zero meal slots, zero planned calories and no protein or fiber requirement. Resume the regular window on the next eating day unless that adult explicitly selected a refeed breakfast. Display the preceding window close and next planned meal with the gap between them. In the Monday example this is 42 hours. A 6 AM Tuesday meal would be outside the noon–6 PM schedule. Never insert an early meal automatically. Use local wall times for the recurring window and elapsed instants for the gap, including time-zone transitions. Resolve ambiguous or missing clock times before generating the week. Never infer actual fasting from a schedule.
 
 Give **Fast day** and **Feast day** separate switches and weekday pickers for each adult. Offer Sunday through Saturday. The first suggested dates are Monday and Saturday. Turning a switch off returns that date to normal allocation. Keep the last selected date in the editor and use `null` for the inactive engine input. Do not erase the other adult's choices.
 
-Keep one adjustable refeed day per adult plan, initially Tuesday. Active special days must be distinct **within a single profile**. If a requested day is taken, identify the conflicting event and let the user move it. Never silently move another event. Two people can choose the same date for different roles. Count everyone eating a shared dinner, including any family servings. Omit the slot from shopping and prep only when nobody eats. Preserve all seven recipe selections.
+Offer one optional refeed day for each adult. Store an inactive day as `null` and retain its most recent weekday. New adults start with refeed off and Tuesday suggested. Existing profiles keep their choices. Active special days must be distinct **within a single profile**. If a requested day is taken, identify the conflicting event and let the user move it. Never silently move another event. Two people can choose the same date for different roles. Count everyone eating a shared dinner, including any family servings. Omit the slot from shopping and prep only when nobody eats. Preserve all seven recipe selections.
+
+**Refeed breakfast** adds a separate meal before Meal 1 only on the selected refeed day. Store the local time, recipe version and portion (one to four quarters of a base serving). Offer approved first-meal and snack recipes. Keep Meal 1, snack and dinner at their usual times. Include all four meals in the day's calories and nutrients, exclusions, shopping, prep, history and offline copy. The three shared menu slots keep their existing indices. Mark the fourth slot as personal breakfast and display it first. The longer window applies only on this day. Use the breakfast time as the next meal for elapsed fasting time, including across week boundaries.
 
 Each member has a calorie goal mode (§4.1), a daily protein floor and a daily fiber floor on eating days. Accept a direct protein floor in grams or calculate it from an explicit goal weight in pounds and a user-selected grams-per-pound factor. The fiber field starts at 25 g and is editable. Show the resulting targets before solving. The same floors apply on refeed and feast days.
 
@@ -230,14 +233,14 @@ Show warnings before confirmation. Never silently change a goal. Invalid input p
 
 ### 4.2 Seven-day allocation (`zigzag.ts`)
 
-Let $F$ and $H$ be 1 when this member enables a full fast day and a feast respectively, and 0 otherwise. With a feast, use the smaller of $T$ and $0.24B$ unless a positive override no greater than $T$ is supplied. Require a positive budget for the remaining eating days. Without a feast, ignore the override and reserve zero calories. The week then includes one more standard day.
+Let $F$, $H$ and $R$ indicate an active full fast, feast and refeed respectively. Each is 1 when enabled and 0 otherwise. With a feast, use the smaller of $T$ and $0.24B$ unless a positive override no greater than $T$ is supplied. Require a positive budget for the remaining eating days. Without a feast, ignore the override and reserve zero calories. The week then includes one more standard day.
 
 $$
-C_{\rm std}=\frac{B-HC_{\rm feast}}{6-F-H+1.25},\qquad
+C_{\rm std}=\frac{B-HC_{\rm feast}}{7-F-H+0.25R},\qquad
 C_{\rm refeed}=1.25C_{\rm std},\qquad C_{\rm fast}=0
 $$
 
-The refeed multiplier applies to a standard day. Only the feast has the TDEE cap. Compute unrounded targets first. Floor each to whole kcal, then distribute the remaining units one at a time in descending fractional-remainder order. Break ties chronologically with the feast last among equal remainders. Skip the fast and any feast increment exceeding $T$. Reject allocations with a zero eating-day target.
+Assign the refeed multiplier only when $R=1$. With $R=0$, divide the budget remaining after the feast equally across the standard days. Only the feast has the TDEE cap. Compute unrounded targets first. Floor each to whole kcal, then distribute the remaining units one at a time in descending fractional-remainder order. Break ties chronologically with the feast last among equal remainders. Skip the fast and any feast increment exceeding $T$. Reject allocations with a zero eating-day target.
 
 **Allocation invariant** — each member’s seven integer targets sum to their own $B$ exactly. After a switch or date change, recalculate that member’s whole week. Keep the other member’s targets and menu intact. Rebuild household groceries and bags from the new portions. Portion tolerances apply only after allocation.
 
@@ -267,6 +270,10 @@ Store quantities as integer counts of rational units. Each lever has $q=\min+k\c
 | `infeasible` | No complete week satisfies the allowed bounds | — | Explain what failed and offer a swap or goal review |
 
 Try the strict band first. The approved second band allows 22 g for a 25 g fiber target. It is a tolerance for a disclosed shortfall. Never report it as meeting the goal. Compare percentages by cross multiplication. Fast days must stay exactly zero in both bands.
+
+**Personal meal limits in the web planner.** When enabled, start with editable limits of 1,000 kcal per main meal and 500 kcal per snack. Enforce the limit on the exact calories of each whole sitting after scaling, including repeat servings. Enforce it during generation, recalculation and swaps. A separate breakfast has the main meal limit. These settings have no effect on family serving estimates.
+
+If a daily target reaches the capacity of two meals and one snack plus any configured breakfast, seek the closest feasible total within 50 kcal of that capacity. Use the best achievable capped total in the weekly comparison for that day. Preserve the original daily targets, weekly goal and signed differences. Show the resulting gap. Retain the usual nutrient floors and review rules for approximate plans. Accept a limit-related gap for a loss goal or a custom goal with an explicit lower target weight. Require acknowledgment for maintenance, gain and other custom goals. Keep the existing low-intake checks and recheck implied loss against the planned totals. If no menu fits, keep the saved plan and offer regeneration.
 
 **Reference search**
 
@@ -417,7 +424,7 @@ Use UUID primary keys unless a composite key is specified. Require household for
 | `households` | `id`, name, time zone, bagging mode, menu lead, settings revision. The lead references a member in this household. A household may be empty during setup. |
 | `household_users` | Primary key `(household_id, auth_user_id)`, user references Supabase Auth, role `owner` or `adult`. Preserve at least one owner. |
 | `household_invites` | Household, intended account, single-use token digest, expiry, creator, acceptance and revocation times. Only authorized server operations can consume an invite. |
-| `members` | ID, household, display name, sync mode, versioned biometrics and goal configuration, exclusions, personal `daily_18_6` switch and `window_start`, fast and feast switches and preferred weekdays, refeed weekday, meal times and profile revision. Use the household's lead reference as the single source of truth. |
+| `members` | ID, household, display name, sync mode, versioned biometrics and goal configuration, exclusions, personal `daily_18_6` switch and `window_start`, fast, feast and refeed switches and preferred weekdays, optional breakfast, optional meal and snack limits, meal times and profile revision. Use the household's lead reference as the single source of truth. |
 | `custom_ingredients`, `custom_meals` | Household, stable catalog ID, version, source and typed content (§4.3). Edits append versions. Old plans retain their resolved data. |
 | `weekly_plans` | ID, household, Sunday start, revision, author, created time, engine and catalog versions, frozen planning inputs, household and member menus, resolved results and warnings, acceptance, prep and grocery quantities. Unique `(household_id, week_start_date, revision)`. |
 | `week_heads` | Primary key `(household_id, week_start_date)` and pointer to the published plan for that household and date. One current revision per week. |
@@ -538,6 +545,8 @@ Milestone 0 is a short proof before the original five milestones. Its purpose is
 
 * **4A · Load new recipes · Delivered.** [Add, copy or import a recipe](web/README.md#household-recipes-and-ratings). Review the batch yield, quantities, preparation states, adjustable portions, tags, exclusions and instructions. Drafts stay outside the planner. Swaps and generation use the latest approved version. Previously scheduled meals and saved weeks keep the version they used. Ingredients currently come from the 54-food catalog. Adding new nutrition records remains future work.
 * **4B · Rate dishes · Delivered.** [Family ratings](docs/web-pilot/family-stars.png) show a one-to-five-star vote for each participating member and the average of submitted scores. An adult can enter or change feedback for a child. Scores follow the dish across edits and travel with household sync and backups.
+
+* **4B.1 · Meal limits and optional refeed · Delivered.** [Configure meal sizes and a separate refeed breakfast](web/README.md#meal-limits-and-refeed-breakfast). [Tests](web/src/app/mealLimits.test.ts) cover personal caps, weight-goal warnings, meal timing, exclusions, saved weeks and backups.
 
 **Next on the roadmap**
 

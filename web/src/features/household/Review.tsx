@@ -1,7 +1,18 @@
 import { useCloudMode } from '../sync/mode'
 import { ArrowRight, CheckCircle2, CircleAlert } from 'lucide-react'
 import { dateRange, plannedGap, type Calendar, type Settings } from '../../app/calendar'
-import { food, labels, fmt, hours, recipe, weekdays } from '../../app/sample'
+import {
+  food,
+  labels,
+  fmt,
+  hours,
+  limitSummary,
+  mealOrder,
+  mealCalories,
+  localTime,
+  recipe,
+  weekdays,
+} from '../../app/sample'
 import { sourceFor } from '../../app/swaps'
 import { namesOf } from '../../app/household'
 import { reviewMessages } from '../planner/review'
@@ -64,7 +75,10 @@ export function Review({
         )
           return null
         const old = previous?.weeks[i].week
-        const ready = status === 'optimal'
+        const limitAlert = Object.values(plans).some((p) =>
+          p.warnings.some((w) => w.code === 'LIMIT_SHORTFALL'),
+        )
+        const ready = status === 'optimal' && !limitAlert
         const messages = [
           ...reviewMessages(plans, names),
           ...conflicts.map(
@@ -108,12 +122,20 @@ export function Review({
               {ready ? (
                 <span>
                   <CheckCircle2 size={16} />
-                  Fits targets
+                  {Object.values(plans).some(
+                    (p) => p.limits && p.status !== 'infeasible' && p.delta_kcal < 0,
+                  )
+                    ? 'Within meal limits'
+                    : 'Fits targets'}
                 </span>
               ) : (
                 <span className="attention">
                   <CircleAlert size={16} />
-                  {status === 'approximate' ? 'Shortfalls' : 'Blocked'}
+                  {status === 'approximate'
+                    ? 'Shortfalls'
+                    : limitAlert && status === 'optimal'
+                      ? 'Below goal'
+                      : 'Blocked'}
                 </span>
               )}
             </div>
@@ -124,6 +146,15 @@ export function Review({
                 return (
                   <div key={id}>
                     <strong>{names[id]}</strong>
+                    {week.members[id].refeed !== settings.home.profiles[id].routine.refeed && (
+                      <p className="notice">
+                        Weekly override ·{' '}
+                        {week.members[id].refeed == null
+                          ? 'Refeed off'
+                          : 'Refeed on ' + weekdays[week.members[id].refeed!]}
+                        . Review this week in Schedule.
+                      </p>
+                    )}
                     {week.members[id].fast !== settings.home.profiles[id].routine.fast && (
                       <p className="notice">
                         Weekly override ·{' '}
@@ -140,6 +171,13 @@ export function Review({
                       {fmt(p.protein_floor_mg / 1000)} g protein · {fmt(p.fiber_floor_mg / 1000)} g fiber
                     </p>
                     {p.status !== 'infeasible' && <p>{fmt(p.weekly_kcal)} kcal planned</p>}
+                    {p.limits && <p className="limit-note">{limitSummary(p)}</p>}
+                    {p.breakfast && (
+                      <p>
+                        Breakfast · {recipe(p.breakfast.meal.recipe, week.editions).name} ·{' '}
+                        {fmt(Math.round(p.breakfast.kcal))} kcal
+                      </p>
+                    )}
                     {gap && (
                       <p>
                         {gap.hours}h from {gap.from} to {gap.to}
@@ -214,14 +252,20 @@ export function Review({
                       const p = plans[id]
                       if (p.status === 'infeasible') return null
                       const d = p.days[day]
+                      const calories = mealCalories(d)
                       return (
                         <p key={id}>
                           {names[id]} ·{' '}
                           {d.kcal
-                            ? d.meals
+                            ? mealOrder(d.meals)
                                 .map(
-                                  (m) =>
-                                    recipe(m.recipe, week.editions).name + (m.count === 2 ? ' × 2' : ''),
+                                  ({ meal: m, slot }) =>
+                                    (slot === 3
+                                      ? 'Breakfast ' + localTime(p.schedule.meal_times[day][slot]) + ' · '
+                                      : '') +
+                                    recipe(m.recipe, week.editions).name +
+                                    (m.count === 2 ? ' × 2' : '') +
+                                    (p.limits ? ' (' + fmt(calories[slot]) + ' kcal)' : ''),
                                 )
                                 .join(' / ') +
                               ' · ' +

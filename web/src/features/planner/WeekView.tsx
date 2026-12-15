@@ -2,7 +2,16 @@ import type { OpenSwap } from '../../app/swaps'
 import { useNames } from '../../app/names'
 import { ArrowLeftRight, ArrowRight, ChevronRight, Clock3, History, Moon, RefreshCw } from 'lucide-react'
 import { dateRange, type PlannedWeek } from '../../app/calendar'
-import { dayType, fmt, hours, recipe, weekdays, type Adult } from '../../app/sample'
+import {
+  dayType,
+  fmt,
+  hours,
+  limitSummary,
+  localTime,
+  recipe,
+  weekdays,
+  type Adult,
+} from '../../app/sample'
 import { Plate } from './Meals'
 import { Upcoming } from './Upcoming'
 import type { Member, Plan } from '../../domain/nutrition/types'
@@ -92,6 +101,7 @@ export function WeekView({
               <Clock3 size={17} />
               {hours(plan)} · {names[member]}
             </p>
+            {plan.limits && <p className="limit-note">{limitSummary(plan)}</p>}
             {reviewMessages({ [member]: plan }, names).map((t) => (
               <p className="notice" key={t}>
                 {t}
@@ -138,6 +148,12 @@ export function WeekView({
                     <small>Household · {recipe(week.menu[i][2], week.editions).name}</small>
                   )}
                   <small className="mobile-type">{dayType(person, i)} day</small>
+                  {day.meals[3] && (
+                    <small>
+                      Breakfast · {localTime(plan.schedule.meal_times[i][3])} ·{' '}
+                      {recipe(day.meals[3].recipe, week.editions).name}
+                    </small>
+                  )}
                   {day.meals.map(
                     (m, slot) =>
                       m.count === 2 && (

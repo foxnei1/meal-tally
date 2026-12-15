@@ -38,7 +38,7 @@ it('preserves the weekly budget for every legal combination of personal events',
   let legal = 0
   for (const fast of [...days, null])
     for (const feast of [...days, null])
-      for (const refeed of days) {
+      for (const refeed of [...days, null]) {
         const events = [fast, feast, refeed].filter((d) => d !== null)
         const run = () => allocate({ ...a, fast, feast, refeed }, energy)
         if (new Set(events).size !== events.length) {
@@ -51,7 +51,7 @@ it('preserves the weekly budget for every legal combination of personal events',
         expect(targets.every((t, i) => (t === 0) === (i === fast))).toBe(true)
         if (feast !== null) expect(targets[feast]).toBe(2453)
       }
-  expect(legal).toBe(301)
+  expect(legal).toBe(358)
 })
 
 it.each([

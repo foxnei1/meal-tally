@@ -32,10 +32,15 @@ export function schedule(p: Member, dates: string[], zone: string): Schedule {
   )
   if (times[0] >= times[1] || times[1] >= times[2]) throw new InputError('MEAL_ORDER')
   if (enabled && (times[0] < start || times[2] > end)) throw new InputError('OUTSIDE_WINDOW')
+  const refeed = p.refeed === undefined ? 2 : p.refeed
+  const breakfast = refeed != null && p.breakfast ? minutes(p.breakfast.time) : undefined
+  if (breakfast !== undefined && breakfast >= times[0]) throw new InputError('BREAKFAST_ORDER')
+  // Preserve the established indices of Meal 1, snack and shared dinner.
+  const forDay = (i: number) => (i === refeed && breakfast !== undefined ? [...times, breakfast] : times)
   const result: Schedule = {
     daily_18_6: enabled,
     window: enabled ? [clock(start), clock(end)] : null,
-    meal_times: dates.map((_, i) => (p.fast === i ? [] : times.map(clock))),
+    meal_times: dates.map((_, i) => (p.fast === i ? [] : forDay(i).map(clock))),
     fast_interval: null,
   }
   if (!enabled) return result
@@ -56,14 +61,14 @@ export function schedule(p: Member, dates: string[], zone: string): Schedule {
     const day = date(iso)
     if (i === p.fast) {
       const before = local(day.subtract({ days: 1 }), end)
-      const after = local(day.add({ days: 1 }), times[0])
+      const after = local(day.add({ days: 1 }), Math.min(...forDay((i + 1) % 7)))
       result.fast_interval = {
         window_close: label(before),
         next_meal: label(after),
         minutes: (after.epochMilliseconds - before.epochMilliseconds) / 60000,
       }
     } else {
-      for (const offset of new Set([start, ...times, end])) local(day, offset)
+      for (const offset of new Set([start, ...forDay(i), end])) local(day, offset)
     }
   })
   return result
@@ -88,6 +93,7 @@ export function preview(
         targets = allocate(p, energy)
       plans[member] = {
         energy,
+        ...(p.limits ? { limits: p.limits } : {}),
         targets,
         ...floors(p),
         dates,

@@ -1,3 +1,6 @@
+import { RefeedBreakfast } from '../../components/RefeedBreakfast'
+import { allocate } from '../../domain/nutrition/zigzag'
+import { asMember } from '../../app/household'
 import { useState } from 'react'
 import { Check, X } from 'lucide-react'
 import {
@@ -66,21 +69,33 @@ export function Exclusions({ values, change }: { values: string[]; change: (ids:
   )
 }
 
-function RoutineForm({ value, change }: { value: Routine; change: (r: Routine) => void }) {
+function RoutineForm({
+  value,
+  change,
+  exclude,
+}: {
+  value: Routine
+  exclude: string[]
+  change: (r: Routine) => void
+}) {
   const event = (field: 'fast' | 'feast' | 'refeed', label: string) => {
     const day = value[field]
-    const key = field === 'fast' ? 'lastFast' : 'lastFeast'
+    const key = field === 'fast' ? 'lastFast' : field === 'feast' ? 'lastFeast' : 'lastRefeed'
     return (
       <div className="field">
         <div className="routine-label">
           {label}
-          {field !== 'refeed' && (
-            <Toggle
-              on={day !== null}
-              label={label}
-              toggle={() => change({ ...value, [field]: day !== null ? null : value[key] })}
-            />
-          )}
+          <Toggle
+            on={day !== null}
+            label={label}
+            toggle={() =>
+              change({
+                ...value,
+                [field]: day !== null ? null : (value[key] ?? 2),
+                [key]: day ?? value[key] ?? 2,
+              })
+            }
+          />
         </div>
         {day === null ? (
           <div className="off">Off</div>
@@ -91,7 +106,7 @@ function RoutineForm({ value, change }: { value: Routine; change: (r: Routine) =
             onChange={(e) => {
               const selected = Number(e.target.value)
               const next = { ...value, [field]: selected }
-              if (field !== 'refeed') next[key] = selected
+              next[key] = selected
               change(next)
             }}
           >
@@ -139,6 +154,15 @@ function RoutineForm({ value, change }: { value: Routine; change: (r: Routine) =
         {event('refeed', 'Refeed day')}
         {event('feast', 'Feast day')}
       </div>
+      <p className="muted">
+        Refeed reserves 25% more than a standard day. Turn it off to distribute those calories across
+        regular eating days.
+      </p>
+      <RefeedBreakfast
+        value={value}
+        exclude={exclude}
+        change={(breakfast) => change({ ...value, breakfast })}
+      />
     </section>
   )
 }
@@ -337,7 +361,8 @@ export function ProfileForm({ profile: p, change }: { profile: Profile; change: 
           </span>
         </div>
       )}
-      <RoutineForm value={p.routine} change={(routine) => update({ routine })} />
+      <MealLimits profile={p} save={(limits) => update({ limits })} />
+      <RoutineForm value={p.routine} exclude={p.exclude} change={(routine) => update({ routine })} />
       <Exclusions values={p.exclude} change={(exclude) => update({ exclude })} />
       {result.error && (
         <p className="notice" role="alert">
@@ -346,5 +371,74 @@ export function ProfileForm({ profile: p, change }: { profile: Profile; change: 
         </p>
       )}
     </>
+  )
+}
+
+function MealLimits({
+  profile,
+  save,
+}: {
+  profile: Profile
+  save: (limits: NonNullable<Profile['limits']>) => void
+}) {
+  const value = profile.limits ?? { enabled: false, meal: '1000', snack: '500' }
+  const result = profilePreview(profile)
+  let note
+  if (value.enabled && 'energy' in result) {
+    const member = asMember(profile)
+    const max = Number(value.meal) * 2 + Number(value.snack)
+    const breakfast = member.refeed != null && member.breakfast
+    try {
+      const days = allocate(member, result.energy)
+      const gap = days.reduce(
+        (sum, n, day) =>
+          sum + Math.max(0, n - max - (day === member.refeed && breakfast ? Number(value.meal) : 0)),
+        0,
+      )
+      note = (
+        <p className="limit-note">
+          <strong>Up to {fmt(max)} kcal</strong> across two meals and a snack.
+          {breakfast ? ' Breakfast has its own meal limit.' : ''}
+          {gap > 0
+            ? ' This leaves at least ' + fmt(gap) + ' kcal below the weekly goal with the usual schedule.'
+            : ''}{' '}
+          Review shows the actual portions and total.
+        </p>
+      )
+    } catch {
+      note = <p className="notice">Check the calorie goal and schedule.</p>
+    }
+  }
+  return (
+    <section className="form-block">
+      <div className="meal-setting-row">
+        <h3>Meal limits</h3>
+        <Toggle
+          label="Meal limits"
+          on={value.enabled}
+          toggle={() => save({ ...value, enabled: !value.enabled })}
+        />
+      </div>
+      <p className="muted">
+        Limit calories per sitting, including second servings. Applies to this adult only.
+      </p>
+      {value.enabled && (
+        <>
+          <div className="limit-fields">
+            <Field
+              label="Maximum per meal (kcal)"
+              value={value.meal}
+              onChange={(meal) => save({ ...value, meal })}
+            />
+            <Field
+              label="Maximum per snack (kcal)"
+              value={value.snack}
+              onChange={(snack) => save({ ...value, snack })}
+            />
+          </div>
+          {note}
+        </>
+      )}
+    </section>
   )
 }

@@ -282,53 +282,57 @@ function SavedWeeks({
                 {d.kcal === 0 ? 'Full fast · 0 kcal' : 'No shared meals'}
               </p>
             )}
-            {d.meals.map((m) => {
-              const dish = recipe(m.recipe, w.editions)
-              const method = methodFor(m.recipe, w.editions)
-              const batch = Object.values(w.people).flatMap((person) =>
-                person.days[day].meals.filter((x) => x.recipe === m.recipe),
-              )
-              return (
-                <details key={m.recipe}>
-                  <summary>
-                    <Plate id={m.recipe} />
-                    <span>
-                      <small>
-                        {labels[dish.slot]}
-                        {m.time ? ' · ' + localTime(m.time) : ''}
-                        {m.count ? ' · 2 servings' : ''}
-                      </small>
-                      <b>{dish.name}</b>
-                    </span>
-                    <ChevronDown size={18} />
-                  </summary>
-                  <div className="saved-items">
-                    <div>
-                      <b>Ingredient</b>
-                      <b>{p.name}</b>
-                      <b>Batch</b>
-                    </div>
-                    {Object.entries(m.quantities).map(([k, q]) => (
-                      <div key={k}>
-                        <span>{food(k).name}</span>
-                        <span>{portions(q, k)}</span>
-                        <span>{portions(exact(addAmounts(batch.map((x) => x.quantities[k]))), k)}</span>
+            {[...d.meals]
+              .sort((a, b) => Number(!!b.breakfast) - Number(!!a.breakfast))
+              .map((m) => {
+                const dish = recipe(m.recipe, w.editions)
+                const method = methodFor(m.recipe, w.editions)
+                const batch = Object.values(w.people).flatMap((person) =>
+                  person.days[day].meals.filter(
+                    (x) => x.recipe === m.recipe && x.breakfast === m.breakfast,
+                  ),
+                )
+                return (
+                  <details key={m.recipe + (m.breakfast ? '_breakfast' : '')}>
+                    <summary>
+                      <Plate id={m.recipe} />
+                      <span>
+                        <small>
+                          {m.breakfast ? 'Breakfast' : labels[dish.slot]}
+                          {m.time ? ' · ' + localTime(m.time) : ''}
+                          {m.count ? ' · 2 servings' : ''}
+                        </small>
+                        <b>{dish.name}</b>
+                      </span>
+                      <ChevronDown size={18} />
+                    </summary>
+                    <div className="saved-items">
+                      <div>
+                        <b>Ingredient</b>
+                        <b>{p.name}</b>
+                        <b>Batch</b>
                       </div>
-                    ))}
-                  </div>
-                  <p className="muted">
-                    Meat and seafood amounts are cooked. {m.count ? 'Both servings are included. ' : ''}
-                    {method.tools}
-                  </p>
-                  <h3>How to make it</h3>
-                  <ol>
-                    {method.steps.map((step, index) => (
-                      <li key={index}>{step.text}</li>
-                    ))}
-                  </ol>
-                </details>
-              )
-            })}
+                      {Object.entries(m.quantities).map(([k, q]) => (
+                        <div key={k}>
+                          <span>{food(k).name}</span>
+                          <span>{portions(q, k)}</span>
+                          <span>{portions(exact(addAmounts(batch.map((x) => x.quantities[k]))), k)}</span>
+                        </div>
+                      ))}
+                    </div>
+                    <p className="muted">
+                      Meat and seafood amounts are cooked. {m.count ? 'Both servings are included. ' : ''}
+                      {method.tools}
+                    </p>
+                    <h3>How to make it</h3>
+                    <ol>
+                      {method.steps.map((step, index) => (
+                        <li key={index}>{step.text}</li>
+                      ))}
+                    </ol>
+                  </details>
+                )
+              })}
           </section>
         </div>
       ) : tab === 'Groceries' ? (

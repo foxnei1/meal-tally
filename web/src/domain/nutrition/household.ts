@@ -2,7 +2,7 @@ import { excludedIngredient, familyConflicts } from './family'
 import { InputError, sum } from './exact'
 import { preview, profile } from './schedule'
 import { review } from './tdee'
-import { dayOptions, combine, type Bands } from './scaler'
+import { dayOptions, combine, breakfastFor, limited, type Bands } from './scaler'
 import { supplies } from './grocery'
 import type { Catalog, Failure, Household, Plan, Week, Targets } from './types'
 
@@ -40,39 +40,63 @@ function solveMember(
     status: 'infeasible',
     reason: { ...failure, day },
   })
+  const refeed = person.refeed === undefined ? 2 : person.refeed
+  if (person.breakfast && refeed !== null) {
+    const { recipe } = person.breakfast
+    if (!(catalog.meals[recipe]?.slot < 2)) return fail({ code: 'MISSING_SLOT', slot: 3 }, refeed)
+    const ingredient = excludedIngredient(catalog, recipe, person.exclude)
+    if (ingredient) return fail({ code: 'EXCLUSION_CONFLICT', ingredient, slot: 3 }, refeed)
+    p = { ...p, breakfast: breakfastFor(catalog, refeed, person.breakfast) }
+  }
   for (const [i, target] of p.targets.entries()) {
     if (cancelled?.(id, i)) return null
     const menu = target ? resolve(catalog, week, id, i) : []
     if (!Array.isArray(menu)) return fail(menu, i)
-    const daily = dayOptions(
-      catalog,
-      menu,
-      p,
-      i,
-      i === (person.refeed ?? 2),
-      i === person.feast,
-      person.second?.[i],
-    )
+    const daily = dayOptions(catalog, menu, p, i, i === refeed, i === person.feast, person.second?.[i])
     if ('failure' in daily) return fail(daily.failure, i)
     options.push(daily.bands)
   }
   const budget = p.energy.budget
   for (const band of [0, 1]) {
+    // A capped day contributes its best reachable total. Keep normal
+    // tolerances for the other days without forcing make-up calories.
+    const desired = sum(
+      options.map((pair, i) =>
+        limited(p, i) && pair[band].size ? Math.max(...pair[band].keys()) : p.targets[i],
+      ),
+    )
     const days = combine(
       options.map((pair) => pair[band]),
-      budget,
+      desired,
       band === 0 ? 105 : Math.floor(budget / 40),
     )
     if (days) {
       const totals = days.map((d) => d.kcal),
         weekly_kcal = sum(totals)
+      const warnings = [...p.warnings, ...review(id, p.energy, p.dates, person.fast, totals, 'resolved')]
+      if (
+        p.targets.some((_, i) => limited(p, i)) &&
+        weekly_kcal < budget &&
+        p.energy.goal_mode !== 'loss_rate' &&
+        !(p.energy.goal_mode === 'manual_average' && person.lower_weight_target)
+      ) {
+        warnings.push({
+          code: 'LIMIT_SHORTFALL',
+          member: id,
+          stage: 'resolved',
+          dates: p.dates,
+          value: weekly_kcal,
+          threshold: budget,
+          unit: 'kcal/week',
+        })
+      }
       return {
         ...p,
         status: band === 0 ? 'optimal' : 'approximate',
         days,
         weekly_kcal,
         delta_kcal: weekly_kcal - budget,
-        warnings: [...p.warnings, ...review(id, p.energy, p.dates, person.fast, totals, 'resolved')],
+        warnings,
       }
     }
   }

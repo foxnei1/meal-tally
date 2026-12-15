@@ -1,3 +1,5 @@
+import { RefeedBreakfast } from '../../components/RefeedBreakfast'
+import { hours, limitSummary } from '../../app/sample'
 import { useNames } from '../../app/names'
 import { useMemo, useState } from 'react'
 import { ArrowRight, Clock3, CookingPot, Moon, Zap } from 'lucide-react'
@@ -11,8 +13,8 @@ import type { Member, Week } from '../../domain/nutrition/types'
 import { reviewMessages } from './review'
 import { TargetsChart } from './WeekView'
 
-type Event = 'fast' | 'feast'
-const events: Event[] = ['fast', 'feast']
+type Event = 'fast' | 'feast' | 'refeed'
+const events: Event[] = ['fast', 'feast', 'refeed']
 const eventNames = { fast: 'Fast day', feast: 'Feast day', refeed: 'Refeed day' }
 export function ScheduleView({
   member,
@@ -44,8 +46,8 @@ export function ScheduleView({
     setConflict(null)
     const next = { ...p, ...fields }
     const days = new Map<number, string>()
-    for (const key of [...events, 'refeed'] as const) {
-      const n = key === 'refeed' ? (next.refeed ?? 2) : next[key]
+    for (const key of events) {
+      const n = key === 'refeed' && next.refeed === undefined ? 2 : next[key]
       if (n == null) continue
       if (days.has(n)) {
         setConflict({
@@ -64,7 +66,9 @@ export function ScheduleView({
         text:
           validation.reason.code === 'INVALID_LOCAL_TIME'
             ? 'That window crosses a missing or repeated local time during the clock change. Choose another start time.'
-            : 'Those settings conflict. Choose another day or time.',
+            : validation.reason.code === 'BREAKFAST_ORDER'
+              ? 'Breakfast must be earlier than Meal 1. Change the breakfast time or turn it off first.'
+              : 'Those settings conflict. Choose another day or time.',
       })
       return
     }
@@ -127,7 +131,7 @@ export function ScheduleView({
           </div>
           {events.map((key) => {
             const active = p[key] != null,
-              Icon = key === 'fast' ? Moon : CookingPot
+              Icon = key === 'fast' ? Moon : key === 'feast' ? CookingPot : Zap
             return (
               <div key={key} className="event">
                 <div className="control">
@@ -141,7 +145,11 @@ export function ScheduleView({
                   <Toggle
                     on={active}
                     label={eventNames[key]}
-                    toggle={() => change({ [key]: active ? null : last[member][key] })}
+                    toggle={() => {
+                      if (active && key === 'refeed')
+                        setLast({ ...last, [member]: { ...last[member], refeed: p.refeed! } })
+                      change({ [key]: active ? null : (last[member][key] ?? 2) })
+                    }}
                   />
                 </div>
                 <div className="weekday-picker" role="group" aria-label={eventNames[key] + ' weekday'}>
@@ -159,21 +167,8 @@ export function ScheduleView({
               </div>
             )
           })}
-          <label className="control refeed">
-            <Zap size={19} />
-            Refeed day
-            <select
-              aria-label="Refeed day"
-              value={p.refeed ?? 2}
-              onChange={(e) => change({ refeed: Number(e.target.value) })}
-            >
-              {weekdays.map((d, i) => (
-                <option key={i} value={i}>
-                  {d}
-                </option>
-              ))}
-            </select>
-          </label>
+
+          <RefeedBreakfast value={p} exclude={p.exclude} change={(breakfast) => change({ breakfast })} />
           {conflict?.member === member && (
             <p role="alert" className="notice">
               {conflict.text}
@@ -188,9 +183,10 @@ export function ScheduleView({
             {gap
               ? `${gap.hours}h planned gap from ${gap.from} to ${gap.to}.`
               : p.daily_18_6
-                ? 'The same six-hour window applies every eating day.'
+                ? hours(plan)
                 : 'Meal times are flexible on eating days.'}
           </p>
+          {plan.limits && <p className="limit-note">{limitSummary(plan)}</p>}
           {result.bags.length > 0 && (
             <p className="muted">{result.bags.length} prep bags for the household this week.</p>
           )}
@@ -205,7 +201,13 @@ export function ScheduleView({
             </button>
           )}
           <button disabled={blocked} className="primary" onClick={() => apply(draft, last)}>
-            {review ? 'Accept shortfalls and apply' : 'Use schedule'}
+            {review
+              ? 'Accept shortfalls and apply'
+              : Object.values(result.plans).some((p) =>
+                    p.warnings.some((w) => w.code === 'LIMIT_SHORTFALL'),
+                  )
+                ? 'Acknowledge and apply'
+                : 'Use schedule'}
             <ArrowRight size={19} />
           </button>
           <button className="cancel" onClick={back}>

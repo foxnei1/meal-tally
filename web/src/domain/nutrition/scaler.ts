@@ -1,3 +1,5 @@
+import { familyServing } from './family'
+import type { Breakfast } from './types'
 import type Fraction from 'fraction.js'
 import { exact, InputError, integer, positive, q, zero } from './exact'
 import type { Catalog, Day, Failure, Food, Line, Serving, Targets } from './types'
@@ -44,6 +46,23 @@ export function mealEnergy(catalog: Catalog, meal: Serving) {
   )
 }
 
+export function breakfastFor(catalog: Catalog, day: number, config: Breakfast) {
+  const meal = familyServing(catalog, config.recipe, config)
+  const totals = [zero(), zero(), zero()]
+  for (const [key, amount] of Object.entries(meal.quantities)) {
+    perUnit(catalog.ingredients[key]).forEach((v, j) => (totals[j] = totals[j].add(v.mul(q(amount)))))
+  }
+  return { day, meal, kcal: totals[0].valueOf(), protein: totals[1].valueOf(), fiber: totals[2].valueOf() }
+}
+// Keep the original goal for display and comparison. A fixed breakfast
+// contributes its own calories only on the day it is served.
+export function capacity(p: Targets, day: number) {
+  if (!p.limits) return Infinity
+  return p.limits.meal * 2 + p.limits.snack + (p.breakfast?.day === day ? Math.round(p.breakfast.kcal) : 0)
+}
+export function limited(p: Targets, day: number) {
+  return p.targets[day] >= capacity(p, day)
+}
 // A fast candidate filter for the menu generator. The published plan always
 // goes through dayOptions and combine with exact quantities and rounding.
 export function mealChoices(catalog: Catalog, id: string) {
@@ -118,6 +137,9 @@ export function dayOptions(
     for (const band of bands) band.set(0, empty)
     return { bands }
   }
+  const constrained = limited(p, index)
+  const aim = Math.min(target, capacity(p, index))
+  const breakfast = p.breakfast?.day === index ? p.breakfast.meal : undefined
   const lines = menu.flatMap((recipe, slot) => {
     const items = catalog.meals[recipe].lines
     return Object.keys(items)
@@ -128,6 +150,10 @@ export function dayOptions(
         return line
       })
   })
+  if (breakfast)
+    for (const [key, value] of Object.entries(breakfast.quantities))
+      lines.push({ slot: 3, key, role: 'fixed', values: [q(value)], base: 0 })
+  const fixed = [zero(), zero(), zero(), zero()]
   // Scale the grid once to a common integer denominator before enumerating combinations.
   const base = [zero(), zero(), zero()]
   const variables: Grid[] = []
@@ -135,6 +161,7 @@ export function dayOptions(
   for (const line of lines) {
     const unit = perUnit(catalog.ingredients[line.key])
     if (line.values.length === 1) {
+      if (p.limits) fixed[line.slot] = fixed[line.slot].add(unit[0].mul(line.values[0]))
       unit.forEach((n, j) => {
         base[j] = base[j].add(n.mul(line.values[0]))
       })
@@ -143,9 +170,13 @@ export function dayOptions(
       choices.push(line.values.map((value) => unit.map((n) => n.mul(value))))
     }
   }
-  const den = [...base, ...choices.flat(2)].reduce((d, v) => lcm(d, v.d), 1n)
+  const den = [...base, ...fixed, ...choices.flat(2)].reduce((d, v) => lcm(d, v.d), 1n)
   const scale = (f: Fraction) => f.n * (den / f.d)
   const round = (n: bigint) => integer((n * 2n + den) / (2n * den))
+  const room = p.limits
+    ? fixed.map((value, i) => BigInt(i === 1 ? p.limits!.snack : p.limits!.meal) * den - scale(value))
+    : undefined
+  if (room?.some((n) => n < 0n)) return { failure: { code: 'MEAL_LIMIT' } }
   const start = base.map(scale),
     rows = choices.map((row) => row.map((opt) => opt.map(scale)))
   const bound = (j: number, high = true) =>
@@ -156,8 +187,8 @@ export function dayOptions(
     maxFiber = bound(2)
   if (maxProtein * 100 < protein * 95) return { failure: { code: 'PROTEIN_MAX', bound_mg: maxProtein } }
   if (maxFiber * 100 < fiber * 88) return { failure: { code: 'FIBER_MAX', bound_mg: maxFiber } }
-  if (low > target + 50) return { failure: { code: 'MIN_ENERGY', bound_kcal: low } }
-  if (high < target - 50) return { failure: { code: 'MAX_ENERGY', bound_kcal: high } }
+  if (low > aim + 50) return { failure: { code: 'MIN_ENERGY', bound_kcal: low } }
+  if (high < aim - 50) return { failure: { code: 'MAX_ENERGY', bound_kcal: high } }
 
   const positions: number[] = []
   let lowest = high
@@ -174,6 +205,10 @@ export function dayOptions(
       const line = variables[j]
       for (let k = 0; k < rows[j].length; k++) {
         const [de, dp, df] = rows[j][k]
+        if (room) {
+          if (room[line.slot] < de) break
+          room[line.slot] -= de
+        }
         positions[j] = k
         visit(
           j + 1,
@@ -184,6 +219,7 @@ export function dayOptions(
           carbs - (refeed && line.role === 'carb_lever' ? k : 0),
           fats - (feast && line.role === 'fat_lever' ? k : 0),
         )
+        if (room) room[line.slot] += de
       }
       return
     }
@@ -191,7 +227,7 @@ export function dayOptions(
       fiberMg = round(fib)
     if (proteinMg * 100 < protein * 95 || fiberMg * 100 < fiber * 88) return
     const kcal = round(e),
-      error = Math.abs(kcal - target)
+      error = Math.abs(kcal - aim)
     lowest = Math.min(lowest, kcal)
     if (error > 50) return
     const score = [
@@ -206,6 +242,7 @@ export function dayOptions(
     // Traversal is lexicographic, so an exact tie keeps the earlier quantity vector.
     if (old && compare(score, old.score) >= 0) return
     const meals: Serving[] = menu.map((recipe) => ({ recipe, quantities: {} }))
+    if (breakfast) meals.push({ recipe: breakfast.recipe, quantities: {} })
     if (second !== undefined) meals[second].count = 2
     let cursor = 0
     for (const line of lines) {
@@ -218,10 +255,12 @@ export function dayOptions(
       positions: positions.slice(),
     }
     bands[1].set(kcal, pick)
-    if (error <= 15 && proteinMg >= protein && fiberMg >= fiber) bands[0].set(kcal, pick)
+    if (error <= (constrained ? 50 : 15) && proteinMg >= protein && fiberMg >= fiber)
+      bands[0].set(kcal, pick)
   }
   visit(0, start[0], start[1], start[2], 0, 0, 0)
-  if (lowest > target + 50) return { failure: { code: 'MIN_ENERGY_WITH_FLOORS', bound_kcal: lowest } }
+  if (!bands[1].size && room) return { failure: { code: 'MEAL_LIMIT' } }
+  if (lowest > aim + 50) return { failure: { code: 'MIN_ENERGY_WITH_FLOORS', bound_kcal: lowest } }
   return bands[1].size ? { bands } : { failure: { code: 'NO_COMPATIBLE_PORTIONS' } }
 }
 

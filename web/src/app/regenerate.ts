@@ -1,7 +1,7 @@
 import { catalogFor, latest } from '../domain/catalog/library'
 import { catalog as seedCatalog } from '../domain/catalog/generated'
 import { excludedIngredient } from '../domain/nutrition/family'
-import { mealChoices } from '../domain/nutrition/scaler'
+import { mealChoices, limited, capacity } from '../domain/nutrition/scaler'
 import type { Targets } from '../domain/nutrition/types'
 import {
   calendar,
@@ -26,19 +26,25 @@ export type Proposal = { settings: Settings; dates: Calendar }
 // Nutrition per recipe is independent of the diner. Binary search narrows
 // the dinner grid to the reachable calorie band for each meal/snack pair.
 function fits(
-  choices: (id: string) => ReturnType<typeof mealChoices>,
+  choices: (id: string, max?: number) => ReturnType<typeof mealChoices>,
   row: MenuRow,
   p: Targets,
   day: number,
   second: 0 | 1 | undefined,
   strict: boolean,
 ) {
-  const [first, snack, dinner] = row.map(choices)
   const x = second === 0 ? 2 : 1,
     y = second === 1 ? 2 : 1
-  const margin = strict ? 15 : 50
-  const min = p.targets[day] - margin - 0.5000001,
-    max = p.targets[day] + margin + 0.5000001
+  const breakfast = p.breakfast?.day === day ? p.breakfast : undefined
+  if (p.limits && breakfast && breakfast.kcal > p.limits.meal) return false
+  const first = choices(row[0], p.limits && p.limits.meal / x)
+  const snack = choices(row[1], p.limits && p.limits.snack / y)
+  const dinner = choices(row[2], p.limits?.meal)
+  if (!first.length || !snack.length || !dinner.length) return false
+  const margin = strict && !limited(p, day) ? 15 : 50
+  const aim = Math.min(p.targets[day], capacity(p, day)) - (breakfast?.kcal ?? 0)
+  const min = aim - margin - 0.5000001,
+    max = aim + margin + 0.5000001
   const protein = Math.ceil((p.protein_floor_mg * (strict ? 100 : 95)) / 100) - 0.5000001
   const fiber = Math.ceil((p.fiber_floor_mg * (strict ? 100 : 88)) / 100) - 0.5000001
   if (
@@ -60,8 +66,8 @@ function fits(
         const d = dinner[i]
         if (d.kcal + sum > max) break
         if (
-          a.protein * x + b.protein * y + d.protein >= protein &&
-          a.fiber * x + b.fiber * y + d.fiber >= fiber
+          a.protein * x + b.protein * y + d.protein + (breakfast?.protein ?? 0) >= protein &&
+          a.fiber * x + b.fiber * y + d.fiber + (breakfast?.fiber ?? 0) >= fiber
         )
           return true
       }
@@ -76,7 +82,16 @@ function search(options: RegenerateOptions, settings: Settings) {
   const active = [...Object.keys(seedCatalog.meals), ...latest(editions).values()]
   const slots = [0, 1, 2].map((slot) => active.filter((id) => catalog.meals[id].slot === slot))
   const grids = new Map<string, ReturnType<typeof mealChoices>>()
-  function choices(id: string) {
+  function choices(id: string, max?: number): ReturnType<typeof mealChoices> {
+    if (max !== undefined) {
+      const key = id + ':' + max
+      if (!grids.has(key))
+        grids.set(
+          key,
+          choices(id).filter((m) => m.kcal <= max + 1e-8),
+        )
+      return grids.get(key)!
+    }
     if (!grids.has(id)) grids.set(id, mealChoices(catalog, id))
     return grids.get(id)!
   }
@@ -147,7 +162,17 @@ function search(options: RegenerateOptions, settings: Settings) {
         for (const id of ids) {
           const p = plans[id]
           if (!p.targets[day]) continue
-          const key = [...row, p.targets[day], p.protein_floor_mg, p.fiber_floor_mg, strict].join('/')
+          const key = [
+            ...row,
+            p.targets[day],
+            p.protein_floor_mg,
+            p.fiber_floor_mg,
+            strict,
+            p.limits?.meal,
+            p.limits?.snack,
+            p.breakfast?.day === day ? p.breakfast.meal.recipe : '',
+            p.breakfast?.day === day ? p.breakfast.kcal : '',
+          ].join('/')
           const legal = (second?: 0 | 1) => {
             const k = key + '/' + second
             if (!cache.has(k)) cache.set(k, fits(choices, row, p, day, second, strict))

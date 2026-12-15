@@ -8,12 +8,14 @@ import { ServingGuide } from '../household/Family'
 
 type Batch = ReturnType<typeof batch>
 export function BatchTable({
+  breakfast = false,
   meal,
   data,
   day,
   recipe,
   member,
 }: {
+  breakfast?: boolean
   meal: Batch
   data: PlannedWeek
   day: number
@@ -29,7 +31,7 @@ export function BatchTable({
   const familyMember = data.week.family?.[current]
   const amount = meal.servings[current]?.quantities
   const group = family.length > 0 || Object.keys(names).length > 2
-  const bags = data.prep.filter((b) => b.day === day && b.recipe === recipe)
+  const bags = data.prep.filter((b) => b.day === day && b.recipe === recipe && !!b.breakfast === breakfast)
   const young = family.some((id) => ['1-2', '3-5'].includes(data.week.family![id].ageBand ?? ''))
   return (
     <>

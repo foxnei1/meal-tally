@@ -1,3 +1,4 @@
+import { recipeKey } from '../domain/catalog/library'
 import * as v from 'valibot'
 import { catalog } from '../domain/catalog/generated'
 import { q, exact } from '../domain/nutrition/exact'
@@ -26,7 +27,15 @@ export const routineSchema = v.strictObject({
   window_start: v.pipe(v.string(), v.regex(/^(?:(?:0\d|1[0-7]):(?:00|30)|18:00)$/)),
   fast: v.nullable(weekday),
   feast: v.nullable(weekday),
-  refeed: weekday,
+  refeed: v.nullable(weekday),
+  lastRefeed: v.optional(weekday),
+  breakfast: v.optional(
+    v.strictObject({
+      recipe: recipeKey,
+      time: v.pipe(v.string(), v.regex(/^(?:[01]\d|2[0-3]):(?:00|30)$/)),
+      quarters: v.pipe(v.number(), v.integer(), v.minValue(1), v.maxValue(4)),
+    }),
+  ),
   lastFast: weekday,
   lastFeast: weekday,
 })
@@ -66,6 +75,7 @@ const profileSchema = v.strictObject({
   factor: numberText,
   fiber: numberText,
   exclude: exclusions,
+  limits: v.optional(v.strictObject({ enabled: v.boolean(), meal: numberText, snack: numberText })),
   routine: routineSchema,
 })
 export const homeSchema = v.strictObject({
@@ -128,7 +138,7 @@ export function newId(prefix: string) {
 
 export function newProfile(name: string): Profile {
   const p = profile('B')
-  return { ...p, name, routine: { ...p.routine, daily_18_6: false } }
+  return { ...p, name, routine: { ...p.routine, daily_18_6: false, refeed: null, lastRefeed: 2 } }
 }
 export const sampleHome: Home = {
   name: 'Our household',
@@ -149,7 +159,9 @@ export function scheduleFields(r: Routine) {
     throw new Error(
       weekdays[duplicate] + ' has two roles. Choose different days for the fast, feast and refeed.',
     )
-  return { fast, feast, refeed, daily_18_6, window_start }
+  if (refeed !== null && r.breakfast && r.breakfast.time >= (daily_18_6 ? window_start : '12:00'))
+    throw Error('Choose a breakfast time before Meal 1 or turn off refeed breakfast.')
+  return { fast, feast, refeed, daily_18_6, window_start, breakfast: r.breakfast }
 }
 
 function numeric(value: string, label: string, zero = false) {
@@ -217,6 +229,11 @@ export function asMember(p: Profile, mode: Member['mode'] = 'household', weekSta
           },
     fiber: numeric(p.fiber, 'fiber', true),
   }
+  if (p.limits?.enabled) {
+    if (![p.limits.meal, p.limits.snack].every((n) => /^[1-9]\d{0,4}$/.test(n)))
+      throw Error('Enter positive whole calories for each meal and snack limit.')
+    fields.limits = { meal: Number(p.limits.meal), snack: Number(p.limits.snack) }
+  }
   if (p.source === 'known') {
     fields.tdee = numeric(p.maintenance, 'maintenance calories')
     if (p.weight) numeric(p.weight, 'starting weight')
@@ -239,6 +256,7 @@ export function asMember(p: Profile, mode: Member['mode'] = 'household', weekSta
     const target = Number(numeric(p.target, 'target weight'))
     if (p.weight) {
       const current = Number(numeric(p.weight, 'current weight'))
+      if (p.goal === 'manual_average' && target < current) fields.lower_weight_target = true
       if (p.goal === 'loss_rate' && target >= current)
         throw new Error('Choose a target below your starting weight to lose.')
       if (p.goal === 'gain_rate' && target <= current)

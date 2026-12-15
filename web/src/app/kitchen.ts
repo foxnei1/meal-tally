@@ -217,7 +217,7 @@ export function staples(data: PlannedWeek) {
 }
 export function bagTime(data: PlannedWeek, bag: Bag) {
   const id = Object.keys(bag.portions).find((key) => data.plans[key])
-  const slot = dishes(data.week.editions)[bag.recipe].slot
+  const slot = bag.breakfast ? 3 : dishes(data.week.editions)[bag.recipe].slot
   if (id) return localTime(data.plans[id].schedule.meal_times[bag.day][slot])
   return 'Family dinner'
 }

@@ -8,6 +8,12 @@
 
 The [local app](http://127.0.0.1:5173/) still opens without an account. The hosted app starts with a separate browser plan. Connecting a cloud plan is optional.
 
+## Milestone 4B.1 · Meal limits and optional refeed
+
+In **Household → your adult profile**, turn on **Meal limits** for editable starting values of 1,000 kcal per meal and 500 per snack. Under **Usual schedule**, turn **Refeed day** on or off separately from the full fast, feast and daily eating window. Use **Schedule** for a one-week exception. Existing profiles keep their saved choices.
+
+An optional **Refeed breakfast** adds a personal fourth meal at a chosen time. The original three meals keep their timing. Review shows the planned fasting gap, calorie goal and actual intake planned for each person. [How the settings work](web/README.md#meal-limits-and-refeed-breakfast) · [Phone limits](docs/web-pilot/meal-limits-phone.png) · [Breakfast settings](docs/web-pilot/refeed-options-phone.png) · [Four meals](docs/web-pilot/breakfast-day-phone.png)
+
 ## Milestones 4A and 4B · Household recipes and ratings
 
 Open **Recipes** to add a dish, make a copy of a starter recipe, or choose **Import recipe → Use an example**. Review the ingredients, yield, portions and instructions before approving it. Approval makes the recipe available for future menus and swaps. Existing meals keep their original version.
@@ -124,7 +130,7 @@ Run `.\.venv\Scripts\python.exe reference\python\golden.py --check` for a read-o
 
 [Try Schedule in the offline preview](docs/design/meal-tally.html#schedule) · [View the Cove screen](docs/design/cove-schedule.png) · [Timing rules](reference/python/meal_schedule.py)
 
-Each sample adult has **Daily 18:6** on. The default window is noon–6 PM on every eating day, including refeed and feast days. A full fast skips all meals. In the example, A's window closes Sunday at 6 PM and the next meal is Tuesday at noon, a 42-hour planned gap. B still eats Monday. The preview remembers each adult's switch and start time until reset or reload.
+Each sample adult has **Daily 18:6** on. The default window is noon–6 PM on every eating day, including refeed and feast days unless the adult adds a refeed breakfast. A full fast skips all meals. In the example, A's window closes Sunday at 6 PM and the next meal is Tuesday at noon, a 42-hour planned gap. B still eats Monday. The preview remembers each adult's switch and start time until reset or reload.
 
 For a local week, set `time_zone` to the household's IANA zone and `week_start` to a Sunday. Set each member's `daily_18_6` to `true` or `false`. Older profiles without this field keep flexible timing. The optional `window_start` uses local `HH:MM` and defaults to `12:00`. Windows must end by midnight. The sample meal times move with the window, with defaults at opening, three hours later and five and a half hours later. Explicit `first_meal_time`, `snack_time` and `dinner_time` must be ordered and within the active window. Different dinner times split shared bags. At a week boundary, the preview assumes the same recurring hours on the adjacent day.
 

@@ -57,7 +57,7 @@ export function Handling({ bag }: { bag: Pick<Bag, 'ingredient' | 'fish_warning'
   )
 }
 
-type Dish = { day: number; key: string; member: string }
+type Dish = { breakfast?: boolean; day: number; key: string; member: string }
 function dinnerExtras(data: PlannedWeek) {
   const extras: Dish[] = []
   data.week.menu.forEach((menu, day) => {
@@ -98,7 +98,8 @@ function BagLabel({
   const split = Object.entries(bag.portions)
   const family = home.family
   const cooked = exact(addAmounts(Object.values(bag.portions)))
-  const openRecipe = () => open({ day: bag.day, key: bag.recipe, member: split[0][0] })
+  const openRecipe = () =>
+    open({ breakfast: bag.breakfast, day: bag.day, key: bag.recipe, member: split[0][0] })
   return (
     <article
       className="panel bag-card"
@@ -108,7 +109,8 @@ function BagLabel({
         <Plate id={bag.recipe} />
         <div>
           <div className="kicker">
-            {dayLabel(data, bag.day)} · {bagTime(data, bag)}
+            {dayLabel(data, bag.day)} · {bag.breakfast ? 'Breakfast · ' : ''}
+            {bagTime(data, bag)}
           </div>
           <h3>{recipe(bag.recipe, data.week.editions).name}</h3>
         </div>
@@ -334,7 +336,7 @@ export function PrepSheet({ data: base, home, applyBags, shopping, pricing }: Pr
         <div className="prep-labels" id="dinner-labels">
           <h2>
             <CookingPot size={23} />
-            Dinner labels{' '}
+            {data.prep.some((b) => b.breakfast) ? 'Prep labels' : 'Dinner labels'}{' '}
             <span>
               {data.bags} {data.bags === 1 ? 'bag' : 'bags'}
             </span>
@@ -366,7 +368,7 @@ export function PrepSheet({ data: base, home, applyBags, shopping, pricing }: Pr
           <Detail
             data={data}
             member={selected.member}
-            slot={2}
+            slot={selected.breakfast ? 3 : recipe(selected.key, data.week.editions).slot}
             serving={{ recipe: selected.key }}
             day={selected.day}
             directions

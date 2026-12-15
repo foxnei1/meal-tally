@@ -12,7 +12,16 @@ import {
 } from 'lucide-react'
 import { methodFor, catalogFor } from '../../domain/catalog/library'
 import { Ratings } from '../library/Ratings'
-import { food, hours, labels, localTime, mealCalories, recipe, type Adult } from '../../app/sample'
+import {
+  food,
+  hours,
+  labels,
+  mealOrder,
+  localTime,
+  mealCalories,
+  recipe,
+  type Adult,
+} from '../../app/sample'
 import { Modal } from '../../components/Modal'
 import type { Serving } from '../../domain/nutrition/types'
 import { RecipePrint } from '../library/RecipePrint'
@@ -77,13 +86,22 @@ export function Detail({
             </button>
           )}
         </div>
+        {slot === 3 && <p className="muted">Refeed breakfast · Change this meal in Schedule.</p>}
         {swap && (
           <button className="swap-link" onClick={swap}>
             <ArrowLeftRight size={16} />
             Swap meal
           </button>
         )}
-        <BatchTable key={key} meal={meal} data={data} day={day} recipe={key} member={member} />
+        <BatchTable
+          breakfast={slot === 3}
+          key={key}
+          meal={meal}
+          data={data}
+          day={day}
+          recipe={key}
+          member={member}
+        />
         {directions && <Ratings dish={key} />}
         {directions && (
           <section className="directions">
@@ -136,7 +154,7 @@ export function Meals({
   swap,
   initialSlot,
 }: Props) {
-  const [slot, setSlot] = useState(initialSlot ?? 2)
+  const [selectedSlot, setSlot] = useState(initialSlot ?? 2)
   const [modal, setModal] = useState<'portions' | 'recipe' | null>(null)
   const plan = data.plans[member]
   if (plan.status === 'infeasible') return null
@@ -157,8 +175,16 @@ export function Meals({
         {family}
       </>
     )
+  const slot = meals[selectedSlot] ? selectedSlot : 2
   const energy = mealCalories(plan.days[day])
-  const detail = { serving: meals[slot], day, slot, data, member, swap: () => swap(slot) }
+  const detail = {
+    serving: meals[slot],
+    day,
+    slot,
+    data,
+    member,
+    swap: slot === 3 ? undefined : () => swap(slot),
+  }
   const open = () => setModal('recipe')
   return (
     <div className="today-grid">
@@ -167,12 +193,12 @@ export function Meals({
           <h1>{isToday ? 'Today’s meals' : 'Daily meals'}</h1>
           <button className="timing" onClick={edit}>
             <Clock3 size={15} />
-            {hours(plan)}
+            {hours(plan, day)}
           </button>
         </div>
-        {meals.map((m, i) => (
+        {mealOrder(meals).map(({ meal: m, slot: i }) => (
           <button
-            key={m.recipe}
+            key={i}
             className="meal"
             data-slot={i}
             aria-pressed={slot === i}
@@ -184,7 +210,7 @@ export function Meals({
             <Plate id={m.recipe} />
             <span className="meal-name">
               <span className="kicker">
-                {labels[i]} · {localTime(plan.schedule.meal_times[day][i])}
+                {i === 3 ? 'Breakfast' : labels[i]} · {localTime(plan.schedule.meal_times[day][i])}
                 {m.count === 2 ? ' · 2 servings' : ''}
               </span>
               <strong>{recipe(m.recipe, data.week.editions).name}</strong>
