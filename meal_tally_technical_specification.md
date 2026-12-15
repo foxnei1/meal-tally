@@ -548,6 +548,8 @@ Milestone 0 is a short proof before the original five milestones. Its purpose is
 
 * **4B.1 · Meal limits and optional refeed · Delivered.** [Configure meal sizes and a separate refeed breakfast](web/README.md#meal-limits-and-refeed-breakfast). [Tests](web/src/app/mealLimits.test.ts) cover personal caps, weight-goal warnings, meal timing, exclusions, saved weeks and backups.
 
+* **4C · Family favorites and suggested swaps · Delivered.** [Generate a week or rotation](web/README.md#family-favorites-and-variety) using each meal’s participants. Ratings default on per preview. The planner ranks feasible menus by those diners’ submitted votes, reduces the score for recent repeats with overlapping diners and gives unrated approved household dishes a chance. Exclusions, meal limits, scheduled breakfast and nutrition checks still apply. Manual swaps stay date-specific. [Tests](web/src/app/preferences.test.ts) cover split votes, skipped meals, weekly exceptions, separate menus, versioned recipes and a favorite that one diner cannot eat.
+
 **Next on the roadmap**
 
-* **4C · Use ratings when generating a week.** Rank eligible menus using the ratings of the people eating each meal. Balance favorites with variety and give new dishes a chance. Keep exclusions, portion limits and nutrition checks in force. Explain recommendations and allow swaps. Test split opinions, skipped meals, an unrated import and a favorite that one diner cannot eat.
+* **5 · Android distribution and reminders.** Start with the Capacitor shell and verify the existing sign-in and household flows on Android. Continue with reminder settings, scheduling and the two-device checks in §7.

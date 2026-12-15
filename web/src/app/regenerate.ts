@@ -1,4 +1,5 @@
-import { catalogFor, latest } from '../domain/catalog/library'
+import { dayNumber, match, mealsOn, remember, type History } from './preferences'
+import { catalogFor, latest, rootOf } from '../domain/catalog/library'
 import { catalog as seedCatalog } from '../domain/catalog/generated'
 import { excludedIngredient } from '../domain/nutrition/family'
 import { mealChoices, limited, capacity } from '../domain/nutrition/scaler'
@@ -13,7 +14,7 @@ import {
   type PlannedWeek,
   type Settings,
 } from './calendar'
-import { sourceFor } from './swaps'
+import { diners, sourceFor } from './swaps'
 
 export type RegenerateOptions = {
   scope: 'portions' | 'week' | 'rotation' | 'repair'
@@ -21,6 +22,7 @@ export type RegenerateOptions = {
   keepSwaps: boolean
   allowSeconds: boolean
   seed?: number
+  useRatings?: boolean
 }
 export type Proposal = { settings: Settings; dates: Calendar }
 // Nutrition per recipe is independent of the diner. Binary search narrows
@@ -76,7 +78,7 @@ function fits(
 }
 
 type Pick = { row: MenuRow; extra: GeneratedDay['extra'] }
-function search(options: RegenerateOptions, settings: Settings) {
+function search(options: RegenerateOptions, settings: Settings, history: History) {
   const editions = settings.library?.editions
   const catalog = catalogFor(editions)
   const active = [...Object.keys(seedCatalog.meals), ...latest(editions).values()]
@@ -101,16 +103,14 @@ function search(options: RegenerateOptions, settings: Settings) {
     seed = (Math.imul(1664525, seed) + 1013904223) >>> 0
     return seed / 4294967296
   }
-  const used = new Map<string, number>()
-  const recent = new Map<string, string[]>()
-  function remember(source: string, row: MenuRow) {
-    for (const meal of row) used.set(source + meal, (used.get(source + meal) ?? 0) + 1)
-    recent.set(source, row)
-  }
   function select(data: PlannedWeek, day: number, settings: Settings, mode: RegenerateOptions['scope']) {
     const { week, plans } = data
     const date = plans[week.lead].dates[day]
     const edits = settings.swaps?.filter((s) => s.day === date) ?? []
+    const ordinal = dayNumber(date)
+    for (const [id, plan] of Object.entries(plans))
+      if (plan.breakfast?.day === day)
+        remember(history, { key: plan.breakfast.meal.recipe, people: [id], day: ordinal })
     const index = data.first + day
     const shared = Object.keys(plans).filter((id) => sourceFor(week, 0, id) === 'household')
     const personal = Object.keys(plans).filter((id) => !shared.includes(id))
@@ -118,44 +118,42 @@ function search(options: RegenerateOptions, settings: Settings) {
       const base = menuRow({ ...settings, swaps: [] }, settings.menu[index], date, source, index)
       const current = source === 'household' ? week.menu[day] : week.members[source].menu![day]
       const sharedDinner = source !== 'household' && week.members[source].mode === 'dinner_only'
-      const pinned = slots.map((_, slot) =>
-        sharedDinner && slot === 2
-          ? undefined
-          : edits.find((s) => s.slot === slot && s.source === source)?.recipe,
+      const pinned = slots.map(
+        (_, slot) =>
+          edits.find(
+            (s) => s.slot === slot && s.source === (sharedDinner && slot === 2 ? 'household' : source),
+          )?.recipe,
       )
+      // Use the same table as the swap screen. A dinner-only adult
+      // participates in the shared dinner exactly once.
+      const tables = slots.map((_, slot) => diners(data, { index: 0, source, slot, day }))
       const allowed = slots.map((list, slot) => {
-        const exclude = ids.flatMap((id) => (plans[id].targets[day] ? week.members[id].exclude : []))
-        if (source === 'household') {
-          for (const diner of Object.values(week.family ?? {}))
-            if (diner.slots.includes(slot)) exclude.push(...diner.exclude)
-          if (slot === 2)
-            for (const id of personal)
-              if (week.members[id].mode === 'dinner_only' && plans[id].targets[day])
-                exclude.push(...week.members[id].exclude)
-        }
+        const exclude = tables[slot].flatMap((id) => (week.members[id] ?? week.family![id]).exclude)
         const dish = sharedDinner && slot === 2 ? week.menu[day][slot] : current[slot]
         const fixed = pinned[slot] ?? (mode === 'portions' ? dish : undefined)
         return (fixed ? [fixed] : list).filter((key) => !excludedIngredient(catalog, key, exclude))
       })
-      const prices = new Map<string, number>()
+      const costs = new Map<string, number>()
       for (const [slot, list] of allowed.entries())
         for (const key of list) {
-          const same = key === current[slot]
-          const cost =
-            mode === 'repair' || mode === 'portions'
-              ? same
-                ? 0
-                : 1000
-              : (same ? 40 : 0) +
-                (recent.get(source)?.includes(key) ? 100 : 0) +
-                (used.get(source + key) ?? 0) * (slot === 2 ? 18 : 5)
-          prices.set(key, cost + random() * 3)
+          const people = tables[slot]
+          const same = rootOf(key) === rootOf(current[slot])
+          const ranking = match(
+            settings.library,
+            { key, people, day: ordinal },
+            history,
+            options.useRatings,
+          )
+          const keep = mode === 'repair' || mode === 'portions'
+          const cost = keep ? (same ? 0 : 1000) : same ? 8 : 0
+          // The household row already accounts for a shared dinner.
+          costs.set(key, sharedDinner && slot === 2 ? 0 : cost - ranking.score + random() * 3)
         }
       const candidates: { row: MenuRow; cost: number }[] = []
       for (const a of allowed[0])
         for (const b of allowed[1])
           for (const c of allowed[2])
-            candidates.push({ row: [a, b, c], cost: prices.get(a)! + prices.get(b)! + prices.get(c)! })
+            candidates.push({ row: [a, b, c], cost: costs.get(a)! + costs.get(b)! + costs.get(c)! })
       candidates.sort((a, b) => a.cost - b.cost)
       function test(row: MenuRow, strict: boolean, seconds: boolean): Pick | undefined {
         const extra: GeneratedDay['extra'] = {}
@@ -188,6 +186,7 @@ function search(options: RegenerateOptions, settings: Settings) {
       }
       return {
         candidates,
+        tables,
         test,
         unpin: (row: MenuRow) =>
           row.map((key, slot) => (mode === 'portions' || pinned[slot] ? base[slot] : key)) as MenuRow,
@@ -198,37 +197,52 @@ function search(options: RegenerateOptions, settings: Settings) {
     for (const strict of [true, false])
       for (const seconds of options.allowSeconds ? [false, true] : [false]) {
         // When dinner is shared, only its recipe couples a personal menu to the lead.
-        const matches = new Map<string, Pick | null>()
-        for (const { row } of main.candidates) {
+        const matches = new Map<string, (Pick & { cost: number }) | null>()
+        const lowerBound = others.reduce((sum, other) => sum + (other.candidates[0]?.cost ?? 0), 0)
+        const tried = new Set<string>()
+        let best: { cost: number; picks: Record<string, Pick> } | undefined
+        for (const { row, cost } of main.candidates) {
+          if (best && cost + lowerBound >= best.cost) break
+          if (tried.has(row[2])) continue
           const chosen = main.test(row, strict, seconds)
           if (!chosen) continue
+          // All remaining rows for this dinner cost at least as much.
+          tried.add(row[2])
           const picks: Record<string, Pick> = { household: chosen }
+          let total = cost
           for (const person of others) {
             const dinner = week.members[person.id].mode === 'dinner_only' ? row[2] : ''
             const key = person.id + '/' + dinner
             if (!matches.has(key)) {
-              let candidate: Pick | undefined
+              matches.set(key, null)
               for (const item of person.candidates) {
                 if (dinner && item.row[2] !== dinner) continue
-                candidate = person.test(item.row, strict, seconds)
-                if (candidate) break
+                const candidate = person.test(item.row, strict, seconds)
+                if (candidate) {
+                  matches.set(key, { ...candidate, cost: item.cost })
+                  break
+                }
               }
-              matches.set(key, candidate ?? null)
             }
             const found = matches.get(key)
             if (!found) break
+            total += found.cost
             picks[person.id] = found
           }
-          if (Object.keys(picks).length !== others.length + 1) continue
-          const result: GeneratedDay = { rows: { household: main.unpin(row) }, extra: { ...chosen.extra } }
-          for (const person of others) {
-            const pick = picks[person.id]
-            result.rows[person.id] = person.unpin(pick.row)
-            Object.assign(result.extra, pick.extra)
-          }
-          for (const [source, pick] of Object.entries(picks)) remember(source, pick.row)
-          return result
+          if (Object.keys(picks).length === others.length + 1 && (!best || total < best.cost))
+            best = { cost: total, picks }
         }
+        if (!best) continue
+        const result: GeneratedDay = { rows: {}, extra: {} }
+        for (const [source, pick] of Object.entries(best.picks)) {
+          const menu = source === 'household' ? main : others.find((other) => other.id === source)!
+          result.rows[source] = menu.unpin(pick.row)
+          Object.assign(result.extra, pick.extra)
+          pick.row.forEach((key, slot) =>
+            remember(history, { key, people: menu.tables[slot], day: ordinal }),
+          )
+        }
+        return result
       }
   }
   return select
@@ -269,7 +283,8 @@ export function regenerate(base: Proposal, options: RegenerateOptions): Proposal
         if (scope !== 'week' && generated[key]) generated[key] = { ...generated[key], extra: {} }
       }
   }
-  const select = search(options, settings)
+  const history: History = new Map()
+  const select = search(options, settings, history)
   if (scope !== 'week') {
     const regular = { ...settings, generated: { ...generated }, swaps: [], exceptions: {} }
     for (const iso of selected) delete regular.generated[iso]
@@ -284,13 +299,27 @@ export function regenerate(base: Proposal, options: RegenerateOptions): Proposal
       }
     }
   }
+  // The repeating menu is independent of dated exceptions. Rank exceptional
+  // dates with the actual diners even if the regular menu would also fit.
+  history.clear()
   const candidate = calendar(today, settings)
   for (const w of candidate.weeks) {
-    if (scope === 'week' && w.week.week_start !== which[0].week.week_start) continue
-    if ((scope === 'rotation' || scope === 'repair') && w.status === 'optimal') continue
+    const selectedWeek = scope !== 'week' || w.week.week_start === which[0].week.week_start
     for (let day = 0; day < 7; day++) {
       const iso = w.plans[w.week.lead].dates[day]
-      const row = select(w, day, settings, scope === 'rotation' ? 'repair' : scope)
+      const changedDiners =
+        scope === 'rotation' &&
+        Object.entries(w.week.members).some(
+          ([id, p]) => (p.fast === day) !== (settings.home.profiles[id].routine.fast === day),
+        )
+      const skip =
+        !selectedWeek ||
+        (!changedDiners && (scope === 'rotation' || scope === 'repair') && w.status === 'optimal')
+      if (skip) {
+        for (const meal of mealsOn(w, day)) remember(history, { ...meal, day: dayNumber(iso) })
+        continue
+      }
+      const row = select(w, day, settings, scope === 'rotation' && !changedDiners ? 'repair' : scope)
       if (!row) continue
       if (scope === 'portions' && !generated[iso]) {
         const regular = generated['r' + (w.first + day)]

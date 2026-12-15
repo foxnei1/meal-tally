@@ -1,6 +1,7 @@
 import { expect, it } from 'vitest'
 import { calendar, initialSettings, plannedGap, withSchedule, updateExceptions } from './calendar'
 import { regenerate } from './regenerate'
+import { swapStatus, canSuggest } from './preferences'
 import { previewSwap } from './swaps'
 import { dayType, mealCalories, hours } from './sample'
 import { estimate } from '../domain/nutrition/tdee'
@@ -70,6 +71,8 @@ it('spreads calories evenly without refeed, preserves the original goal and appl
     }
     const blocked = previewSwap(week, { day: 2, index: 0, source: 'household', slot: 1 }, 'orange_crunch')
     expect(blocked.status).toBe('infeasible')
+    expect(swapStatus(week)).toBe('Within meal limits')
+    expect(canSuggest(swapStatus(blocked, week))).toBe(false)
   }
 }, 15000)
 
@@ -78,6 +81,8 @@ it.each(['maintain', 'gain_rate', 'manual_average'] as const)(
   (goal) => {
     const { dates } = generate(family(goal))
     const p = dates.weeks[0].plans.B
+    expect(swapStatus(dates.weeks[0])).toBe('Review')
+    expect(swapStatus(dates.weeks[0], dates.weeks[0])).toBe('Check warnings')
     expect(p.status).toBe('optimal')
     expect(p.warnings).toContainEqual(
       expect.objectContaining({ code: 'LIMIT_SHORTFALL', threshold: p.energy.budget }),

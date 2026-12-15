@@ -1,0 +1,174 @@
+.generate-card .rating-hint {
+  font-size: 0.8rem;
+  line-height: 1.45;
+  color: var(--muted);
+  margin: 4px 0 0 28px;
+}
+.menu-reasons {
+  background: #f3f9fc;
+  border: 1px solid #d5e8f1;
+  border-radius: 17px;
+  padding: 0 18px;
+  margin-top: 18px;
+  overflow-wrap: anywhere;
+}
+.setup-panel .menu-reasons summary {
+  margin: 0;
+  padding: 15px 0;
+  font-size: 0.94rem;
+}
+.menu-reasons summary span {
+  display: inline-block;
+  color: var(--muted);
+  font-size: 0.8rem;
+  font-weight: 550;
+  margin-left: 12px;
+}
+.menu-reasons p,
+.menu-reasons small {
+  display: block;
+  margin: 0;
+  font-size: 0.81rem;
+  line-height: 1.5;
+  color: var(--muted);
+}
+.menu-reasons > p:last-child {
+  margin-bottom: 15px;
+}
+.reason-days {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 6px;
+  margin: 14px 0;
+}
+.reason-days button {
+  border-radius: 12px;
+  font-size: 0.75rem;
+  color: var(--muted);
+  padding: 7px 0;
+  background: white;
+  border: 1px solid var(--border);
+}
+.reason-days b {
+  display: block;
+  font-size: 0.98rem;
+  margin-top: 2px;
+}
+.reason-days button[aria-pressed='true'] {
+  background: var(--sea);
+  color: white;
+  border-color: var(--sea);
+}
+.reason-days button:hover,
+.meal-alternatives button:hover,
+.reason-meal button:hover {
+  border-color: var(--sea);
+}
+.reason-row {
+  border-top: 1px solid var(--border);
+}
+.reason-meal,
+.meal-alternatives button {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: 14px;
+  align-items: center;
+  padding: 14px 0;
+}
+.reason-meal img,
+.meal-alternatives img {
+  width: 64px;
+  height: 64px;
+  border-radius: 14px;
+  object-fit: cover;
+}
+.reason-meal small {
+  font-size: 0.76rem;
+  font-weight: 750;
+  color: var(--sea);
+}
+.reason-meal strong {
+  display: block;
+  font-size: 0.96rem;
+  line-height: 1.3;
+  margin: 3px 0;
+}
+.reason-meal button,
+.meal-alternatives button {
+  background: white;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  color: var(--sea);
+  font-size: 0.83rem;
+  font-weight: 750;
+  text-align: left;
+}
+.reason-meal button {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 10px 13px;
+  min-height: 42px;
+}
+.reason-meal button[aria-expanded='true'] {
+  background: var(--soft);
+}
+.meal-alternatives {
+  padding: 0 0 15px;
+}
+.meal-alternatives button {
+  padding: 10px;
+  width: 100%;
+  margin-top: 8px;
+}
+.meal-alternatives img {
+  height: 46px;
+  width: 46px;
+  border-radius: 9px;
+}
+.meal-alternatives b {
+  color: var(--ink);
+}
+.meal-alternatives small {
+  margin-top: 4px;
+  font-weight: 500;
+}
+@media (max-width: 570px) {
+  .menu-reasons {
+    padding: 0 10px;
+  }
+  .menu-reasons summary span {
+    display: block;
+    margin: 4px 0 0 16px;
+  }
+  .reason-days {
+    gap: 3px;
+  }
+  .reason-days button {
+    font-size: 0.68rem;
+    border-radius: 9px;
+  }
+  .reason-meal,
+  .meal-alternatives button {
+    gap: 8px;
+  }
+  .reason-meal img {
+    width: 44px;
+    height: 48px;
+    border-radius: 10px;
+  }
+  .reason-meal strong {
+    font-size: 0.87rem;
+  }
+  .reason-meal button {
+    padding: 6px 8px;
+    font-size: 0.76rem;
+  }
+  .reason-meal button svg {
+    display: none;
+  }
+  .meal-alternatives img {
+    width: 36px;
+    height: 39px;
+  }
+}

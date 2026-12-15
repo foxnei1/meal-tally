@@ -2,6 +2,8 @@ import { useEffect, useRef, useState } from 'react'
 import { CalendarDays, RefreshCw, Repeat2, Scale } from 'lucide-react'
 import { dateRange } from '../../app/calendar'
 import { regenerate, type Proposal, type RegenerateOptions } from '../../app/regenerate'
+import { previewSwap, withSwap, type Selection } from '../../app/swaps'
+import { canSuggest, swapStatus } from '../../app/preferences'
 import { Review } from './Review'
 import './builder.css'
 
@@ -28,6 +30,7 @@ export function PlanBuilder({
   const [scope, setScope] = useState<RegenerateOptions['scope']>(standalone ? 'week' : 'rotation')
   const [week, setWeek] = useState(initialWeek ?? 0)
   const [keep, setKeep] = useState(true)
+  const [ratings, setRatings] = useState(true)
   const [seconds, setSeconds] = useState(true)
   const [preview, setPreview] = useState<Proposal>()
   const [running, setRunning] = useState(false)
@@ -57,16 +60,30 @@ export function PlanBuilder({
     before.some((w, i) => (scope !== 'week' || week === i) && w.plans[w.week.lead].dates.includes(s.day)),
   )
   useEffect(() => () => worker.current?.terminate(), [])
+  const showing = !!preview
   useEffect(() => {
-    if (preview) status.current?.scrollIntoView?.({ block: 'start' })
-  }, [preview])
+    if (showing) status.current?.scrollIntoView?.({ block: 'start' })
+  }, [showing])
+  function revise(selection: Selection, key: string) {
+    if (!preview) return
+    const weeks = preview.dates.weeks.slice()
+    const data = weeks[selection.index]
+    const after = previewSwap(data, selection, key)
+    if (!canSuggest(swapStatus(after, data))) return
+    weeks[selection.index] = after
+    setPreview({
+      settings: withSwap(preview.settings, data, selection, key),
+      dates: { ...preview.dates, weeks },
+    })
+  }
   function reset() {
     setPreview(undefined)
     setError('')
   }
   function run(mode: RegenerateOptions['scope']) {
     if (running) return
-    const options = { scope: mode, week, keepSwaps: keep, allowSeconds: seconds }
+    const options = { scope: mode, week, keepSwaps: keep, allowSeconds: seconds, useRatings: ratings }
+    setPreview(undefined)
     setRunning(true)
     setError('')
     function finish(value: Proposal) {
@@ -152,6 +169,28 @@ export function PlanBuilder({
                 ))}
               </select>
             </label>
+          )}
+          {scope !== 'portions' && (
+            <>
+              <label>
+                <input
+                  type="checkbox"
+                  checked={ratings}
+                  onChange={(e) => {
+                    reset()
+                    setRatings(e.target.checked)
+                  }}
+                />
+                Use diner ratings
+              </label>
+              <p className="rating-hint">
+                {ratings
+                  ? Object.keys(base.settings.library?.ratings ?? {}).length
+                    ? 'Only people eating each dish count. Favorites rotate with less familiar dishes.'
+                    : 'Rate dishes in Recipes to help shape future menus.'
+                  : 'This preview will use variety and meal fit alone.'}
+              </p>
+            </>
           )}
           <label>
             <input
@@ -243,6 +282,11 @@ export function PlanBuilder({
           standalone={standalone}
           focusWeek={standalone && scope === 'week' ? week : undefined}
           changed={marked}
+          suggestions={
+            preview && scope !== 'portions'
+              ? { ratings, week: scope === 'week' ? week : undefined, revise }
+              : undefined
+          }
           previous={preview ? base.dates : undefined}
           save={() => save(result)}
           saveDraft={saveDraft ? () => saveDraft(result) : undefined}

@@ -8,6 +8,14 @@
 
 The [local app](http://127.0.0.1:5173/) still opens without an account. The hosted app starts with a separate browser plan. Connecting a cloud plan is optional.
 
+## Milestone 4C · Family favorites and suggested swaps
+
+Open **Week → Regenerate meal plan**. Leave **Use diner ratings** on and generate a week or rotation. Each meal uses the votes of the people eating it. The planner makes room for new dishes and spaces out favorites.
+
+In **Why these meals?**, pick a date to see the diners and their ratings. Choose **Swaps** to try another dish in the preview. Saving applies the swap to that date. Discarding the preview leaves your plan unchanged.
+
+[How the planner chooses](web/README.md#family-favorites-and-variety) · [Weekly preview](docs/web-pilot/rated-menu.png) · [Phone swaps](docs/web-pilot/recommended-swaps-phone.png) · [Recipe suggestions](docs/web-pilot/smart-swaps.png)
+
 ## Milestone 4B.1 · Meal limits and optional refeed
 
 In **Household → your adult profile**, turn on **Meal limits** for editable starting values of 1,000 kcal per meal and 500 per snack. Under **Usual schedule**, turn **Refeed day** on or off separately from the full fast, feast and daily eating window. Use **Schedule** for a one-week exception. Existing profiles keep their saved choices.
@@ -18,7 +26,7 @@ An optional **Refeed breakfast** adds a personal fourth meal at a chosen time. T
 
 Open **Recipes** to add a dish, make a copy of a starter recipe, or choose **Import recipe → Use an example**. Review the ingredients, yield, portions and instructions before approving it. Approval makes the recipe available for future menus and swaps. Existing meals keep their original version.
 
-Open a dish and choose **Rate for** to give it one to five stars, including on a child's behalf. **Everyone’s ratings** shows each person's response. Only submitted ratings count toward the family average. Milestone 4C will use these preferences when generating menus.
+Open a dish and choose **Rate for** to give it one to five stars, including on a child's behalf. **Everyone’s ratings** shows each person's response. Only submitted ratings count toward the family average. New menu previews can use those preferences. Changing a rating leaves the saved plan in place.
 
 [Recipe guide](web/README.md#household-recipes-and-ratings) · [Editor](docs/web-pilot/recipe-edit.png) · [Phone review](docs/web-pilot/recipe-review.png) · [Family ratings](docs/web-pilot/family-stars.png)
 

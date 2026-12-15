@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useMemo, useState } from 'react'
 import {
   ArrowLeft,
   ArrowLeftRight,
@@ -32,6 +32,8 @@ import { Plate } from '../planner/Meals'
 import { RecipeDetails } from './RecipeDetails'
 import { SwapReview } from './SwapReview'
 import './library.css'
+import { compatible, matchLabel } from '../../app/preferences'
+import { useSuggestions } from './useSuggestions'
 
 import { copyForm, latest, rootOf, summary } from '../../domain/catalog/library'
 import { RecipeEditor, type EditorStart } from './RecipeEditor'
@@ -365,7 +367,7 @@ export function LibraryView({ saved, dates, member, initial, fallback, leave, ap
             {choose && (
               <label className="fits-only">
                 <input type="checkbox" checked={fits} onChange={(e) => setFits(e.target.checked)} />
-                Fits targets only
+                Compatible only
               </label>
             )}
           </div>
@@ -388,7 +390,6 @@ export function LibraryView({ saved, dates, member, initial, fallback, leave, ap
   )
 }
 
-type Status = 'Fits targets' | 'Review' | 'Excluded' | 'No fit'
 type GridProps = {
   saved: LocalPlan
   data: PlannedWeek
@@ -401,44 +402,24 @@ type GridProps = {
   reset: () => void
 }
 function RecipeGrid({ saved, data, selection, choose, fits, options, people, open, reset }: GridProps) {
-  const [checks, setChecks] = useState<Partial<Record<string, Status>>>({})
   const {
     library: { editions },
   } = useCookbook()
   const home = saved.settings.home
-  const current = menuAt(data.week, selection)
-  // Check a full week per candidate and yield between recipes. Unmounting the
-  // grid on a date, slot or scope change cancels the previous search.
-  useEffect(() => {
-    if (!choose) return
-    const ids = [...latest(editions).values(), ...seedIds].filter(
-      (key) => recipe(key, editions).slot === selection.slot && key !== current,
-    )
-    const dinersForMeal = diners(data, selection)
-    let job: number
-    function step() {
-      const id = ids.shift()
-      if (!id) return
-      let status: Status = 'Excluded'
-      if (!conflicts(home, dinersForMeal, id, editions).length) {
-        const result = previewSwap(data, selection, id)
-        status =
-          result.status === 'optimal'
-            ? 'Fits targets'
-            : result.status === 'approximate'
-              ? 'Review'
-              : 'No fit'
-      }
-      setChecks((old) => ({ ...old, [id]: status }))
-      if (ids.length) job = window.setTimeout(step, 0)
-    }
-    job = window.setTimeout(step, 0)
-    return () => window.clearTimeout(job)
-  }, [choose, selection, current, data, home, editions])
-  const list = fits ? options.filter((key) => checks[key] === 'Fits targets') : options
-  const pending = choose && options.some((id) => !checks[id])
+  const { sorted, checks, top, pending } = useSuggestions(data, selection, saved.settings, choose)
+  const ranked = new Map(sorted.map((row) => [row.key, row.match]))
+  const list = choose
+    ? sorted
+        .map((row) => row.key)
+        .filter((key) => options.includes(key) && (!fits || compatible(checks[key])))
+    : options
   return (
     <>
+      {choose && people.length > 0 && (
+        <p className="hint">
+          Suggested swaps fit this week’s plan and favor dishes these diners like, with room for variety.
+        </p>
+      )}
       <div className="recipe-count">
         <b>
           {list.length} {list.length === 1 ? 'recipe' : 'recipes'}
@@ -456,6 +437,8 @@ function RecipeGrid({ saved, data, selection, choose, fits, options, people, ope
       )}
       <div className="recipe-grid">
         {list.map((key) => {
+          const why = ranked.get(key)
+          const suggested = top.some((row) => row.key === key)
           const dish = recipe(key, editions),
             n = nutrition(baseMeal(key, editions))
           const blocked = conflicts(home, people, key, editions)
@@ -479,13 +462,23 @@ function RecipeGrid({ saved, data, selection, choose, fits, options, people, ope
                 <p>
                   {n.energy} kcal · {n.protein} g protein · {n.fiber} g fiber
                 </p>
-                <Score dish={key} />
+                {choose ? (
+                  why &&
+                  people.length > 0 && (
+                    <p className="swap-match">
+                      {suggested && <b>Suggested · </b>}
+                      {matchLabel(why)}
+                    </p>
+                  )
+                ) : (
+                  <Score dish={key} />
+                )}
                 <div className="recipe-card-bottom">
                   {state ? (
                     <span
                       className={
                         'recipe-status ' +
-                        (state === 'Fits targets'
+                        (state !== 'Checking…' && compatible(state)
                           ? 'fits'
                           : state === 'Excluded' || state === 'No fit'
                             ? 'blocked'

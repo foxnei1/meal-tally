@@ -146,7 +146,7 @@ it('freezes custom portions and directions in saved weeks, with member remapping
   expect(dates.weeks[0].week.menu[2][2]).toBe(one)
   expect(methodFor(one, restored.history![0].editions).steps[0].text).toBe('Original steps.')
 }, 15000)
-it('offers approved versions in regenerated weeks while ignoring drafts, superseded versions and ratings', () => {
+it('offers only approved versions and honors the option to ignore ratings', () => {
   let library = emptyLibrary
   for (const [i, key] of recipeIds.filter((key) => copyForm(key).tier === 'C').entries()) {
     const id = 'dish-' + String(i).padStart(24, '0')
@@ -161,7 +161,14 @@ it('offers approved versions in regenerated weeks while ignoring drafts, superse
   }
   const settings: Settings = { ...initialSettings, library }
   const dates = calendar(today, settings)
-  const options = { scope: 'week' as const, week: 0, keepSwaps: false, allowSeconds: true, seed: 8 }
+  const options = {
+    scope: 'week' as const,
+    week: 0,
+    keepSwaps: false,
+    allowSeconds: true,
+    useRatings: false,
+    seed: 8,
+  }
   const generated = regenerate({ settings, dates }, options).dates.weeks[0].week.menu
   const custom = generated.flat().filter((id) => id.startsWith('dish-'))
   expect(custom.length).toBeGreaterThan(0)

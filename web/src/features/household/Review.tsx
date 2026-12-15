@@ -13,6 +13,7 @@ import {
   recipe,
   weekdays,
 } from '../../app/sample'
+import { MenuReasons, type SuggestionOptions } from './MenuReasons'
 import { sourceFor } from '../../app/swaps'
 import { namesOf } from '../../app/household'
 import { reviewMessages } from '../planner/review'
@@ -24,6 +25,7 @@ export function Review({
   previous,
   focusWeek,
   standalone,
+  suggestions,
   changed: changedDates,
   save,
   saveDraft,
@@ -34,6 +36,7 @@ export function Review({
   previous?: Calendar
   focusWeek?: number
   standalone: boolean
+  suggestions?: SuggestionOptions
   changed: string[]
   save: () => void
 }) {
@@ -139,6 +142,18 @@ export function Review({
                 </span>
               )}
             </div>
+            {suggestions &&
+              (suggestions.week === undefined || suggestions.week === i) &&
+              status !== 'infeasible' &&
+              status !== 'search_incomplete' && (
+                <MenuReasons
+                  settings={settings}
+                  data={dates.weeks[i]}
+                  index={i}
+                  options={suggestions}
+                  expanded={focusWeek === i}
+                />
+              )}
             <div className="review-people">
               {adults.map((id) => {
                 const p = plans[id]

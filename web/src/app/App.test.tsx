@@ -350,6 +350,32 @@ it('reviews a dated recipe swap and its checked purchase before saving, then res
   expect(loadPlan().settings.swaps).toEqual([])
 }, 20000)
 
+it('lets a diner try a suggested swap in preview, discard it, and turn off rating-based picks', async () => {
+  const user = userEvent.setup()
+  const initial = loadPlan()
+  await user.click(button('Week'))
+  await user.click(button('Regenerate meal plan'))
+  const ratings = screen.getByRole('checkbox', { name: 'Use diner ratings' }) as HTMLInputElement
+  expect(ratings.checked).toBe(true)
+  await user.click(button('Generate week'))
+  expect(screen.getByText('Why these meals?')).toBeTruthy()
+  await user.click(button('Monday, June 15'))
+  const swaps = screen.getAllByRole('button', { name: /^See swaps for/ })
+  expect(swaps).toHaveLength(3)
+  expect(swaps[0].getAttribute('aria-label')).not.toContain('Adult A')
+  await user.click(swaps[2])
+  const picks = await screen.findAllByRole('button', { name: /^Use .* in preview/ }, { timeout: 4000 })
+  await user.click(picks[0])
+  expect(screen.getByText('Dinner · Manual swap')).toBeTruthy()
+  expect(loadPlan()).toEqual(initial)
+  await user.click(button('Discard preview'))
+  expect(loadPlan()).toEqual(initial)
+  await user.click(ratings)
+  await user.click(button('Generate week'))
+  expect(screen.getByText(/Ratings are off for this preview/)).toBeTruthy()
+  expect(screen.queryByText(/Diner favorite/)).toBeNull()
+}, 15000)
+
 it('keeps a regenerated week in preview until the user saves it', async () => {
   const user = userEvent.setup()
   const initial = loadPlan()

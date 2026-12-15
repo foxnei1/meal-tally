@@ -31,7 +31,13 @@ beforeEach(() => {
   localStorage.clear()
   setSessionTag('a'.repeat(43))
   send.mockReset()
-  vi.stubGlobal('fetch', send)
+  // A background watch can fire during a slow interaction. Keep it from
+  // consuming the queued response for the next user action.
+  vi.stubGlobal('fetch', (url: RequestInfo | URL, init?: RequestInit) => {
+    if (typeof init?.body === 'string' && JSON.parse(init.body).action === 'watch')
+      return Promise.resolve(Response.json({ status: 'current' }))
+    return send(url, init)
+  })
   vi.stubGlobal('scrollTo', vi.fn())
   vi.stubGlobal('matchMedia', () => ({ matches: false }))
 })
