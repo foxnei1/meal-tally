@@ -176,9 +176,22 @@ export function dayOptions(
   const room = p.limits
     ? fixed.map((value, i) => BigInt(i === 1 ? p.limits!.snack : p.limits!.meal) * den - scale(value))
     : undefined
-  if (room?.some((n) => n < 0n)) return { failure: { code: 'MEAL_LIMIT' } }
   const start = base.map(scale),
     rows = choices.map((row) => row.map((opt) => opt.map(scale)))
+  if (room) {
+    // Include adjustable ingredients at their smallest portions. For a
+    // repeat serving the values above already include both plates.
+    const left = room.slice()
+    variables.forEach((line, i) => {
+      left[line.slot] -= rows[i][0][0]
+    })
+    const slot = left.findIndex((n) => n < 0n)
+    if (slot >= 0) {
+      const limit = slot === 1 ? p.limits!.snack : p.limits!.meal
+      const minimum_kcal = limit + integer((den - 1n - left[slot]) / den)
+      return { failure: { code: 'MEAL_LIMIT', slot, minimum_kcal } }
+    }
+  }
   const bound = (j: number, high = true) =>
     round(rows.reduce((v, row) => v + row[high ? row.length - 1 : 0][j], start[j]))
   const low = bound(0, false),
@@ -188,10 +201,11 @@ export function dayOptions(
   if (maxProtein * 100 < protein * 95) return { failure: { code: 'PROTEIN_MAX', bound_mg: maxProtein } }
   if (maxFiber * 100 < fiber * 88) return { failure: { code: 'FIBER_MAX', bound_mg: maxFiber } }
   if (low > aim + 50) return { failure: { code: 'MIN_ENERGY', bound_kcal: low } }
-  if (high < aim - 50) return { failure: { code: 'MAX_ENERGY', bound_kcal: high } }
+  if (!room && high < aim - 50) return { failure: { code: 'MAX_ENERGY', bound_kcal: high } }
 
   const positions: number[] = []
-  let lowest = high
+  let lowest = high,
+    highest = -Infinity
   function visit(
     j: number,
     e: bigint,
@@ -229,6 +243,7 @@ export function dayOptions(
     const kcal = round(e),
       error = Math.abs(kcal - aim)
     lowest = Math.min(lowest, kcal)
+    highest = Math.max(highest, kcal)
     if (error > 50) return
     const score = [
       Math.max(protein - proteinMg, 0),
@@ -259,7 +274,10 @@ export function dayOptions(
       bands[0].set(kcal, pick)
   }
   visit(0, start[0], start[1], start[2], 0, 0, 0)
-  if (!bands[1].size && room) return { failure: { code: 'MEAL_LIMIT' } }
+  if (!bands[1].size && room) {
+    if (highest === -Infinity) return { failure: { code: 'MEAL_LIMIT' } }
+    if (highest < aim - 50) return { failure: { code: 'MEAL_LIMIT', maximum_kcal: highest } }
+  }
   if (lowest > aim + 50) return { failure: { code: 'MIN_ENERGY_WITH_FLOORS', bound_kcal: lowest } }
   return bands[1].size ? { bands } : { failure: { code: 'NO_COMPATIBLE_PORTIONS' } }
 }

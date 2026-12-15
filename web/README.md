@@ -163,6 +163,8 @@ Open **Week → Regenerate meal plan** or use the same [controls](../docs/web-pi
 - **New week** only changes the selected seven dates.
 - **New rotation** creates a repeating three-week menu. Weekly exceptions and manual swaps still apply to their own dates. Leave **Keep my manual meal swaps** checked to protect those selections.
 
+When a profile change leaves the current dishes unable to meet a target, **Household → Review** automatically previews a repair. It tries the same dishes first, then searches for replacements while keeping your limits, exclusions and manual swaps. If a locked swap is on a blocked day, **Try replacing conflicting swaps** previews changes only where the locked choices prevented a match. Check the list of replaced swaps before saving. **Discard preview** restores the original menu for review. Choose **Find matching menus** to retry.
+
 The planner tries one serving per meal first. With second servings enabled, an adult can have two equal servings of either Meal 1 or Snack at the same time. The [preview](../docs/web-pilot/regenerate-preview.png) names the person, date and dish. Plate quantities, prep and grocery totals already include both servings. A [full fast](../docs/web-pilot/regenerate-week.png) has no personal meals. Others can still eat the family meal.
 
 Review changes, warnings and any shortfalls before choosing **Save meal plan** or **Save household**. If checked grocery amounts change, review the list update too. **Discard preview** leaves the saved plan intact. Regenerating a week preserves recorded intake.

@@ -1,8 +1,9 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useEffectEvent, useRef, useState } from 'react'
 import { CalendarDays, RefreshCw, Repeat2, Scale } from 'lucide-react'
-import { dateRange } from '../../app/calendar'
+import { dateRange, dailyName } from '../../app/calendar'
+import { labels, recipe } from '../../app/sample'
 import { regenerate, type Proposal, type RegenerateOptions } from '../../app/regenerate'
-import { previewSwap, withSwap, type Selection } from '../../app/swaps'
+import { previewSwap, sourceFor, withSwap, type Selection } from '../../app/swaps'
 import { canSuggest, swapStatus } from '../../app/preferences'
 import { Review } from './Review'
 import './builder.css'
@@ -33,6 +34,7 @@ export function PlanBuilder({
   const [ratings, setRatings] = useState(true)
   const [seconds, setSeconds] = useState(true)
   const [preview, setPreview] = useState<Proposal>()
+  const [matching, setMatching] = useState(false)
   const [running, setRunning] = useState(false)
   const [error, setError] = useState('')
   const worker = useRef<Worker | null>(null)
@@ -59,7 +61,48 @@ export function PlanBuilder({
   const pinned = base.settings.swaps?.some((s) =>
     before.some((w, i) => (scope !== 'week' || week === i) && w.plans[w.week.lead].dates.includes(s.day)),
   )
-  useEffect(() => () => worker.current?.terminate(), [])
+  const conflicts =
+    unresolved && keep
+      ? (result.settings.swaps?.filter((s) =>
+          result.dates.weeks.some((w) =>
+            Object.entries(w.plans).some(
+              ([id, p]) =>
+                p.status === 'infeasible' &&
+                p.reason.day !== null &&
+                p.dates[p.reason.day] === s.day &&
+                sourceFor(w.week, s.slot, id) === s.source,
+            ),
+          ),
+        ) ?? [])
+      : []
+  const released =
+    matching && preview
+      ? (base.settings.swaps?.filter(
+          (s) =>
+            !result.settings.swaps?.some(
+              (current) => current.day === s.day && current.slot === s.slot && current.source === s.source,
+            ),
+        ) ?? [])
+      : []
+  // Household Review opens with the candidate profile. Match it once,
+  // without publishing anything or restarting when a preview is discarded.
+  const matchOnOpen = useEffectEvent(() => {
+    if (standalone) return
+    const targetConflict = before.some((w) =>
+      Object.values(w.plans).some(
+        (p) =>
+          p.status === 'infeasible' &&
+          p.reason.code !== 'EXCLUSION_CONFLICT' &&
+          p.reason.code !== 'MISSING_SLOT' &&
+          !(p.reason.code === 'MEAL_LIMIT' && p.reason.slot === 3),
+      ),
+    )
+    if (targetConflict) run('repair')
+  })
+  useEffect(() => {
+    matchOnOpen()
+    return () => worker.current?.terminate()
+  }, [])
   const showing = !!preview
   useEffect(() => {
     if (showing) status.current?.scrollIntoView?.({ block: 'start' })
@@ -77,12 +120,21 @@ export function PlanBuilder({
     })
   }
   function reset() {
+    setMatching(false)
     setPreview(undefined)
     setError('')
   }
-  function run(mode: RegenerateOptions['scope']) {
+  function run(mode: RegenerateOptions['scope'], replaceConflictingSwaps = false) {
     if (running) return
-    const options = { scope: mode, week, keepSwaps: keep, allowSeconds: seconds, useRatings: ratings }
+    setMatching(mode === 'repair')
+    const options = {
+      scope: mode,
+      week,
+      keepSwaps: keep,
+      allowSeconds: seconds,
+      useRatings: ratings,
+      replaceConflictingSwaps,
+    }
     setPreview(undefined)
     setRunning(true)
     setError('')
@@ -126,7 +178,7 @@ export function PlanBuilder({
           <RefreshCw size={19} />
           <h3>Regenerate meal plan</h3>
         </div>
-        {blocked && !preview && (
+        {blocked && !preview && !running && (
           <p className="generate-help">
             Some meals don’t fit. Try a match across the full recipe library. Your goals, fast days and food
             exclusions stay in place.
@@ -219,7 +271,7 @@ export function PlanBuilder({
           <div className="generate-actions">
             {blocked && scope === 'rotation' && (
               <button className="primary" type="button" onClick={() => run('repair')}>
-                Find matching menus
+                {matching && running ? 'Checking menus…' : 'Find matching menus'}
               </button>
             )}
             <button
@@ -227,7 +279,7 @@ export function PlanBuilder({
               className={blocked && scope === 'rotation' ? 'secondary' : 'primary'}
               onClick={() => run(scope)}
             >
-              {running
+              {running && !matching
                 ? 'Checking menus…'
                 : scope === 'portions'
                   ? 'Preview portions'
@@ -244,11 +296,15 @@ export function PlanBuilder({
         </fieldset>
         <p className="generate-foot" ref={status} role="status">
           {running
-            ? 'Checking portions, family servings and exclusions…'
+            ? matching
+              ? 'Checking your current dishes against the updated targets…'
+              : 'Checking portions, family servings and exclusions…'
             : preview
-              ? (marked.length
+              ? (matching && !unresolved ? 'Updated the menu preview for your targets. ' : '') +
+                (marked.length
                   ? marked.length + ' day' + (marked.length === 1 ? '' : 's') + ' with different meals. '
-                  : 'Same dishes. ') + 'Review below before saving.'
+                  : 'Same dishes. ') +
+                'Review below before saving.'
               : 'Nothing changes until you save. Logged intake stays the same.'}
         </p>
         {error && (
@@ -257,23 +313,47 @@ export function PlanBuilder({
           </p>
         )}
       </section>
+      {released.length > 0 && keep && (
+        <div className="extra-portions">
+          <strong>Manual swaps replaced in this preview</strong>
+          {released.map((s) => (
+            <p key={s.day + s.slot + s.source}>
+              {dailyName(s.day)} · {labels[s.slot]} ·{' '}
+              {recipe(s.recipe, base.settings.library?.editions).name}
+            </p>
+          ))}
+        </div>
+      )}
       {preview && unresolved && (
-        <p role="alert" className="notice">
+        <div role="alert" className="notice">
           This preview still has conflicts.{' '}
           {scope === 'week'
             ? 'Check the other weeks or try a new rotation. '
             : scope === 'portions'
               ? 'Try generating a new rotation to change the dishes. '
               : ''}
-          {pinned && keep
-            ? 'A manual swap may be limiting your choices. Try again with swaps unlocked. '
-            : ''}
+          {scope === 'rotation' &&
+            conflicts.length > 0 &&
+            'A manual swap is locked on a day that doesn’t fit. '}
           {!seconds ? 'Try allowing a second serving. ' : ''}
-          {scope === 'rotation' && seconds && !(pinned && keep)
+          {scope === 'rotation' && seconds && !conflicts.length
             ? 'Review the specific limits below. Sharing dinner only lets adults choose different first meals and snacks. '
             : ''}
           Your saved plan is unchanged.
-        </p>
+          {scope === 'rotation' && conflicts.length > 0 && (
+            <>
+              {conflicts.map((s) => (
+                <p key={s.day + s.slot + s.source}>
+                  {dailyName(s.day)} · {labels[s.slot]} ·{' '}
+                  {recipe(s.recipe, base.settings.library?.editions).name}
+                </p>
+              ))}
+              <button className="secondary" type="button" onClick={() => run('repair', true)}>
+                Try replacing conflicting swaps
+              </button>
+            </>
+          )}
+        </div>
       )}
       {!running && (!standalone || preview) && (
         <Review

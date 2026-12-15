@@ -190,6 +190,35 @@ it('saves a household with separate menus, then restores it and a dated edit', a
   expect(button(/Orange and pistachio salmon/)).toBeTruthy()
 })
 
+it('previews a match when edited targets no longer fit, and waits for household confirmation', async () => {
+  const user = userEvent.setup()
+  const original = loadPlan()
+  await user.click(button('Set up household'))
+  await user.click(button('Adult B'))
+  const calories = screen.getByLabelText('Target average (kcal/day)')
+  await user.clear(calories)
+  await user.type(calories, '2065.14')
+  await user.click(toggle('Meal limits'))
+  await user.click(toggle('Fast day'))
+  await user.click(toggle('Feast day'))
+  await user.click(toggle('Refeed day'))
+  await user.click(button('Review'))
+  expect(await screen.findByText(/Updated the menu preview for your targets/)).toBeTruthy()
+  expect(screen.getAllByText(/14,456 kcal target/)).toHaveLength(3)
+  expect(loadPlan()).toEqual(original)
+  await user.click(button('Discard preview'))
+  expect(screen.queryByText(/Updated the menu preview/)).toBeNull()
+  expect(loadPlan()).toEqual(original)
+  await user.click(button('Find matching menus'))
+  await user.click(button('Save household'))
+  expect(loadPlan().settings.home.profiles.B.average).toBe('2065.14')
+  expect(loadPlan().settings.home.profiles.B.limits).toMatchObject({
+    enabled: true,
+    meal: '1000',
+    snack: '500',
+  })
+}, 15000)
+
 it('allows a conflicting exclusion to be saved as a draft without replacing the current plan', async () => {
   const user = userEvent.setup()
   await user.click(button('Set up household'))

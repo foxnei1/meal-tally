@@ -138,7 +138,7 @@ export type Day = {
   delta_fiber_mg: number
 }
 export type Failure =
-  | { code: 'MEAL_LIMIT' }
+  | { code: 'MEAL_LIMIT'; slot?: number; minimum_kcal?: number; maximum_kcal?: number }
   | { code: 'MISSING_SLOT'; slot: number }
   | { code: 'EXCLUSION_CONFLICT'; slot: number; ingredient: string }
   | { code: 'MIN_ENERGY' | 'MAX_ENERGY' | 'MIN_ENERGY_WITH_FLOORS'; bound_kcal: number }

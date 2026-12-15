@@ -23,6 +23,7 @@ export type RegenerateOptions = {
   allowSeconds: boolean
   seed?: number
   useRatings?: boolean
+  replaceConflictingSwaps?: boolean
 }
 export type Proposal = { settings: Settings; dates: Calendar }
 // Nutrition per recipe is independent of the diner. Binary search narrows
@@ -103,17 +104,22 @@ function search(options: RegenerateOptions, settings: Settings, history: History
     seed = (Math.imul(1664525, seed) + 1013904223) >>> 0
     return seed / 4294967296
   }
-  function select(data: PlannedWeek, day: number, settings: Settings, mode: RegenerateOptions['scope']) {
+  type Attempt = 'current' | 'locked' | 'replace'
+  function find(
+    data: PlannedWeek,
+    day: number,
+    settings: Settings,
+    mode: RegenerateOptions['scope'],
+    attempt: Attempt,
+  ) {
     const { week, plans } = data
     const date = plans[week.lead].dates[day]
     const edits = settings.swaps?.filter((s) => s.day === date) ?? []
     const ordinal = dayNumber(date)
-    for (const [id, plan] of Object.entries(plans))
-      if (plan.breakfast?.day === day)
-        remember(history, { key: plan.breakfast.meal.recipe, people: [id], day: ordinal })
     const index = data.first + day
     const shared = Object.keys(plans).filter((id) => sourceFor(week, 0, id) === 'household')
     const personal = Object.keys(plans).filter((id) => !shared.includes(id))
+
     const trial = (source: string, ids: string[]) => {
       const base = menuRow({ ...settings, swaps: [] }, settings.menu[index], date, source, index)
       const current = source === 'household' ? week.menu[day] : week.members[source].menu![day]
@@ -130,8 +136,16 @@ function search(options: RegenerateOptions, settings: Settings, history: History
       const allowed = slots.map((list, slot) => {
         const exclude = tables[slot].flatMap((id) => (week.members[id] ?? week.family![id]).exclude)
         const dish = sharedDinner && slot === 2 ? week.menu[day][slot] : current[slot]
-        const fixed = pinned[slot] ?? (mode === 'portions' ? dish : undefined)
-        return (fixed ? [fixed] : list).filter((key) => !excludedIngredient(catalog, key, exclude))
+        const fixed =
+          attempt === 'current' || mode === 'portions'
+            ? dish
+            : attempt === 'replace'
+              ? undefined
+              : pinned[slot]
+        // An existing approved version can stay on a repaired day even if
+        // a newer edition is available for newly generated menus.
+        const pool = mode === 'repair' && !list.includes(dish) ? [dish, ...list] : list
+        return (fixed ? [fixed] : pool).filter((key) => !excludedIngredient(catalog, key, exclude))
       })
       const costs = new Map<string, number>()
       for (const [slot, list] of allowed.entries())
@@ -145,7 +159,10 @@ function search(options: RegenerateOptions, settings: Settings, history: History
             options.useRatings,
           )
           const keep = mode === 'repair' || mode === 'portions'
-          const cost = keep ? (same ? 0 : 1000) : same ? 8 : 0
+          // In a repair, protect manual choices before minimizing the other changes.
+          const changeCost = pinned[slot] ? 1_000_000 : 1_000
+          const changed = key !== (pinned[slot] ?? current[slot])
+          const cost = keep ? (changed ? changeCost : 0) : same ? 8 : 0
           // The household row already accounts for a shared dinner.
           costs.set(key, sharedDinner && slot === 2 ? 0 : cost - ranking.score + random() * 3)
         }
@@ -189,12 +206,16 @@ function search(options: RegenerateOptions, settings: Settings, history: History
         tables,
         test,
         unpin: (row: MenuRow) =>
-          row.map((key, slot) => (mode === 'portions' || pinned[slot] ? base[slot] : key)) as MenuRow,
+          row.map((key, slot) =>
+            mode === 'portions' || key === pinned[slot] || (mode === 'repair' && sharedDinner && slot === 2)
+              ? base[slot]
+              : key,
+          ) as MenuRow,
       }
     }
     const main = trial('household', shared)
     const others = personal.map((id) => ({ id, ...trial(id, [id]) }))
-    for (const strict of [true, false])
+    for (const strict of attempt === 'current' ? [true] : [true, false])
       for (const seconds of options.allowSeconds ? [false, true] : [false]) {
         // When dinner is shared, only its recipe couples a personal menu to the lead.
         const matches = new Map<string, (Pick & { cost: number }) | null>()
@@ -242,10 +263,45 @@ function search(options: RegenerateOptions, settings: Settings, history: History
             remember(history, { key, people: menu.tables[slot], day: ordinal }),
           )
         }
+        if (attempt === 'replace') {
+          // Only release assignments that could not stay in the matched row.
+          settings.swaps = settings.swaps?.filter(
+            (s) =>
+              s.day !== date ||
+              !best.picks[s.source] ||
+              sourceFor(week, s.slot, s.source) !== s.source ||
+              best.picks[s.source].row[s.slot] === s.recipe,
+          )
+        }
         return result
       }
   }
-  return select
+  return function select(
+    data: PlannedWeek,
+    day: number,
+    settings: Settings,
+    mode: RegenerateOptions['scope'],
+  ) {
+    const { week, plans } = data
+    const date = plans[week.lead].dates[day]
+    for (const [id, plan] of Object.entries(plans))
+      if (plan.breakfast?.day === day)
+        remember(history, { key: plan.breakfast.meal.recipe, people: [id], day: dayNumber(date) })
+    const attempt = (pass: Attempt) => find(data, day, settings, mode, pass)
+    if (mode === 'repair') {
+      const sameDishes = attempt('current')
+      if (sameDishes) return sameDishes
+    }
+    const matched = attempt('locked')
+    if (
+      matched ||
+      mode !== 'repair' ||
+      !options.replaceConflictingSwaps ||
+      !settings.swaps?.some((s) => s.day === date)
+    )
+      return matched
+    return attempt('replace')
+  }
 }
 
 // One week is a dated override. For a rotation, solve the usual schedules
@@ -293,6 +349,10 @@ export function regenerate(base: Proposal, options: RegenerateOptions): Proposal
       for (let day = 0; day < 7; day++) {
         const iso = w.plans[w.week.lead].dates[day]
         const key = 'r' + (w.first + day)
+        if (scope === 'repair' && w.status === 'optimal') {
+          for (const meal of mealsOn(w, day)) remember(history, { ...meal, day: dayNumber(iso) })
+          continue
+        }
         const row = select(w, day, regular, scope)
         if (row) apply(key, row)
         if (scope === 'rotation') delete generated[iso]

@@ -35,17 +35,36 @@ export function reviewMessages(plans: Record<string, Plan>, names: Names) {
           ...warnings,
           `${name} · ${where} · ${reason.slot === 3 ? 'Breakfast' : labels[reason.slot]} contains ${food(reason.ingredient).name}, which conflicts with a food exclusion.`,
         ]
-      if (reason.code === 'MEAL_LIMIT')
-        return [
-          ...warnings,
-          name +
-            ' · ' +
-            where +
-            ' · These portions cannot fit your meal and snack limits. ' +
-            (p.breakfast && p.limits && p.breakfast.kcal > p.limits.meal
-              ? 'Choose a smaller refeed breakfast.'
-              : 'Choose other dishes or regenerate the menu.'),
-        ]
+      if (reason.code === 'MEAL_LIMIT' && reason.day !== null && p.limits) {
+        const goal = fmt(p.targets[reason.day]) + ' kcal'
+        let detail =
+          'These dishes have no portions that meet both the meal limits and the nutrition minimums for the ' +
+          goal +
+          ' target.'
+        if (reason.slot !== undefined && reason.minimum_kcal !== undefined) {
+          const limit = reason.slot === 1 ? p.limits.snack : p.limits.meal
+          const label = reason.slot === 3 ? 'Breakfast' : labels[reason.slot]
+          detail =
+            label +
+            ' needs at least ' +
+            fmt(reason.minimum_kcal) +
+            ' kcal. Its limit is ' +
+            fmt(limit) +
+            ' kcal.'
+        } else if (reason.maximum_kcal !== undefined) {
+          detail =
+            'These dishes reach at most ' +
+            fmt(reason.maximum_kcal) +
+            ' kcal within your meal limits. The target is ' +
+            goal +
+            '.'
+        }
+        const action =
+          reason.slot === 3
+            ? 'Choose a smaller refeed breakfast.'
+            : 'Try matching other dishes to this target.'
+        return [...warnings, name + ' · ' + where + ' · ' + detail + ' ' + action]
+      }
       const bound =
         'bound_kcal' in reason && reason.day !== null
           ? ` The ${reason.code === 'MAX_ENERGY' ? 'maximum' : 'minimum'} is ${fmt(reason.bound_kcal)} kcal for a ${fmt(p.targets[reason.day])} kcal target.`

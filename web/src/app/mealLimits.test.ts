@@ -44,6 +44,64 @@ function generate(settings = family()) {
   )
 }
 
+it('repairs a changed 14,456 kcal target without relaxing the meal caps or wiping compatible swaps', () => {
+  const previous = family()
+  Object.assign(previous.home.profiles.B, {
+    maintenance: '2000',
+    proteinMode: 'grams',
+    protein: '126',
+    fiber: '25',
+  })
+  const config = { scope: 'rotation' as const, week: 0, allowSeconds: true, keepSwaps: true, seed: 1 }
+  const old = regenerate({ settings: previous, dates: calendar(today, previous) }, config)
+  const settings = structuredClone(old.settings)
+  settings.home.profiles.B.maintenance = '2565.14'
+  const dates = calendar(today, settings)
+  const first = dates.weeks[0]
+  expect(first.plans.B.targets).toEqual([2410, 0, 2410, 2409, 2409, 2409, 2409])
+  expect(first.plans.B).toMatchObject({
+    status: 'infeasible',
+    reason: { code: 'MEAL_LIMIT', day: 0, maximum_kcal: 2263 },
+  })
+  expect(reviewMessages({ B: first.plans.B }, { B: 'Blair' })[0]).toMatch(/2,263 kcal.*2,410 kcal/)
+  const repair = { ...config, scope: 'repair' as const }
+  const before = structuredClone(settings)
+  const fixed = regenerate({ settings, dates }, repair)
+  expect(settings).toEqual(before)
+  for (const w of fixed.dates.weeks) {
+    expect(w.status).toBe('optimal')
+    const p = w.plans.B
+    expect(p.energy.budget).toBe(14456)
+    if (p.status === 'infeasible') throw Error()
+    expect(p.days[1].meals).toEqual([])
+    for (const d of p.days) {
+      expect(Math.abs(d.delta_kcal)).toBeLessThanOrEqual(15)
+      d.meals.forEach((m, i) => expect(mealEnergy(catalog, m).lte(i === 1 ? 500 : 1000)).toBe(true))
+    }
+  }
+  const locked = first.week.menu[0].map((recipe, slot) => ({
+    day: first.plans.B.dates[0],
+    slot,
+    source: 'household',
+    recipe,
+  }))
+  const other = {
+    day: first.plans.B.dates[2],
+    slot: 2,
+    source: 'household',
+    recipe: fixed.dates.weeks[0].week.menu[2][2],
+  }
+  settings.swaps = [...locked, other]
+  const pinned = { settings, dates: calendar(today, settings) }
+  expect(regenerate(pinned, repair).dates.weeks[0].status).toBe('infeasible')
+  const retry = regenerate(pinned, { ...repair, replaceConflictingSwaps: true })
+  expect(retry.dates.weeks[0].status).toBe('optimal')
+  expect(retry.settings.swaps).toContainEqual(other)
+  expect(retry.settings.swaps!.some((s) => s.day === locked[0].day)).toBe(true)
+  expect(settings.swaps).toEqual([...locked, other])
+  expect(calendar(today, retry.settings)).toEqual(retry.dates)
+}, 15000)
+
 it('spreads calories evenly without refeed, preserves the original goal and applies limits to only one adult', () => {
   const { settings, dates } = generate()
   const b = settings.home.profiles.B
