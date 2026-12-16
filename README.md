@@ -2,7 +2,7 @@
 
 **Selected design · [Cove](docs/design/README.md)** · [Interactive studies](docs/design/meal-tally.html) · [Screen comparison PDF](docs/design/design-studies.pdf)
 
-[4D stabilization and device checks](docs/stabilization.md) · [Review of Milestones 0–4](docs/milestone-review.md) · [Targeted testing](docs/fuzzing.md)
+[Two-phone test guide](docs/web-pilot/two-phone-testing.md) · [Printable checklist](docs/web-pilot/two-phone-testing.pdf) · [4D results](docs/stabilization.md) · [Review of Milestones 0–4](docs/milestone-review.md) · [Targeted testing](docs/fuzzing.md)
 
 ## Private pilot
 

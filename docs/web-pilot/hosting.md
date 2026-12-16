@@ -53,6 +53,8 @@ The public app files and meal images use a versioned service worker cache. The b
 
 ## Verification
 
+Use the [two-phone test guide](two-phone-testing.md) or [print the checklist](two-phone-testing.pdf) for invitation, sync, restore and offline testing. Reserve the write and restore tests for a disposable cloud household.
+
 The live site served the login screen at phone and desktop widths. Direct links reopened sign-in. Signed-out pricing, cart status and cart connection requests returned HTTP 401. A callback without valid proof returned to sign-in. Both Kroger callback targets were checked at the Edge Function, without adding items or placing an order. Email receipt and customer authorization are separate checks on the shopper’s phone.
 
 | Check | Local result |

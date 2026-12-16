@@ -57,7 +57,7 @@ The browser walkthrough used the production bundle, a local Worker household han
 
 ## Two-phone acceptance checklist
 
-Use a disposable household with fictional profiles. Record both phone models, OS and browser versions, the build, starting revision and saved week count.
+Follow the [two-phone test guide](web-pilot/two-phone-testing.md) or [print the checklist](web-pilot/two-phone-testing.pdf). Use a disposable household with fictional profiles. Record both phone models, OS and browser versions, the build, starting revision and saved week count.
 
 - [ ] On separate phones, invite and link a second adult. Confirm each login opens the intended profile.
 - [ ] Check different groceries simultaneously, then reload both phones. Verify both checks. Try **Clear all** from a stale list and confirm the conflict appears.
