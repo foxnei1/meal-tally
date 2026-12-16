@@ -2,6 +2,7 @@
   "name": "meal-tally",
   "workers_dev": true,
   "preview_urls": false,
+  "vars": { "SELF_SIGNUP": "true" },
   "main": "server/hosted/worker.ts",
   "compatibility_date": "2026-01-01",
   "compatibility_flags": ["nodejs_compat", "fetch_redirect_error"],

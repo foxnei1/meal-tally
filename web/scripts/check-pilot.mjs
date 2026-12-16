@@ -37,7 +37,8 @@ for (const [path, kind, expected] of [
   assert.match(result.headers.get('content-type') ?? '', /application\/json/)
   assert.match(result.headers.get('cache-control') ?? '', /no-store/)
   assert(!result.headers.has('set-cookie'))
-  if (path === '/api/auth/session') assert.deepEqual(await result.json(), { status: 'signed-out' })
+  if (path === '/api/auth/session')
+    assert.deepEqual(await result.json(), { status: 'signed-out', registration: true })
 }
 const household = await fetch(new URL('/api/household', origin), {
   method: 'POST',

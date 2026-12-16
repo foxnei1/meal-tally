@@ -51,6 +51,7 @@ export type Bindings = {
   APP_ORIGIN?: string
   SUPABASE_PUBLISHABLE_KEY?: string
   PILOT_ACCOUNTS?: string
+  SELF_SIGNUP?: string
   HOUSEHOLD_ACCESS_TOKEN?: string
   KROGER_PROXY_TOKEN?: string
   KROGER_CART_TOKEN?: string
@@ -71,3 +72,5 @@ export type State = {
   }
   blockConcurrencyWhile<T>(fn: () => Promise<T>): Promise<T>
 }
+
+export const registration = (env: Bindings) => env.SELF_SIGNUP === 'true' && !!env.HOUSEHOLD_ACCESS_TOKEN

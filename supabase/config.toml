@@ -1,16 +1,19 @@
 project_id = "meal-tally"
 
 [auth]
-enable_signup = false
+enable_signup = true
 site_url = "https://meal-tally.turntally-family.workers.dev"
 additional_redirect_urls = ["https://meal-tally.turntally-family.workers.dev/api/auth/callback", "https://meal-tally.turntally-family.workers.dev/join"]
+
+[auth.email]
+enable_confirmations = true
 
 [auth.email.template.magic_link]
 subject = "Your Meal Tally link"
 content_path = "./supabase/templates/magic_link.html"
 
 [auth.email.template.confirmation]
-subject = "Confirm your email address"
+subject = "Confirm your Meal Tally account"
 content_path = "./supabase/templates/confirmation.html"
 
 [auth.email.template.invite]

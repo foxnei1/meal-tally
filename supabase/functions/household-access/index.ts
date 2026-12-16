@@ -1,6 +1,6 @@
 import { Buffer } from 'node:buffer'
 import { createHash, timingSafeEqual } from 'node:crypto'
-import { delivery } from './handler.ts'
+import { delivery, removeAccount } from './handler.ts'
 
 const env = (key: string) => Deno.env.get(key) ?? ''
 Deno.serve(async (req) => {
@@ -13,9 +13,12 @@ Deno.serve(async (req) => {
     return new Response(null, { status: 403 })
   }
   try {
-    return Response.json(
-      await delivery(await req.json(), env('SUPABASE_URL'), env('SUPABASE_SERVICE_ROLE_KEY')),
-    )
+    const input = await req.json()
+    const project = env('SUPABASE_URL')
+    const key = env('SUPABASE_SERVICE_ROLE_KEY')
+    return Response.json(input?.action === 'delete'
+      ? await removeAccount(input, project, key)
+      : await delivery(input, project, key))
   } catch {
     return new Response(null, { status: 503 })
   }

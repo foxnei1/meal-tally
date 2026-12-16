@@ -1,4 +1,4 @@
-# Private pilot and household sync
+# Meal Tally accounts and household sync
 
 [Open Meal Tally](https://meal-tally.turntally-family.workers.dev/) on a trusted phone or computer. The Cloudflare pilot went live on December 13, 2026. The original household remains in the browser at the [local address](http://127.0.0.1:5173/). No household data was migrated.
 
@@ -8,15 +8,23 @@
 
 Scan the [phone QR code](phone-sign-in-qr.png) to open the sign-in page. It contains only the site address.
 
-Enter your approved email address and select **Email me a link**. The pilot is invite-only. Use the same spelling as your invitation, including dots in a Gmail username and any plus alias. Open the newest sign-in link on the same device in the same browser profile. If your mail app uses a built-in browser, open the link in the browser you started with. Keep the link private. The original tab checks again when it regains focus.
+Returning users enter their email address and select **Email me a link**. New users choose **Create account**. Use the same spelling as your invitation, including dots in a Gmail username and any plus alias. Open the newest sign-in link on the same device in the same browser profile. If your mail app uses a built-in browser, open the link in the browser you started with. Keep the link private. The original tab checks again when it regains focus.
 
-For privacy, every valid email address gets the same inbox prompt. Only approved addresses receive a link. Check the displayed address and choose **Change email** to correct it immediately. The countdown controls when you can request another link for the same address. **Check sign-in status** checks your session without sending another email. Reloading the app with a pending request restores the instructions without retaining the email address. Choose **Enter email again** to return to the form.
+An inbox prompt does not confirm that an account exists. Sign-in never registers a new address. Check the displayed address and choose **Change email** to correct it immediately. The countdown controls when you can request another link for the same address. **Check sign-in status** checks your session without sending another email. Reloading the app with a pending request restores the instructions without retaining the email address. Choose **Enter email again** to return to the form.
 
 Supabase Auth sends the pilot’s sign-in emails through [Brevo SMTP](https://help.brevo.com/hc/en-us/articles/7924908994450-Send-transactional-emails-using-Brevo-SMTP). The [Auth rate limits](https://supabase.com/docs/guides/auth/rate-limits) are 30 emails per hour across the project and one link request per minute per user, including requests from another device. When the app shows a countdown, let it finish. If the hourly limit appears without a countdown, try again an hour after the latest sign-in email. The exact reset time may vary.
 
-A new browser starts with its own sample plan. Sign out from the top bar. This ends the current browser’s Kroger connection and signs out other tabs in that browser profile.
+A new browser with no local plan opens an existing cloud plan when available. Sign out from the top bar. This ends the current browser’s Kroger connection and signs out other tabs in that browser profile.
 
 **Use a trusted browser.** Local plans remain on the device after sign-out. Browser storage is unencrypted. Use separate browser profiles on a shared computer. Anyone with access to browser storage can read those copies.
+
+## Registration and account management
+
+1. Open [Meal Tally](https://meal-tally.turntally-family.workers.dev/) in a regular browser. Select [Create account](create-account-phone.png), enter your email and tap **Send verification link**. Use the newest link in the same browser. If the address already has an account, the sign-in link returns you to that account.
+2. Choose [Create my household](create-household-phone.png) to start a private, synced sample plan. Use **Set up household** to change the names, meals and targets. The original browser plan stays separate.
+3. To join someone else, wait for the owner to invite the address you verified. Select **Check for invitation**, or use the email and code directions below. A pending invitation opens the sharing review. You may join, sign out to decide later, or decline and start a private plan. Creating a second household with an existing membership is blocked.
+4. **Account → Leave household** signs an invited adult out and frees their login for another household. Their profile and past entries remain in the original household. Only the owner can invite or remove other logins. Ownership transfer is unavailable.
+5. **Account → Delete account** requires a sign-in within ten minutes and typing **DELETE**. A sole owner permanently deletes their cloud plan, all saved weeks and invitations. Download a backup first and remove other adult logins under **Sync settings → Household access**. For an invited adult, deletion removes that login and keeps the original household’s shared records. Delete downloads and browser copies on other devices separately.
 
 ## Household access
 
@@ -32,8 +40,8 @@ A new browser starts with its own sample plan. Sign out from the top bar. This e
 
 [Start with a sample](sync-start.png) · [Connect a phone](sync-connect.png) · [Switch copies](sync-settings.png) · [Review a conflict](sync-conflict.png)
 
-1. On one device choose **Sync devices → Start with sample**. This creates a new sample from the catalog. Your saved browser household stays separate.
-2. Sign in on your second device with the same approved account. Choose **Sync devices → Open cloud plan**. The app remembers the choice for that account in that browser.
+1. A newly created household opens its sample plan automatically. Existing owners with an empty cloud plan can use **Sync devices → Start with sample**. A saved browser household stays separate.
+2. Sign in on your second device with the same account. If you see **This browser only**, choose **Sync devices → Open cloud plan**. The app remembers the choice for that account in that browser.
 3. Try a meal swap, schedule change or grocery check. The other device listens for changes while visible and checks again on return. If a newer version arrives while editing, choose **Review** to load it when ready.
 4. **Sync settings → Switch to browser copy** returns to the separate plan on this device. Changes to that copy stay local. Switching leaves the cloud plan in place.
 
@@ -80,16 +88,16 @@ The last command runs Wrangler with `--dry-run`. The [Worker contract tests](../
 After deploying a release, run `npm run check:pilot` from `web` with that release’s build in `dist`. It checks the live site against the local bundle and tests signed-out API access without using credentials or sending mail.
 
 1. Choose one stable HTTPS origin. Use the full scheme and host without a trailing slash, path, query or fragment. Configure the Worker with `APP_ORIGIN` and the existing Meal Tally project's `SUPABASE_PUBLISHABLE_KEY`. Use a current publishable key. Keep all credentials and the roster out of the repository, browser bundle and `VITE_` variables. [Cloudflare secrets](https://developers.cloudflare.com/workers/configuration/secrets/) can hold the server settings.
-2. Provision the first confirmed owner in Supabase Auth. Public registration stays disabled. Configure `PILOT_ACCOUNTS` as a private JSON object mapping each bootstrap owner’s Auth UUID to its confirmed email. For example, `{"11111111-1111-4111-8111-111111111111":"alex@example.test"}` illustrates the shape with a fictitious identity. Additional adults join by invitation. Do not put them in the owner roster.
-3. The [Supabase Auth settings](../../supabase/config.toml) disable self-registration, set the HTTPS site URL and allow `/api/auth/callback` and `/join`. Publish the [email templates](../../supabase/templates/) for this origin. The server binds the link to an HttpOnly browser cookie using [PKCE](https://supabase.com/docs/guides/auth/sessions/pkce-flow). The Worker checks both the confirmed email and the user UUID. Configure [custom SMTP](https://supabase.com/docs/guides/auth/auth-smtp) in the hosted project's Auth dashboard. Use `smtp-relay.brevo.com` on port 587, the verified sender address, **Meal Tally** as the display name, the Brevo SMTP login and a dedicated SMTP key. Keep the key out of the repository. An Edge Function secret alone does not configure Auth.
+2. Keep the existing private `PILOT_ACCOUNTS` bootstrap roster configured for this install. With `SELF_SIGNUP` enabled, Postgres resolves memberships for verified sign-ins. New owners need no roster edit. Preserve the existing secret bindings when deploying.
+3. The [Supabase Auth settings](../../supabase/config.toml) enable signup, require email confirmation, set the HTTPS site URL and allow `/api/auth/callback` and `/join`. Publish the [email templates](../../supabase/templates/) for this origin. The server binds the link to an HttpOnly browser cookie using [PKCE](https://supabase.com/docs/guides/auth/sessions/pkce-flow). The Worker checks both the confirmed email and the user UUID. Configure [custom SMTP](https://supabase.com/docs/guides/auth/auth-smtp) in the hosted project's Auth dashboard. Use `smtp-relay.brevo.com` on port 587, the verified sender address, **Meal Tally** as the display name, the Brevo SMTP login and a dedicated SMTP key. Keep the key out of the repository. An Edge Function secret alone does not configure Auth.
 4. For shopping, provision `KROGER_PROXY_TOKEN` and `KROGER_CART_TOKEN` in the Worker using the separate server credentials corresponding to the [Edge Function digests](../../supabase/README.md). Keep Kroger client credentials in Supabase. Preserve the current local tokens. Add the same HTTPS origin to the cart function as `KROGER_HOSTED_ORIGIN` and release the updated function. Register `<origin>/api/kroger/cart/callback` at Kroger alongside the existing loopback callback. No customer-supplied redirect is accepted.
 5. Verify the hosted site using test accounts. Check denied and expired sessions, sign-out across tabs, protected store lookup, callback cancellation and repeat submission behavior. Use a separate test cart and confirm the destination before any live addition. Avoid logging callback query strings, session headers, codes, private accounts or tokens.
 
-**After changing email providers**, keep a working session open and use a separate browser profile to request one link for an approved account. Open it in the requesting profile. Verify delivery, successful sign-in and access to the planner. A successful settings check or a Brevo campaign test alone cannot verify the full flow.
+**After changing email providers**, keep a working session open and use a separate browser profile to request one link for a registered account. Open it in the requesting profile. Verify delivery, successful sign-in and access to the planner. A successful settings check or a Brevo campaign test alone cannot verify the full flow.
 
 **If Brevo rejects a sign-in email with [525 5.7.1 Unauthorized IP address](https://help.brevo.com/hc/en-us/articles/115000188150-Troubleshooting-Issues-with-Brevo-SMTP)**, check [Settings → Security → Authorized IPs](https://app.brevo.com/security/authorised_ips) in Brevo. Under **Unauthorized IP addresses**, match the blocked SMTP event to the dedicated key and the time of the Supabase Auth request. The sending connection comes from Supabase. The device requesting a link uses a separate connection. Authorize only a trusted, matching entry, then request a fresh link. Leave unfamiliar entries blocked. Brevo [shares this allowlist across API and SMTP keys](https://help.brevo.com/hc/en-us/articles/5740111683858-Authorize-and-block-IP-addresses-for-API-and-SMTP-security).
 
-The [Worker configuration](../../web/wrangler.jsonc) routes API calls separately from public assets and enables [redirect rejection](https://developers.cloudflare.com/workers/configuration/compatibility-flags/) on outbound calls. An opaque Secure, HttpOnly cookie identifies a private Durable Object per browser login. It stores Supabase credentials, the identity, an expiring encrypted Kroger ticket and single-use authorization state. It receives no saved household plans. Sessions last at most seven days with refresh during use. The Worker checks the roster on each authorized request and revalidates the account with Auth after five minutes of activity or at refresh. Kroger sign-in expires after ten minutes and the resulting cart connection lasts up to four hours. The session object also schedules cleanup on expiry.
+The [Worker configuration](../../web/wrangler.jsonc) routes API calls separately from public assets and enables [redirect rejection](https://developers.cloudflare.com/workers/configuration/compatibility-flags/) on outbound calls. An opaque Secure, HttpOnly cookie identifies a private Durable Object per browser login. It stores Supabase credentials, the identity, an expiring encrypted Kroger ticket and single-use authorization state. It receives no saved household plans. Sessions last at most seven days with refresh during use. The Worker checks household membership on each authorized request and revalidates the account with Auth after five minutes of activity or at refresh. Kroger sign-in expires after ten minutes and the resulting cart connection lasts up to four hours. The session object also schedules cleanup on expiry.
 
 ## Household grocery checks
 
@@ -105,17 +113,9 @@ These tests interleave requests in one database session. They exercise [row-leve
 
 The [migration](../../supabase/migrations/20261213224123_household_sync.sql) keeps one current versioned household document per household in a private schema. The plan format matches the version 6 browser record. It preserves historical intake references on import even if a file has a higher revision than the current cloud plan. The database uses a separate increasing version for concurrency control. The 3D migration stores resolved weekly versions in a separate table. Download a backup before replacing a plan.
 
-The [Worker](../../web/server/hosted/household.ts) checks the browser session and passes the account’s access token to Supabase RPCs. The database checks membership on every read and commit. Only approved users with a corresponding membership can connect. The pilot supports one household per account. It never places database administrator keys in the Worker.
+The [Worker](../../web/server/hosted/household.ts) checks the browser session and passes the account’s access token to Supabase RPCs. The database checks membership on every read and commit. Only users with a corresponding membership can connect. The pilot supports one household per account. It never places database administrator keys in the Worker.
 
-For a new deployment, apply the migration, then provision an empty household for each approved pilot owner through an administrative connection. Bind the confirmed Auth UUID as the parameter below. Reusing an existing member fails the unique constraint and rolls the statement back. Do not add an existing device as another owner. It uses the original account.
-
-```sql
-with created as (
-  insert into meal_private.households default values returning id
-)
-insert into meal_private.household_users (household_id, auth_user_id, role)
-select id, $1::uuid, 'owner' from created;
-```
+The original pilot provisioned empty households manually. From 4E onward, the account creation flow provisions the first plan and owner. Additional devices use the same login.
 
 Each cloud request is limited to 2 MiB, with a separate 2 MiB limit on the encoded database document. Local backup files retain their 16 MiB limit. A full save checks the expected database version. A single grocery edit sends a desired purchase or removal and can merge with independent item edits since the last full save. Changing a meal or price recalculates affected checks in the planner before a new full save. Kroger refresh results, sessions and cart permissions stay out of the household document.
 
@@ -146,3 +146,13 @@ Apply the [recipe version migration](../../supabase/migrations/20261214060350_we
 The current household document holds approved recipe versions, drafts and ratings under the optional `settings.library` field. The same household permissions and revision checks apply to recipe changes and ratings. Entering feedback or approving a recipe saves the document without publishing a new menu. A frozen week contains only the custom recipes served that week. Drafts and feedback stay out of those snapshots. Refresh open tabs on each device before editing a household with the new fields.
 
 Run `npm test -- src/domain/catalog/library.test.ts src/app/App.test.tsx server/household.test.ts` in `web` to cover approval, member ratings, versioned swaps, backup recovery and database access. For manual checks, [try the sample import](../../web/README.md#household-recipes-and-ratings) in a separate browser plan.
+
+## Milestone 4E release
+
+Apply [the account migration](../../supabase/migrations/20261216034651_account_onboarding.sql) after the recipe migration. The authenticated `meal_account` operation resolves the confirmed Auth identity. It checks an invitation before creating a private plan. A unique account constraint and a transaction prevent two devices from creating separate households. Existing household records and memberships need no backfill.
+
+Deploy the updated `household-access` function with its existing Worker credential. For deletion, the Worker checks the session, role, household and recent login. The function resolves the account directly through Supabase Auth. The owner cleanup trigger runs inside the Auth deletion transaction and blocks deletion if another adult still belongs to the household. A removed login loses the plan at the next connected membership check.
+
+Review the Auth diff before enabling public signup. Keep email confirmation on, the same callback URL and the existing SMTP settings. Deploy the matching web build and Worker with `SELF_SIGNUP` set to `"true"`. Keep the email limits and Kroger quotas in mind when sharing the URL. Switching off `SELF_SIGNUP` restores the original pilot roster checks and can exclude newly registered owners. Plan for their continued access before changing that setting.
+
+Run `npm run check`, `npm run check:worker` and, after deployment, `npm run check:pilot` in `web`. The hosted check sends no email. Verify real delivery and access on [two phones](two-phone-testing.md).

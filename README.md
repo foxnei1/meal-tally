@@ -4,11 +4,11 @@
 
 [Two-phone test guide](docs/web-pilot/two-phone-testing.md) · [Printable checklist](docs/web-pilot/two-phone-testing.pdf) · [4D results](docs/stabilization.md) · [Review of Milestones 0–4](docs/milestone-review.md) · [Targeted testing](docs/fuzzing.md)
 
-## Private pilot
+## Milestone 4E · Accounts and households
 
-[Open Meal Tally](https://meal-tally.turntally-family.workers.dev/) and request a sign-in link with your approved address. Open the link in the same browser. [Desktop](docs/web-pilot/hosted-sign-in.png) · [Phone](docs/web-pilot/hosted-sign-in-phone.png) · [Sign-in help](docs/web-pilot/hosting.md)
+[Open Meal Tally](https://meal-tally.turntally-family.workers.dev/) and choose **Create account** or sign in with your existing email. Open the one-time link in the same browser. [Desktop](docs/web-pilot/hosted-sign-in.png) · [Phone](docs/web-pilot/hosted-sign-in-phone.png) · [Sign-in help](docs/web-pilot/hosting.md)
 
-The [local app](http://127.0.0.1:5173/) still opens without an account. The hosted app starts with a separate browser plan. Connecting a cloud plan is optional.
+The [local app](http://127.0.0.1:5173/) still opens without an account. After email verification on the hosted app, choose **Create my household** for a private sample plan or review a pending invitation. Each account belongs to at most one household. The [account guide](docs/web-pilot/hosting.md#registration-and-account-management) covers joining, leaving, backups and deletion.
 
 ## Milestone 4D · Stabilization
 

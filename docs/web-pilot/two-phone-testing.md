@@ -16,13 +16,13 @@ Set aside about 30 minutes together, plus a short Saturday-to-Sunday check. Keep
 
 **Pass** · Both phones show the same household, version and details. One login on two phones checks viewing only. It cannot verify invitation delivery or separate permissions.
 
-If no email arrives, check the exact address, including dots or a plus alias. The inbox prompt appears even for unapproved addresses. Use **Check sign-in status** to check an existing session without requesting another email.
+If no email arrives, check the exact address, including dots or a plus alias. New visitors must choose **Create account**. Use **Check sign-in status** to check an existing session without requesting another email.
 
-### Before test 1 · Check the release and accounts
+### Before test 1 · Create a test login on A
 
-- Confirm the hosted web app and Worker include **4D (`d281435`)** or later. A GitHub push runs checks. The pilot needs a separate release. Confirm it with the person who deployed it, then close and reopen the site on both phones. The **Version** in Sync settings counts household updates.
-- **Phone A** needs a separately approved test owner with an empty cloud plan. **Phone B** needs a consenting adult with a different reachable email that is free to accept the invitation. Sign out of existing sessions first. Signing out clears an offline copy.
-- **Stop here** if the release is unconfirmed or you only have your family account. Arrange a separate test owner first. Do not replace your current plan to make room.
+- Sign out on both phones and reload [Meal Tally](https://meal-tally.turntally-family.workers.dev/). Signing out removes the saved offline copy. Use two different test addresses that can receive email. Keep your family login separate.
+- **Phone A** chooses **Create account**, enters a fresh test email and taps **Send verification link**. Open **Confirm my email** in the requesting browser. Tap **Create my household**. Expect a synced sample plan. If an existing plan or invitation appears, stop and check the address.
+- **Phone B** waits for the invitation in test 1. Do not create a second household. Each login can belong to one household.
 
 Record the date, hosted release, both phone models, OS versions and browsers. Mark each test **Pass**, **Fail** or **Blocked**. If a step fails, record the exact message before refreshing. Keep sign-in links, codes, addresses and backup files private.
 
@@ -30,7 +30,7 @@ Record the date, hosted release, both phone models, OS versions and browsers. Ma
 
 ### 1 · Invite the second adult
 
-1. **A** signs in as the test owner. Choose **Sync devices → Start with sample**. If **Open cloud plan** appears instead, stop and verify the account. Under **More → Household**, name the sample **Phone Test**. Keep Adult A, Adult B and their defaults. Tap **Continue** through both profiles, then **Review plan** and **Save household**.
+1. **A** verifies the test email in the top bar. Under **More → Household**, name the sample **Phone Test**. Keep Adult A, Adult B and their defaults. Tap **Continue** through both profiles, then **Review plan** and **Save household**.
 2. **A** opens **Sync settings → Household access → Link**. Select **Adult A → Use this profile**. Choose **Invite an adult**, enter B’s exact email, select **Adult B** and tap **Send invitation**.
 3. **B** opens **Review invitation** from the email in a regular browser. Enter the invited address and code. Review the owner and sharing terms, consent and tap **Join household**. If mail is missing, check spam and the exact spelling on A. Use **Resend code** for an expired code.
 
@@ -103,6 +103,6 @@ For the next two tests, keep both phones online. If a **Newer plan available** n
 
 **A** confirms **Phone Test** in **Sync settings**, then selects **Household access → Remove → Remove access** for B. **B** reconnects and reloads. Confirm A still has Adult B’s meals and history.
 
-**Pass** · B loses access to the shared plan. Sign out of both test sessions and delete the test downloads. Removing access cannot recall exported files or delete the test household.
+**Pass** · B loses access. Delete test downloads. To retire a test login, sign in again with that exact address. Verify it under **Account → Delete account** before typing **DELETE**. Deleting the test owner also erases Phone Test. Keep your family account.
 
-**Results** · Report test numbers, results, devices, release and any delay. For failures, include the action, expected result, actual message and what happened after reconnecting. Crop private details from screenshots.
+**Results** · Report test numbers, devices, release and any delay. For failures, include the action, message and result after reconnecting. Crop private details from screenshots.

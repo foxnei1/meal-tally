@@ -176,3 +176,88 @@
     display: none;
   }
 }
+
+.account-open {
+  margin-left: auto;
+}
+.verified {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 0.86rem;
+  font-weight: 700;
+  color: var(--sea);
+  margin-bottom: 10px;
+}
+.join-existing {
+  border-top: 1px solid var(--line);
+  margin-top: 23px;
+  padding-top: 20px;
+}
+.join-existing h2 {
+  font-size: 1.12rem;
+}
+.join-existing p,
+.account-dialog p {
+  line-height: 1.5;
+  margin: 10px 0 16px;
+}
+.join-existing .secondary,
+.account-dialog .primary,
+.account-dialog .secondary {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  margin-top: 12px;
+}
+.account-dialog {
+  padding: clamp(20px, 6vw, 30px);
+  border: none;
+  border-radius: 20px;
+  width: min(430px, 94vw);
+  max-height: 90dvh;
+  margin: auto;
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+.account-dialog::backdrop {
+  background: rgba(1, 36, 54, 0.56);
+}
+.account-dialog h2 {
+  margin: 12px 0 8px;
+}
+.account-dialog .danger-text {
+  color: #992d22;
+}
+.account-dialog .danger {
+  background: #992d22;
+  color: white;
+}
+.account-dialog label {
+  display: block;
+  font-size: 0.92rem;
+  font-weight: 700;
+}
+.account-dialog input {
+  display: block;
+  width: 100%;
+  font: inherit;
+  font-size: 1rem;
+  margin-top: 6px;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+}
+.account-dialog button:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+.signup-switch {
+  font-size: 1rem;
+  font-weight: 700;
+}
+.access-card .join-existing .secondary {
+  color: var(--sea);
+}

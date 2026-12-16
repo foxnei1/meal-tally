@@ -1,13 +1,26 @@
 import { createHash, createHmac, randomUUID } from 'node:crypto'
 import * as v from 'valibot'
 import { adultKey } from '../../src/app/household'
-import { expired, json, problem, project, readInput, unavailable, type Bindings } from './http'
+import {
+  expired,
+  json,
+  problem,
+  project,
+  readInput,
+  unavailable,
+  registration,
+  type Bindings,
+} from './http'
 import type { Account } from './auth'
+import { recordFor, sample } from '../../src/data/planRecord'
 
 const id = v.pipe(v.string(), v.uuid())
 const email = v.pipe(v.string(), v.trim(), v.toLowerCase(), v.maxLength(254), v.email())
 const actions = v.variant('action', [
   v.strictObject({ action: v.literal('list') }),
+  v.strictObject({ action: v.literal('create'), consent: v.literal(true) }),
+  v.strictObject({ action: v.literal('decline'), id }),
+  v.strictObject({ action: v.literal('leave'), house: id }),
   v.strictObject({ action: v.literal('link'), profile: adultKey }),
   v.strictObject({ action: v.literal('invite'), email, profile: adultKey }),
   v.strictObject({ action: v.literal('cancel'), id }),
@@ -20,8 +33,11 @@ const joined = v.object({
   status: v.literal('member'),
   role: v.picklist(['owner', 'adult']),
   profile: v.nullable(adultKey),
+  house: v.optional(id),
+  hasPlan: v.optional(v.boolean()),
 })
-export type Membership = v.InferOutput<typeof pending> | v.InferOutput<typeof joined>
+const status = v.variant('status', [pending, joined, v.object({ status: v.literal('unlinked') })])
+export type Membership = v.InferOutput<typeof status>
 
 async function bridge(env: Bindings, send: typeof fetch, email: string, invitation: string | null) {
   if (!env.HOUSEHOLD_ACCESS_TOKEN) return { status: 'denied' }
@@ -39,8 +55,8 @@ export async function approvedAdult(env: Bindings, send: typeof fetch, address: 
   const result = await bridge(env, send, address, null)
   return result.status === 'eligible' && v.is(id, result.id) ? (result.id as string) : undefined
 }
-async function rpc(env: Bindings, send: typeof fetch, account: Account, command: unknown) {
-  const res = await send(project + '/rest/v1/rpc/meal_people', {
+async function rpc(env: Bindings, send: typeof fetch, account: Account, command: unknown, self = false) {
+  const res = await send(project + (self ? '/rest/v1/rpc/meal_account' : '/rest/v1/rpc/meal_people'), {
     method: 'POST',
     redirect: 'error',
     signal: AbortSignal.timeout(7000),
@@ -56,9 +72,17 @@ async function rpc(env: Bindings, send: typeof fetch, account: Account, command:
   return res.json()
 }
 export async function membership(env: Bindings, send: typeof fetch, account: Account) {
-  const data = await rpc(env, send, account, { action: 'status' })
+  const data = await rpc(env, send, account, { action: 'status' }, registration(env))
   if (data?.status === 'denied') return
-  return v.parse(v.variant('status', [pending, joined]), data)
+  const next = v.parse(status, data)
+  const previous = account.membership
+  // An existing session must never follow a removed member into another household.
+  if (
+    previous?.status === 'member' &&
+    (next.status !== 'member' || (previous.house && next.house !== previous.house))
+  )
+    return
+  return next
 }
 // The Worker releases the proof to Postgres only on explicit acceptance. The
 // invitation ID alone is never sufficient, even with a direct Data API call.
@@ -72,6 +96,23 @@ export async function people(request: Request, env: Bindings, account: Account, 
   const parsed = v.safeParse(actions, await readInput(request, 1024))
   if (!parsed.success) return problem('Check the email and adult profile.')
   const action = parsed.output
+  if (action.action === 'create' || action.action === 'decline' || action.action === 'leave') {
+    if (!registration(env)) return problem('Account setup is unavailable.', 403)
+    const m = account.membership
+    const allowed =
+      action.action === 'create'
+        ? m?.status === 'unlinked'
+        : action.action === 'decline'
+          ? m?.status === 'pending' && m.id === action.id
+          : m?.status === 'member' && m.role === 'adult' && m.house === action.house
+    if (!allowed) return problem('Refresh to check household access.', 409)
+    const command = action.action === 'create' ? { ...action, plan: recordFor(sample, 1) } : action
+    const result = await rpc(env, send, account, command, true)
+    const expected = { create: 'created', decline: 'declined', leave: 'left' }[action.action]
+    return result.status === expected
+      ? json({ status: expected })
+      : problem('Refresh to check household access.', 409)
+  }
   if (action.action === 'join') {
     if (account.membership?.status !== 'pending' || account.membership.id !== action.id) return expired()
     const result = await rpc(env, send, account, { ...action, proof: proof(env, action.id) })
@@ -107,4 +148,42 @@ export async function people(request: Request, env: Bindings, account: Account, 
     delivered = outcome?.status === 'sent'
   }
   return json({ members: data.members, pending: data.pending, delivered })
+}
+
+// A delete request is bound to the displayed membership and a recent passwordless login.
+// Derive the account from the authenticated session, never an ID in a browser command.
+export async function deleteAccount(request: Request, env: Bindings, account: Account, send: typeof fetch) {
+  const input = v.safeParse(
+    v.strictObject({
+      confirm: v.literal('DELETE'),
+      email,
+      scope: v.picklist(['owner', 'adult', 'personal']),
+      house: v.nullable(id),
+    }),
+    await readInput(request, 1024),
+  )
+  if (!registration(env) || !input.success || input.output.email !== account.email)
+    return problem('Confirm your own account.', 400)
+  if (!account.authenticatedAt || Date.now() - account.authenticatedAt > 10 * 60 * 1000)
+    return problem('Sign in again before deleting your account.', 403)
+  const { scope, house } = input.output
+  const m = account.membership
+  if (
+    !m ||
+    (m.status === 'member' ? m.role !== scope || m.house !== house : scope !== 'personal' || house !== null)
+  )
+    return problem('Household access changed.', 409)
+  const check = await rpc(env, send, account, { action: 'delete_check', scope, house }, true)
+  if (check.status === 'shared')
+    return problem('Remove other adult logins before deleting this household.', 409)
+  if (check.status !== 'ready') return problem('Check your account again.', 403)
+  const response = await send(project + '/functions/v1/household-access', {
+    method: 'POST',
+    redirect: 'error',
+    signal: AbortSignal.timeout(15500),
+    headers: { Authorization: 'Bearer ' + env.HOUSEHOLD_ACCESS_TOKEN, 'Content-Type': 'application/json' },
+    body: JSON.stringify({ action: 'delete', access: account.access }),
+  })
+  if (!response.ok || (await response.json()).status !== 'deleted') return unavailable()
+  return json({ status: 'deleted' })
 }

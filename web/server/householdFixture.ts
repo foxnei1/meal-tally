@@ -37,4 +37,10 @@ export async function prepareHouseholdDatabase(db: PGlite) {
       'utf8',
     ),
   )
+  await db.exec(
+    await readFile(
+      new URL('../../supabase/migrations/20261216034651_account_onboarding.sql', import.meta.url),
+      'utf8',
+    ),
+  )
 }

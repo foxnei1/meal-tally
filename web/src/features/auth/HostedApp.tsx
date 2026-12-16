@@ -2,6 +2,7 @@ import { lazy, useCallback, useEffect, useRef, useState } from 'react'
 import { ArrowRight, LockKeyhole, LogOut, Mail } from 'lucide-react'
 import { auth, LinkLimit, recheck, setSessionTag, type Session } from './session'
 import { readCopy, checkAccount, forgetCopy, offlineKey, type Copy } from '../../data/offline'
+import { AccountDialog, Onboarding } from './Onboarding'
 import { Invitation } from './Invitation'
 import './auth.css'
 
@@ -24,18 +25,29 @@ export const Planner = lazy(async () => {
   }
 })
 
-function SignIn({ refresh, resendAfter }: { refresh: () => Promise<void>; resendAfter?: number }) {
+function SignIn({
+  refresh,
+  resendAfter,
+  registration,
+}: {
+  refresh: () => Promise<void>
+  resendAfter?: number
+  registration?: boolean
+}) {
+  const [signup, setSignup] = useState(false)
   const [email, setEmail] = useState('')
   const input = useRef<HTMLInputElement>(null)
   const address = email.trim().toLowerCase()
   const dottedGmail = address.endsWith('@gmail.com') && address.split('@')[0].includes('.')
+  const [lastSignup, setLastSignup] = useState(false)
   const [lastAddress, setLastAddress] = useState('')
   const [sent, setSent] = useState(resendAfter !== undefined)
   const [retryAt, setRetryAt] = useState(() => Date.now() + (resendAfter ?? 0) * 1000)
   const [now, setNow] = useState(() => Date.now())
   const remaining = Math.max(0, Math.ceil((retryAt - now) / 1000))
   const waiting = remaining > 0
-  const blocked = waiting && (!lastAddress || !address || lastAddress === address)
+  const blocked =
+    waiting && (!lastAddress || !address || (lastAddress === address && (!signup || lastSignup)))
   const countdown = Math.floor(remaining / 60) + ':' + String(remaining % 60).padStart(2, '0')
   function wait(seconds: number) {
     const start = Date.now()
@@ -85,9 +97,10 @@ function SignIn({ refresh, resendAfter }: { refresh: () => Promise<void>; resend
           'Still waiting for sign-in. Open the newest link in the browser profile that requested it. This check doesn’t send another email.',
         )
       } else {
-        await auth('link', { email: address })
+        await auth('link', { email: address, ...(signup && registration ? { signup: true } : {}) })
         // Keep the address in component memory only. A correction can be sent
         // immediately, while an identical request still observes the timer.
+        setLastSignup(signup)
         setLastAddress(address)
         wait(60)
         setSent(true)
@@ -113,7 +126,7 @@ function SignIn({ refresh, resendAfter }: { refresh: () => Promise<void>; resend
         void submit()
       }}
     >
-      <h1>{sent ? 'Check your email' : 'Sign in to Meal Tally'}</h1>
+      <h1>{sent ? 'Check your email' : signup ? 'Create your account' : 'Sign in to Meal Tally'}</h1>
       {sent ? (
         <>
           {address && (
@@ -125,8 +138,11 @@ function SignIn({ refresh, resendAfter }: { refresh: () => Promise<void>; resend
             </div>
           )}
           <p className="muted">
-            Only your exact approved address receives a link. Check the spelling, including dots and any +
-            alias.
+            {registration
+              ? signup
+                ? 'Use the confirmation link to verify your address. If you already have an account, use the sign-in link instead.'
+                : 'If you have an account, your link will arrive at this exact address. New here? Choose Create account below.'
+              : 'Only your exact approved address receives a link. Check the spelling, including dots and any + alias.'}
           </p>
           <p className="muted">
             Open the newest link once in this browser profile. If you started in a private window, open it
@@ -135,7 +151,11 @@ function SignIn({ refresh, resendAfter }: { refresh: () => Promise<void>; resend
         </>
       ) : (
         <p className="muted">
-          This pilot is invite-only. Enter your approved email and open the one-time link in this browser.
+          {registration
+            ? signup
+              ? 'Verify your email to start a private household or join one by invitation. No password needed.'
+              : 'Enter your email and open the one-time sign-in link in this browser.'
+            : 'This pilot is invite-only. Enter your approved email and open the one-time link in this browser.'}
         </p>
       )}
       {!sent && (
@@ -159,8 +179,7 @@ function SignIn({ refresh, resendAfter }: { refresh: () => Promise<void>; resend
       )}
       {!sent && dottedGmail && (
         <p className="notice" id="gmail-spelling" role="status">
-          Gmail ignores dots in the username. Meal Tally needs the dots to match your approved address
-          exactly.
+          Gmail ignores dots in the username. Meal Tally needs the dots to match your address exactly.
         </p>
       )}
       {error && (
@@ -175,7 +194,9 @@ function SignIn({ refresh, resendAfter }: { refresh: () => Promise<void>; resend
             ? 'Check sign-in status'
             : blocked
               ? 'Try again in ' + countdown
-              : 'Email me a link'}
+              : signup
+                ? 'Send verification link'
+                : 'Email me a link'}
         {sent ? <ArrowRight size={18} /> : <Mail size={18} />}
       </button>
       {sent && (
@@ -192,6 +213,19 @@ function SignIn({ refresh, resendAfter }: { refresh: () => Promise<void>; resend
               : 'Email me another link'}
         </button>
       )}
+      {registration && (
+        <button
+          className="switch-account signup-switch"
+          type="button"
+          disabled={busy}
+          onClick={() => {
+            setSignup(!signup)
+            editEmail()
+          }}
+        >
+          {signup ? 'Already registered? Sign in' : 'Create account'}
+        </button>
+      )}
       {!sent && (
         <a href="/join" className="switch-account">
           Have an invitation code?
@@ -199,8 +233,7 @@ function SignIn({ refresh, resendAfter }: { refresh: () => Promise<void>; resend
       )}
       <div className="sign-in-note">
         <LockKeyhole size={17} />
-        Use a trusted device. Browser copies stay here after sign-out. Choose Sync devices to connect a
-        cloud plan.
+        Use a trusted device. Browser copies stay here after sign-out.
       </div>
     </form>
   )
@@ -211,12 +244,15 @@ export function HostedApp() {
   const [copy, setCopy] = useState<Copy>()
   const [error, setError] = useState('')
   const [leaving, setLeaving] = useState(false)
+  const [accountOpen, setAccountOpen] = useState(false)
+  const [deleted, setDeleted] = useState(false)
   const sequence = useRef(0)
   const channel = useRef<BroadcastChannel | null>(null)
   const apply = useCallback((state?: Session) => {
     sequence.current++
+    if (state?.status === 'active') setDeleted(false)
     setSessionTag(state?.status === 'active' ? state.tag : undefined)
-    if (state?.status === 'active' && state.membership?.status !== 'pending')
+    if (state?.status === 'active' && (!state.membership || state.membership.status === 'member'))
       checkAccount(state.id, state.expires)
     else forgetCopy()
     setCopy(undefined)
@@ -322,7 +358,10 @@ export function HostedApp() {
     setLeaving(true)
     try {
       const result = await auth('logout', {})
-      if (result) changed(result)
+      if (result) {
+        setAccountOpen(false)
+        changed(result)
+      }
     } catch {
       setError('Sign-out failed. Reconnect and try again before leaving this device.')
     } finally {
@@ -350,6 +389,11 @@ export function HostedApp() {
         <div className="account-strip">
           <div className="wrap">
             <span>{current.email}</span>
+            {current.registration && (
+              <button className="account-open" onClick={() => setAccountOpen(true)}>
+                Account
+              </button>
+            )}
             <button onClick={() => void signOut()} disabled={leaving}>
               <LogOut size={15} />
               {leaving ? 'Signing out…' : 'Sign out'}
@@ -361,10 +405,30 @@ export function HostedApp() {
             </p>
           )}
         </div>
-        {current.membership?.status === 'pending' ? (
+        {accountOpen && current.registration && (
+          <AccountDialog
+            key={current.tag + current.membership?.status}
+            session={current}
+            close={() => setAccountOpen(false)}
+            signOut={signOut}
+            deleted={() => {
+              setAccountOpen(false)
+              setDeleted(true)
+              changed({ status: 'signed-out', registration: true })
+            }}
+          />
+        )}
+        {current.membership?.status === 'unlinked' ? (
+          <Onboarding account={current.id} refresh={refresh} />
+        ) : current.membership?.status === 'pending' ? (
           <main className="access">
             <section className="access-card">
-              <Invitation pending={current.membership} refresh={refresh} changed={changed} />
+              <Invitation
+                canDecline={current.registration}
+                pending={current.membership}
+                refresh={refresh}
+                changed={changed}
+              />
             </section>
           </main>
         ) : (
@@ -386,11 +450,20 @@ export function HostedApp() {
             Meal Tally
           </span>
         </div>
+        {deleted && (
+          <p role="status" className="access-message">
+            Your Meal Tally account has been deleted.
+          </p>
+        )}
         {current ? (
           location.pathname === '/join' ? (
             <Invitation refresh={refresh} changed={changed} />
           ) : (
-            <SignIn refresh={refresh} resendAfter={current.resendAfter} />
+            <SignIn
+              refresh={refresh}
+              registration={current.registration}
+              resendAfter={current.resendAfter}
+            />
           )
         ) : (
           <div className="access-message">

@@ -16,7 +16,11 @@ type Manage =
   | { action: 'link'; profile: string }
   | { action: 'invite'; email: string; profile: string }
   | { action: 'cancel' | 'remove' | 'resend'; id: string }
-async function send(command: Manage | { action: 'join'; consent: true; id: string }) {
+type Setup =
+  | { action: 'create'; consent: true }
+  | { action: 'decline'; id: string }
+  | { action: 'leave'; house: string }
+async function send(command: Manage | Setup | { action: 'join'; consent: true; id: string }) {
   const result = await shopFetch('/api/household/people', {
     method: 'POST',
     cache: 'no-store',
@@ -25,6 +29,8 @@ async function send(command: Manage | { action: 'join'; consent: true; id: strin
     signal: AbortSignal.timeout(25000),
     body: JSON.stringify(command),
   })
+  if (result.status === 409 && ['create', 'decline', 'leave'].includes(command.action))
+    throw new Error('Household access changed. Refresh to check your invitation or plan.')
   if (result.status === 409)
     throw new Error('The address or profile is unavailable. Refresh the list and try again.')
   if (result.status === 429) throw new Error('Please wait a minute before trying again.')
@@ -41,3 +47,9 @@ export async function join(id: string) {
 }
 export const sharing =
   'Adults can see and edit everyone’s plans, measurements, goals, weigh-ins and food logs. They share groceries and budgets. Each person connects to Kroger separately.'
+
+export async function setup(command: Setup) {
+  const reply = await send(command)
+  if (reply.status !== { create: 'created', decline: 'declined', leave: 'left' }[command.action])
+    throw new Error('Refresh to check your household before trying again.')
+}

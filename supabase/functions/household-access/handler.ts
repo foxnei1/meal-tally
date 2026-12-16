@@ -33,8 +33,7 @@ export async function delivery(
   if (recipient.status !== 'eligible' && recipient.status !== 'provision') return { status: 'denied' }
   const redirect = '?redirect_to=' +
     encodeURIComponent('https://meal-tally.turntally-family.workers.dev/join')
-  // New or unconfirmed addresses need Auth's admin invitation while public signup is disabled.
-  // Only a previously confirmed account can use the passwordless return path.
+  // Deliver a join code to a previously confirmed account. New addresses use an Auth invitation.
   if (recipient.status === 'eligible') {
     const user = await send(project + '/auth/v1/admin/users/' + recipient.id, {
       headers: { apikey: key, Authorization: 'Bearer ' + key },
@@ -53,4 +52,35 @@ export async function delivery(
   if (!mail.ok) return { status: 'failed' }
   const bound = await check()
   return { status: bound.status === 'eligible' && bound.id === (await mail.json()).id ? 'sent' : 'failed' }
+}
+
+// Called only through the authenticated Worker bridge. Resolve the subject from
+// the current user's bearer credential before making the administrative call.
+export async function removeAccount(
+  input: { action: string; access: string },
+  project: string,
+  key: string,
+  send: typeof fetch = fetch,
+) {
+  const denied = { status: 'denied' }
+  if (!key || input.action !== 'delete' || typeof input.access !== 'string' ||
+    !input.access || Object.keys(input).length !== 2) return denied
+  const user = await send(project + '/auth/v1/user', {
+    headers: { apikey: key, Authorization: 'Bearer ' + input.access },
+    redirect: 'error',
+    signal: AbortSignal.timeout(5000),
+  })
+  if (!user.ok) return denied
+  const identity = await user.json()
+  if (!identity?.email_confirmed_at || identity.is_anonymous ||
+    typeof identity.id !== 'string' || !/^[a-f0-9-]{36}$/.test(identity.id)) return denied
+  const deletion = await send(project + '/auth/v1/admin/users/' + identity.id, {
+    method: 'DELETE',
+    headers: { apikey: key, Authorization: 'Bearer ' + key, 'Content-Type': 'application/json' },
+    body: JSON.stringify({ should_soft_delete: false }),
+    redirect: 'error',
+    signal: AbortSignal.timeout(7500),
+  })
+  if (!deletion.ok) throw new Error('Account deletion failed')
+  return { status: 'deleted' }
 }

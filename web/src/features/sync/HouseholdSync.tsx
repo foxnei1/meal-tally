@@ -26,11 +26,14 @@ const time = (iso: string) =>
     hour: 'numeric',
     minute: '2-digit',
   })
-function prefersCloud(account: string) {
+function prefersCloud(account: string, hasPlan = false) {
   try {
-    return localStorage.getItem(preference(account)) === 'cloud'
+    const choice = localStorage.getItem(preference(account))
+    return choice
+      ? choice === 'cloud'
+      : hasPlan && localStorage.getItem('meal-tally.household.' + account) === null
   } catch {
-    return false
+    return hasPlan
   }
 }
 type Panel = 'options' | 'copy' | 'problem' | 'switch' | 'refresh' | 'people'
@@ -76,7 +79,7 @@ export function HouseholdSync({
   const adult = access?.role === 'adult'
   const [profile, setProfile] = useState(access?.profile ?? undefined)
   const manageAccess = access?.role === 'owner' ? () => setPanel('people') : undefined
-  const [boot, setBoot] = useState(() => adult || prefersCloud(account))
+  const [boot, setBoot] = useState(() => adult || prefersCloud(account, access?.hasPlan))
   const [active, setActive] = useState<Published>()
   const [preview, setPreview] = useState<Head>()
   const [local, setLocal] = useState<LocalPlan>()
@@ -232,7 +235,7 @@ export function HouseholdSync({
     })
   }
   useEffect(() => {
-    if (adult || prefersCloud(account)) void openCloud()
+    if (adult || prefersCloud(account, access?.hasPlan)) void openCloud()
     // This component is keyed by login. Subsequent switches are explicit.
   }, [account, adult])
   function options() {

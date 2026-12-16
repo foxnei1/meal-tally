@@ -1,5 +1,5 @@
 import { createHash } from 'node:crypto'
-import { delivery } from '../../../supabase/functions/household-access/handler'
+import { delivery, removeAccount } from '../../../supabase/functions/household-access/handler'
 import { afterEach, expect, it, vi } from 'vitest'
 import { cartEndpoint } from '../../../supabase/functions/kroger-cart/handler'
 import { route, ShopperSession } from './worker'
@@ -492,4 +492,117 @@ it('binds the email link to a secure cookie and exchanges the code only with the
   )
   expect((await call(callback)).location).toBe('/?signin=retry')
   expect(send).toHaveBeenCalledTimes(2)
+})
+
+function publicFixture() {
+  const instance = fixture()
+  const { env, send } = instance
+  const owner = { ...shopper, id: '66666666-6666-4666-8666-666666666666', email: 'new@example.test' }
+  const house = '77777777-7777-4777-8777-777777777777'
+  env.HOUSEHOLD_ACCESS_TOKEN = 'private-bridge'
+  env.SELF_SIGNUP = 'true'
+  const state = { member: false, shared: false, verified: true, deleted: false }
+  send.mockImplementation(async (url, init) => {
+    const path = String(url)
+    if (path.includes('/auth/v1/otp?')) return Response.json({})
+    if (path.includes('/auth/v1/token?'))
+      return Response.json({
+        ...access,
+        user: { ...owner, email_confirmed_at: state.verified ? shopper.email_confirmed_at : null },
+      })
+    if (path.endsWith('/auth/v1/user')) return Response.json(owner)
+    if (path.endsWith('/meal_account')) {
+      const { command } = JSON.parse(String(init?.body))
+      if (command.action === 'status')
+        return Response.json(
+          state.member
+            ? { status: 'member', house, role: 'owner', profile: null, hasPlan: true }
+            : { status: 'unlinked' },
+        )
+      if (command.action === 'create') {
+        expect(command.plan).toEqual(recordFor(sample, 1))
+        state.member = true
+        return Response.json({ status: 'created', house })
+      }
+      if (command.action === 'delete_check')
+        return Response.json({ status: state.shared ? 'shared' : 'ready' })
+    }
+    if (path.endsWith('/household-access')) {
+      expect(JSON.parse(String(init?.body))).toEqual({ action: 'delete', access: access.access_token })
+      state.deleted = true
+      return Response.json({ status: 'deleted' })
+    }
+    throw Error('Unexpected service')
+  })
+  const signup = async () => {
+    await instance.call('auth/link', { email: owner.email, signup: true })
+    expect((await instance.call(callback)).location).toBe('/')
+    return (await instance.call('auth/session')).result
+  }
+  return { ...instance, owner, house, state, signup }
+}
+
+it('only requests registration on explicit opt-in and enforces verified PKCE before onboarding', async () => {
+  const { call, env, send, owner, state, signup } = publicFixture()
+  env.SELF_SIGNUP = 'false'
+  expect((await call('auth/link', { email: owner.email, signup: true })).status).toBe(403)
+  expect(send).not.toHaveBeenCalled()
+  env.SELF_SIGNUP = 'true'
+  expect((await call('auth/session')).result).toEqual({ status: 'signed-out', registration: true })
+  await call('auth/link', { email: owner.email })
+  expect(JSON.parse(String(send.mock.calls.at(-1)![1]!.body)).create_user).toBe(false)
+  state.verified = false
+  await call('auth/link', { email: owner.email, signup: true })
+  expect(JSON.parse(String(send.mock.calls.at(-1)![1]!.body))).toMatchObject({
+    email: owner.email,
+    create_user: true,
+    code_challenge_method: 's256',
+  })
+  expect((await call(callback)).location).toBe('/?signin=retry')
+  state.verified = true
+  expect(await signup()).toMatchObject({ membership: { status: 'unlinked' } })
+  expect((await call('household', { action: 'read', known: null })).status).toBe(403)
+  expect((await call('kroger/status')).status).toBe(403)
+  const create = { action: 'create', consent: true }
+  expect((await call('household/people', { ...create, house: id })).status).toBe(400)
+  expect((await call('household/people', create, { 'x-meal-session': 'invalid' })).status).toBe(401)
+  expect((await call('household/people', create)).result.status).toBe('created')
+  expect((await call('household/people', create)).status).toBe(409)
+  expect((await call('auth/session')).result.membership).toMatchObject({ role: 'owner', hasPlan: true })
+  state.member = false
+  expect((await call('auth/session')).result.status).toBe('signed-out')
+})
+it('binds deletion to the logged-in address, household, role and a recent login', async () => {
+  const { call, house, state, owner, signup } = publicFixture()
+  state.member = true
+  const payload = { scope: 'owner', house, confirm: 'DELETE', email: owner.email }
+  await signup()
+  expect((await call('auth/delete', { ...payload, email })).status).toBe(400)
+  expect((await call('auth/delete', { ...payload, house: id })).status).toBe(409)
+  expect((await call('auth/delete', { ...payload, id })).status).toBe(400)
+  state.shared = true
+  expect((await call('auth/delete', payload)).status).toBe(409)
+  state.shared = false
+  const clock = vi.spyOn(Date, 'now').mockReturnValue(Date.now() + 601000)
+  expect((await call('auth/delete', payload)).status).toBe(403)
+  expect(state.deleted).toBe(false)
+  clock.mockRestore()
+  await signup()
+  const result = await call('auth/delete', payload)
+  expect(result.set).toContain('Max-Age=0')
+  expect(result.result.status).toBe('deleted')
+  expect(state.deleted).toBe(true)
+  expect((await call('auth/session')).result.status).toBe('signed-out')
+})
+it('the account bridge derives its deletion target from the authenticated Supabase user', async () => {
+  const send = vi.fn<typeof fetch>()
+  const input = { action: 'delete', access: 'user-access' }
+  const wrongTarget = { ...input, id }
+  expect((await removeAccount(wrongTarget, project, 'admin-key', send)).status).toBe('denied')
+  expect(send).not.toHaveBeenCalled()
+  send.mockResolvedValueOnce(Response.json(shopper)).mockResolvedValueOnce(Response.json({}))
+  expect(await removeAccount(input, project, 'admin-key', send)).toEqual({ status: 'deleted' })
+  expect(new Headers(send.mock.calls[0][1]?.headers).get('Authorization')).toBe('Bearer user-access')
+  expect(send.mock.calls[1][0]).toBe(project + '/auth/v1/admin/users/' + id)
+  expect(send.mock.calls[1][1]?.method).toBe('DELETE')
 })

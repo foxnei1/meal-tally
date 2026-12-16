@@ -1,6 +1,7 @@
 import * as v from 'valibot'
 
 const membership = v.variant('status', [
+  v.object({ status: v.literal('unlinked') }),
   v.object({
     status: v.literal('pending'),
     id: v.pipe(v.string(), v.uuid()),
@@ -11,6 +12,8 @@ const membership = v.variant('status', [
     status: v.literal('member'),
     role: v.picklist(['owner', 'adult']),
     profile: v.nullable(v.string()),
+    house: v.optional(v.pipe(v.string(), v.uuid())),
+    hasPlan: v.optional(v.boolean()),
   }),
 ])
 export type Access = v.InferOutput<typeof membership>
@@ -23,8 +26,13 @@ const current = v.variant('status', [
     tag: v.pipe(v.string(), v.regex(/^[\w-]{43}$/)),
     expires: v.number(),
     membership: v.optional(membership),
+    registration: v.optional(v.boolean()),
   }),
-  v.object({ status: v.literal('signed-out'), resendAfter: v.optional(v.number()) }),
+  v.object({
+    status: v.literal('signed-out'),
+    registration: v.optional(v.boolean()),
+    resendAfter: v.optional(v.number()),
+  }),
   v.object({ status: v.literal('local') }),
 ])
 export type Session = v.InferOutput<typeof current>
@@ -68,7 +76,7 @@ export class LinkLimit extends Error {
 
 export async function auth(
   action: 'session' | 'link' | 'logout' | 'invite',
-  input?: Record<string, string>,
+  input?: Record<string, string | boolean>,
 ) {
   const response = await fetch('/api/auth/' + action, {
     method: input ? 'POST' : 'GET',

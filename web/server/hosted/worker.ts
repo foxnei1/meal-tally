@@ -4,7 +4,7 @@ import { hostedPricing, pricingInput } from '../kroger'
 import { accounts, authApi, session, linkCookie, limited, pendingLink, type Account } from './auth'
 import { cartAction, currentCart } from './cart'
 import { household, ChangeSignal } from './household'
-import { people, membership } from './membership'
+import { people, membership, deleteAccount } from './membership'
 import {
   cookie,
   cookieName,
@@ -13,6 +13,7 @@ import {
   json,
   problem,
   random,
+  registration,
   readInput,
   signedOut,
   unavailable,
@@ -45,12 +46,22 @@ function finishLink(id?: string) {
   return response
 }
 const logout = auth + 'logout'
+const remove = auth + 'delete'
 const cartPosts = ['start', 'add', 'disconnect', 'another']
 const safePage = (path: string) => path === cart + 'callback' || path === cart + 'result'
 const invalid = () => problem('Open Meal Tally to continue.', 403)
-function accessDenied(path: string, request: Request) {
-  if (path === view) return json({ status: 'signed-out', resendAfter: pendingLink(request) })
-  return path === logout ? signedOut() : expired()
+function accessDenied(path: string, request: Request, env: Bindings) {
+  if (path === view)
+    return json({
+      status: 'signed-out',
+      resendAfter: pendingLink(request),
+      registration: registration(env) || undefined,
+    })
+  return path === logout
+    ? registration(env)
+      ? json({ status: 'signed-out', registration: true })
+      : signedOut()
+    : expired()
 }
 
 export async function route(request: Request, env: Bindings, send: typeof fetch = fetch) {
@@ -61,10 +72,15 @@ export async function route(request: Request, env: Bindings, send: typeof fetch 
   const page = safePage(path) || path === verify
   const post = isCart
     ? cartPosts.includes(path.slice(cart.length))
-    : path === link || path === logout || path === sync || path === redeem || path === roster
+    : path === link ||
+      path === logout ||
+      path === remove ||
+      path === sync ||
+      path === redeem ||
+      path === roster
   if (
     !(isAuth
-      ? [view, link, verify, logout, redeem].includes(path)
+      ? [view, link, verify, logout, redeem, remove].includes(path)
       : isCart
         ? post || page || path === cart + 'status'
         : [sync, roster, shop + 'status', shop + 'locations', shop + 'search', shop + 'product'].includes(
@@ -100,7 +116,7 @@ export async function route(request: Request, env: Bindings, send: typeof fetch 
       .find((x) => x.startsWith(cookieName + '='))
       ?.slice(cookieName.length + 1)
     const id = path === verify || path === redeem ? random() : value
-    if (!id || !/^[\w-]{43}$/.test(id)) return accessDenied(path, request)
+    if (!id || !/^[\w-]{43}$/.test(id)) return accessDenied(path, request, env)
     const stub = env.SHOPPERS.get(env.SHOPPERS.idFromName(id))
     const result = await stub.fetch(request)
     if (path === verify) return finishLink(result.ok ? id : undefined)
@@ -112,7 +128,7 @@ export async function route(request: Request, env: Bindings, send: typeof fetch 
       )
       return response
     }
-    if (path === logout && result.ok) {
+    if ((path === logout || path === remove) && result.ok) {
       const response = new Response(result.body, result)
       return cookie(response)
     }
@@ -170,24 +186,25 @@ export class ShopperSession {
         }
         await storage.put('account', result)
         await this.schedule(result)
-        return session(result)
+        return session(result, env)
       }
       const validated = await this.ctx.blockConcurrencyWhile(async () => {
         try {
           const existing = await storage.get<Account>('account')
-          if (!existing) return accessDenied(path, request)
+          if (!existing) return accessDenied(path, request, env)
           if (path !== view && !safePage(path) && request.headers.get('X-Meal-Session') !== existing.tag)
             return expired()
           if (path === logout) {
             await this.clear()
             await authClient.revoke(existing)
-            return signedOut()
+            return registration(env) ? json({ status: 'signed-out', registration: true }) : signedOut()
           }
           let current = await authClient.validate(existing)
           if (
             current &&
             env.HOUSEHOLD_ACCESS_TOKEN &&
-            (current.invited ||
+            (registration(env) ||
+              current.invited ||
               current.membership?.status !== 'member' ||
               current.membership.role !== 'owner' ||
               path === view ||
@@ -200,7 +217,12 @@ export class ShopperSession {
           }
           if (!current) {
             await this.clear()
-            return accessDenied(path, request)
+            return accessDenied(path, request, env)
+          }
+          if (path === remove) {
+            const result = await deleteAccount(request, env, current, send)
+            if (result.ok) await this.clear()
+            return result
           }
           if (current !== existing) await storage.put('account', current)
           return current
@@ -209,9 +231,10 @@ export class ShopperSession {
         }
       })
       if (validated instanceof Response) return validated
-      if (path === view) return session(validated)
+      if (path === view) return session(validated, env)
       if (path === roster) return await people(request, env, validated, send)
-      if (validated.membership?.status === 'pending') return problem('Review your invitation first.', 403)
+      if (validated.membership && validated.membership.status !== 'member')
+        return problem('Choose a household first.', 403)
       if (path === sync) return await household(request, env, validated, send)
       if (path.startsWith(cart)) {
         const body = path === cart + 'add' ? await readInput(request, 16000) : undefined

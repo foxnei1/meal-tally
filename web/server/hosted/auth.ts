@@ -1,7 +1,7 @@
 import { createHash } from 'node:crypto'
 import { approvedAdult, type Membership } from './membership'
 import * as v from 'valibot'
-import { json, problem, project, random, readInput, unavailable, type Bindings } from './http'
+import { json, problem, project, random, readInput, unavailable, registration, type Bindings } from './http'
 
 const email = v.pipe(v.string(), v.trim(), v.toLowerCase(), v.maxLength(254), v.email())
 const roster = v.record(v.pipe(v.string(), v.uuid()), email)
@@ -17,7 +17,7 @@ const grant = v.object({
   refresh_token: v.pipe(v.string(), v.nonEmpty()),
   expires_in: v.pipe(v.number(), v.minValue(1)),
 })
-const otp = v.strictObject({ email })
+const otp = v.strictObject({ email, signup: v.optional(v.literal(true)) })
 export const linkCookie = '__Host-meal-link'
 // Older links have no timestamp. It only controls the resend hint, never access.
 function linkProof(request: Request) {
@@ -67,6 +67,7 @@ export type Account = {
   until: number
   membership?: Membership
   invited?: boolean
+  authenticatedAt?: number
 }
 export function accounts(env: Bindings) {
   if (!env.SUPABASE_PUBLISHABLE_KEY?.startsWith('sb_publishable_')) return
@@ -78,7 +79,7 @@ export function accounts(env: Bindings) {
     /* Missing or partial configuration cannot enable access. */
   }
 }
-export function session(account: Account) {
+export function session(account: Account, env: Bindings) {
   return json({
     status: 'active',
     id: account.id,
@@ -86,6 +87,7 @@ export function session(account: Account) {
     tag: account.tag,
     expires: account.until,
     membership: account.membership,
+    registration: registration(env) || undefined,
   })
 }
 
@@ -105,7 +107,7 @@ export function authApi(env: Bindings, send: typeof fetch) {
     })
   }
   // Accept credentials only from a direct HTTPS response from our Auth project.
-  // Invited adults also need a live UUID and address match in the private database roster.
+  // The Worker rechecks actual membership before it can open a household.
   async function accept(raw: unknown, address: string, previous?: Account): Promise<Account | undefined> {
     const result = v.safeParse(grant, raw)
     if (!result.success) return
@@ -113,7 +115,8 @@ export function authApi(env: Bindings, send: typeof fetch) {
     if (
       !users ||
       user.email !== address ||
-      (users[user.id] !== address &&
+      (!registration(env) &&
+        users[user.id] !== address &&
         (users[user.id] || (await approvedAdult(env, send, address)) !== user.id)) ||
       (previous && user.id !== previous.id)
     )
@@ -129,6 +132,7 @@ export function authApi(env: Bindings, send: typeof fetch) {
       refresh: refresh_token,
       renewAt: now + expires_in * 1000 - Math.min(60000, expires_in * 250),
       checkAt: now + 300000,
+      authenticatedAt: previous ? previous.authenticatedAt : now,
       until: previous?.until ?? now + 7 * 86400000,
     }
   }
@@ -153,15 +157,31 @@ export function authApi(env: Bindings, send: typeof fetch) {
       return response
     }
     if (!users) return unavailable()
-    if (!Object.values(users).includes(address) && !(await approvedAdult(env, send, address))) return sent()
+    const signup = input.output.signup === true
+    if (signup && !registration(env)) return problem('Registration is closed.', 403)
+    if (
+      !registration(env) &&
+      !Object.values(users).includes(address) &&
+      !(await approvedAdult(env, send, address))
+    )
+      return sent()
     const target = encodeURIComponent(env.APP_ORIGIN + '/api/auth/callback')
     const response = await auth('otp?redirect_to=' + target, {
       email: address,
-      create_user: false,
+      create_user: signup,
       code_challenge: digest(verifier),
       code_challenge_method: 's256',
     })
     if (response.status === 429) return linkLimit(response)
+    // Unknown sign-in addresses receive the same prompt. Only explicit signup creates a user.
+    if (!signup && registration(env) && [400, 422].includes(response.status)) {
+      const data = await response
+        .clone()
+        .json()
+        .catch(() => null)
+      if (['signup_disabled', 'user_not_found', 'otp_disabled'].includes(data?.error_code ?? data?.code))
+        return sent()
+    }
     if (!response.ok) return unavailable()
     return sent()
   }
@@ -208,6 +228,7 @@ export function authApi(env: Bindings, send: typeof fetch) {
     if (!users || (!account.invited && users[account.id] !== account.email) || account.until <= Date.now())
       return
     if (
+      !registration(env) &&
       account.invited &&
       (!env.HOUSEHOLD_ACCESS_TOKEN ||
         (account.checkAt <= Date.now() && (await approvedAdult(env, send, account.email)) !== account.id))

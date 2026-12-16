@@ -1,19 +1,22 @@
 import { useState } from 'react'
 import { UsersRound } from 'lucide-react'
 import { auth, type Access, type Session } from './session'
-import { join, sharing } from '../sync/accessClient'
+import { join, sharing, setup } from '../sync/accessClient'
 
 export function Invitation({
   pending,
+  canDecline,
   refresh,
   changed,
 }: {
+  canDecline?: boolean
   pending?: Extract<Access, { status: 'pending' }>
   refresh: () => Promise<void>
   changed: (session: Session) => void
 }) {
   const [email, setEmail] = useState('')
   const [token, setToken] = useState('')
+  const [declining, setDeclining] = useState(false)
   const [agreed, setAgreed] = useState(false)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
@@ -107,6 +110,38 @@ export function Invitation({
         <UsersRound size={18} />
         {busy ? 'Please wait…' : pending ? 'Join household' : 'Review invitation'}
       </button>
+      {pending && canDecline && (
+        <>
+          {declining && (
+            <p className="muted">
+              Declining frees this adult profile. You can create your own household or ask for another
+              invitation.
+            </p>
+          )}
+          <button
+            type="button"
+            className="switch-account"
+            disabled={busy}
+            onClick={async () => {
+              if (!declining) {
+                setDeclining(true)
+                return
+              }
+              setBusy(true)
+              try {
+                await setup({ action: 'decline', id: pending.id })
+                await refresh()
+              } catch {
+                setError('Couldn’t decline this invitation. Refresh and try again.')
+              } finally {
+                setBusy(false)
+              }
+            }}
+          >
+            {declining ? 'Confirm decline' : 'Decline invitation'}
+          </button>
+        </>
+      )}
       {!pending && (
         <>
           <p className="sign-in-note">Code expired? Ask the household owner to resend it.</p>
