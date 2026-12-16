@@ -7,6 +7,7 @@ import {
   fmt,
   hours,
   limitSummary,
+  weeklyLimitGap,
   mealOrder,
   mealCalories,
   localTime,
@@ -125,9 +126,7 @@ export function Review({
               {ready ? (
                 <span>
                   <CheckCircle2 size={16} />
-                  {Object.values(plans).some(
-                    (p) => p.limits && p.status !== 'infeasible' && p.delta_kcal < 0,
-                  )
+                  {Object.values(plans).some((p) => weeklyLimitGap(p) > 0)
                     ? 'Within meal limits'
                     : 'Fits targets'}
                 </span>

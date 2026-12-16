@@ -1,5 +1,5 @@
 import { rootOf, latest, type Library } from '../domain/catalog/library'
-import { recipe } from './sample'
+import { recipe, weeklyLimitGap } from './sample'
 import { choices, diners, menuAt, recipeIds, type Selection } from './swaps'
 import type { PlannedWeek } from './calendar'
 
@@ -98,8 +98,7 @@ export function swapStatus(after: PlannedWeek, before?: PlannedWeek) {
     )
     return existing ? 'Check warnings' : 'Review'
   }
-  if (Object.values(after.plans).some((p) => p.limits && p.status !== 'infeasible' && p.delta_kcal < 0))
-    return 'Within meal limits'
+  if (Object.values(after.plans).some((p) => weeklyLimitGap(p) > 0)) return 'Within meal limits'
   return 'Fits targets'
 }
 export type SwapStatus = ReturnType<typeof swapStatus> | 'Excluded'

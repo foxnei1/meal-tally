@@ -153,6 +153,10 @@ Open **Household**, choose an adult profile and scroll to [Meal limits](../docs/
 4. **Review** shows the gap from the preceding window close to the first meal following a full fast. With the example noon–6 PM window and Monday fast, Tuesday at noon gives a 42-hour planned gap. Tuesday breakfast at 8 AM makes it 38 hours and extends that day's window to 8 AM–6 PM. These are schedule calculations.
 5. Select **Find matching menus** if existing dishes cannot fit. Check **Daily meals**, warnings and shopping changes before saving. Dated swaps stay pinned unless unlocked. A recipe with an excluded ingredient or an oversized fixed serving can still block a plan.
 
+The planner aims for the closest portions within ±15 kcal per ordinary eating day and ±105 kcal per week. A full fast stays at zero. If a day reaches the combined meal limits, the planner can use up to 50 kcal less than that capacity. An approximate plan allows up to ±50 kcal per ordinary eating day and ±2.5% per week and requires review.
+
+**Week** shows the planned and target totals. A weekly difference of 105 kcal or less won’t trigger a meal-limit shortfall message. Individual meal limits still apply in full.
+
 With six eating days, two 1,000 kcal meals and a 500 kcal snack each day leave room for 15,000 kcal per week. A 16,018 kcal goal would leave a gap of at least 1,018 kcal. Exact portions can leave a larger gap. The app shows the difference. **Lose** accepts the limit-related gap, as does **Custom** with an explicitly lower target weight. **Maintain**, **Gain** and other custom targets show a warning to acknowledge before saving. Low-intake warnings and the usual protein and fiber checks still apply.
 
 ## Regenerate a meal plan

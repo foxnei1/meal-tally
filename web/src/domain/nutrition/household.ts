@@ -2,7 +2,7 @@ import { excludedIngredient, familyConflicts } from './family'
 import { InputError, sum } from './exact'
 import { preview, profile } from './schedule'
 import { review } from './tdee'
-import { dayOptions, combine, breakfastFor, limited, type Bands } from './scaler'
+import { dayOptions, combine, breakfastFor, limited, weeklyToleranceKcal, type Bands } from './scaler'
 import { supplies } from './grocery'
 import type { Catalog, Failure, Household, Plan, Week, Targets } from './types'
 
@@ -68,7 +68,7 @@ function solveMember(
     const days = combine(
       options.map((pair) => pair[band]),
       desired,
-      band === 0 ? 105 : Math.floor(budget / 40),
+      band === 0 ? weeklyToleranceKcal : Math.floor(budget / 40),
     )
     if (days) {
       const totals = days.map((d) => d.kcal),
@@ -76,7 +76,7 @@ function solveMember(
       const warnings = [...p.warnings, ...review(id, p.energy, p.dates, person.fast, totals, 'resolved')]
       if (
         p.targets.some((_, i) => limited(p, i)) &&
-        weekly_kcal < budget &&
+        budget - weekly_kcal > weeklyToleranceKcal &&
         p.energy.goal_mode !== 'loss_rate' &&
         !(p.energy.goal_mode === 'manual_average' && person.lower_weight_target)
       ) {

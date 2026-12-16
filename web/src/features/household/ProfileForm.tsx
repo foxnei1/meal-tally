@@ -1,4 +1,5 @@
 import { RefeedBreakfast } from '../../components/RefeedBreakfast'
+import { weeklyToleranceKcal } from '../../domain/nutrition/scaler'
 import { allocate } from '../../domain/nutrition/zigzag'
 import { asMember } from '../../app/household'
 import { useState } from 'react'
@@ -399,7 +400,7 @@ function MealLimits({
         <p className="limit-note">
           <strong>Up to {fmt(max)} kcal</strong> across two meals and a snack.
           {breakfast ? ' Breakfast has its own meal limit.' : ''}
-          {gap > 0
+          {gap > weeklyToleranceKcal
             ? ' This leaves at least ' + fmt(gap) + ' kcal below the weekly goal with the usual schedule.'
             : ''}{' '}
           Review shows the actual portions and total.

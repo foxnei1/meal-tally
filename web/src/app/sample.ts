@@ -1,6 +1,6 @@
 import { dishes, type Editions } from '../domain/catalog/library'
 import { catalog, type FoodID } from '../domain/catalog/generated'
-import { mealEnergy } from '../domain/nutrition/scaler'
+import { mealEnergy, weeklyToleranceKcal } from '../domain/nutrition/scaler'
 import { sum, q } from '../domain/nutrition/exact'
 import type { Amount, Day, Member, Plan } from '../domain/nutrition/types'
 
@@ -45,11 +45,17 @@ export function hours(plan: Plan, day?: number) {
 }
 export const mealOrder = <T>(meals: T[]) =>
   (meals.length === 4 ? [3, 0, 1, 2] : meals.map((_, i) => i)).map((slot) => ({ meal: meals[slot], slot }))
+export function weeklyLimitGap(p: Plan) {
+  if (!p.limits || p.status === 'infeasible') return 0
+  return -p.delta_kcal > weeklyToleranceKcal ? -p.delta_kcal : 0
+}
+
 export function limitSummary(p: Plan) {
   if (!p.limits) return ''
+  const deficit = weeklyLimitGap(p)
   const gap =
-    p.status !== 'infeasible' && p.delta_kcal < 0 && !p.warnings.some((w) => w.code === 'LIMIT_SHORTFALL')
-      ? fmt(-p.delta_kcal) + ' kcal below the weekly goal. '
+    deficit && !p.warnings.some((w) => w.code === 'LIMIT_SHORTFALL')
+      ? fmt(deficit) + ' kcal below the weekly goal. '
       : ''
   return (
     gap + 'Limits · ' + fmt(p.limits.meal) + ' kcal per meal and ' + fmt(p.limits.snack) + ' per snack.'

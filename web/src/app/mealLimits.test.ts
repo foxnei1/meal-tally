@@ -3,7 +3,7 @@ import { calendar, initialSettings, plannedGap, withSchedule, updateExceptions }
 import { regenerate } from './regenerate'
 import { swapStatus, canSuggest } from './preferences'
 import { previewSwap } from './swaps'
-import { dayType, mealCalories, hours } from './sample'
+import { dayType, mealCalories, hours, limitSummary } from './sample'
 import { estimate } from '../domain/nutrition/tdee'
 import { allocate } from '../domain/nutrition/zigzag'
 import { preview } from '../domain/nutrition/schedule'
@@ -129,6 +129,7 @@ it('spreads calories evenly without refeed, preserves the original goal and appl
     }
     const blocked = previewSwap(week, { day: 2, index: 0, source: 'household', slot: 1 }, 'orange_crunch')
     expect(blocked.status).toBe('infeasible')
+    expect(limitSummary(B)).toContain('kcal below the weekly goal')
     expect(swapStatus(week)).toBe('Within meal limits')
     expect(canSuggest(swapStatus(blocked, week))).toBe(false)
   }
@@ -149,6 +150,39 @@ it.each(['maintain', 'gain_rate', 'manual_average'] as const)(
   },
   15000,
 )
+
+it('keeps small weekly gaps quiet and flags a capped custom goal only beyond 105 kcal', () => {
+  const base = family('manual_average')
+  const profile = base.home.profiles.B
+  Object.assign(profile, { maintenance: '2500', average: '2000' })
+  profile.routine.feast = 6
+  const { settings, dates } = generate(base)
+  const original = dates.weeks[0].plans.B
+  if (original.status === 'infeasible') throw Error()
+  // Move only the feast target. Above the sitting limits the available
+  // portions stay fixed, so the exact warning boundary is testable.
+  for (const gap of [10, 105, 106]) {
+    const edited = structuredClone(settings)
+    const budget = original.weekly_kcal + gap
+    Object.assign(edited.home.profiles.B, {
+      average: (budget / 7).toFixed(2),
+      maintenance: String(2500 + budget - original.energy.budget),
+    })
+    const week = calendar(today, edited).weeks[0]
+    const p = week.plans.B
+    expect(p).toMatchObject({ status: 'optimal', delta_kcal: -gap, weekly_kcal: original.weekly_kcal })
+    expect(limitSummary(p)).toContain('1,000 kcal per meal and 500 per snack')
+    const messages = reviewMessages({ B: p }, { B: 'Blair' })
+    if (gap === 106) {
+      expect(messages.join(' ')).toContain('106 kcal below goal')
+      expect(swapStatus(week)).toBe('Review')
+    } else {
+      expect(messages).toEqual([])
+      expect(limitSummary(p)).not.toContain('below')
+      expect(swapStatus(week)).toBe('Fits targets')
+    }
+  }
+})
 
 it('enforces the whole plate ceiling on repeat servings and rejects invalid limits', () => {
   const settings = family()

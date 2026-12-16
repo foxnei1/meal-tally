@@ -54,6 +54,10 @@ export function breakfastFor(catalog: Catalog, day: number, config: Breakfast) {
   }
   return { day, meal, kcal: totals[0].valueOf(), protein: totals[1].valueOf(), fiber: totals[2].valueOf() }
 }
+// The ordinary weekly allowance also applies when comparing a capped
+// plan to the original goal. It never increases a per-sitting limit.
+export const weeklyToleranceKcal = 105
+
 // Keep the original goal for display and comparison. A fixed breakfast
 // contributes its own calories only on the day it is served.
 export function capacity(p: Targets, day: number) {
