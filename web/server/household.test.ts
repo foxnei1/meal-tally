@@ -1,7 +1,7 @@
 import { copyForm, saveRecipe, emptyLibrary } from '../src/domain/catalog/library'
 import { withSwap } from '../src/app/swaps'
 import { createHash, randomUUID } from 'node:crypto'
-import { readFile } from 'node:fs/promises'
+import { prepareHouseholdDatabase } from './householdFixture'
 import { PGlite } from '@electric-sql/pglite'
 import { afterAll, beforeAll, beforeEach, expect, it } from 'vitest'
 import { calendar } from '../src/app/calendar'
@@ -23,42 +23,7 @@ const chicken = {
   purchase: { form: 'raw', unit: 'oz', required: 99, buy: 100 },
 }
 const rice = { ...chicken, food: 'rice' }
-beforeAll(async () => {
-  await db.exec(`
-    create role anon; create role authenticated; create role service_role;
-    create schema auth;
-    create table auth.users(id uuid primary key,email text,email_confirmed_at timestamptz default now(),
-        deleted_at timestamptz,is_anonymous boolean default false);
-    create function auth.uid() returns uuid language sql stable as $$
-      select nullif(current_setting('request.jwt.claim.sub', true),'')::uuid
-    $$;
-    grant usage on schema auth to authenticated;
-  `)
-  await db.exec(
-    await readFile(
-      new URL('../../supabase/migrations/20261213224123_household_sync.sql', import.meta.url),
-      'utf8',
-    ),
-  )
-  await db.exec(
-    await readFile(
-      new URL('../../supabase/migrations/20261214004517_household_invitations.sql', import.meta.url),
-      'utf8',
-    ),
-  )
-  await db.exec(
-    await readFile(
-      new URL('../../supabase/migrations/20261214053533_weekly_plan_history.sql', import.meta.url),
-      'utf8',
-    ),
-  )
-  await db.exec(
-    await readFile(
-      new URL('../../supabase/migrations/20261214060350_weekly_recipe_versions.sql', import.meta.url),
-      'utf8',
-    ),
-  )
-}, 30000)
+beforeAll(() => prepareHouseholdDatabase(db), 30000)
 afterAll(async () => {
   await db.close()
 })

@@ -552,4 +552,6 @@ Milestone 0 is a short proof before the original five milestones. Its purpose is
 
 **Next on the roadmap**
 
+* **Before Android.** Review the [Milestone 0–4 findings](docs/milestone-review.md), prioritize recovery and saved data, and use the [targeted tests](docs/fuzzing.md) to verify fixes.
+
 * **5 · Android distribution and reminders.** Start with the Capacitor shell and verify the existing sign-in and household flows on Android. Continue with reminder settings, scheduling and the two-device checks in §7.

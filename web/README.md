@@ -22,6 +22,10 @@ Open the local address Vite prints. The sample uses two fictional adults in Amer
 
 On a phone, use **More** for Recipes, Schedule, Progress, Household and Backups. Today, Week, Groceries and Prep stay on the bottom bar.
 
+## Test selected parts of the planner
+
+From `web/`, run `npm run fuzz -- --list` to see each target. Try `npm run fuzz -- portions weekly --runs 10000 --seed 20261215` to compare the daily and weekly searches with exhaustive results. The [fuzzing guide](../docs/fuzzing.md) explains the separate [milestone review](../docs/milestone-review.md) probes and how to replay a failure.
+
 ## Price the grocery list
 
 1. In **Groceries → Store & budget**, enter a weekly budget and an optional override for the selected week. A blank override restores the usual budget. Keep **My store** for manual pricing and give it a name if you like.

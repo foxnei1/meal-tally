@@ -2,6 +2,8 @@
 
 **Selected design · [Cove](docs/design/README.md)** · [Interactive studies](docs/design/meal-tally.html) · [Screen comparison PDF](docs/design/design-studies.pdf)
 
+[Review of Milestones 0–4](docs/milestone-review.md) · [Targeted testing and failure replay](docs/fuzzing.md)
+
 ## Private pilot
 
 [Open Meal Tally](https://meal-tally.turntally-family.workers.dev/) and request a sign-in link with your approved address. Open the link in the same browser. [Desktop](docs/web-pilot/hosted-sign-in.png) · [Phone](docs/web-pilot/hosted-sign-in-phone.png) · [Sign-in help](docs/web-pilot/hosting.md)
