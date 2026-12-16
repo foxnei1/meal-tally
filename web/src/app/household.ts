@@ -236,7 +236,7 @@ export function asMember(p: Profile, mode: Member['mode'] = 'household', weekSta
   }
   if (p.source === 'known') {
     fields.tdee = numeric(p.maintenance, 'maintenance calories')
-    if (p.weight) numeric(p.weight, 'starting weight')
+    if (p.weight) fields.starting_weight_lb = exact(pounds(numeric(p.weight, 'starting weight'), p.units))
   } else {
     if (!/^\d+$/.test(p.age) || Number(p.age) < 18)
       throw new Error('Enter an adult age of at least 18 years.')

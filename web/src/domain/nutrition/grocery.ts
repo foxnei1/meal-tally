@@ -35,6 +35,7 @@ export function supplies(
     totals.set(food, shares)
   }
   const dinnerTimes: string[] = []
+  const lead = plans[week.lead]
   function include(
     name: string,
     day: number,
@@ -72,12 +73,16 @@ export function supplies(
     plan.days.forEach((d, day) =>
       d.meals.forEach((s, slot) => {
         const time = plan.schedule.meal_times[day][slot]
-        if (shared && slot === 2 && (name === week.lead || !dinnerTimes[day])) dinnerTimes[day] = time
+        if (shared && slot === 2) {
+          const leadTime = lead?.schedule.meal_times[day]?.[2]
+          if (leadTime) dinnerTimes[day] = leadTime
+          else if (!dinnerTimes[day] || time < dinnerTimes[day]) dinnerTimes[day] = time
+        }
         include(name, day, slot, s, time, shared)
       }),
     )
   }
-  // Share the kitchen batch with the lead's dinner, or the first participating
+  // Share the kitchen batch with the lead's dinner, or the earliest participating
   // adult's dinner on a lead fast. Family-only meals still create a prep group.
   if (week.family)
     week.menu.forEach((row, day) => {

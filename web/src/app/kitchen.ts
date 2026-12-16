@@ -12,7 +12,7 @@ import type { Amount, Bag, Food, Grocery, Week } from '../domain/nutrition/types
 
 const amount = v.union([
   v.pipe(v.number(), v.safeInteger(), v.minValue(1)),
-  v.pipe(v.string(), v.maxLength(48), v.regex(/^[1-9]\d*\/[1-9]\d*$/)),
+  v.pipe(v.string(), v.maxLength(4096), v.regex(/^[1-9]\d*\/[1-9]\d*$/)),
 ])
 export const purchaseSchema = v.strictObject({
   form: v.string(),
@@ -20,6 +20,7 @@ export const purchaseSchema = v.strictObject({
   required: amount,
   buy: amount,
   pack: v.optional(v.nullable(amount)),
+  manualLabel: v.optional(v.pipe(v.string(), v.maxLength(72))),
   product: v.optional(v.pipe(v.string(), v.regex(/^\d{13}$/))),
 })
 export const sunday = v.pipe(
@@ -47,6 +48,7 @@ export function purchase(id: string, row: Grocery, pricing?: Pricing): Purchase 
     required: row.required,
     buy: offer ? buyAmount(row.required, pack) : row.buy,
     ...(offer && pack !== (f.pack ?? null) ? { pack } : {}),
+    ...(offer?.source === 'manual' && offer.label.trim() ? { manualLabel: offer.label.trim() } : {}),
     ...(offer?.source === 'kroger' ? { product: offer.product } : {}),
   }
 }
@@ -56,6 +58,7 @@ export function equalPurchase(a: Purchase, b: Purchase) {
     a.unit === b.unit &&
     a.pack === b.pack &&
     a.product === b.product &&
+    a.manualLabel === b.manualLabel &&
     q(a.required).equals(b.required) &&
     q(a.buy).equals(b.buy)
   )
@@ -219,7 +222,7 @@ export function bagTime(data: PlannedWeek, bag: Bag) {
   const id = Object.keys(bag.portions).find((key) => data.plans[key])
   const slot = bag.breakfast ? 3 : dishes(data.week.editions)[bag.recipe].slot
   if (id) return localTime(data.plans[id].schedule.meal_times[bag.day][slot])
-  return 'Family dinner'
+  return ['Family meal 1', 'Family snack', 'Family dinner', 'Family breakfast'][slot]
 }
 export function ratio(bag: Bag) {
   const values = Object.values(bag.portions).map((n) => q(n))

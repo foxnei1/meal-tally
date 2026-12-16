@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import * as fc from 'fast-check'
 import type { PGlite } from '@electric-sql/pglite'
 import { prepareHouseholdDatabase } from '../../server/householdFixture'
-import { exportBackup, previewBackup } from '../domain/backups/backup'
+import { bindProfiles, completeDraft, exportBackup, previewBackup } from '../domain/backups/backup'
 import { recordFor, sample, type LocalPlan } from '../data/planRecord'
 import { publication, snapshot, type Snapshot } from '../data/history'
 import { example } from './planner'
@@ -69,10 +69,13 @@ async function exercise(
   let download: LocalPlan = { ...head, history: prior }
   if (scenario === 'draft') {
     const next = { ...head, journals: { [profile]: { [date]: { ...entry, weightLb: weight + 1 } } } }
-    download = { ...next, revision: 3, history: publication(head, dates, next, dates) }
+    download = completeDraft({ ...next, history: publication(head, dates, next, dates) }, head, head, prior)
   }
   const file = await exportBackup(download, new Date(at))
-  const { plan } = await previewBackup(file.text, today)
+  const preview = await previewBackup(file.text, today)
+  const imported = Object.keys(preview.plan.settings.home.profiles)[profile === 'A' ? 0 : 1]
+  const { plan } =
+    scenario === 'linked' ? bindProfiles(preview, [profile], { [profile]: imported }) : preview
   const result = await publish(2, plan, true)
   assert.equal(result.status, 'loaded', 'Owner could not restore their own backup')
   const rows = await archive(3)

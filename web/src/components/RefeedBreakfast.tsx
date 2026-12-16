@@ -30,6 +30,17 @@ export function RefeedBreakfast({
   const options = [...latest(editions).values(), ...Object.keys(catalog.meals)].filter(
     (id) => foods.meals[id].slot < 2,
   )
+  if (current && !foods.meals[current.recipe])
+    return (
+      <section className="refeed-box">
+        <p role="alert">
+          The saved breakfast recipe is unavailable. Remove it to choose another breakfast.
+        </p>
+        <button className="secondary" type="button" onClick={() => change(undefined)}>
+          Remove missing breakfast
+        </button>
+      </section>
+    )
   if (current && !options.includes(current.recipe)) options.push(current.recipe)
   const allowed = (id: string) => !excludedIngredient(foods, id, exclude)
   const defaultId = allowed('raspberry') ? 'raspberry' : options.find(allowed)

@@ -117,13 +117,17 @@ export function BatchTable({
       </table>
       {group && (
         <div className="batch-note">
-          {bags.length > 0 && (
-            <strong>
-              Prep {portions(exact(addAmounts(bags.map((b) => b.raw))), bags[0].ingredient)} raw{' '}
-              {food(bags[0].ingredient).name.toLowerCase()} · {bags.length}{' '}
-              {bags.length === 1 ? 'bag' : 'bags'}
-            </strong>
-          )}
+          {[...new Set(bags.map((b) => b.ingredient))].map((id) => {
+            const group = bags.filter((b) => b.ingredient === id)
+            return (
+              <div key={id}>
+                <strong>
+                  Prep {portions(exact(addAmounts(group.map((b) => b.raw))), id)} raw{' '}
+                  {food(id).name.toLowerCase()} · {group.length} {group.length === 1 ? 'bag' : 'bags'}
+                </strong>
+              </div>
+            )
+          })}
           {family.length > 0 && (
             <p>
               The total includes{' '}

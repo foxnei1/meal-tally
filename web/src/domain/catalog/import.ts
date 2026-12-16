@@ -172,7 +172,7 @@ export function importRecipe(raw: string): RecipeForm {
         continue
       }
       if (steps) {
-        instructions.push(t.replace(/^\d+[.)]\s*/, ''))
+        instructions.push(t.replace(/^\d+[.)]\s+/, ''))
         continue
       }
       if (/^ingredients\s*:?$/i.test(t)) continue

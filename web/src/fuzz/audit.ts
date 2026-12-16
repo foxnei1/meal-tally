@@ -1,5 +1,4 @@
-// Regression probes from the milestone audit. Run by name until each fix lands.
-// All properties describe desired behavior, so a reproduced defect exits nonzero.
+// Regression properties from the milestone audit, now in the default suite.
 import assert from 'node:assert/strict'
 import * as fc from 'fast-check'
 import * as v from 'valibot'

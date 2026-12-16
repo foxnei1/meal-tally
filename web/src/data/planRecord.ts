@@ -7,7 +7,7 @@ import { journalSchema, type Journal } from '../app/progress'
 import { shoppingSchema, sunday, type Shopping } from '../app/kitchen'
 import { sha256 } from '../domain/catalog/generated'
 import { date } from '../domain/nutrition/schedule'
-import { pricingSchema, validatePrices, type Pricing } from '../app/pricing'
+import { offerFor, pricingSchema, validatePrices, type Pricing } from '../app/pricing'
 
 export const recordVersion = 6
 const menuEntry = v.pipe(v.number(), v.integer(), v.minValue(0), v.maxValue(rotation.length - 1))
@@ -74,7 +74,22 @@ export const sample: LocalPlan = {
 
 export function checked(value: unknown, allowSample = false) {
   const plan = v.parse(recordSchema, value)
-  if (plan.pricing) validatePrices(plan.pricing)
+  if (plan.pricing) {
+    validatePrices(plan.pricing)
+    // Existing checkmarks predate stored product labels. Capture the current
+    // label when reading one so a later product rename is detectable.
+    for (const week of Object.values(plan.shopping))
+      for (const [id, item] of Object.entries(week)) {
+        const offer = offerFor(plan.pricing, id)
+        if (
+          item.manualLabel === undefined &&
+          !item.product &&
+          offer?.source === 'manual' &&
+          offer.label.trim()
+        )
+          item.manualLabel = offer.label.trim()
+      }
+  }
   if (plan.history?.some((row) => row.revision > plan.revision))
     throw new Error('Unknown historical revision')
   if (!plan.revision && (!allowSample || plan.configured)) throw new Error('Invalid revision')

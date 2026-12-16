@@ -12,6 +12,14 @@ def example():
     return read("catalog.json"), read("example_week.json")
 
 
+@pytest.mark.parametrize("exclude", ["fish", None, ["fish "], ["unknown"], [{}]])
+def test_invalid_exclusions_block_planning(example, exclude):
+    catalog, week = example
+    week["members"]["B"]["exclude"] = exclude
+    with pytest.raises(ValueError, match="B / exclude"):
+        solve(catalog, week)
+
+
 @pytest.mark.parametrize(
     "mode,count,raw,purchase", [("shared_dinner", 7, 99, 100), ("individual", 13, 102, 104)]
 )

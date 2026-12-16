@@ -1,3 +1,7 @@
+import { cacheCopy } from '../../data/offline'
+import { calendar } from '../../app/calendar'
+import { webcrypto } from 'node:crypto'
+import { exportBackup } from '../../domain/backups/backup'
 // @vitest-environment jsdom
 import { afterEach, beforeEach, it, vi, expect } from 'vitest'
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
@@ -163,4 +167,93 @@ it('keeps cloud mode on network failure and never opens a different browser hous
   expect(screen.queryByText(/Unrelated plan/)).toBeNull()
   await user().click(button('Open browser copy'))
   expect(button('Sync devices')).toBeTruthy()
+})
+
+it('keeps the plan and draft when an edit is denied but membership is still valid', async () => {
+  await cloud()
+  const u = user()
+  await u.click(button('Schedule'))
+  await u.selectOptions(screen.getByLabelText('Daily eating window'), '10:30')
+  send
+    .mockResolvedValueOnce(Response.json({}, { status: 403 }))
+    .mockResolvedValueOnce(Response.json({ status: 'current' }))
+  await u.click(button('Use schedule'))
+  expect(await screen.findByText(/Your access and saved plan are unchanged/)).toBeTruthy()
+  expect(button('Download my draft')).toBeTruthy()
+  await u.click(button('Keep editing'))
+  expect((screen.getByLabelText('Daily eating window') as HTMLSelectElement).value).toBe('10:30')
+})
+it('maps linked profiles and pending invitations explicitly before replacing the cloud plan', async () => {
+  vi.stubGlobal('crypto', webcrypto)
+  const u = user()
+  await cloud()
+  await u.click(button('Backups'))
+  const members = [{ id: account, email: 'owner@example.test', profile: 'A', role: 'owner' }]
+  const pending = [{ id: house, email: 'guest@example.test', profile: 'B', expires: '2027-01-01' }]
+  send
+    .mockResolvedValueOnce(Response.json({ members, pending }))
+    .mockResolvedValueOnce(Response.json({ status: 'history', weeks: [] }))
+  const file = await exportBackup({ ...sample, revision: 2 })
+  await u.upload(
+    screen.getByLabelText('Backup file'),
+    new File([file.text], 'backup.json', { type: 'application/json' }),
+  )
+  const owner = await screen.findByLabelText(/owner@example.test/)
+  const invite = screen.getByLabelText(/guest@example.test/)
+  const confirm = screen.getByRole('checkbox', { name: /Replace the entire household/ })
+  expect((confirm as HTMLInputElement).disabled).toBe(true)
+  await u.selectOptions(owner, '2. Adult B')
+  expect((invite as HTMLSelectElement).options[2].disabled).toBe(true)
+  await u.selectOptions(invite, '1. Adult A')
+  await u.click(confirm)
+  send.mockResolvedValueOnce(load(2))
+  await u.click(button('Replace household'))
+  const request = JSON.parse(String(send.mock.calls.at(-1)![1]?.body))
+  expect(request).toMatchObject({
+    action: 'save',
+    restore: true,
+    plan: {
+      settings: { home: { lead: 'B', profiles: { A: { name: 'Adult B' }, B: { name: 'Adult A' } } } },
+    },
+  })
+}, 12000)
+it('treats clearing one remaining grocery as a bulk action', async () => {
+  await cloud()
+  const u = user()
+  await u.click(button('Groceries'))
+  const first = screen.getAllByRole('checkbox', { name: /^Check / })[0]
+  const response = recordFor(sample, 2)
+  send.mockImplementationOnce(async (_, req) => {
+    const { item } = JSON.parse(String(req?.body))
+    response.shopping[item.week] = { [item.food]: item.purchase }
+    return load(2, response)
+  })
+  await u.click(first)
+  await u.click(await screen.findByRole('button', { name: 'Clear checks' }))
+  send.mockResolvedValueOnce(Response.json({}, { status: 409 }))
+  await u.click(button('Clear all'))
+  expect(JSON.parse(String(send.mock.calls.at(-1)![1]?.body))).toMatchObject({ action: 'save', version: 2 })
+  expect(screen.getByRole('alert').textContent).toMatch(/Another device/)
+})
+it('uses the trusted copy across a Sunday boundary when a new future week cannot be scheduled', async () => {
+  vi.useFakeTimers({ toFake: ['Date'] })
+  try {
+    const savedAt = '2026-10-18T04:59:00.000Z'
+    vi.setSystemTime(new Date(savedAt))
+    const expires = Date.now() + 3600000
+    const plan = recordFor(sample, 1)
+    plan.settings.home.profiles.A.routine.window_start = '01:30'
+    expect(() => calendar('2026-10-18', plan.settings)).toThrow(/clock change/)
+    expect(cacheCopy({ house, plan, savedAt, version: 1 }, account, expires, 'A', true)).toBe(true)
+    localStorage.setItem('meal-tally.sync.' + account, 'cloud')
+    send.mockResolvedValueOnce(load(1, plan))
+    render(<App today="2026-10-17" account={account} expires={expires} />)
+    await screen.findByRole('button', { name: 'Sync settings' })
+    vi.setSystemTime(new Date('2026-10-18T05:01:00.000Z'))
+    fireEvent(window, new Event('offline'))
+    expect(screen.getByText('Saved meal plan')).toBeTruthy()
+    expect(screen.queryByText(/Saved weeks unavailable/)).toBeNull()
+  } finally {
+    vi.useRealTimers()
+  }
 })

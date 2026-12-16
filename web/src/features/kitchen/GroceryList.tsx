@@ -36,7 +36,7 @@ type Props = {
   data: PlannedWeek
   home: Home
   shopping: Shopping
-  saveChecks: (value: Shopping) => void
+  saveChecks: (value: Shopping, singleItem: boolean) => void
   heading: string
 }
 const icons = [Apple, Beef, Milk, Wheat, Amphora]
@@ -81,9 +81,9 @@ export function GroceryList({ data, home, shopping, saveChecks, heading }: Props
       (person || !missing || estimate.lines[r.id]?.amount == null) &&
       r.name.toLowerCase().includes(filter.trim().toLowerCase()),
   )
-  function save(value: Shopping) {
+  function save(value: Shopping, singleItem: boolean) {
     try {
-      saveChecks(value)
+      saveChecks(value, singleItem)
       setCopy('')
       setError('')
       setConfirm(false)
@@ -140,7 +140,9 @@ export function GroceryList({ data, home, shopping, saveChecks, heading }: Props
             {confirm && (
               <div className="basket-confirm">
                 Clear this week's checks?<button onClick={() => setConfirm(false)}>Keep</button>
-                <button onClick={() => save({ ...shopping, [data.week.week_start]: {} })}>Clear all</button>
+                <button onClick={() => save({ ...shopping, [data.week.week_start]: {} }, false)}>
+                  Clear all
+                </button>
               </div>
             )}
           </div>
@@ -296,7 +298,7 @@ export function GroceryList({ data, home, shopping, saveChecks, heading }: Props
                               aria-label={'Check ' + r.name}
                               checked={done}
                               onChange={(e) =>
-                                save(toggleItem(shopping, data, r.id, e.target.checked, pricing))
+                                save(toggleItem(shopping, data, r.id, e.target.checked, pricing), true)
                               }
                             />
                           )}

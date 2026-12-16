@@ -2,7 +2,7 @@ import { databaseTarget } from './database'
 import * as audit from './audit'
 import * as fc from 'fast-check'
 import { allocation, portions, weekly } from './nutrition'
-import { groceries, menus } from './planner'
+import { groceries, menus, weeklyMenus } from './planner'
 import { progress, recipes } from './records'
 
 function target<T>(description: string, runs: number, property: fc.IProperty<[T]>) {
@@ -21,9 +21,7 @@ export const targets = {
   progress: target('21 days of intake, four weights and incomplete histories', 1000, progress),
   recipes: target('Text/JSON imports, serving conversion, editions and votes', 1000, recipes),
   menus: target('Full week regeneration, meal caps, fasts, exclusions, swaps and reload', 5, menus),
-}
-
-export const probes = {
+  weeklyMenus: target('Repair drifting days against a two-dinner weekly oracle', 20, weeklyMenus),
   linked: databaseTarget('Restore with an owner-linked profile', 5, 'linked'),
   draft: databaseTarget('Archive retention after restoring a conflict draft', 5, 'draft'),
   restore: target('Grocery invariance under profile ID remapping', 10, audit.restore),

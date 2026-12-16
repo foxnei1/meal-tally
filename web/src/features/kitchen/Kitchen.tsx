@@ -17,7 +17,7 @@ type Props = {
   index: number
   changeWeek: (i: number) => void
   navigate: (next: KitchenPage) => void
-  saveChecks: (checks: LocalPlan['shopping']) => void
+  saveChecks: (checks: LocalPlan['shopping'], singleItem: boolean) => void
   applyBags: (week: PlannedWeek) => void
 }
 export function Kitchen({ page, data, saved, index, changeWeek, navigate, saveChecks, applyBags }: Props) {

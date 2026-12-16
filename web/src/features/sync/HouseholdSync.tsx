@@ -9,7 +9,7 @@ import {
   type Published,
 } from '../../data/cloudRepository'
 import { loadPlan, readCurrent, sample, type LocalPlan } from '../../data/localStorageRepository'
-import { exportBackup } from '../../domain/backups/backup'
+import { completeDraft, exportBackup } from '../../domain/backups/backup'
 import { download, Summary } from '../backups/BackupView'
 import { CloudMode, type Cloud } from './mode'
 import type { MemberAccess } from '../auth/session'
@@ -122,6 +122,13 @@ export function HouseholdSync({
   }, [active, expires, profile])
   const viewer = useMemo(() => {
     if (!offline) return
+    const copy = readCopy()
+    if (
+      copy?.account === account &&
+      copy.expires === expires &&
+      (!active || (active.house === copy.house && copy.version >= active.version))
+    )
+      return copy
     if (active) {
       try {
         return {
@@ -133,8 +140,6 @@ export function HouseholdSync({
         return
       }
     }
-    const copy = readCopy()
-    if (copy?.account === account && copy.expires === expires) return copy
   }, [offline, active, profile, account, expires])
   const [newer, setNewer] = useState(false)
   const [busy, setBusy] = useState(false)
@@ -344,6 +349,21 @@ export function HouseholdSync({
         if (stale.current) throw new SyncError('conflict')
         result = await writeCloud(active, next, shoppingOnly, adult, restore)
       } catch (e) {
+        // A rejected multi-section edit and lost membership both return 403.
+        // Only retain a draft if a fresh read confirms the same household.
+        if (e instanceof SyncError && e.kind === 'denied') {
+          let stillMember = false
+          try {
+            stillMember = !!(await readCloud(active)).plan
+          } catch {
+            /* fail closed */
+          }
+          if (!stillMember) throw e
+          setDraft(next)
+          setPanel('problem')
+          setError('This edit needs the household owner. Your access and saved plan are unchanged.')
+          return
+        }
         if (e instanceof SyncError && e.kind === 'offline') setOffline(true)
         setDraft(next)
         setPanel('problem')
@@ -356,15 +376,14 @@ export function HouseholdSync({
   }
   async function saveDraft() {
     if (!active || !draft) return
-    try {
-      const file = await exportBackup({
-        ...draft,
-        revision: Math.max(active.plan.revision, draft.revision) + 1,
-      })
-      download(file.text, 'unsaved-' + file.filename)
-    } catch {
-      setError('Couldn’t download the draft. Keep this window open.')
-    }
+    await run(async () => {
+      const current = await readCloud(active)
+      if (!current.plan) throw new SyncError('denied')
+      const archive = await readHistory(current)
+      const plan = completeDraft(draft, active.plan, current.plan, archive)
+      const file = await exportBackup(plan)
+      download(file.text, 'recovered-' + file.filename)
+    })
   }
   function reconnect() {
     if (active) window.dispatchEvent(new Event('online'))
@@ -601,9 +620,15 @@ export function HouseholdSync({
                   device.
                 </p>
                 {draft && (
-                  <button className="secondary" disabled={busy} onClick={() => void saveDraft()}>
-                    Download my draft
-                  </button>
+                  <>
+                    <p>
+                      The draft includes your edits and saved weeks. Download while connected. Restoring it
+                      will replace other recent changes. Keep the file private.
+                    </p>
+                    <button className="secondary" disabled={busy} onClick={() => void saveDraft()}>
+                      Download my draft
+                    </button>
+                  </>
                 )}
                 <button className="primary" disabled={busy} onClick={() => void openCloud()}>
                   Load latest plan

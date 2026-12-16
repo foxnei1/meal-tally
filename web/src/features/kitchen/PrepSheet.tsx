@@ -33,8 +33,8 @@ type Props = {
 }
 const fishCode = 'https://www.fda.gov/media/194741/download?attachment=#page=98'
 const guide = 'https://www.fda.gov/food/buy-store-serve-safe-food/safe-food-handling'
-export function Handling({ bag }: { bag: Pick<Bag, 'ingredient' | 'fish_warning'> }) {
-  const sea = bag.fish_warning || food(bag.ingredient).tags.some((t) => t === 'shellfish')
+export function Handling({ bag }: { bag: Pick<Bag, 'ingredient'> }) {
+  const sea = food(bag.ingredient).tags.some((t) => t === 'fish' || t === 'shellfish')
   return (
     <div className={'handling' + (sea ? ' seafood' : '')}>
       {sea ? (

@@ -133,7 +133,13 @@ export function trend(journal: Journal, today: string, skipFirst = false) {
   // A daily log can complete a window on any weekday. Retain the newest
   // window's missing dates when an older complete estimate is displayed.
   const end = latest < earliest ? earliest : latest
-  const check = (d: string) => calibrate({ ...history, first_weigh_in: shift(d, -21), latest_weigh_in: d })
+  const check = (d: string) =>
+    calibrate({
+      ...history,
+      first_weigh_in: shift(d, skipFirst ? -28 : -21),
+      exclude_first_week: skipFirst,
+      latest_weigh_in: d,
+    })
   const current = check(end)
   if (!current.window && latest > earliest) {
     for (let i = readings.length - 2; i >= 0 && readings[i] >= earliest; i--) {

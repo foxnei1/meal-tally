@@ -161,8 +161,12 @@ def review(name, energy, dates, fast, values, *, stage):
     for day, kcal in enumerate(values):
         if day != fast and kcal < threshold:
             flag("LOW_EATING_DAY", kcal, threshold, day=day)
-    if stage == "target" and energy.implied_loss > energy.weight_lb / 100:
-        flag("HIGH_IMPLIED_LOSS", energy.implied_loss, energy.weight_lb / 100, unit="lb/week")
+    limit = energy.weight_lb / 100
+    resolved = (7 * energy.tdee - sum(values)) / 3500
+    if stage == "target" and energy.implied_loss > limit:
+        flag("HIGH_IMPLIED_LOSS", energy.implied_loss, limit, unit="lb/week")
+    elif stage == "resolved" and energy.implied_loss <= limit < resolved:
+        flag("HIGH_IMPLIED_LOSS", resolved, limit, unit="lb/week")
     return warnings
 
 

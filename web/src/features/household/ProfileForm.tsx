@@ -1,5 +1,7 @@
 import { RefeedBreakfast } from '../../components/RefeedBreakfast'
-import { weeklyToleranceKcal } from '../../domain/nutrition/scaler'
+import { useCookbook } from '../library/Ratings'
+import { catalogFor } from '../../domain/catalog/library'
+import { breakfastFor, capacity, weeklyToleranceKcal } from '../../domain/nutrition/scaler'
 import { allocate } from '../../domain/nutrition/zigzag'
 import { asMember } from '../../app/household'
 import { useState } from 'react'
@@ -382,24 +384,33 @@ function MealLimits({
   profile: Profile
   save: (limits: NonNullable<Profile['limits']>) => void
 }) {
+  const { library } = useCookbook()
   const value = profile.limits ?? { enabled: false, meal: '1000', snack: '500' }
   const result = profilePreview(profile)
   let note
   if (value.enabled && 'energy' in result) {
     const member = asMember(profile)
     const max = Number(value.meal) * 2 + Number(value.snack)
-    const breakfast = member.refeed != null && member.breakfast
     try {
+      const breakfast =
+        member.refeed != null && member.breakfast
+          ? breakfastFor(catalogFor(library.editions), member.refeed, member.breakfast)
+          : undefined
       const days = allocate(member, result.energy)
       const gap = days.reduce(
-        (sum, n, day) =>
-          sum + Math.max(0, n - max - (day === member.refeed && breakfast ? Number(value.meal) : 0)),
+        (sum, n, day) => sum + Math.max(0, n - capacity({ limits: member.limits, breakfast }, day)),
         0,
       )
       note = (
         <p className="limit-note">
           <strong>Up to {fmt(max)} kcal</strong> across two meals and a snack.
-          {breakfast ? ' Breakfast has its own meal limit.' : ''}
+          {breakfast
+            ? ' The selected breakfast adds ' +
+              fmt(Math.round(breakfast.kcal)) +
+              ' kcal on ' +
+              weekdays[breakfast.day] +
+              '.'
+            : ''}
           {gap > weeklyToleranceKcal
             ? ' This leaves at least ' + fmt(gap) + ' kcal below the weekly goal with the usual schedule.'
             : ''}{' '}

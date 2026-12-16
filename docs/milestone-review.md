@@ -2,7 +2,9 @@
 
 Five reviewers each took one milestone from [the roadmap](../meal_tally_technical_specification.md#9-implementation-roadmap) at [8d5de7c](https://github.com/foxnei1/meal-tally/commit/8d5de7cb3769c1b843ca691fb7a2f095e54ebf66). They used the example catalog, synthetic households and local databases. This review covers software behavior against the project specification. It does not validate nutrition advice, food handling or a live deployment.
 
-**Protect the archive first.** Use **Backups → Download backup** for a full copy. A file from **Download my draft** after a sync conflict can include the current plan and omit older weeks. Keep that draft for reference. Restoring it over a household can erase saved weeks.
+**4D update.** The [stabilization report](stabilization.md) records the local fixes and the checks that still require devices. The tables below describe the original findings at `8d5de7c`.
+
+**Earlier releases.** Use **Backups → Download backup** for a full copy. A file from **Download my draft** after a sync conflict can include the current plan and omit older weeks. Keep that draft for reference. Restoring it over a household can erase saved weeks.
 
 ## Recommended order
 
@@ -11,7 +13,7 @@ Five reviewers each took one milestone from [the roadmap](../meal_tally_technica
 3. **Correct misleading results.** Reconcile the weight warning, fixed breakfast estimate and progress window with the spec. Preserve decimals during import and separate prep ingredients.
 4. **Repeat the device walkthrough.** Try simultaneous edits, interrupted saves, offline rollover and a full restore on a disposable household. Then start the Android shell.
 
-P1 indicates a recommended fix before Android. P2 covers incorrect results or interrupted workflows with a narrower trigger. P3 covers less frequent cases. All findings below remain open at the reviewed commit. Names in the probe columns can be run with the [targeted fuzzer](fuzzing.md).
+P1 indicates a recommended fix before Android. P2 covers incorrect results or interrupted workflows with a narrower trigger. P3 covers less frequent cases. Names in the probe columns can be run with the [targeted fuzzer](fuzzing.md).
 
 ## Milestone 0 · One week for two
 
@@ -70,4 +72,4 @@ The [pilot report](web-pilot/hosting.md#milestone-3a-implementation) records con
 | P2 | [Repair](../web/src/app/regenerate.ts#L216) can keep seven individually acceptable 1,645 kcal days after changing a target to 1,600. The week misses by 315 against a 280 limit. Replacing one 234 g oats dinner with 210 g yields a feasible +224 week. No invalid result was published. | Retry alternate dishes on weekly drift. Compare small menus to exhaustive weekly combinations. | |
 | P3 | Four approved cinnamon amounts with denominators 999983, 999979, 999961 and 999959 produce a 50-character exact aggregate. The [history schema](../web/src/data/history.ts#L13) permits 48 and blocks saving a solved menu. | Align input and aggregate bounds. Test approval through publication and restore without losing precision. | |
 
-The weekly fuzzer checks the solver's choices for a given menu. The earlier recipe search can still miss a feasible menu. A bounded end-to-end search comparison and browser tests for recovery are the next additions.
+The original weekly fuzzer checked the solver's choices for a given menu. 4D added an end-to-end comparison for a small recipe library and a recovery screen test. The menu search remains bounded.

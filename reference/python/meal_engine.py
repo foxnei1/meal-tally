@@ -88,13 +88,27 @@ class SlotError(ValueError):
         self.slot = slot
 
 
+def exclusions_for(catalog, member, name):
+    exclusions = member.get("exclude")
+    if not isinstance(exclusions, list):
+        raise ValueError(f"{name} / exclude must be a list of ingredient IDs or tags")
+    if exclusions:
+        known = {"egg", "fish", "milk", "sesame", "shellfish", "tree_nuts", "wheat"}
+        known.update(catalog["ingredients"])
+        for food in catalog["ingredients"].values():
+            known.update(food.get("tags") or ())
+        if any(not isinstance(tag, str) or tag not in known for tag in exclusions):
+            raise ValueError(f"{name} / exclude contains an unknown ingredient ID or tag")
+    return set(exclusions)
+
+
 def resolve(catalog, week, name, day):
     member = week["members"][name]
     mode = "household" if name == week["lead"] else member["mode"]
     if mode not in ("household", "dinner_only", "independent"):
         raise ValueError("Unknown menu mode")
     ids = []
-    blocked = set(member["exclude"])
+    blocked = exclusions_for(catalog, member, name)
     for slot in range(3):
         shared = mode == "household" or (mode == "dinner_only" and slot == 2)
         menu = (week if shared else member).get("menu")
@@ -446,6 +460,8 @@ def solve(catalog, week, *, options_for_day=day_options, stats=None, cancelled=N
     if len(week["menu"]) != 7 or week["lead"] not in week["members"]:
         raise ValueError("Provide seven menu days and one lead")
     targets = preview_targets(week)
+    for name, member in week["members"].items():
+        exclusions_for(catalog, member, name)
     try:
         plans = {
             name: solve_member(

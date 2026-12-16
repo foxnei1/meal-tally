@@ -43,7 +43,6 @@ export function schedule(p: Member, dates: string[], zone: string): Schedule {
     meal_times: dates.map((_, i) => (p.fast === i ? [] : forDay(i).map(clock))),
     fast_interval: null,
   }
-  if (!enabled) return result
   if (!zone || /^[+-]/.test(zone)) throw new InputError('INVALID_ZONE')
   // Calendar arithmetic happens before zone resolution. Never guess at a DST fold.
   function local(day: Temporal.PlainDate, offset: number) {
@@ -59,7 +58,9 @@ export function schedule(p: Member, dates: string[], zone: string): Schedule {
   const label = (d: Temporal.ZonedDateTime) => d.toString({ smallestUnit: 'minute', timeZoneName: 'never' })
   dates.forEach((iso, i) => {
     const day = date(iso)
-    if (i === p.fast) {
+    if (!enabled) {
+      if (i !== p.fast) for (const offset of forDay(i)) local(day, offset)
+    } else if (i === p.fast) {
       const before = local(day.subtract({ days: 1 }), end)
       const after = local(day.add({ days: 1 }), Math.min(...forDay((i + 1) % 7)))
       result.fast_interval = {

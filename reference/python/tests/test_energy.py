@@ -13,6 +13,15 @@ def week():
     return read("personalized_week.json")
 
 
+def test_resolved_loss_crosses_weight_threshold_only_after_rounding():
+    energy = Energy("manual_average", Q(2451), 11907, equation="male", weight_lb=Q(150))
+    days = calendar({"week_start": "2026-06-14"})
+    assert not review("A", energy, days, None, [1701] * 7, stage="target")
+    warnings = review("A", energy, days, None, [1700] * 7, stage="resolved")
+    assert [w["code"] for w in warnings] == ["HIGH_IMPLIED_LOSS"]
+    assert warnings[0]["value"] == Q(751, 500)
+
+
 def test_personal_week(week):
     before = deepcopy(week)
     previews = preview_targets(week)
@@ -194,7 +203,9 @@ def test_threshold_equalities_and_resolved_average(week):
     e = Energy("loss_rate", Q(2500), 10500, equation="male", weight_lb=Q(200))
     assert review("B", e, dates, None, [1500] * 7, stage="target") == []
     flags = review("B", e, dates, None, [1499] + [1500] * 6, stage="resolved")
-    assert [f["code"] for f in flags] == ["LOW_AVERAGE", "LOW_EATING_DAY"]
+    # The resolved week crosses the weight threshold by one calorie.
+    assert [f["code"] for f in flags] == ["LOW_AVERAGE", "LOW_EATING_DAY", "HIGH_IMPLIED_LOSS"]
+    assert flags[2]["value"] == Q(7001, 3500)
     assert flags[1]["dates"] == ("2026-12-13",) and flags[1]["threshold"] == 1500
     assert flags[0]["value"] == Q(10499, 7)
     f = Energy("loss_rate", Q(2500), 10499, equation="male", weight_lb=Q(200))

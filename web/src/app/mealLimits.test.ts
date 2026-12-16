@@ -272,3 +272,42 @@ it('keeps the usual refeed off when a single week adds Sunday breakfast after a 
   expect(revised).toMatchObject({ refeed: 0, breakfast, window_start: '11:30' })
   expect(preview(w.week).status).toBe('valid')
 })
+it('keeps the same planned gap before and after Sunday rollover', () => {
+  const s = structuredClone(initialSettings)
+  const r = s.home.profiles.A.routine
+  s.exceptions['2026-06-14'] = { A: { ...r, window_start: '09:00' } }
+  s.exceptions['2026-06-21'] = { A: { ...r, fast: 0 } }
+  for (const [iso, index] of [
+    ['2026-06-20', 1],
+    ['2026-06-21', 0],
+  ] as const) {
+    const { weeks } = calendar(iso, s)
+    expect(plannedGap(weeks, index, 'A', weeks[index].plans.A)?.hours).toBe(45)
+  }
+})
+it('validates flexible breakfast times during both clock changes', () => {
+  for (const [date, time] of [
+    ['2026-03-08', '02:30'],
+    ['2026-11-01', '01:30'],
+  ]) {
+    const s = structuredClone(initialSettings)
+    Object.assign(s.home.profiles.B.routine, {
+      daily_18_6: false,
+      refeed: 0,
+      breakfast: { ...breakfast, time },
+    })
+    expect(() => calendar(date, s)).toThrow(/clock change/)
+  }
+})
+it('checks a supplied metric weight without assuming an equation for maintenance', () => {
+  const p = structuredClone(initialSettings.home.profiles.A)
+  Object.assign(p, { units: 'metric', weight: '54.4311' })
+  const result = preview({
+    members: { A: asMember(p) },
+    week_start: '2026-06-14',
+    time_zone: 'America/Chicago',
+  })
+  expect(result.status === 'valid' && result.plans.A.warnings.map((w) => w.code)).toEqual([
+    'HIGH_IMPLIED_LOSS',
+  ])
+})

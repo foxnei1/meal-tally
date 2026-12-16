@@ -92,6 +92,11 @@ it('prices variable weights to the nearest cent and checks quantity changes sepa
     shopping,
   )
   expect(reconcile(shopping, dates, selected).changed).toHaveLength(1)
+  const replaced = updateOffer(pricing, 'chicken', { ...pack, label: 'Different product' })
+  expect(reconcile(shopping, dates, replaced).changed).toHaveLength(1)
+  const old = structuredClone(shopping)
+  delete old[week.week.week_start].chicken.manualLabel
+  expect(recordFor({ ...sample, shopping: old, pricing }, 1).shopping).toEqual(shopping)
   expect(basket(week, updateOffer(pricing, 'chicken'), {}).known).toBe(0)
 })
 it('separates stores and methods, uses promos only by choice and never prices a missing item at zero', () => {
@@ -106,6 +111,11 @@ it('separates stores and methods, uses promos only by choice and never prices a 
     expect(basket(week, selected, { [key]: { ...product, ...invalid } }, 1000).known).toBe(0)
   }
   expect(suggestedSize('chicken', product)).toEqual({ unit: 'lb', size: '2' })
+  expect(priceSize('yogurt', { ...product, size: '32 oz (227 g)' })).toBeUndefined()
+  expect(priceSize('yogurt', { ...product, size: '32 oz (907 g)' })).toMatchObject({
+    unit: 'oz',
+    size: '32',
+  })
   for (const id of ['pita', 'bread', 'tuna', 'rice', 'oil'])
     expect(suggestedSize(id, product)).toBeUndefined()
   expect(suggestedSize('chicken', { ...product, soldBy: 'weight' })).toBeUndefined()

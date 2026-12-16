@@ -1,3 +1,5 @@
+import { savePlan, sample } from '../data/localStorageRepository'
+import { copyForm, emptyLibrary, saveRecipe } from '../domain/catalog/library'
 // @vitest-environment jsdom
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { cleanup, render, screen, within } from '@testing-library/react'
@@ -503,4 +505,58 @@ it('toggles the weekly refeed, previews breakfast and keeps the three other time
   await user.click(meals[0])
   expect(screen.queryByRole('button', { name: 'Swap meal' })).toBeNull()
   expect(loadPlan().settings.exceptions['2026-06-14'].A?.breakfast?.time).toBe('07:30')
+}, 15000)
+
+it('opens a saved custom breakfast while recovering a conflict after Sunday rollover', async () => {
+  cleanup()
+  const plan = structuredClone(sample)
+  plan.configured = true
+  const root = 'dish-' + 'a'.repeat(24)
+  const s = plan.settings
+  s.library = saveRecipe(emptyLibrary, root, { ...copyForm('raspberry'), name: 'Custom berries' }, true)
+  s.home.family['family-aa'] = {
+    name: 'Sam',
+    kind: 'child',
+    ageBand: '6-12',
+    slots: [2],
+    quarters: 2,
+    exclude: ['mushroom'],
+  }
+  s.swaps = [{ day: '2026-12-13', source: 'household', slot: 2, recipe: 'greek' }]
+  const b = s.home.profiles.B
+  b.routine.breakfast = { recipe: root + '-v1', time: '08:00', quarters: 1 }
+  b.routine.feast = null
+  b.limits = { enabled: true, meal: '1000', snack: '500' }
+  b.average = '2400'
+  savePlan(plan)
+  render(<App today="2026-12-21" />)
+  expect(screen.getByText(/new week needs a compatible menu/)).toBeTruthy()
+  await userEvent.setup().click(button('Adult B'))
+  expect((select('Breakfast recipe') as HTMLSelectElement).value).toBe(root + '-v1')
+  expect(screen.getByText(/311 kcal below the weekly goal/)).toBeTruthy()
+})
+it('offers to release a pinned dinner that conflicts only with a family serving', async () => {
+  cleanup()
+  const plan = structuredClone(sample)
+  const s = plan.settings
+  plan.configured = true
+  s.home.family['family-aa'] = {
+    name: 'Sam',
+    kind: 'child',
+    ageBand: '6-12',
+    slots: [2],
+    quarters: 2,
+    exclude: ['fish'],
+  }
+  s.swaps = [{ day: '2026-12-13', source: 'household', slot: 2, recipe: 'salmon' }]
+  savePlan(plan)
+  render(<App today="2026-12-14" />)
+  const u = userEvent.setup()
+  await u.click(button('Review'))
+  await u.click(button('Find matching menus'))
+  await u.click(
+    await screen.findByRole('button', { name: 'Try replacing conflicting swaps' }, { timeout: 5000 }),
+  )
+  expect(await screen.findByText('Manual swaps replaced in this preview')).toBeTruthy()
+  expect(loadPlan().settings.swaps).toEqual(s.swaps)
 }, 15000)

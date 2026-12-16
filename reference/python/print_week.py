@@ -141,7 +141,7 @@ class Packet:
         self.rule(34, 616, 578)
         t(34, 646, "Sunday prep", 16, TITLE)
         for y, num, body in (
-            (668, "04", "Shop by aisle. Protein weights are raw. Grains and pulses are already cooked."),
+            (668, "04", "Shop by aisle. Weigh proteins raw, oats dry, rice cooked and pulses drained."),
             (
                 689,
                 "05",

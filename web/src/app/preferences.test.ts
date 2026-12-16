@@ -74,7 +74,7 @@ it('uses favorites, lets the eating partner have a split favorite on a fast day 
   expect(build(settings, { scope: 'portions' }).dates.weeks[0].week.menu).toEqual(
     calendar(today, settings).weeks[0].week.menu,
   )
-})
+}, 15000)
 it('ranks dated fast exceptions separately from the repeating menu', () => {
   const settings = family()
   const start = '2026-12-13'

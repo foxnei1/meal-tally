@@ -4,13 +4,17 @@ import type { Calendar, PlannedWeek } from '../app/calendar'
 import { checkedFor, purchase, sunday } from '../app/kitchen'
 import { adultKey, zones } from '../app/household'
 import { catalog, sha256 } from '../domain/catalog/generated'
+import { q, zero } from '../domain/nutrition/exact'
+import type { Amount, Food } from '../domain/nutrition/types'
 import { familyServing } from '../domain/nutrition/family'
 import type { LocalPlan } from './planRecord'
 
 // A resolved week is deliberately separate from profiles, price credentials,
 // invitation data and journals. Never rerun the solver to display old portions.
 const n = v.pipe(v.number(), v.safeInteger(), v.minValue(0))
-const amount = v.union([n, v.pipe(v.string(), v.maxLength(48), v.regex(/^\d+(?:\.\d+|\/[1-9]\d*)?$/))])
+const amount = v.union([n, v.pipe(v.string(), v.maxLength(128), v.regex(/^\d+(?:\.\d+|\/[1-9]\d*)?$/))])
+// A weekly total can combine many independent ingredient denominators.
+const aggregate = v.union([n, v.pipe(v.string(), v.maxLength(4096), v.regex(/^\d+(?:\.\d+|\/[1-9]\d*)?$/))])
 const food = v.picklist(Object.keys(catalog.ingredients))
 const dish = recipeKey
 const diner = v.union([adultKey, v.pipe(v.string(), v.regex(/^family-[a-f0-9]+$/))])
@@ -50,7 +54,7 @@ export const snapshotSchema = v.strictObject({
   ),
   list: v.record(
     food,
-    v.strictObject({ required: amount, buy: amount, form: title, unit: title, checked: v.boolean() }),
+    v.strictObject({ required: aggregate, buy: aggregate, form: title, unit: title, checked: v.boolean() }),
   ),
   bags: v.array(
     v.strictObject({
@@ -66,6 +70,55 @@ export const snapshotSchema = v.strictObject({
   status: v.picklist(['optimal', 'approximate']),
 })
 export type Snapshot = v.InferOutput<typeof snapshotSchema>
+// Reconcile the frozen plates directly. A later catalog edit or a new
+// solver result must never be used to reconstruct historical portions.
+function reconciles(row: Snapshot) {
+  const foods: Record<string, Food> = catalog.ingredients
+  const remaining = new Map<string, Amount>()
+  const totals = new Map<string, ReturnType<typeof zero>>()
+  const add = (id: string, amount: Amount) => totals.set(id, (totals.get(id) ?? zero()).add(q(amount)))
+  const key = (id: string, day: number, recipe: string, ingredient: string, breakfast?: true) =>
+    JSON.stringify([id, day, recipe, ingredient, !!breakfast])
+  for (const [id, p] of Object.entries(row.people))
+    for (const [day, d] of p.days.entries())
+      for (const meal of d.meals) {
+        for (const [ingredient, value] of Object.entries(meal.quantities)) {
+          if (q(value).equals(0)) continue
+          if (foods[ingredient].yield === undefined) add(ingredient, value)
+          else remaining.set(key(id, day, meal.recipe, ingredient, meal.breakfast), value)
+        }
+      }
+  for (const bag of row.bags) {
+    const f = foods[bag.ingredient]
+    if (!f.yield || bag.fish !== (f.tags?.includes('fish') ?? false)) return false
+    let cooked = zero()
+    for (const [id, value] of Object.entries(bag.portions)) {
+      const k = key(id, bag.day, bag.recipe, bag.ingredient, bag.breakfast)
+      const plate = remaining.get(k)
+      if (plate === undefined || !q(plate).equals(q(value))) return false
+      remaining.delete(k)
+      cooked = cooked.add(q(value))
+    }
+    if (!cooked.gt(0) || !cooked.div(f.yield).mul(2).ceil().div(2).equals(q(bag.raw))) return false
+    add(bag.ingredient, bag.raw)
+  }
+  if (remaining.size || totals.size !== Object.keys(row.list).length) return false
+  for (const [id, total] of totals) {
+    const f = foods[id],
+      item = row.list[id]
+    // Pack sizes were not persisted in historical weeks. Check the amount
+    // needed and allow oversupply from the pack in use at the time.
+    if (
+      !item ||
+      item.unit !== f.unit ||
+      item.form !== (f.yield === undefined ? f.state : 'raw') ||
+      !total.equals(q(item.required)) ||
+      q(item.buy).lt(total)
+    )
+      return false
+  }
+  return true
+}
 export const historySchema = v.pipe(
   v.array(snapshotSchema),
   v.check((rows) => {
@@ -111,13 +164,7 @@ export const historySchema = v.pipe(
           }
         }
       }
-      if (
-        Object.entries(row.list).some(
-          ([id, r]) => r.unit !== catalog.ingredients[id as keyof typeof catalog.ingredients].unit,
-        )
-      )
-        return false
-      if (row.bags.some((b) => Object.keys(b.portions).some((id) => !row.people[id]))) return false
+      if (!reconciles(row)) return false
     }
     return true
   }),

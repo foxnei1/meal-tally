@@ -18,6 +18,7 @@ export type Member = {
   breakfast?: Breakfast
   biometrics?: Metrics
   tdee?: Amount
+  starting_weight_lb?: Amount
   goal_mode?: Goal
   average?: Amount
   loss_lb_per_week?: Amount

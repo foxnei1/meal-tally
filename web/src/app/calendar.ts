@@ -143,12 +143,19 @@ export function menuRow(settings: Settings, choice: number, iso: string, source:
   return result
 }
 
-export function planWeek(week: Week, remembered: RememberedDays, first: number) {
+type Boundaries = { before?: Record<string, Routine>; after?: Record<string, Routine> }
+export function planWeek(
+  week: Week,
+  remembered: RememberedDays,
+  first: number,
+  boundaries: Boundaries = {},
+) {
   const result = solve(catalogFor(week.editions), week)
   return {
     week,
     remembered,
     first,
+    boundaries,
     plans: result.plans,
     status: result.status,
     bags: result.bags.length,
@@ -203,7 +210,18 @@ export function calendar(today: string, settings: Settings = initialSettings) {
           : 'Review the calorie goal and special days.'
       throw new Error(`${who} · Week of ${week_start}. ${why}`)
     }
-    return planWeek(week, remembered, first)
+    // Keep just the adjoining routines when a neighbor is outside the
+    // visible three weeks. Sunday rollover must not change the same gap.
+    function adjacent(offset: number) {
+      const key = sunday.add({ weeks: index + offset }).toString()
+      return Object.fromEntries(
+        Object.entries(home.profiles).map(([id, p]) => [id, exceptions[key]?.[id] ?? p.routine]),
+      )
+    }
+    return planWeek(week, remembered, first, {
+      ...(index === 0 ? { before: adjacent(-1) } : {}),
+      ...(index === 2 ? { after: adjacent(1) } : {}),
+    })
   })
   return { todayIndex, weeks }
 }
@@ -223,18 +241,47 @@ export function plannedGap(weeks: PlannedWeek[], index: number, member: Adult, p
       .add({ hours, minutes })
       .toZonedDateTime(zone, { disambiguation: 'reject' })
   }
+  const boundaries = weeks[index].boundaries
   const previous = weeks[index - 1]?.plans[member]
   const next = weeks[index + 1]?.plans[member]
   let start = Temporal.Instant.from(interval.window_close).toZonedDateTimeISO(zone)
   let end = Temporal.Instant.from(interval.next_meal).toZonedDateTimeISO(zone)
-  if (!plan.targets[0] && previous) {
-    if (!previous.schedule.window) return null
-    const last = previous.targets[6] ? 6 : 5
-    start = local(previous.dates[last], previous.schedule.window[1])
-  }
-  if (!plan.targets[6] && next) {
-    const first = next.targets[0] ? 0 : 1
-    end = local(next.dates[first], next.schedule.meal_times[first][3] ?? next.schedule.meal_times[first][0])
+  try {
+    if (!plan.targets[0] && previous) {
+      if (!previous.schedule.window) return null
+      const last = previous.targets[6] ? 6 : 5
+      start = local(previous.dates[last], previous.schedule.window[1])
+    } else if (!plan.targets[0] && boundaries.before) {
+      const r = boundaries.before[member]
+      if (!r?.daily_18_6) return null
+      const last = date(plan.dates[0]).subtract({ days: r.fast === 6 ? 2 : 1 })
+      const [h, m] = r.window_start.split(':').map(Number)
+      start = local(last.toString(), h + 6 + ':' + m)
+    }
+    if (!plan.targets[6] && next) {
+      const first = next.targets[0] ? 0 : 1
+      end = local(
+        next.dates[first],
+        next.schedule.meal_times[first][3] ?? next.schedule.meal_times[first][0],
+      )
+    } else if (!plan.targets[6] && boundaries.after) {
+      const r = boundaries.after[member]
+      if (!r) return null
+      const first = r.fast === 0 ? 1 : 0
+      const time =
+        r.refeed === first && r.breakfast ? r.breakfast.time : r.daily_18_6 ? r.window_start : '12:00'
+      end = local(
+        date(plan.dates[6])
+          .add({ days: first + 1 })
+          .toString(),
+        time,
+      )
+    }
+  } catch (error) {
+    // A time beyond the planning horizon can be skipped or repeated.
+    // Do not display a guessed interval or lose the current week.
+    if (error instanceof RangeError) return null
+    throw error
   }
   const label = (time: Temporal.ZonedDateTime) =>
     weekdays[time.dayOfWeek % 7] + ' at ' + localTime(time.hour + ':' + time.minute)

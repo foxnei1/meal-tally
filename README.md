@@ -2,13 +2,19 @@
 
 **Selected design · [Cove](docs/design/README.md)** · [Interactive studies](docs/design/meal-tally.html) · [Screen comparison PDF](docs/design/design-studies.pdf)
 
-[Review of Milestones 0–4](docs/milestone-review.md) · [Targeted testing and failure replay](docs/fuzzing.md)
+[4D stabilization and device checks](docs/stabilization.md) · [Review of Milestones 0–4](docs/milestone-review.md) · [Targeted testing](docs/fuzzing.md)
 
 ## Private pilot
 
 [Open Meal Tally](https://meal-tally.turntally-family.workers.dev/) and request a sign-in link with your approved address. Open the link in the same browser. [Desktop](docs/web-pilot/hosted-sign-in.png) · [Phone](docs/web-pilot/hosted-sign-in-phone.png) · [Sign-in help](docs/web-pilot/hosting.md)
 
 The [local app](http://127.0.0.1:5173/) still opens without an account. The hosted app starts with a separate browser plan. Connecting a cloud plan is optional.
+
+## Milestone 4D · Stabilization
+
+Cloud restore now asks the owner to match linked people and invitations to the adults in the file. Conflict downloads fetch saved weeks before exporting. Existing files named `unsaved-meal-tally-…` can omit history. Keep those files for reference and use **Backups → Download backup** for a full copy.
+
+The planner retries alternate dishes when individually acceptable days miss the weekly target. [Read the results and remaining phone checks](docs/stabilization.md).
 
 ## Milestone 4C · Family favorites and suggested swaps
 
@@ -266,4 +272,4 @@ The catalog records the [USDA FoodData Central SR Legacy data](https://fdc.nal.u
 
 Rice, quinoa and pulses are purchased cooked in this example. Produce is edible weight without trim allowance. Store increments and the original spec's yields (chicken and sirloin 80%, salmon 82%, shrimp 78%) are illustrative. Check package sizes and actual cooked weights. The appliance, cut and cooking method can affect results. Allergen tags support the test cases and cannot establish absence of cross-contact.
 
-The fish notice follows [FDA Food Code §3-501.13(E)](https://www.fda.gov/media/194741/download#page=98). No cooking temperatures, times or supplement doses are provided. The reference includes [21-day intake calculations](reference/python/calibration.py) for fictional histories. Personal tracking, cloud sync and Android delivery remain on the roadmap.
+The fish notice follows [FDA Food Code §3-501.13(E)](https://www.fda.gov/media/194741/download#page=98). No cooking temperatures, times or supplement doses are provided. The reference includes [21-day intake calculations](reference/python/calibration.py) for fictional histories. The web pilot supports personal tracking and cloud sync. Android delivery remains on the roadmap.

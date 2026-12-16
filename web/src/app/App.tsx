@@ -186,34 +186,48 @@ function Workspace({ today, account, cloud }: { today?: string; account?: string
       choose(0, reviewed.todayIndex)
     })
   }
+  // A library change never publishes a menu or recalculates shopping checks.
+  const saveLibrary = (library: Library, done?: () => void) => {
+    const next = { ...saved, settings: { ...saved.settings, library } }
+    const apply = (result: LocalPlan) => {
+      if (!dates) {
+        setState({ ...state, saved: result })
+        done?.()
+        return
+      }
+      const updated = dates.weeks.map((w) => ({ ...w, week: { ...w.week, editions: library.editions } }))
+      setState({ saved: result, dates: { todayIndex: dates.todayIndex, weeks: updated } })
+      done?.()
+    }
+    if (cloud) cloud.save(next, apply)
+    else apply(savePlan(next, account))
+  }
   if (!dates)
     return (
       <main className="wrap">
         <p role="alert" className="notice">
           {state.failure}
         </p>
-        <HouseholdView
-          settings={saved.settings}
-          configured={saved.configured}
-          today={today}
-          save={finishSetup}
-        />
+        <Cookbook.Provider
+          value={{
+            library: saved.settings.library ?? emptyLibrary,
+            home: saved.settings.home,
+            member,
+            save: saveLibrary,
+          }}
+        >
+          <HouseholdView
+            settings={saved.settings}
+            configured={saved.configured}
+            today={today}
+            save={finishSetup}
+          />
+        </Cookbook.Provider>
         <BackupView account={account} current={saved} today={today} restored={afterRestore} cloud={cloud} />
         {prompt}
       </main>
     )
   const { todayIndex, weeks } = dates
-  // A library change never publishes a menu or recalculates shopping checks.
-  const saveLibrary = (library: Library, done?: () => void) => {
-    const next = { ...saved, settings: { ...saved.settings, library } }
-    const apply = (result: LocalPlan) => {
-      const updated = weeks.map((w) => ({ ...w, week: { ...w.week, editions: library.editions } }))
-      setState({ saved: result, dates: { todayIndex, weeks: updated } })
-      done?.()
-    }
-    if (cloud) cloud.save(next, apply)
-    else apply(savePlan(next, account))
-  }
   const { week, plans } = weeks[weekIndex]
   const plan = plans[member]
   const isToday = weekIndex === 0 && day === todayIndex
@@ -444,7 +458,9 @@ function Workspace({ today, account, cloud }: { today?: string; account?: string
                   window.scrollTo(0, 0)
                 }}
                 navigate={navigate}
-                saveChecks={(shopping) => store({ ...saved, shopping }, dates, undefined, true)}
+                saveChecks={(shopping, singleItem) =>
+                  store({ ...saved, shopping }, dates, undefined, singleItem)
+                }
                 applyBags={(value) => {
                   const next = weeks.slice()
                   next[weekIndex] = value
@@ -507,7 +523,12 @@ function Workspace({ today, account, cloud }: { today?: string; account?: string
                   rescue={(value, days) => {
                     const settings = withSchedule(saved.settings, value, days)
                     const next = weeks.slice()
-                    next[weekIndex] = planWeek(value, days, weeks[weekIndex].first)
+                    next[weekIndex] = planWeek(
+                      value,
+                      days,
+                      weeks[weekIndex].first,
+                      weeks[weekIndex].boundaries,
+                    )
                     setBuilder({ settings, dates: { todayIndex, weeks: next } })
                     window.scrollTo(0, 0)
                   }}
@@ -517,7 +538,12 @@ function Workspace({ today, account, cloud }: { today?: string; account?: string
                   select={setMember}
                   apply={(value, days) => {
                     const next = weeks.slice()
-                    next[weekIndex] = planWeek(value, days, weeks[weekIndex].first)
+                    next[weekIndex] = planWeek(
+                      value,
+                      days,
+                      weeks[weekIndex].first,
+                      weeks[weekIndex].boundaries,
+                    )
                     try {
                       store(
                         { ...saved, settings: withSchedule(saved.settings, value, days) },

@@ -20,6 +20,7 @@ export function estimate(p: Member): Energy {
     throw new InputError('INVALID_PROFILE')
   if (p.biometrics === undefined) {
     tdee = positive(p.tdee)
+    if (p.starting_weight_lb !== undefined) weight_lb = exact(positive(p.starting_weight_lb))
   } else {
     const m = p.biometrics
     if (!m || 'tdee' in p || !['female', 'male'].includes(m.equation) || !p.goal_mode)
@@ -82,27 +83,29 @@ export function review(
   stage: Warning['stage'],
 ) {
   const flags: Warning[] = []
-  if (!e.equation || e.weight_lb === null) return flags
-  const threshold = e.equation === 'female' ? 1200 : 1500
-  function flag(code: Warning['code'], value: Amount, day?: number) {
-    flags.push({
-      code,
-      member,
-      stage,
-      dates: day === undefined ? dates : [dates[day]],
-      value,
-      threshold,
-      unit: 'kcal/day',
+  if (e.weight_lb === null) return flags
+  if (e.equation) {
+    const threshold = e.equation === 'female' ? 1200 : 1500
+    function flag(code: Warning['code'], value: Amount, day?: number) {
+      flags.push({
+        code,
+        member,
+        stage,
+        dates: day === undefined ? dates : [dates[day]],
+        value,
+        threshold,
+        unit: 'kcal/day',
+      })
+    }
+    const avg = q(sum(values)).div(7)
+    if (avg.lt(threshold)) {
+      flag('LOW_AVERAGE', exact(avg))
+      if (fast != null) flag('FAST_WITH_LOW_AVERAGE', exact(avg), fast)
+    }
+    values.forEach((v, i) => {
+      if (i !== fast && v < threshold) flag('LOW_EATING_DAY', v, i)
     })
   }
-  const avg = q(sum(values)).div(7)
-  if (avg.lt(threshold)) {
-    flag('LOW_AVERAGE', exact(avg))
-    if (fast != null) flag('FAST_WITH_LOW_AVERAGE', exact(avg), fast)
-  }
-  values.forEach((v, i) => {
-    if (i !== fast && v < threshold) flag('LOW_EATING_DAY', v, i)
-  })
   const limit = q(e.weight_lb).div(100)
   const resolvedLoss = q(e.tdee).mul(7).sub(sum(values)).div(3500)
   if (

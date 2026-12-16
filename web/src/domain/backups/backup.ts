@@ -3,6 +3,7 @@ import { sha256 } from '../catalog/generated'
 import { q } from '../nutrition/exact'
 import type { Food } from '../nutrition/types'
 import { checked, recordFor, recordVersion, type LocalPlan } from '../../data/planRecord'
+import { mergeHistory, type Snapshot } from '../../data/history'
 import { shift } from '../../app/progress'
 import { date } from '../nutrition/schedule'
 import { food } from '../../app/sample'
@@ -43,6 +44,32 @@ export async function exportBackup(plan: LocalPlan, now = new Date()) {
   if (new TextEncoder().encode(text).length > fileLimit)
     throw new Error('This household exceeds the 16 MB backup limit.')
   return { text, filename: 'meal-tally-' + createdAt.slice(0, 19).replaceAll(':', '-') + 'Z.json' }
+}
+
+// A pending cloud document only carries the weeks it would have added.
+// Preserve all confirmed versions, including concurrent ones. Move new
+// snapshots to a free revision if the other writer took the next one.
+export function completeDraft(
+  draft: LocalPlan,
+  base: LocalPlan,
+  latest: LocalPlan,
+  archive: Snapshot[],
+): LocalPlan {
+  const baseRevision = base.revision
+  if (
+    !Object.keys(base.settings.home.profiles).some((id) =>
+      Object.hasOwn(latest.settings.home.profiles, id),
+    ) ||
+    latest.revision < baseRevision ||
+    draft.revision !== baseRevision
+  )
+    throw Error('The household changed. Keep this edit separately.')
+  const revision = latest.revision + 1
+  const pending = (draft.history ?? []).map((row) =>
+    row.revision === baseRevision + 1 ? { ...row, revision } : row,
+  )
+  const history = mergeHistory(archive, pending)
+  return { ...draft, revision, history }
 }
 
 // JSON.parse keeps only the last occurrence of a key. Scan valid JSON tokens
@@ -112,8 +139,8 @@ function checkValues(plan: LocalPlan, today: string) {
 
 // Each restored household owns new IDs. Share the mapping with the draft, even
 // when the draft adds or removes people, and keep historical intake references.
-function remap(plan: LocalPlan): LocalPlan {
-  const ids = new Map<string, string>()
+function remap(plan: LocalPlan, bindings: ReadonlyMap<string, string> = new Map()): LocalPlan {
+  const ids = new Map(bindings)
   function id(key: string) {
     if (!ids.has(key)) ids.set(key, newId(key.startsWith('family-') ? 'family' : 'adult'))
     return ids.get(key)!
@@ -192,7 +219,30 @@ export async function previewBackup(text: string, today?: string) {
   } catch {
     throw new Error('The backup contains an invalid household, date or meal selection.')
   }
-  const day = today ?? householdToday(plan.settings.home.zone)
+  return verify(plan, createdAt, today ?? householdToday(plan.settings.home.zone))
+}
+
+// Only the owner's reviewed choices can reuse an existing cloud ID.
+// The file contains no account or invitation bindings.
+export function bindProfiles(
+  preview: BackupPreview,
+  required: readonly string[],
+  choices: Record<string, string>,
+) {
+  const ids = new Map<string, string>()
+  if (new Set(required).size !== required.length)
+    throw Error('Check the account links and reload the preview.')
+  for (const target of required) {
+    const source = choices[target]
+    if (!Object.hasOwn(preview.plan.settings.home.profiles, source) || ids.has(source))
+      throw Error('Choose a different adult profile for each linked account and invitation.')
+    ids.set(source, target)
+  }
+  if (!ids.size) return preview
+  return verify(remap(preview.plan, ids), preview.createdAt, preview.day)
+}
+
+function verify(plan: LocalPlan, createdAt: string, day: string) {
   checkValues(plan, day)
   let dates
   try {

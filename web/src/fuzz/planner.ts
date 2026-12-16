@@ -4,7 +4,7 @@ import { supplies } from '../domain/nutrition/grocery'
 import { calendar, initialSettings, type PlannedWeek } from '../app/calendar'
 import { regenerate } from '../app/regenerate'
 import { recipeIds, withSwap } from '../app/swaps'
-import { emptyLibrary, rate } from '../domain/catalog/library'
+import { blankForm, emptyItem, saveRecipe, emptyLibrary, rate } from '../domain/catalog/library'
 import { catalog } from '../domain/catalog/generated'
 import { q, rounded, sum, zero } from '../domain/nutrition/exact'
 import { mealEnergy } from '../domain/nutrition/scaler'
@@ -193,5 +193,63 @@ export const menus = fc.property(
         for (const row of first.week.menu)
           assert.equal(excludedIngredient(foods, row[2], ['fish']), undefined)
     }
+  },
+)
+
+// A deliberately tiny approved catalog makes weekly feasibility independently
+// enumerable. Each dinner changes the day by 91 kcal, with no adjustable lines.
+export const weeklyMenus = fc.property(
+  fc.record({
+    average: fc.integer({ min: 1595, max: 1604 }),
+    seed: fc.integer(),
+  }),
+  ({ average, seed }) => {
+    const settings = structuredClone(base)
+    const b = settings.home.profiles.B
+    settings.home.profiles = { B: b }
+    settings.home.lead = 'B'
+    b.protein = '0'
+    b.fiber = '0'
+    b.average = String(average)
+    b.exclude = Object.keys(foods.ingredients).filter((id) => id !== 'oats')
+    Object.assign(b.routine, { fast: null, feast: null, refeed: null })
+    let library = emptyLibrary
+    const ids = [100, 100, 234, 210].map((amount, index) => {
+      const root = 'dish-' + String(index + 1).repeat(24)
+      const form = blankForm()
+      form.tier = (['A', 'C', 'D', 'D'] as const)[index]
+      form.name = 'Oats ' + index
+      form.items = [{ ...emptyItem(), food: 'oats', amount: String(amount), unit: 'g' }]
+      form.directions = 'Divide between bowls.'
+      library = saveRecipe(library, root, form, true)
+      return root + '-v1'
+    })
+    settings.library = library
+    settings.generated = {}
+    for (let i = 0; i < 21; i++)
+      settings.generated['r' + i] = { rows: { household: [ids[0], ids[1], ids[2]] }, extra: {} }
+    const dates = calendar(day, settings)
+    assert.ok(
+      dates.weeks.every(
+        (w) => w.plans.B.status === 'infeasible' && w.plans.B.reason.code === 'WEEKLY_DRIFT',
+      ),
+    )
+    const valid = new Set<number>()
+    for (let light = 0; light <= 7; light++) {
+      const total = (7 - light) * 1645 + light * 1554
+      if (Math.abs(total - average * 7) <= Math.floor((average * 7) / 40)) valid.add(total)
+    }
+    const result = regenerate(
+      { settings, dates },
+      { scope: 'repair', week: 0, keepSwaps: true, allowSeconds: true, seed },
+    )
+    for (const w of result.dates.weeks) {
+      const plan = w.plans.B
+      assert.ok(
+        plan.status !== 'infeasible' && valid.has(plan.weekly_kcal),
+        'Missed a feasible weekly combination',
+      )
+    }
+    assert.deepEqual(calendar(day, result.settings), result.dates)
   },
 )

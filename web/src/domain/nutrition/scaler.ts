@@ -60,7 +60,7 @@ export const weeklyToleranceKcal = 105
 
 // Keep the original goal for display and comparison. A fixed breakfast
 // contributes its own calories only on the day it is served.
-export function capacity(p: Targets, day: number) {
+export function capacity(p: Pick<Targets, 'limits' | 'breakfast'>, day: number) {
   if (!p.limits) return Infinity
   return p.limits.meal * 2 + p.limits.snack + (p.breakfast?.day === day ? Math.round(p.breakfast.kcal) : 0)
 }
@@ -98,8 +98,8 @@ function compare(a: number[], b: number[]) {
   return 0
 }
 
-type Pick = { day: Day; score: number[]; positions: number[] }
-type Options = Map<number, Pick>
+type PortionChoice = { day: Day; score: number[]; positions: number[] }
+type Options = Map<number, PortionChoice>
 export type Bands = [Options, Options]
 type Daily = { bands: Bands } | { failure: Failure }
 

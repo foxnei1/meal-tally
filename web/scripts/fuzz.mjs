@@ -25,24 +25,17 @@ const server = await createServer({
   configFile: false,
   envDir: false,
   appType: 'custom',
-  server: { middlewareMode: true, hmr: false, watch: null },
+  server: { middlewareMode: true, hmr: false, ws: false, watch: null },
   optimizeDeps: { noDiscovery: true },
 })
 try {
-  const { targets: regular, probes } = await server.ssrLoadModule('/src/fuzz/targets.ts')
-  const targets = { ...regular, ...probes }
+  const { targets } = await server.ssrLoadModule('/src/fuzz/targets.ts')
   if (values.list || values.help) {
     console.log('npm run fuzz -- [target ...] [--runs N] [--seed N] [--path shrink:path]')
-    for (const [label, group] of Object.entries({
-      'Default targets': regular,
-      'Audit probes (known failures, request by name)': probes,
-    })) {
-      console.log(label)
-      for (const [name, target] of Object.entries(group))
-        console.log(name.padEnd(14), String(target.runs).padStart(6), target.description)
-    }
+    for (const [name, target] of Object.entries(targets))
+      console.log(name.padEnd(14), String(target.runs).padStart(6), target.description)
   } else {
-    const selected = positionals.length ? positionals : Object.keys(regular)
+    const selected = positionals.length ? positionals : Object.keys(targets)
     for (const name of selected)
       if (!Object.hasOwn(targets, name)) throw Error('Unknown target ' + name + '. Try --list.')
     if (

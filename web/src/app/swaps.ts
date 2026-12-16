@@ -126,7 +126,7 @@ export function previewSwap(base: PlannedWeek, selection: Selection, key: string
   menu[day][slot] = key
   if (source === 'household') week.menu = menu
   else week.members[source] = { ...member, menu }
-  return planWeek(week, base.remembered, base.first)
+  return planWeek(week, base.remembered, base.first, base.boundaries)
 }
 
 export function purchaseChanges(before: PlannedWeek, after: PlannedWeek, pricing?: Pricing) {

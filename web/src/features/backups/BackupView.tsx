@@ -11,7 +11,14 @@ import {
 } from 'lucide-react'
 import { dateRange, householdToday, type Calendar } from '../../app/calendar'
 import { namesOf } from '../../app/household'
-import { exportBackup, fileLimit, previewBackup, type BackupPreview } from '../../domain/backups/backup'
+import { manage } from '../sync/accessClient'
+import {
+  bindProfiles,
+  exportBackup,
+  fileLimit,
+  previewBackup,
+  type BackupPreview,
+} from '../../domain/backups/backup'
 import {
   readCurrent,
   replacePlan,
@@ -101,18 +108,26 @@ export function Summary({ plan }: { plan: LocalPlan }) {
   )
 }
 
+type Link = { profile: string; email: string; pending: boolean }
 function Review({
+  currentWeeks,
+  links,
   cloud,
   preview,
   restore,
   cancel,
 }: {
   cloud?: Cloud
+  currentWeeks: number | undefined
+  links: Link[]
   preview: BackupPreview
-  restore: () => void
+  restore: (choices: Record<string, string>) => void
   cancel: () => void
 }) {
   const [confirm, setConfirm] = useState(false)
+  const [choices, choose] = useState<Record<string, string>>({})
+  const ready =
+    links.every((l) => choices[l.profile]) && new Set(Object.values(choices)).size === links.length
   const heading = useRef<HTMLDivElement>(null)
   useEffect(() => {
     heading.current?.focus({ preventScroll: true })
@@ -141,8 +156,63 @@ function Review({
           {text}
         </p>
       ))}
+      {currentWeeks === undefined ? (
+        <p role="alert" className="notice">
+          Couldn’t compare saved weeks. Check your current backup before replacing history.
+        </p>
+      ) : (
+        currentWeeks > (plan.history?.length ?? 0) && (
+          <p role="alert" className="notice">
+            This restore would reduce saved week versions from {currentWeeks} to {plan.history?.length ?? 0}
+            . Download the current backup first if you need those weeks.
+          </p>
+        )
+      )}
+      {!!links.length && (
+        <fieldset className="backup-links">
+          <legend>Keep household access</legend>
+          <p>
+            Choose the imported adult for each account and pending invitation. Each person needs a separate
+            profile.
+          </p>
+          {links.map(({ email, profile, pending }) => (
+            <label key={profile}>
+              {email} · {cloud?.plan.settings.home.profiles[profile]?.name}
+              {pending ? ' (invited)' : ''}
+              <select
+                value={choices[profile] ?? ''}
+                onChange={(e) => {
+                  choose({ ...choices, [profile]: e.target.value })
+                  setConfirm(false)
+                }}
+              >
+                <option value="">Choose imported adult</option>
+                {Object.entries(plan.settings.home.profiles).map(([id, p], i) => (
+                  <option
+                    key={id}
+                    value={id}
+                    disabled={Object.values(choices).includes(id) && choices[profile] !== id}
+                  >
+                    {i + 1}. {p.name}
+                  </option>
+                ))}
+              </select>
+            </label>
+          ))}
+          {links.length > Object.keys(plan.settings.home.profiles).length && (
+            <p role="alert">
+              This backup has too few adult profiles. Review household access before restoring.
+            </p>
+          )}
+        </fieldset>
+      )}
       <label className="backup-confirm">
-        <input type="checkbox" checked={confirm} onChange={(e) => setConfirm(e.target.checked)} />
+        <input
+          type="checkbox"
+          disabled={!ready}
+          checked={confirm}
+          onChange={(e) => setConfirm(e.target.checked)}
+        />
         <span>
           Replace the entire household {cloud ? 'on all connected devices' : 'in this browser'}, including
           history, grocery checks and drafts. This cannot be undone.
@@ -152,7 +222,7 @@ function Review({
         <button className="secondary" onClick={cancel}>
           Cancel
         </button>
-        <button className="primary" disabled={!confirm} onClick={restore}>
+        <button className="primary" disabled={!confirm || !ready} onClick={() => restore(choices)}>
           Replace household <ArrowRight size={18} />
         </button>
       </div>
@@ -161,6 +231,8 @@ function Review({
 }
 
 export function BackupView({ current, today, restored, account, cloud }: Props) {
+  const [currentWeeks, setCurrentWeeks] = useState<number>()
+  const [links, setLinks] = useState<Link[]>([])
   const [preview, setPreview] = useState<BackupPreview>()
   const [busy, setBusy] = useState<'read' | 'write'>()
   const [error, setError] = useState('')
@@ -193,7 +265,25 @@ export function BackupView({ current, today, restored, account, cloud }: Props) 
     setError('')
     try {
       if (file.size > fileLimit) throw new Error('Choose a backup no larger than 16 MB.')
+      if (/^unsaved-meal-tally-/i.test(file.name))
+        throw Error('This older conflict draft may omit saved weeks. Choose a full backup.')
       const incoming = await previewBackup(await readFile(file), today)
+      if (cloud) {
+        const roster = await manage({ action: 'list' })
+        // The live cloud document does not include the separate weekly archive.
+        setCurrentWeeks(
+          await cloud.history().then(
+            (rows) => rows.length,
+            () => undefined,
+          ),
+        )
+        setLinks([
+          ...roster.members.flatMap((m) =>
+            m.profile ? [{ profile: m.profile, email: m.email, pending: false }] : [],
+          ),
+          ...roster.pending.map((i) => ({ profile: i.profile, email: i.email, pending: true })),
+        ])
+      } else setCurrentWeeks(recovery ? undefined : (current.history?.length ?? 0))
       setPreview(incoming)
       if (!recovery) window.scrollTo(0, 0)
     } catch (e) {
@@ -206,7 +296,7 @@ export function BackupView({ current, today, restored, account, cloud }: Props) 
       setBusy(undefined)
     }
   }
-  function apply() {
+  function apply(choices: Record<string, string>) {
     if (!preview) return
     try {
       if ((today ?? householdToday(preview.plan.settings.home.zone)) !== preview.day)
@@ -214,7 +304,12 @@ export function BackupView({ current, today, restored, account, cloud }: Props) 
           'The planning date changed. Cancel and choose the file again to refresh the preview.',
         )
       if (cloud) {
-        cloud.save(preview.plan, (saved) => restored(saved, preview.dates), false, true)
+        const matched = bindProfiles(
+          preview,
+          links.map((l) => l.profile),
+          choices,
+        )
+        cloud.save(matched.plan, (saved) => restored(saved, matched.dates), false, true)
         return
       }
       const saved = replacePlan(current, preview.plan, account)
@@ -282,6 +377,8 @@ export function BackupView({ current, today, restored, account, cloud }: Props) 
             </>
           ) : preview ? (
             <Review
+              currentWeeks={currentWeeks}
+              links={links}
               cloud={cloud}
               preview={preview}
               restore={apply}

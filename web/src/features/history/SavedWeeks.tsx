@@ -393,7 +393,7 @@ function SavedWeeks({
                   <b>{portions(q, bag.ingredient)} cooked</b>
                 </p>
               ))}
-              <Handling bag={{ fish_warning: bag.fish, ingredient: bag.ingredient }} />
+              <Handling bag={bag} />
             </details>
           ))}
         </section>

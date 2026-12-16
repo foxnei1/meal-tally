@@ -1,4 +1,4 @@
-import { dayNumber, match, mealsOn, remember, type History } from './preferences'
+import { dayNumber, match, mealsOn, remember, swapRanking, type History } from './preferences'
 import { catalogFor, latest, rootOf } from '../domain/catalog/library'
 import { catalog as seedCatalog } from '../domain/catalog/generated'
 import { excludedIngredient } from '../domain/nutrition/family'
@@ -14,7 +14,8 @@ import {
   type PlannedWeek,
   type Settings,
 } from './calendar'
-import { diners, sourceFor } from './swaps'
+import { resolve } from '../domain/nutrition/household'
+import { diners, previewSwap, sourceFor, type Selection } from './swaps'
 
 export type RegenerateOptions = {
   scope: 'portions' | 'week' | 'rotation' | 'repair'
@@ -304,6 +305,84 @@ function search(options: RegenerateOptions, settings: Settings, history: History
   }
 }
 
+// Individually valid days can all miss in the same direction. Try a
+// different dish at each unlocked sitting before reporting weekly drift.
+// Check inexpensive daily bounds first, then run the full household solver.
+function retryDrift(w: PlannedWeek, options: RegenerateOptions, settings: Settings, generated: Generated) {
+  const failures = Object.entries(w.plans).filter(([, p]) => p.status === 'infeasible')
+  if (
+    w.conflicts.length ||
+    !failures.length ||
+    failures.some(([, p]) => p.status === 'infeasible' && p.reason.code !== 'WEEKLY_DRIFT')
+  )
+    return false
+  const catalog = catalogFor(w.week.editions)
+  const cache = new Map<string, ReturnType<typeof mealChoices>>()
+  const choices = (id: string, max = Infinity) => {
+    if (!cache.has(id)) cache.set(id, mealChoices(catalog, id))
+    return cache.get(id)!.filter((item) => item.kcal <= max + 1e-8)
+  }
+  const [person, plan] = failures[0]
+  const candidates: { selection: Selection; key: string; rank: number }[] = []
+  for (const [day, iso] of plan.dates.entries()) {
+    if (!plan.targets[day]) continue
+    for (const slot of [0, 1, 2]) {
+      const source = sourceFor(w.week, slot, person)
+      if (settings.swaps?.some((s) => s.day === iso && s.slot === slot && s.source === source)) continue
+      const selection = { day, slot, source, index: 0 }
+      const people = diners(w, selection)
+      const exclude = people.flatMap((id) => (w.week.members[id] ?? w.week.family![id]).exclude)
+      let rank = 0
+      for (const { key } of swapRanking(w, selection, settings.library, options.useRatings)) {
+        if (excludedIngredient(catalog, key, exclude)) continue
+        if (
+          !people.every((id) => {
+            const p = w.plans[id]
+            if (!p) return true
+            const row = resolve(catalog, w.week, id, day)
+            if (!Array.isArray(row)) return false
+            row[slot] = key
+            return fits(choices, row as MenuRow, p, day, w.week.members[id].second?.[day], false)
+          })
+        )
+          continue
+        candidates.push({ selection, key, rank: rank++ })
+        if (rank === 3) break
+      }
+    }
+  }
+  // Give each sitting a turn. Bound the fallback at 3 trials per slot.
+  for (const { selection, key } of candidates.sort((a, b) => a.rank - b.rank)) {
+    const trial = previewSwap(w, selection, key)
+    if (trial.status !== 'optimal' && trial.status !== 'approximate') continue
+    const { day, slot, source } = selection
+    const iso = plan.dates[day],
+      index = w.first + day,
+      regular = 'r' + index
+    const dated =
+      options.scope === 'week' ||
+      generated[iso] ||
+      settings.exceptions[w.week.week_start] ||
+      settings.swaps?.some((s) => plan.dates.includes(s.day))
+    const current = generated[iso] ?? generated[regular]
+    const row = menuRow({ ...settings, swaps: [] }, settings.menu[index], iso, source, index) as MenuRow
+    row[slot] = key
+    const household = menuRow(
+      { ...settings, swaps: [] },
+      settings.menu[index],
+      iso,
+      'household',
+      index,
+    ) as MenuRow
+    generated[dated ? iso : regular] = {
+      rows: { household, ...current?.rows, [source]: row },
+      extra: current?.extra ?? {},
+    }
+    return true
+  }
+  return false
+}
+
 // One week is a dated override. For a rotation, solve the usual schedules
 // first so a one-off swap or fast never becomes part of the repeating menu.
 export function regenerate(base: Proposal, options: RegenerateOptions): Proposal {
@@ -388,8 +467,17 @@ export function regenerate(base: Proposal, options: RegenerateOptions): Proposal
       } else apply(iso, row)
     }
   }
+  let result = calendar(today, settings)
+  if (scope !== 'portions') {
+    let changed = false
+    for (const [index, w] of result.weeks.entries()) {
+      if (scope === 'week' && index !== options.week) continue
+      if (retryDrift(w, options, settings, generated)) changed = true
+    }
+    if (changed) result = calendar(today, settings)
+  }
   if (!Object.keys(generated).length) delete settings.generated
-  return { settings, dates: calendar(today, settings) }
+  return { settings, dates: result }
 }
 
 export function pruneMenus(generated: Generated | undefined, settings: Settings) {

@@ -1,3 +1,5 @@
+import { calendar } from '../../app/calendar'
+import { snapshot } from '../../data/history'
 // @vitest-environment jsdom
 import { webcrypto } from 'node:crypto'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
@@ -114,3 +116,14 @@ it('allows recovery from an unreadable record only if the original is still ther
   expect(loadPlan().settings.home.name).toBe('Bay House')
   expect(screen.getByRole('region', { name: 'Meals' })).toBeTruthy()
 }, 12000)
+it('identifies an older unsaved draft and warns if a full file has fewer archived weeks', async () => {
+  const week = calendar(day, sample.settings).weeks[0]
+  savePlan({ ...sample, history: [snapshot(sample, week, 1)] })
+  const { upload } = await openBackup()
+  const old = await exportBackup({ ...sample, revision: 2 })
+  await upload(new File([old.text], 'unsaved-meal-tally-2026-12-14.json', { type: 'application/json' }))
+  expect((await screen.findByRole('alert')).textContent).toContain('older conflict draft')
+  await upload()
+  expect(screen.getByText(/reduce saved week versions from 1 to 0/)).toBeTruthy()
+  expect(loadPlan().history).toHaveLength(1)
+})

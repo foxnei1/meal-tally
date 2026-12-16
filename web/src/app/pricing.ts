@@ -248,6 +248,26 @@ function labelSizes(label: string): Size[] {
   if (sizes.some((s) => !s)) return []
   const [a, b] = sizes as Size[]
   if (b && a.unit === b.unit) return []
+  // A mass and a count can coexist. For equivalent units on the same
+  // label, allow small rounding differences but never choose between
+  // conflicting quantities on the shopper's behalf.
+  if (
+    b &&
+    [
+      ['g', 'kg', 'oz', 'lb'],
+      ['tsp', 'fl oz', 'mL', 'L'],
+    ].some((group) => group.includes(a.unit) && group.includes(b.unit))
+  ) {
+    const first = q(a.size).mul(factors[a.unit]),
+      second = q(b.size).mul(factors[b.unit])
+    if (
+      first
+        .sub(second)
+        .abs()
+        .gt((first.gt(second) ? first : second).mul('0.02'))
+    )
+      return []
+  }
   return sizes as Size[]
 }
 export function suggestedSize(id: string, p: Product) {

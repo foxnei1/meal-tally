@@ -64,14 +64,19 @@ export function PlanBuilder({
   const conflicts =
     unresolved && keep
       ? (result.settings.swaps?.filter((s) =>
-          result.dates.weeks.some((w) =>
-            Object.entries(w.plans).some(
-              ([id, p]) =>
-                p.status === 'infeasible' &&
-                p.reason.day !== null &&
-                p.dates[p.reason.day] === s.day &&
-                sourceFor(w.week, s.slot, id) === s.source,
-            ),
+          result.dates.weeks.some(
+            (w) =>
+              (s.source === 'household' &&
+                w.conflicts.some(
+                  (c) => c.slot === s.slot && w.plans[w.week.lead].dates[c.day] === s.day,
+                )) ||
+              Object.entries(w.plans).some(
+                ([id, p]) =>
+                  p.status === 'infeasible' &&
+                  p.reason.day !== null &&
+                  p.dates[p.reason.day] === s.day &&
+                  sourceFor(w.week, s.slot, id) === s.source,
+              ),
           ),
         ) ?? [])
       : []
