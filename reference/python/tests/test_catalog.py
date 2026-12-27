@@ -78,6 +78,20 @@ def test_kitchen_directions_stand_alone(catalog):
     assert "separate" in instructions["bean_skillet"]
     assert "separate" in instructions["salmon_potato"]
     assert "each diner" in instructions["shawarma"]
+    for key in ["berry", "pear_oats", "mushroom_oats", "oat_snack", "orange_crunch"]:
+        first = methods[key]["steps"][0]["text"]
+        assert "dry oats per diner" in first and "cook each portion separately" in first, key
+    assert "simmer each portion separately" in instructions["tortilla"]
+    assert "nonstick" in methods["tortilla"]["tools"]
+    for key in ["shakshuka", "basil_toast"]:
+        assert "one serving at a time" in methods[key]["steps"][0]["text"], key
+        assert "that diner’s" in instructions[key], key
+    for key, meal in catalog["meals"].items():
+        if meal["tier"] == "D":
+            assert any(
+                cue in instructions[key]
+                for cue in ("diner", "each plate", "per plate", "separate", "at a time")
+            ), key
 
 
 @pytest.mark.parametrize("defect", ["tag", "source", "tier", "step", "piece", "yield", "food"])

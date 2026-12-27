@@ -1,12 +1,12 @@
 {
-  "version": "1.1",
+  "version": "1.2",
   "status": "draft",
   "recipes": {
     "berry": {
       "mealVersion": 1,
       "tools": "Small saucepan, bowl and spoon",
       "steps": [
-        {"uses": ["oats", "chia", "yogurt"], "text": "Weigh the oats dry. Prepare with water as directed on the package and let the steam subside. Stir the chia into the yogurt, breaking up any clumps."},
+        {"uses": ["oats", "chia", "yogurt"], "text": "Weigh dry oats per diner and cook each portion separately in water as directed on the package. Let the steam subside. Stir chia into the yogurt in each person’s bowl."},
         {"uses": ["blueberries", "walnuts"], "text": "Fold in the oats. If the mixture is stiff, loosen with a spoonful of water. Scatter blueberries and coarsely chopped walnuts on top."}
       ]
     },
@@ -14,7 +14,7 @@
       "mealVersion": 1,
       "tools": "Nonstick skillet, bowl, spatula and fork",
       "steps": [
-        {"uses": ["chickpeas", "tomato", "feta"], "text": "Mash the cooked chickpeas with a splash of water until most hold together. Dice the tomato and crumble the feta."},
+        {"uses": ["chickpeas", "tomato", "feta"], "text": "Weigh cooked chickpeas into a bowl per diner. Mash each portion with a splash of water until most hold together. Dice the tomato and crumble the feta."},
         {"uses": ["egg", "oil", "spinach"], "text": "Wilt the spinach in the measured oil. Beat the eggs, pour over the spinach and gently fold with a spatula until firm with no liquid egg left."},
         {"uses": ["pita"], "text": "Warm the pita, halve it and gently open the pockets. Spread chickpeas inside, then add the eggs, tomato and feta. Serve any overflow alongside."}
       ]
@@ -24,7 +24,7 @@
       "tools": "Saucepan, mixing bowl, whisk and fork",
       "steps": [
         {"uses": ["egg"], "text": "Cover the eggs with water in a saucepan. Bring to a boil, then simmer until both whites and yolks are firm. Cool in cold water and peel."},
-        {"uses": ["lentils", "lemon", "oil"], "text": "Whisk lemon juice and oil in the bowl. Drain the cooked lentils well and stir them into the dressing while you prepare the vegetables."},
+        {"uses": ["lentils", "lemon", "oil"], "text": "Whisk lemon juice and oil in a bowl per diner. Drain the cooked lentils well. Weigh each portion and stir it into the matching dressing."},
         {"uses": ["tomato", "cucumber", "feta"], "text": "Cut the tomato and cucumber into lentil-sized dice. Fold them in gently and crumble feta on top."},
         {"uses": ["pita"], "text": "Quarter the hard-cooked eggs. Arrange on the salad and serve with warm pita wedges."}
       ]
@@ -33,7 +33,7 @@
       "mealVersion": 1,
       "tools": "Nonstick skillet, spatula, bowl and toaster",
       "steps": [
-        {"uses": ["yogurt", "blueberries"], "text": "Spoon the yogurt into a small bowl and top with blueberries. Set aside for the side dish."},
+        {"uses": ["yogurt", "blueberries"], "text": "Weigh the yogurt into a small bowl per diner. Top with blueberries and set aside."},
         {"uses": ["pita", "avocado", "tomato"], "text": "Toast the pita whole in a dry skillet or a toaster that fits it. Cut into triangles afterward. Slice the avocado and tomato and fan them across a plate."},
         {"uses": ["egg", "oil", "spinach"], "text": "Wilt the spinach in the oil. Add beaten eggs and slowly draw a spatula across the pan, folding the curds until firm throughout. Serve with the pita and yogurt."}
       ]
@@ -42,7 +42,7 @@
       "mealVersion": 1,
       "tools": "Toaster, bowl and fork",
       "steps": [
-        {"uses": ["beans", "lemon", "oil"], "text": "Drain the cooked beans. Mash half with the lemon juice and oil, pressing them against the bowl until spreadable."},
+        {"uses": ["beans", "lemon", "oil"], "text": "Drain the cooked beans and weigh a portion per diner. In separate bowls, mash half of each portion with its lemon juice and oil until spreadable."},
         {"uses": ["tuna", "tomato", "parsley"], "text": "Flake the drained tuna into large pieces. Dice and drain the tomato. Fold both into the whole beans with chopped parsley."},
         {"uses": ["bread"], "text": "Toast the bread until crisp. Spread it with mashed beans before adding the tuna mixture so the toast holds its crunch. Serve extra topping on the side."}
       ]
@@ -51,9 +51,9 @@
       "mealVersion": 1,
       "tools": "Lidded skillet, mug and spoon",
       "steps": [
-        {"uses": ["onion", "pepper", "oil"], "text": "Dice onion and sweet pepper small. Soften in the oil, stirring until the onion looks translucent and the pepper bends under a spoon."},
+        {"uses": ["onion", "pepper", "oil"], "text": "Cook one serving at a time or use a separate skillet per diner. Finely dice onion and sweet pepper. Soften in the oil until the onion looks translucent and the pepper bends under a spoon."},
         {"uses": ["cumin", "paprika", "tomato"], "text": "Crush the cumin seeds with the bottom of a mug. Stir in the cumin and paprika, then add chopped tomatoes and their juice. Simmer uncovered, crushing the pieces."},
-        {"uses": ["chickpeas"], "text": "Stir in each serving of cooked chickpeas. Add water a spoonful at a time until there is enough loose sauce to nestle the eggs in. Return to a gentle simmer."},
+        {"uses": ["chickpeas"], "text": "Stir in only that diner’s weighed cooked chickpeas. Add water a spoonful at a time until the sauce is loose enough to nestle the eggs in. Return to a gentle simmer."},
         {"uses": ["egg", "pita"], "text": "Make a shallow well for each egg. Crack one into each well, cover and cook until both whites and yolks are firm. Scoop up the sauce with warm pita."}
       ]
     },
@@ -61,7 +61,7 @@
       "mealVersion": 1,
       "tools": "Saucepan, grater, knife and spoon",
       "steps": [
-        {"uses": ["oats", "cinnamon"], "text": "Measure the dry oats and prepare with water following the package. Stir in the cinnamon while the oats are still warm."},
+        {"uses": ["oats", "cinnamon"], "text": "Weigh dry oats per diner and cook each portion separately in water following the package. Stir in the cinnamon while the oats are still warm."},
         {"uses": ["pear", "ricotta"], "text": "Core the pear. Grate half into the oats and dice the rest. Fold in the ricotta just enough to leave creamy streaks."},
         {"uses": ["walnuts"], "text": "Spoon into a bowl and finish with the diced pear and roughly chopped walnuts."}
       ]
@@ -70,7 +70,7 @@
       "mealVersion": 1,
       "tools": "Saucepan, nonstick skillet and grater",
       "steps": [
-        {"uses": ["oats", "parmesan"], "text": "Weigh the oats dry and prepare with water as directed on the package. Stir in grated Parmesan until the oats look creamy."},
+        {"uses": ["oats", "parmesan"], "text": "Weigh dry oats per diner and cook each portion separately in water as directed on the package. Stir grated Parmesan into each portion until creamy."},
         {"uses": ["mushroom", "oil", "garlic", "spinach"], "text": "Reserve half the oil for the eggs. Brown sliced mushrooms in the rest in a single layer. Stir in minced garlic and spinach. As the leaves wilt, fold the vegetables into the oats."},
         {"uses": ["egg", "orange"], "text": "Wipe out the skillet, add the reserved oil and cook the eggs over gentle heat until whites and yolks are firm. Slide onto the oats and serve with orange wedges."}
       ]
@@ -79,7 +79,7 @@
       "mealVersion": 1,
       "tools": "Lidded nonstick skillet and food thermometer",
       "steps": [
-        {"uses": ["tomato", "lentils"], "text": "Dice the tomato over a bowl to catch the juices. Stir in the drained cooked lentils. Keep this salad separate from the eggs."},
+        {"uses": ["tomato", "lentils"], "text": "Dice tomato into a bowl per diner to catch the juices. Stir in each diner’s weighed, drained cooked lentils. Keep this salad separate from the eggs."},
         {"uses": ["zucchini", "onion", "oil"], "text": "Slice the zucchini into thin half-moons and dice the onion. Soften both in the oil until no puddles remain. Spread evenly across the skillet."},
         {"uses": ["egg", "feta"], "text": "Beat the eggs and stir in crumbled feta. Pour over the vegetables, cover and cook gently until a food thermometer reads 160°F (71°C) in the center."},
         {"uses": ["pita"], "text": "Slide the frittata onto a clean plate. Cut into wedges and serve with the tomato lentils and warm pita."}
@@ -89,7 +89,7 @@
       "mealVersion": 1,
       "tools": "Blender or sturdy fork",
       "steps": [
-        {"uses": ["tahini", "lemon", "chickpeas"], "text": "Stir tahini and lemon juice together. It may tighten into a paste. Beat in water a spoonful at a time until smooth, then blend or mash in the cooked chickpeas."},
+        {"uses": ["tahini", "lemon", "chickpeas"], "text": "Make one dip per diner. Stir tahini and lemon juice together. Beat in water a spoonful at a time until smooth, then blend or mash in that diner’s weighed cooked chickpeas."},
         {"uses": ["cucumber", "pepper"], "text": "Cut the cucumber into spears and the sweet pepper into wide strips. Keep them thick enough to scoop up the dip."},
         {"uses": ["pita", "cottage"], "text": "Spread the dip across a plate with the back of a spoon. Arrange warm pita wedges and vegetables around it. Serve the cottage cheese separately."}
       ]
@@ -98,7 +98,7 @@
       "mealVersion": 1,
       "tools": "Toaster and skillet",
       "steps": [
-        {"uses": ["oil", "garlic", "spinach", "lentils"], "text": "Gently warm minced garlic in the oil over low heat. Add the spinach as soon as the garlic smells fragrant. Fold in cooked lentils as the leaves wilt."},
+        {"uses": ["oil", "garlic", "spinach", "lentils"], "text": "Cook one serving at a time. Warm minced garlic in the oil over low heat. Add spinach when the garlic smells fragrant. Fold in that diner’s weighed cooked lentils as the leaves wilt."},
         {"uses": ["tomato", "basil"], "text": "Dice the tomato and let excess juice drain into the lentils. Tear basil leaves into small pieces and mix with the tomato."},
         {"uses": ["bread", "ricotta"], "text": "Toast the bread until crisp. Spread with ricotta and add just enough tomato to cover. Serve extra topping beside the toast with the lentils."}
       ]
@@ -107,16 +107,16 @@
       "mealVersion": 1,
       "tools": "Mixing bowl, knife and spoon",
       "steps": [
-        {"uses": ["oats", "chia", "yogurt"], "text": "Use rolled oats labeled ready to eat. Weigh them dry and stir into the yogurt with the chia. Add a little water if thick. Cover and refrigerate until the oats soften."},
+        {"uses": ["oats", "chia", "yogurt"], "text": "Use rolled oats labeled ready to eat. Weigh dry oats into a bowl per diner. Stir in yogurt and chia. Add a little water if thick. Cover and refrigerate until the oats soften."},
         {"uses": ["orange", "date"], "text": "Peel the orange and cut the segments into small chunks. Pit the dates before weighing, then chop. Fold in the dates and half the orange."},
-        {"uses": ["pistachios"], "text": "Fold in half the orange and the chopped dates. Top with the remaining fruit and crushed pistachios."}
+        {"uses": ["pistachios"], "text": "Top each bowl with the remaining orange and crushed pistachios."}
       ]
     },
     "tortilla": {
       "mealVersion": 1,
-      "tools": "Saucepan, lidded skillet, toaster and thermometer",
+      "tools": "Saucepan, small lidded nonstick skillet, toaster and thermometer",
       "steps": [
-        {"uses": ["potato", "onion", "oil"], "text": "Weigh raw potatoes per diner. Slice thinly, simmer in water until tender and drain. For one tortilla at a time, soften sliced onion in half that plate’s oil in a small nonstick skillet."},
+        {"uses": ["potato", "onion", "oil"], "text": "Weigh raw potatoes per diner. Slice thinly and simmer each portion separately in water until tender. Drain onto matching plates. For one tortilla at a time, soften sliced onion in half that diner’s oil in a small nonstick skillet."},
         {"uses": ["egg"], "text": "Use a shallow potato layer. Reserve excess slices for the side. Pour in beaten eggs and cover. Cook on low until the center reaches 160°F (71°C) on a food thermometer."},
         {"uses": ["garlic", "spinach", "beans", "paprika"], "text": "Slide onto a clean plate. Gently warm minced garlic in the remaining oil. Wilt the spinach and fold in cooked beans, paprika and any extra potato slices."},
         {"uses": ["bread"], "text": "Cut into wedges and serve with the beans, greens and toasted bread."}
@@ -126,7 +126,7 @@
       "mealVersion": 1,
       "tools": "Shallow dish, nonstick skillet and thermometer",
       "steps": [
-        {"uses": ["ricotta", "strawberries", "banana", "pistachios"], "text": "Whisk the ricotta with a splash of water until spreadable. Slice the fruit and chop the pistachios. Set aside on a clean plate."},
+        {"uses": ["ricotta", "strawberries", "banana", "pistachios"], "text": "Weigh ricotta per diner. Whisk each portion with a splash of water until spreadable. Slice the fruit and chop the pistachios. Set aside on a clean plate."},
         {"uses": ["egg", "cinnamon", "bread"], "text": "Whisk cinnamon with a splash of water, then beat in the eggs. Soak both sides of each slice of bread, dividing all the mixture between slices."},
         {"uses": ["oil"], "text": "Brush the skillet with the measured oil. Cook in a single layer over medium-low heat. Turn to brown both sides and check the center reaches 160°F (71°C) with a food thermometer."},
         {"uses": [], "text": "Transfer to a clean plate. Layer the toast with ricotta, strawberries and banana. Scatter the pistachios over the top."}
@@ -137,7 +137,7 @@
       "tools": "Two bowls and fork",
       "steps": [
         {"uses": ["tuna", "avocado", "cucumber", "lemon"], "text": "Drain the tuna, then flake it. Mash avocado with half the lemon juice and fold in the tuna. Slice the cucumber into thin rounds."},
-        {"uses": ["tahini", "chickpeas", "parsley", "tomato"], "text": "Whisk tahini with the remaining lemon and a splash of water until pourable. Toss with cooked chickpeas, chopped parsley and diced tomato."},
+        {"uses": ["tahini", "chickpeas", "parsley", "tomato"], "text": "Whisk tahini with the remaining lemon and a splash of water until pourable. Weigh cooked chickpeas per diner. Toss each portion separately with its dressing, chopped parsley and diced tomato."},
         {"uses": ["pita"], "text": "Warm and halve the pitas. Ease open the pockets and fill with the tuna mixture and cucumber. Spoon the chickpea salad alongside."}
       ]
     },
@@ -238,7 +238,7 @@
       "mealVersion": 1,
       "tools": "Small saucepan, bowl and knife",
       "steps": [
-        {"uses": ["oats", "yogurt"], "text": "Weigh the oats dry, prepare with water as directed on the package and let the steam subside. Spoon the oats over half the yogurt."},
+        {"uses": ["oats", "yogurt"], "text": "Weigh dry oats per diner and cook each portion separately in water following the package. Let the steam subside. Spoon each portion over half that diner’s yogurt."},
         {"uses": ["orange", "date"], "text": "Peel the orange and cut the segments into small chunks. Pit the dates before weighing each portion, then chop them. Layer each diner’s fruit over their oats."},
         {"uses": ["almonds"], "text": "Top each bowl with the rest of its yogurt and its measured almonds, coarsely chopped."}
       ]
@@ -265,7 +265,7 @@
       "mealVersion": 1,
       "tools": "Mixing bowls, fork and whisk",
       "steps": [
-        {"uses": ["oregano", "lemon", "oil"], "text": "Make a dressing per diner. Rub dried oregano into the lemon juice in each bowl and whisk in that person’s oil until cloudy."},
+        {"uses": ["oregano", "lemon", "oil"], "text": "Place a dressing bowl beside each diner’s plate. Rub dried oregano into the lemon juice in each bowl and whisk in that person’s oil until cloudy."},
         {"uses": ["tomato", "cucumber"], "text": "Dice tomatoes and cucumber. Toss each portion with half its dressing and let the vegetables release a little juice."},
         {"uses": ["quinoa", "chicken", "feta"], "text": "Fluff and weigh the cooked quinoa. Add each person’s sliced cooked chicken, vegetables and juices. Crumble feta on top and spoon over their remaining dressing."}
       ]
@@ -372,7 +372,7 @@
         {"uses": ["onion", "oil", "garlic", "oregano"], "text": "Make each serving separately. Soften finely diced onion in that diner’s oil. Stir in minced garlic and crushed oregano just until fragrant."},
         {"uses": ["tomato"], "text": "Add chopped tomatoes with all their juice. Simmer uncovered, pressing the pieces with a spoon. When you drag the spoon through, the trail should close slowly."},
         {"uses": ["bulgur", "shrimp"], "text": "Weigh warm cooked bulgur and cooked peeled shrimp for that plate. Take the sauce off the heat. Fold in the warm shrimp and spoon over the bulgur."},
-        {"uses": ["feta"], "text": "Spoon the sauced shrimp over the bulgur. Break the feta into rough chunks over the sauce so some edges soften and some stay crumbly."}
+        {"uses": ["feta"], "text": "Break the feta into rough chunks over the hot sauce so some edges soften and some stay crumbly."}
       ]
     },
     "shrimp_pasta": {

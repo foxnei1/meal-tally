@@ -694,10 +694,24 @@
   color: var(--muted);
   font-size: 0.76rem;
 }
-.batch-pick + .batch-table td:last-child {
+.batch-selected td:last-child {
   color: var(--sea);
   background: #eef8fc;
   padding-inline: 4px;
+}
+.batch-compare {
+  overflow-x: auto;
+}
+.batch-compare th:first-child {
+  position: sticky;
+  left: 0;
+  background: white;
+  min-width: 5.5rem;
+}
+.batch-compare small {
+  display: block;
+  font-size: inherit;
+  font-weight: 500;
 }
 .batch-note {
   margin-top: 15px;
@@ -743,6 +757,24 @@
   }
   .batch-table thead {
     font-size: 0.71rem;
+  }
+  .batch-compare td {
+    min-width: 3.15rem;
+  }
+  .batch-compare th:first-child {
+    min-width: 5rem;
+  }
+  .batch-compare small {
+    font-size: 0.66rem;
+  }
+}
+@media (max-width: 380px) {
+  .batch-pick label {
+    display: grid;
+  }
+  .batch-pick select {
+    max-width: 100%;
+    width: 100%;
   }
 }
 .goal-choice .segmented {

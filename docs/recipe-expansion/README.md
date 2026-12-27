@@ -10,11 +10,13 @@ The library has 48 built-in dishes and 54 ingredients. A household can already w
 
 ## Current catalog review
 
-The [review of 48 recipes](../review/receipe_review.md) led to the following changes in catalog m1a.2 and [recipe drafts 1.1](../library/recipes.pdf). The cooking directions still need kitchen testing with individual households.
+The [review of 48 recipes](../review/receipe_review.md) and the external follow-up led to the following changes in catalog m1a.2 and [recipe drafts 1.2](../library/recipes.pdf). The cooking directions still need kitchen testing with individual households.
 
 1. **Measure before mixing.** Across the three [reference rotations](../../reference/python/meal_library.py), both adults ate 18 dinners and all 18 assigned different quantities of at least one ingredient. Twelve assigned unequal amounts of oil. An equal split of pooled oil would change each plate by more than 15 kcal on six nights. For lemon chicken, 1½ and 3½ tsp become 2½ tsp each, a difference of 39.78 kcal per plate. The new steps separate dressings and portions. The printout shows each plate before the cooking steps.
 2. **Use self-contained directions.** The library, planned meals, saved weeks and printouts share [the same directions and guidance](../../web/src/features/library/RecipeMethod.tsx). The [FoodSafety.gov chart](https://www.foodsafety.gov/food-safety-charts/safe-minimum-internal-temperatures) lists 160°F (71°C) for egg dishes such as frittatas and 165°F (74°C) for casseroles and reheated leftovers. See also [FDA egg guidance](https://www.fda.gov/food/buy-store-serve-safe-food/what-you-need-know-about-egg-safety). Check the techniques at both portion extremes, including eggs, oven dishes, ready-to-eat oats and small family servings.
 3. **Protect existing households.** The [catalog generator](../../web/scripts/catalog.mjs) hashes the full catalog, including serving descriptions. This release accepts the previous m1a.1 digest and the current digest. It verifies backups before upgrading the identifier and keeps the quantities, revisions and logged intake intact. Unknown catalogs still fail validation. Recheck [upgrade compatibility](../../web/src/data/catalogUpgrade.test.ts) for every future release. Refresh both phones before editing a shared plan, since older builds do not recognize the new catalog.
+
+For shared first meals, weigh dry oats and raw potatoes before cooking each portion separately. Cook shakshuka and the lentils for basil toast one serving at a time. In a family meal, choose **View portion → Compare everyone** to see the measured plates beside the family estimates. Keep each dressing bowl beside the corresponding plate. In kitchen trials, note whether the scale can resolve a small serving such as 0.5 g of oregano.
 
 ### Two smaller snacks
 
