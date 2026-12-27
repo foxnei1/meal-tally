@@ -1,6 +1,7 @@
 import { historySchema, type Snapshot } from './history'
 import * as v from 'valibot'
 import { shopFetch } from '../features/auth/session'
+import { sha256 } from '../domain/catalog/generated'
 import { checked, recordFor, type LocalPlan } from './planRecord'
 import { equalPurchase, type Shopping } from '../app/kitchen'
 
@@ -130,7 +131,7 @@ export async function writeCloud(
   const item = shoppingOnly && base.plan && singleCheck(base.plan.shopping, next.shopping)
   const result = await request(
     item
-      ? { action: 'check', house, version, item }
+      ? { action: 'check', house, version, item, catalog: sha256 }
       : {
           action: adult ? 'edit' : 'save',
           house,

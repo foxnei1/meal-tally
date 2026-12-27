@@ -1,4 +1,4 @@
-import { readFile } from 'node:fs/promises'
+import { readdir, readFile } from 'node:fs/promises'
 import type { PGlite } from '@electric-sql/pglite'
 
 // The integration tests and fuzz runner exercise the same local migrations.
@@ -13,46 +13,8 @@ export async function prepareHouseholdDatabase(db: PGlite) {
     $$;
     grant usage on schema auth to authenticated;
   `)
-  await db.exec(
-    await readFile(
-      new URL('../../supabase/migrations/20261213224123_household_sync.sql', import.meta.url),
-      'utf8',
-    ),
-  )
-  await db.exec(
-    await readFile(
-      new URL('../../supabase/migrations/20261214004517_household_invitations.sql', import.meta.url),
-      'utf8',
-    ),
-  )
-  await db.exec(
-    await readFile(
-      new URL('../../supabase/migrations/20261214053533_weekly_plan_history.sql', import.meta.url),
-      'utf8',
-    ),
-  )
-  await db.exec(
-    await readFile(
-      new URL('../../supabase/migrations/20261214060350_weekly_recipe_versions.sql', import.meta.url),
-      'utf8',
-    ),
-  )
-  await db.exec(
-    await readFile(
-      new URL('../../supabase/migrations/20261216034651_account_onboarding.sql', import.meta.url),
-      'utf8',
-    ),
-  )
-  await db.exec(
-    await readFile(
-      new URL('../../supabase/migrations/20261227180103_account_lifecycle_guards.sql', import.meta.url),
-      'utf8',
-    ),
-  )
-  await db.exec(
-    await readFile(
-      new URL('../../supabase/migrations/20261227184025_account_recovery.sql', import.meta.url),
-      'utf8',
-    ),
-  )
+  const migrations = new URL('../../supabase/migrations/', import.meta.url)
+  for (const file of (await readdir(migrations)).sort()) {
+    if (/^\d+_.*\.sql$/.test(file)) await db.exec(await readFile(new URL(file, migrations), 'utf8'))
+  }
 }

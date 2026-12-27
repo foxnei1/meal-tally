@@ -337,6 +337,26 @@ it('notifies sibling tabs exactly once if a 401 starts the deletion recheck', as
   expect(notify).toHaveBeenCalledTimes(1)
 })
 
+it('keeps a previous unconfirmed deletion separate from a later normal sign-out', async () => {
+  const u = userEvent.setup()
+  const key = 'meal-tally.household.' + verified.id
+  localStorage.setItem(key, 'this plan')
+  rememberDeletion(verified.id)
+  vi.stubGlobal('fetch', async (url: string) =>
+    Response.json(
+      url === '/api/auth/session'
+        ? { ...verified, membership: { status: 'unlinked' } }
+        : { status: 'signed-out', registration: true },
+    ),
+  )
+  render(<HostedApp />)
+  await u.click(await screen.findByRole('button', { name: 'Sign out' }))
+  expect(await screen.findByText(/earlier request to delete this account/)).toBeTruthy()
+  await u.click(button('Keep browser copy'))
+  expect(localStorage.getItem(key)).toBe('this plan')
+  expect(sessionStorage.length).toBe(0)
+})
+
 it('never offers a previous account’s pending cleanup to the next person signing out', async () => {
   const u = userEvent.setup()
   const key = 'meal-tally.household.' + verified.id

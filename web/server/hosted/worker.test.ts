@@ -259,6 +259,37 @@ it('requires the correct session and a valid plan before calling the private hou
   send.mockResolvedValueOnce(new Response('private-details', { status: 500 }))
   expect((await call('household', read)).status).toBe(503)
 })
+it('rejects stale writes before any RPC but reads m1a.1 plans and accepts reviewed restores', async () => {
+  const { login, call, send } = fixture()
+  await login()
+  send.mockClear()
+  const previous = '5b24a7372e00cf55b7b92a85724c42e1a334dc12a56d67ce28b4300243f378ec'
+  const plan = recordFor(sample, 2)
+  const target = { house: id, version: 1 }
+  const stale = { ...target, plan: { ...plan, catalog: previous } }
+  const check = { action: 'check', ...target, item: { week: '2026-12-13', food: 'rice', purchase: null } }
+  for (const request of [
+    { action: 'save', ...stale },
+    { action: 'edit', ...stale },
+    { action: 'save', ...stale, restore: true, weeks: [] },
+    check,
+    { ...check, catalog: previous },
+  ]) {
+    expect((await call('household', request)).status).toBe(400)
+  }
+  expect(send).not.toHaveBeenCalled()
+  const old = { ...target, status: 'loaded', plan: { ...stale.plan, revision: 1 } }
+  send.mockResolvedValueOnce(Response.json(old))
+  const read = await call('household', { action: 'read', known: null })
+  expect(read.result.plan).toEqual({ ...plan, revision: 1 })
+  send.mockResolvedValueOnce(Response.json(old))
+  expect((await call('household', { ...check, catalog: plan.catalog })).status).toBe(200)
+  expect(send.mock.calls[1][0]).toBe(project + '/rest/v1/rpc/meal_write')
+  send.mockResolvedValueOnce(Response.json({ ...old, version: 2, plan }))
+  const restore = { action: 'save', ...target, restore: true, weeks: [], plan }
+  expect((await call('household', restore)).status).toBe(200)
+  expect(send.mock.calls[2][0]).toBe(project + '/rest/v1/rpc/meal_publish')
+})
 it('requires the registered origin and a valid session before contacting either Kroger relay', async () => {
   const { env, send, call } = fixture()
   expect((await call('auth/session')).result.status).toBe('signed-out')

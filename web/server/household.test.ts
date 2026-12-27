@@ -5,6 +5,7 @@ import { prepareHouseholdDatabase } from './householdFixture'
 import { PGlite } from '@electric-sql/pglite'
 import { afterAll, beforeAll, beforeEach, expect, it } from 'vitest'
 import { calendar } from '../src/app/calendar'
+import { defaultPricing } from '../src/app/pricing'
 import { snapshot } from '../src/data/history'
 import { ChangeSignal, household } from './hosted/household'
 import type { Bindings } from './hosted/http'
@@ -17,6 +18,7 @@ const a = randomUUID(),
   house = randomUUID(),
   other = randomUUID()
 const first = recordFor(sample, 1)
+const legacyCatalog = '5b24a7372e00cf55b7b92a85724c42e1a334dc12a56d67ce28b4300243f378ec'
 const chicken = {
   week: '2026-12-13',
   food: 'chicken',
@@ -63,6 +65,54 @@ it('protects the first publish, reads from another device, and rejects stale rep
   await as(a)
   expect((await write(1, first)).status).toBe('conflict')
   expect((await read()).plan.configured).toBe(true)
+})
+it.each(['journals', 'pricing', 'settings', 'publish'])(
+  'lets an adult make the first %s edit on an m1a.1 plan without an owner save',
+  async (kind) => {
+    const legacy = { ...first, configured: true, catalog: legacyCatalog }
+    expect((await write(0, legacy)).status).toBe('loaded')
+    await as(b)
+    // A single-item merge advances the revision without upgrading the catalog.
+    const base = kind === 'pricing' ? await write(1, null, chicken) : await read()
+    expect(base.plan.catalog).toBe(legacyCatalog)
+    const next = checked(base.plan)
+    if (kind === 'journals')
+      next.journals.B = {
+        '2026-12-13': { weightLb: 150, goalLoss: null, intake: { status: 'untracked' } },
+      }
+    else if (kind === 'pricing') {
+      next.pricing = { ...defaultPricing, budget: 7500 }
+      next.shopping = {}
+    } else next.settings.home.name = 'Updated household'
+    const plan = recordFor(next, next.revision + 1)
+    const result =
+      kind === 'publish'
+        ? await run('meal_publish($1,$2,$3,$4,$5)', [
+            house,
+            base.version,
+            plan,
+            JSON.stringify([snapshot(plan, calendar('2026-12-13').weeks[0], plan.revision)]),
+            false,
+          ])
+        : await run('meal_edit($1,$2,$3,$4)', [house, base.version, plan, null])
+    expect(result.status).toBe('loaded')
+    expect((await read()).plan).toEqual(plan)
+  },
+)
+it('keeps adult permissions, revision checks and catalog direction during an upgrade', async () => {
+  await write(0, { ...first, catalog: legacyCatalog })
+  await as(b)
+  const edit = (plan: unknown, version = 1) => run('meal_edit($1,$2,$3,$4)', [house, version, plan, null])
+  const next = recordFor({ ...first, configured: true }, 2)
+  expect((await edit({ ...next, pricing: defaultPricing })).status).toBe('denied')
+  expect((await edit({ ...next, revision: 3 })).status).toBe('denied')
+  expect((await edit({ ...next, catalog: 'a'.repeat(64) })).status).toBe('denied')
+  expect((await edit({ ...next, catalog: undefined })).status).toBe('denied')
+  expect((await edit(next, 0)).status).toBe('conflict')
+  expect((await write(1, next)).status).toBe('denied')
+  expect((await edit(next)).status).toBe('loaded')
+  expect((await edit({ ...next, revision: 3, catalog: legacyCatalog }, 2)).status).toBe('denied')
+  expect((await read()).plan).toEqual(next)
 })
 it('merges independent checks, retries desired values once and refuses outdated changes', async () => {
   await write(0, first)
@@ -402,6 +452,43 @@ it('rechecks both insertion orders if the invitation and owner preflight checks 
     ),
   ).rejects.toMatchObject({ code: '23505' })
   await as(a)
+  expect(await people('list')).toMatchObject({ pending: [] })
+})
+
+it('locks a joining adult’s address through commit and rejects a competing reservation', async () => {
+  const id = await invite()
+  await db.exec('reset role')
+  // Model a membership insert while the address is still reserved.
+  await expect(
+    db.query("insert into meal_private.household_users values ($1,$2,'adult')", [other, b]),
+  ).rejects.toMatchObject({ code: '23505' })
+  await as(b)
+  await db.exec('begin')
+  try {
+    expect((await people('join', { id, proof })).status).toBe('joined')
+    const locks = await db.query(
+      `select 1 from pg_locks where pid = pg_backend_pid() and locktype = 'advisory'
+        and granted and mode = 'ExclusiveLock' and objsubid = 1
+        and (classid::bigint << 32 | objid::bigint) = hashtextextended($1, 1)`,
+      [email],
+    )
+    expect(locks.rows).toHaveLength(1)
+  } finally {
+    await db.exec('commit')
+  }
+  // The second owner passed preflight before the join committed. The INSERT
+  // must check again after it gets the lock, even though the address index is free.
+  await db.exec('reset role')
+  await expect(
+    db.query(
+      `insert into meal_private.household_invites(id,household_id,created_by,email,profile_id,token_hash)
+       values ($1,$2,$3,$4,'B',$5)`,
+      [randomUUID(), other, outsider, email, digest],
+    ),
+  ).rejects.toMatchObject({ code: '23505' })
+  await as(outsider)
+  expect((await run('meal_write($1,$2,$3,$4)', [other, 0, first, null])).status).toBe('loaded')
+  expect((await people('invite', { id: randomUUID(), email, profile: 'B', digest })).status).toBe('conflict')
   expect(await people('list')).toMatchObject({ pending: [] })
 })
 

@@ -160,12 +160,19 @@ Apply the following migrations in order after the recipe migration and before re
 1. [Account onboarding](../../supabase/migrations/20261216034651_account_onboarding.sql) creates the private plan and its owner in one transaction.
 2. [Account lifecycle guards](../../supabase/migrations/20261227180103_account_lifecycle_guards.sql) recheck the confirmed email, role and household inside the Auth deletion transaction. They also let a verified recipient review an invitation if the mail service stopped before linking it.
 3. [Account recovery](../../supabase/migrations/20261227184025_account_recovery.sql) serializes competing invitations and household creation for the same email. It releases pending invitations stranded by earlier races and adds the maintenance operation below. The updated Worker refuses to delete an account until the database reports that its deletion guard is enabled.
+4. [Household catalog and join](../../supabase/migrations/20261227214527_household_catalog_and_join.sql) locks the address before accepting an invitation and covers both adult and owner membership. It lets an invited adult make the first permitted edit on an m1a.1 household in m1a.2. Existing plans and saved weeks require no backfill.
 
 Deploy the updated `household-access` function with its existing Worker credential. For deletion, the Worker checks the session, role, household and recent login. The function resolves the account directly through Supabase Auth. The owner cleanup trigger runs inside the Auth deletion transaction and blocks deletion if another adult still belongs to the household. A removed login loses the plan at the next connected membership check.
 
 Review the Auth diff before enabling public signup. Keep email confirmation on, the same callback URL and the existing SMTP settings. Deploy the matching web build and Worker with `SELF_SIGNUP` set to `"true"`. Keep the email limits and Kroger quotas in mind when sharing the URL. Switching off `SELF_SIGNUP` restores the original pilot roster checks and can exclude newly registered owners. Plan for their continued access before changing that setting.
 
 Run `npm run check`, `npm run check:worker` and, after deployment, `npm run check:pilot` in `web`. The hosted check sends no email. Verify real delivery and access on [two phones](two-phone-testing.md).
+
+### Catalog rollout on both phones
+
+Finish pending edits and save any drafts before switching builds. After deployment, reload every open tab on both phones while online, including any installed app. An old tab can still show cached meals. The Worker returns HTTP 400 for an old plan or an unversioned grocery check before writing anything. If a tab says it cannot verify the plan, note the intended change, reload online and check the latest cloud plan before re-entering it.
+
+On a disposable m1a.1 household with two logins, have the invited adult change the weekly budget first. Confirm that both phones see the new value and version without an owner save. Compare an earlier saved week on both phones. Keep the m1a.2 reader available once a plan has been upgraded. An m1a.1-only rollback cannot read that plan.
 
 ### Interrupted deletion and Auth maintenance
 

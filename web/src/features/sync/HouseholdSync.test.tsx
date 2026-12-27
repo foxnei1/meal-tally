@@ -1,7 +1,9 @@
 import { cacheCopy } from '../../data/offline'
 import { calendar } from '../../app/calendar'
 import { webcrypto } from 'node:crypto'
-import { exportBackup } from '../../domain/backups/backup'
+import { exportBackup, previewBackup } from '../../domain/backups/backup'
+import { snapshot } from '../../data/history'
+import * as backups from '../backups/BackupView'
 // @vitest-environment jsdom
 import { afterEach, beforeEach, it, vi, expect } from 'vitest'
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
@@ -289,6 +291,57 @@ it('maps linked profiles and pending invitations explicitly before replacing the
     },
   })
 }, 12000)
+it('downloads an interrupted restore with the imported revision and weeks after reconnecting', async () => {
+  vi.stubGlobal('crypto', webcrypto)
+  const download = vi.spyOn(backups, 'download').mockImplementation(() => {})
+  try {
+    const u = user()
+    await cloud()
+    await u.click(button('Backups'))
+    const plan = recordFor(sample, 5)
+    const week = snapshot(plan, calendar('2026-06-16').weeks[0], 5)
+    const file = await exportBackup({ ...plan, history: [week] })
+    send
+      .mockResolvedValueOnce(Response.json({ members: [], pending: [] }))
+      .mockResolvedValueOnce(Response.json({ status: 'history', weeks: [] }))
+    await u.upload(
+      screen.getByLabelText('Backup file'),
+      new File([file.text], 'backup.json', { type: 'application/json' }),
+    )
+    await u.click(await screen.findByRole('checkbox', { name: /Replace the entire household/ }))
+    send.mockRejectedValueOnce(new TypeError('Lost response'))
+    await u.click(button('Replace household'))
+    const submitted = JSON.parse(String(send.mock.calls.at(-1)![1]?.body))
+    expect(submitted).toMatchObject({ restore: true, version: 1, plan: { revision: 6 } })
+    send.mockResolvedValueOnce(load(2)).mockResolvedValueOnce(load(2))
+    await u.click(await screen.findByRole('button', { name: 'Reconnect' }))
+    await u.click(await screen.findByRole('button', { name: 'Download my draft' }))
+    await waitFor(() => expect(download).toHaveBeenCalledTimes(1))
+    const text = download.mock.calls[0][0]
+    expect(JSON.parse(text).household).toEqual({ ...submitted.plan, revision: 5, history: submitted.weeks })
+    expect((await previewBackup(text, '2026-06-16')).plan.history?.[0].revision).toBe(5)
+    expect(send.mock.calls.slice(4).map(([, req]) => JSON.parse(String(req?.body)).action)).toEqual([
+      'read',
+      'read',
+    ])
+    await u.click(button('Keep editing'))
+    await u.click(button('Cancel'))
+    await u.click(button('Schedule'))
+    await u.selectOptions(screen.getByLabelText('Daily eating window'), '10:30')
+    await u.click(button('Use schedule'))
+    expect(send).toHaveBeenCalledTimes(6)
+    send.mockResolvedValueOnce(load(2))
+    await u.click(button('Download earlier draft'))
+    await waitFor(() => expect(download).toHaveBeenCalledTimes(2))
+    expect(JSON.parse(download.mock.calls[1][0]).household).toEqual(JSON.parse(text).household)
+    send.mockResolvedValueOnce(Response.json({}, { status: 403 }))
+    await u.click(button('Download earlier draft'))
+    await screen.findByText('Cloud plan unavailable')
+    expect(download).toHaveBeenCalledTimes(2)
+  } finally {
+    download.mockRestore()
+  }
+}, 12000)
 it('treats clearing one remaining grocery as a bulk action', async () => {
   await cloud()
   const u = user()
@@ -317,7 +370,7 @@ it('keeps Reconnect usable after a lost grocery save response and offers the dra
   // A hidden native modal can still block the entire document.
   expect(document.querySelector('dialog[open]')).toBeNull()
   const check = JSON.parse(String(send.mock.calls[1][1]?.body))
-  expect(check.action).toBe('check')
+  expect(check).toMatchObject({ action: 'check', catalog: recordFor(sample).catalog })
   const confirmed = recordFor(sample, 2)
   const { week, food, purchase } = check.item
   confirmed.shopping[week] = { [food]: purchase }

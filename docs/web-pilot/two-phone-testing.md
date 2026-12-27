@@ -8,6 +8,8 @@ For a first pass on physical phones, use the [short phone check](phone-check.md)
 
 Set aside about 30 minutes together, plus a short Saturday-to-Sunday check. Keep this guide open on a computer or print it. Use ordinary browser tabs on two trusted phones. Keep both screens awake during the sync tests.
 
+**After a deployment, reload both phones online before editing.** Preserve any pending work first. For a test household created on an earlier build, run the [catalog upgrade check](hosting.md#catalog-rollout-on-both-phones) before the owner saves anything.
+
 > **Protect your family plan.** Only the quick check below is suitable for a real household. Tests 1–10 use a separate, disposable cloud household. A new tab, a new browser or a second phone signed into the same account still reaches the same cloud data.
 
 ### Quick check · Existing household

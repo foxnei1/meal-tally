@@ -504,7 +504,7 @@ export function HostedApp() {
             <p role="alert">
               {cleanupFailed
                 ? 'Couldn’t remove the browser copy. Allow site storage and try again, or clear site data on this device.'
-                : 'Account deletion was interrupted. We can’t confirm whether the account was deleted. You can still erase its plan from this browser.'}
+                : 'We couldn’t confirm an earlier request to delete this account. Signing out keeps the plan on this browser. You can erase the browser copy separately.'}
             </p>
             <button
               className="secondary"

@@ -2,13 +2,16 @@ import * as v from 'valibot'
 import { historySchema } from '../../src/data/history'
 import { checked, recordVersion } from '../../src/data/planRecord'
 import { sunday, purchaseSchema } from '../../src/app/kitchen'
-import { catalog } from '../../src/domain/catalog/generated'
+import { catalog, sha256 } from '../../src/domain/catalog/generated'
 import type { Account } from './auth'
 import { expired, json, problem, project, readInput, unavailable, type Bindings } from './http'
 
 const house = v.pipe(v.string(), v.uuid())
 const version = v.pipe(v.number(), v.integer(), v.minValue(0), v.maxValue(2147483647))
 const base = { house, version }
+// Only stored data may be upgraded. Check the wire identifier before checked()
+// can normalize it, so an old client never commits a reply it cannot read.
+const currentPlan = v.looseObject({ catalog: v.literal(sha256) })
 const input = v.variant('action', [
   v.strictObject({ action: v.literal('read'), known: v.nullable(v.strictObject(base)) }),
   v.strictObject({ action: v.literal('watch'), ...base }),
@@ -16,19 +19,20 @@ const input = v.variant('action', [
   v.strictObject({
     action: v.literal('save'),
     ...base,
-    plan: v.unknown(),
+    plan: currentPlan,
     weeks: v.optional(historySchema),
     restore: v.optional(v.boolean()),
   }),
   v.strictObject({
     action: v.literal('edit'),
     ...base,
-    plan: v.unknown(),
+    plan: currentPlan,
     weeks: v.optional(historySchema),
   }),
   v.strictObject({
     action: v.literal('check'),
     ...base,
+    catalog: v.literal(sha256),
     item: v.strictObject({
       week: sunday,
       food: v.picklist(Object.keys(catalog.ingredients)),

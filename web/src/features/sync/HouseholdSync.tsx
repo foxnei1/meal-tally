@@ -38,6 +38,7 @@ function prefersCloud(account: string, hasPlan = false) {
   }
 }
 type Panel = 'options' | 'copy' | 'problem' | 'switch' | 'refresh' | 'people'
+type PendingEdit = { plan: LocalPlan; restore: boolean }
 function Dialog({ close, children, paused }: { close: () => void; children: ReactNode; paused: boolean }) {
   const ref = useModalDialog(paused)
   return (
@@ -143,7 +144,7 @@ export function HouseholdSync({
   const [busy, setBusy] = useState(false)
   // The first write may have committed despite a lost response. Keep that
   // version separately while the user revises the still-open editor.
-  const [draft, setDraft] = useState<{ first: LocalPlan; latest?: LocalPlan }>()
+  const [draft, setDraft] = useState<{ first: PendingEdit; latest?: PendingEdit }>()
   const [reset, setReset] = useState(0)
   const editing = useRef(false)
   const lock = useRef(false)
@@ -353,8 +354,9 @@ export function HouseholdSync({
   function save(next: LocalPlan, done: (plan: LocalPlan) => void, shoppingOnly = false, restore = false) {
     if (!active || lock.current) throw new Error('Wait for the current save to finish.')
     if (offline || !navigator.onLine) throw new Error('Your cloud plan is read-only until you reconnect.')
+    const pending = { plan: next, restore }
     if (draft) {
-      setDraft({ first: draft.first, latest: next })
+      setDraft({ first: draft.first, latest: pending })
       setError('This edit was not sent to the cloud. Your earlier draft is still available.')
       setPanel('problem')
       return
@@ -373,7 +375,7 @@ export function HouseholdSync({
           } catch {
             throw e
           }
-          setDraft({ first: next })
+          setDraft({ first: pending })
           setPanel('problem')
           setError(
             stale.current
@@ -383,7 +385,7 @@ export function HouseholdSync({
           return
         }
         if (e instanceof SyncError && e.kind === 'offline') setOffline(true)
-        setDraft({ first: next })
+        setDraft({ first: pending })
         setPanel('problem')
         throw e
       }
@@ -396,9 +398,12 @@ export function HouseholdSync({
     if (!active || !draft) return
     await run(async () => {
       const current = await checkDraftBase(active)
-      const archive = await readHistory(current)
       const proposed = earlier ? draft.first : (draft.latest ?? draft.first)
-      const plan = completeDraft(proposed, active.plan, current.plan, archive)
+      // A reviewed restore already contains its entire archive. Its revisions
+      // belong to the imported household, independent of the current cloud plan.
+      const plan = proposed.restore
+        ? proposed.plan
+        : completeDraft(proposed.plan, active.plan, current.plan, await readHistory(current))
       const file = await exportBackup(plan)
       download(file.text, (earlier ? 'earlier-' : 'recovered-') + file.filename)
     })
