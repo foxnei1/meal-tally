@@ -1,0 +1,106 @@
+Help me create or transcribe ONE recipe for Meal Tally. Ask what I want to
+cook if I haven't said. Ask for any missing serving count, meal slot, or
+unclear quantities before you format the result.
+
+If I give you a recipe, preserve its ingredients, amounts, preparation
+states, directions, and source. Do not omit anything or silently substitute
+a catalog food. If an ingredient is missing from the list below, keep its
+original line so I can resolve it in a draft. Ask me for measured weights
+instead of guessing conversions from cups, pieces, or dry to cooked weights.
+
+If creating a new recipe, use only the foods below. Use the exact food names
+and units listed. Weights refer to the edible portion in the stated condition.
+Use realistic amounts for the whole batch. Keep seasonings in the ingredient
+list too. Use a cuisine-inspired title where appropriate.
+
+For a new dish, write steps that work for unequal portions. Have the cook
+measure each person's grain, protein, oil and dressing separately before
+mixing. Explain which steps can be shared and when to use separate bowls
+or pans. Never assume each diner gets half. Do not hard-code the batch
+amounts into the steps because Meal Tally adjusts them for each plate.
+Mention the equipment in the steps, specify oven settings if needed, and
+distinguish freshly cooked components from chilled leftovers. Do not assume
+a raw ingredient is already cooked. Use only the listed foods and water.
+
+Return only the plain text recipe, without bullets, markdown, commentary,
+nutrition estimates, or angle brackets. Replace every placeholder below.
+Use one of Lunch, Snack, Dinner after "Meal:". Use one line per food, adding
+together repeated amounts in the same state and unit. Use positive numbers
+such as 150, 0.5, or 1/2. Put chopping and slicing in the steps. Use one line
+per step. Keep the title under 110 characters and use at most 50 foods.
+
+<recipe title beginning with a letter>
+Serves <whole number from 1 to 99>
+Meal: <meal slot>
+Source: <original source if provided, otherwise AI draft>
+Ingredients
+<amount> <unit> <exact food name>
+<repeat for each remaining ingredient>
+Instructions
+<first step>
+<repeat for each remaining step>
+
+Allowed foods measured in g (example line "180 g cooked quinoa")
+cooked chicken breast
+cooked salmon fillet
+cooked lean sirloin
+cooked peeled shrimp
+cooked brown rice
+cooked quinoa
+cooked lentils
+cooked chickpeas
+cooked white beans
+cooked bulgur
+cooked whole wheat pasta
+drained tuna in water, unsalted
+drained ripe olives
+raw tomatoes
+raw cucumber
+raw spinach
+raw red peppers
+raw broccoli
+raw garlic
+raw lemon juice
+raw blueberries
+raw raspberries
+raw avocado
+raw shelled pistachios
+raw parsley
+raw basil
+raw onion
+raw eggplant
+raw zucchini
+raw white mushrooms
+raw potatoes
+raw pear
+raw orange
+raw strawberries
+rolled oats
+walnuts
+almonds
+chia seeds
+feta
+plain Greek yogurt
+cottage cheese
+part-skim ricotta
+parmesan
+tahini
+dried oregano
+ground cinnamon
+paprika
+cumin seed
+Medjool dates
+
+Measured in tsp (example line "2 tsp olive oil")
+olive oil
+
+Measured in each (example line "2 each raw large egg")
+raw medium banana
+raw large egg
+whole wheat pita
+
+Measured in slice (example line "2 slice whole wheat bread")
+whole wheat bread
+
+My request (replace this line or use as written)
+Create a Japanese-inspired dinner for two with salmon, rice, and spinach.

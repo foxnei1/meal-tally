@@ -1,0 +1,74 @@
+Meal Tally | Six dishes and two snack variations | Edition 2
+
+Unzip the kit first. Choose one file from the recipes folder. The six dishes
+below each make two servings. All recipes still need kitchen testing.
+
+Lunch
+  cumin-potato-chickpeas.txt      Indian-inspired potatoes and chickpeas
+  lemon-shrimp-avocado.txt        Peruvian-inspired stuffed avocado
+
+Snack
+  orange-date-cinnamon.txt        Moroccan-inspired orange rounds
+
+Dinner
+  blistered-pepper-chicken.json   Mexican-inspired chicken rice bowls
+  lentils-bulgur-onions.json      Levantine-inspired lentils with onions
+  sesame-spinach-salmon.json      Japanese-inspired salmon rice
+
+Two optional snack variations (one serving each)
+
+  banana-oat-parfait.json         Banana oat parfait with adjustable oats
+  orange-almond-yogurt.json       Orange yogurt with adjustable dates
+
+These copies keep the original base serving. With the 500 kcal snack limit
+enabled, the planner can use smaller amounts. At the smallest setting, the
+parfait uses 20 g dry oats and 10 g almonds (about 464 kcal). The orange
+yogurt uses 20 g pitted dates and 10 g almonds (about 478 kcal). The base
+serving on the recipe card is larger. Check your planned portion.
+
+Add one to your household
+
+1. Open Recipes in Meal Tally. On a small screen, look under More.
+   Choose Browse, then Import recipe.
+2. Choose file, pick one .txt or .json recipe, then tap Read recipe.
+   The dinners and both snack variations include adjustable portions.
+3. Check servings, whole-batch amounts, raw or cooked weights, ingredient
+   matches and directions. Use Save draft if anything needs work.
+4. Choose Review recipe. Check the base portion, exclusions and product
+   labels before confirming. Approve recipe adds it to Household recipes.
+5. Try a swap. Whether a recipe fits depends on the people and the day.
+
+If you already imported the first edition, importing again creates another
+household recipe. To update a recipe you already use, choose Edit recipe,
+copy the revised steps and tools, then review the new version.
+
+Cook for the planned plates
+
+Open the recipe from the planned meal to see each person's quantities.
+The library card shows just one base serving. Set out a bowl for each diner
+before mixing ingredients. Keep different portions of protein, grains,
+oil and dressing separate. Even a fixed recipe can have unequal servings.
+For a shared mixture in a fixed recipe, divide it in the same proportion as
+the listed servings. For example, a double serving gets twice as much as
+a single serving. Divide the other components in that same proportion.
+
+Use a food thermometer when reheating leftovers to 165 F (74 C).
+See the FoodSafety.gov temperature chart for guidance.
+https://www.foodsafety.gov/food-safety-charts/safe-minimum-internal-temperatures
+
+Bring your own recipe
+
+Choose Add recipe to enter a dish by hand. Open a built-in dish and choose
+Make a copy to adapt it. Or use the following steps with your own chat app.
+
+1. Open meal-tally-prompt.txt. Replace the final example request with a dish
+   you want or a recipe you have permission to share. Include the meal slot
+   and servings. Leave out personal details and household health information.
+2. Copy the prompt into ChatGPT, Gemini, Claude or another chat you use.
+   Answer any questions about quantities. Copy only the finished recipe.
+3. In Import recipe, paste the answer into Recipe text and tap Read recipe.
+   Follow the same review steps as above. Keep a draft if a food is missing
+   from the catalog. Avoid substituting a look-alike just to make it fit.
+
+For feedback, tell us which dish you would make again, the first ingredient
+that was hard to match, and the two cuisines you'd like to see next.

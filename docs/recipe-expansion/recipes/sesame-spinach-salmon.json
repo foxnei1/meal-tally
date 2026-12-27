@@ -1,0 +1,70 @@
+{
+  "name": "Japanese-inspired salmon rice with sesame spinach",
+  "serves": "2",
+  "tier": "D",
+  "tools": "Kitchen scale, knife, cutting board, lidded pan, strainer, small bowls, whisk and food thermometer for reheating",
+  "source": "Meal Tally kitchen trial | Japanese-inspired",
+  "items": [
+    {
+      "food": "salmon",
+      "amount": "260",
+      "unit": "g",
+      "role": "protein_lever",
+      "min": "140",
+      "max": "460",
+      "step": "40",
+      "original": "260 g cooked salmon fillet"
+    },
+    {
+      "food": "rice",
+      "amount": "320",
+      "unit": "g",
+      "role": "carb_lever",
+      "min": "120",
+      "max": "600",
+      "step": "40",
+      "original": "320 g cooked brown rice"
+    },
+    {
+      "food": "spinach",
+      "amount": "240",
+      "unit": "g",
+      "role": "fixed",
+      "min": "",
+      "max": "",
+      "step": "",
+      "original": "240 g raw spinach"
+    },
+    {
+      "food": "cucumber",
+      "amount": "160",
+      "unit": "g",
+      "role": "fixed",
+      "min": "",
+      "max": "",
+      "step": "",
+      "original": "160 g raw cucumber"
+    },
+    {
+      "food": "tahini",
+      "amount": "30",
+      "unit": "g",
+      "role": "fat_lever",
+      "min": "10",
+      "max": "50",
+      "step": "10",
+      "original": "30 g tahini"
+    },
+    {
+      "food": "lemon",
+      "amount": "24",
+      "unit": "g",
+      "role": "fixed",
+      "min": "",
+      "max": "",
+      "step": "",
+      "original": "24 g raw lemon juice"
+    }
+  ],
+  "directions": "Use freshly cooked salmon and rice. If reheating leftovers, heat them to 165°F (74°C). Check the salmon for bones and flake it. Weigh the cooked rice and salmon for each diner into separate serving bowls.\nThinly slice the cucumber and toss with half the lemon juice. Wash the spinach and put the damp leaves into a covered pan. Cook until just wilted. Press through a strainer over a bowl to catch the liquid, then chop the leaves.\nSet out one dressing bowl per diner. Weigh each person’s tahini into their bowl. Divide the remaining lemon juice according to the listed lemon portions. Whisk each dressing separately, adding a little spinach liquid until it flows from the spoon.\nPortion the spinach and cucumber onto the rice bowls. Toss each person’s spinach with half their own dressing. Drizzle the rest of that dressing over the matching salmon and rice."
+}

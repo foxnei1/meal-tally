@@ -1,0 +1,60 @@
+{
+  "name": "Banana oat parfait with adjustable oats",
+  "serves": "1",
+  "tier": "C",
+  "tools": "Kitchen scale, small saucepan, knife, cutting board, wide serving bowls and spoons",
+  "source": "Meal Tally kitchen trial | Adapted from Banana oat parfait",
+  "items": [
+    {
+      "food": "yogurt",
+      "amount": "300",
+      "unit": "g",
+      "role": "fixed",
+      "min": "",
+      "max": "",
+      "step": "",
+      "original": "300 g Plain Greek yogurt"
+    },
+    {
+      "food": "banana",
+      "amount": "1",
+      "unit": "each",
+      "role": "fixed",
+      "min": "",
+      "max": "",
+      "step": "",
+      "original": "1 each raw Medium banana"
+    },
+    {
+      "food": "oats",
+      "amount": "50",
+      "unit": "g",
+      "role": "carb_lever",
+      "min": "20",
+      "max": "50",
+      "step": "30",
+      "original": "50 g Rolled oats"
+    },
+    {
+      "food": "chia",
+      "amount": "10",
+      "unit": "g",
+      "role": "fixed",
+      "min": "",
+      "max": "",
+      "step": "",
+      "original": "10 g Chia seeds"
+    },
+    {
+      "food": "almonds",
+      "amount": "20",
+      "unit": "g",
+      "role": "fat_lever",
+      "min": "10",
+      "max": "40",
+      "step": "5",
+      "original": "20 g Almonds"
+    }
+  ],
+  "directions": "Set out a wide serving bowl for each diner. Measure each portion of dry oats and almonds separately. Keep each set together.\nPrepare one portion of oats at a time in a small saucepan with water according to the package. Transfer it to its own bowl and let the steam subside.\nFor each bowl, stir the measured chia into the yogurt. Slice the banana. Layer the yogurt mixture and banana over the oats.\nChop each portion of almonds separately and sprinkle over its matching bowl just before serving."
+}

@@ -1,0 +1,90 @@
+{
+  "name": "Levantine-inspired lentils and bulgur with browned onions",
+  "serves": "2",
+  "tier": "D",
+  "tools": "Kitchen scale, measuring spoons, knife, cutting board, wide nonstick skillet, spatula, bowls and food thermometer for reheating",
+  "source": "Meal Tally kitchen trial | Levantine-inspired",
+  "items": [
+    {
+      "food": "lentils",
+      "amount": "320",
+      "unit": "g",
+      "role": "protein_lever",
+      "min": "200",
+      "max": "520",
+      "step": "40",
+      "original": "320 g cooked lentils"
+    },
+    {
+      "food": "bulgur",
+      "amount": "300",
+      "unit": "g",
+      "role": "carb_lever",
+      "min": "150",
+      "max": "600",
+      "step": "50",
+      "original": "300 g cooked bulgur"
+    },
+    {
+      "food": "onion",
+      "amount": "300",
+      "unit": "g",
+      "role": "fixed",
+      "min": "",
+      "max": "",
+      "step": "",
+      "original": "300 g raw onion"
+    },
+    {
+      "food": "oil",
+      "amount": "6",
+      "unit": "tsp",
+      "role": "fat_lever",
+      "min": "2",
+      "max": "10",
+      "step": "2",
+      "original": "6 tsp olive oil"
+    },
+    {
+      "food": "cumin",
+      "amount": "3",
+      "unit": "g",
+      "role": "fixed",
+      "min": "",
+      "max": "",
+      "step": "",
+      "original": "3 g cumin seed"
+    },
+    {
+      "food": "yogurt",
+      "amount": "280",
+      "unit": "g",
+      "role": "fixed",
+      "min": "",
+      "max": "",
+      "step": "",
+      "original": "280 g plain Greek yogurt"
+    },
+    {
+      "food": "lemon",
+      "amount": "20",
+      "unit": "g",
+      "role": "fixed",
+      "min": "",
+      "max": "",
+      "step": "",
+      "original": "20 g raw lemon juice"
+    },
+    {
+      "food": "parsley",
+      "amount": "10",
+      "unit": "g",
+      "role": "fixed",
+      "min": "",
+      "max": "",
+      "step": "",
+      "original": "10 g raw parsley"
+    }
+  ],
+  "directions": "Use freshly cooked lentils and bulgur. If reheating leftovers, heat them to 165°F (74°C). Weigh each person’s cooked lentils and bulgur separately into their serving bowl.\nSlice the onion into thin half-moons. Set out the onion, cumin and measured olive oil for each diner. Cook one portion at a time or use separate skillets.\nSoften one portion of onion in its own oil over medium-low heat. Stir often and add a splash of water if it sticks. Once deeply golden, lift half the onion onto a plate.\nStir that diner’s cumin seeds into the onions left in the skillet just until fragrant. Scrape the onions and all their oil into the matching bowl and fluff with a fork. Top with the reserved onions. Repeat for each remaining bowl.\nStir half the lemon juice into the yogurt. Finely chop the parsley. Finish each bowl with its share of the remaining juice, parsley and lemon yogurt."
+}

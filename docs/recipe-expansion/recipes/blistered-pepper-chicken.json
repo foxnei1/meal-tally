@@ -1,0 +1,110 @@
+{
+  "name": "Mexican-inspired chicken rice bowls with blistered pepper salsa",
+  "serves": "2",
+  "tier": "D",
+  "tools": "Kitchen scale, measuring spoons, heavy skillet, knife, cutting board, small bowls and food thermometer for reheating",
+  "source": "Meal Tally kitchen trial | Mexican-inspired",
+  "items": [
+    {
+      "food": "chicken",
+      "amount": "280",
+      "unit": "g",
+      "role": "protein_lever",
+      "min": "160",
+      "max": "480",
+      "step": "40",
+      "original": "280 g cooked chicken breast"
+    },
+    {
+      "food": "rice",
+      "amount": "320",
+      "unit": "g",
+      "role": "carb_lever",
+      "min": "120",
+      "max": "600",
+      "step": "40",
+      "original": "320 g cooked brown rice"
+    },
+    {
+      "food": "pepper",
+      "amount": "200",
+      "unit": "g",
+      "role": "fixed",
+      "min": "",
+      "max": "",
+      "step": "",
+      "original": "200 g raw red peppers"
+    },
+    {
+      "food": "tomato",
+      "amount": "200",
+      "unit": "g",
+      "role": "fixed",
+      "min": "",
+      "max": "",
+      "step": "",
+      "original": "200 g raw tomatoes"
+    },
+    {
+      "food": "onion",
+      "amount": "70",
+      "unit": "g",
+      "role": "fixed",
+      "min": "",
+      "max": "",
+      "step": "",
+      "original": "70 g raw onion"
+    },
+    {
+      "food": "garlic",
+      "amount": "6",
+      "unit": "g",
+      "role": "fixed",
+      "min": "",
+      "max": "",
+      "step": "",
+      "original": "6 g raw garlic"
+    },
+    {
+      "food": "avocado",
+      "amount": "120",
+      "unit": "g",
+      "role": "fixed",
+      "min": "",
+      "max": "",
+      "step": "",
+      "original": "120 g raw avocado"
+    },
+    {
+      "food": "cumin",
+      "amount": "2",
+      "unit": "g",
+      "role": "fixed",
+      "min": "",
+      "max": "",
+      "step": "",
+      "original": "2 g cumin seed"
+    },
+    {
+      "food": "lemon",
+      "amount": "24",
+      "unit": "g",
+      "role": "fixed",
+      "min": "",
+      "max": "",
+      "step": "",
+      "original": "24 g raw lemon juice"
+    },
+    {
+      "food": "oil",
+      "amount": "2",
+      "unit": "tsp",
+      "role": "fat_lever",
+      "min": "1",
+      "max": "5",
+      "step": "1",
+      "original": "2 tsp olive oil"
+    }
+  ],
+  "directions": "Start with freshly cooked chicken and brown rice. If reheating leftovers, heat them to 165°F (74°C). Weigh the cooked chicken and rice for each diner into separate bowls.\nCut the peppers into broad panels, halve the tomatoes and cut the onion into thick wedges. Peel the garlic.\nToast the cumin seeds in a dry skillet until fragrant. Crush them and set them aside.\nBlister the peppers, tomatoes and onion in the dry skillet, working in one layer at a time. Lower the heat, add the garlic and turn the vegetables until softened. Add a splash of water if they stick.\nChop the vegetables with their juices. Stir in the cumin and half the lemon juice. Divide the salsa according to the vegetable portions on each plate.\nMeasure each diner’s oil separately and stir it into their salsa. Dice the weighed avocado flesh and toss with the remaining lemon juice. Top each chicken and rice bowl with its salsa and avocado."
+}

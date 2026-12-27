@@ -1,0 +1,60 @@
+{
+  "name": "Orange and almond yogurt with adjustable dates",
+  "serves": "1",
+  "tier": "C",
+  "tools": "Kitchen scale, small saucepan, knife, cutting board, wide serving bowls and spoons",
+  "source": "Meal Tally kitchen trial | Adapted from Orange and almond yogurt",
+  "items": [
+    {
+      "food": "yogurt",
+      "amount": "250",
+      "unit": "g",
+      "role": "fixed",
+      "min": "",
+      "max": "",
+      "step": "",
+      "original": "250 g Plain Greek yogurt"
+    },
+    {
+      "food": "orange",
+      "amount": "180",
+      "unit": "g",
+      "role": "fixed",
+      "min": "",
+      "max": "",
+      "step": "",
+      "original": "180 g raw Orange"
+    },
+    {
+      "food": "almonds",
+      "amount": "20",
+      "unit": "g",
+      "role": "fat_lever",
+      "min": "10",
+      "max": "40",
+      "step": "5",
+      "original": "20 g Almonds"
+    },
+    {
+      "food": "oats",
+      "amount": "35",
+      "unit": "g",
+      "role": "fixed",
+      "min": "",
+      "max": "",
+      "step": "",
+      "original": "35 g Rolled oats"
+    },
+    {
+      "food": "date",
+      "amount": "30",
+      "unit": "g",
+      "role": "carb_lever",
+      "min": "20",
+      "max": "30",
+      "step": "10",
+      "original": "30 g Medjool dates"
+    }
+  ],
+  "directions": "Set out a wide serving bowl for each diner. Weigh the oats dry for each diner. Cook each portion with water in a small saucepan as directed on the package. Keep the portions separate and let the steam subside.\nPeel the orange and weigh the edible fruit. Cut it into small pieces. Pit the dates before weighing them. Weigh each person's dates and almonds separately, then chop them.\nFor each bowl, spoon in half that person's yogurt. Add their share of the prepared oats, orange and dates. Keep the fruit and nuts for the other bowls separate.\nSpoon the rest of that person's yogurt over the fruit. Scatter their chopped almonds on top just before serving."
+}

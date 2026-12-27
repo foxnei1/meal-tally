@@ -537,6 +537,7 @@ Milestone 0 is a short proof before the original five milestones. Its purpose is
 | **3. Household sync and tracking** | Supabase migrations, authentication, adult invites, plan revisions, shared checks, offline viewing, intake and weigh-ins. | Both phones retain concurrent shopping changes. Stale edits are recoverable. Access tests pass. A complete 21-day example yields the expected estimate and an incomplete one explains the missing inputs. |
 | **4. Custom library and family preferences** | Versioned ingredient and recipe editor, recipe imports, household dish ratings and preference-aware weekly menus. | Changes apply to future drafts. Historical quantities and logged intake stay fixed. An incompatible shared recipe cannot be published. See the Milestone 4 progress below. |
 | **5. Android** | Capacitor project, six notification categories, preference controls and signed internal test release. | Complete §7.4 on both devices. Missing cooking evidence suppresses timers. A replacement plan cancels stale alerts after refresh. |
+| **6. Recipe variety and custom imports · Proposed** | First update after Android. Make custom recipes easier to find, add cuisine filters and more dishes, and help people import drafts from their own AI chats. | A tester can find a new cuisine, add a family recipe and review an AI draft. Unknown foods stay in draft. Verify available swaps, grocery totals and unchanged saved weeks on both phones. See the [rollout and trial recipes](docs/recipe-expansion/README.md). |
 
 ### Milestone 3 delivery
 
@@ -559,3 +560,4 @@ Milestone 0 is a short proof before the original five milestones. Its purpose is
 **Next on the roadmap**
 
 * **5 · Android distribution and reminders.** Start with the Capacitor shell and verify the existing sign-in and household flows on Android. Continue with reminder settings, scheduling and the two-device checks in §7.
+* **6 · Recipe variety and custom imports · Proposed for the first post-launch update.** Use the [catalog review](docs/review/receipe_review.md) and [trial recipes](docs/recipe-expansion/README.md#current-catalog-review) during the Android pilot. Test preparation for unequal portions and optional meal limits. Verify that existing plans, history and backups survive a catalog upgrade before adding dishes or ingredients. Use household feedback to choose cuisines and build on the editor, import review and approval flow from 4A.
