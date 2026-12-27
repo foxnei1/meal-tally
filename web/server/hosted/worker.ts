@@ -50,11 +50,12 @@ const remove = auth + 'delete'
 const cartPosts = ['start', 'add', 'disconnect', 'another']
 const safePage = (path: string) => path === cart + 'callback' || path === cart + 'result'
 const invalid = () => problem('Open Meal Tally to continue.', 403)
-function accessDenied(path: string, request: Request, env: Bindings) {
+function accessDenied(path: string, request: Request, env: Bindings, deletedAccount?: string) {
   if (path === view)
     return json({
       status: 'signed-out',
-      resendAfter: pendingLink(request),
+      deletedAccount,
+      ...pendingLink(request),
       registration: registration(env) || undefined,
     })
   return path === logout
@@ -191,7 +192,12 @@ export class ShopperSession {
       const validated = await this.ctx.blockConcurrencyWhile(async () => {
         try {
           const existing = await storage.get<Account>('account')
-          if (!existing) return accessDenied(path, request, env)
+          if (!existing) {
+            // A lost success response also loses the cookie-clearing header.
+            // The old cookie can only recover the cleanup notice, never a login.
+            const deleted = path === view ? await storage.get<string>('deleted') : undefined
+            return accessDenied(path, request, env, deleted)
+          }
           if (path !== view && !safePage(path) && request.headers.get('X-Meal-Session') !== existing.tag)
             return expired()
           if (path === logout) {
@@ -200,6 +206,9 @@ export class ShopperSession {
             return registration(env) ? json({ status: 'signed-out', registration: true }) : signedOut()
           }
           let current = await authClient.validate(existing)
+          // Auth may have rotated the refresh token. Persist it before any
+          // further network call, including a membership check that can fail.
+          if (current && current !== existing) await storage.put('account', current)
           if (
             current &&
             env.HOUSEHOLD_ACCESS_TOKEN &&
@@ -212,8 +221,10 @@ export class ShopperSession {
           ) {
             const access = await membership(env, send, current)
             if (!access) current = undefined
-            else if (JSON.stringify(current.membership) !== JSON.stringify(access))
+            else if (JSON.stringify(current.membership) !== JSON.stringify(access)) {
               current = { ...current, membership: access }
+              await storage.put('account', current)
+            }
           }
           if (!current) {
             await this.clear()
@@ -221,10 +232,13 @@ export class ShopperSession {
           }
           if (path === remove) {
             const result = await deleteAccount(request, env, current, send)
-            if (result.ok) await this.clear()
+            if (result.ok) {
+              await this.clear()
+              await storage.setAlarm(current.until)
+              await storage.put('deleted', current.id)
+            }
             return result
           }
-          if (current !== existing) await storage.put('account', current)
           return current
         } catch {
           return unavailable()
@@ -232,7 +246,15 @@ export class ShopperSession {
       })
       if (validated instanceof Response) return validated
       if (path === view) return session(validated, env)
-      if (path === roster) return await people(request, env, validated, send)
+      if (path === roster) {
+        const result = await people(request, env, validated, send)
+        if (result !== 'left') return result
+        // A confirmed departure ends this session in the same request.
+        // No second browser round trip is required to hide the old plan.
+        await this.ctx.blockConcurrencyWhile(() => this.clear())
+        await authClient.revoke(validated)
+        return cookie(json({ status: 'left' }))
+      }
       if (validated.membership && validated.membership.status !== 'member')
         return problem('Choose a household first.', 403)
       if (path === sync) return await household(request, env, validated, send)

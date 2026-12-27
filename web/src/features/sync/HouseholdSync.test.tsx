@@ -139,6 +139,78 @@ it('retains an unsuccessful schedule change and does not overwrite a newer versi
   expect((screen.getByLabelText('Daily eating window') as HTMLSelectElement).value).toBe('10:30')
   expect(loadPlan(account).revision).toBe(0)
 })
+it.each(['membership', 'download'])('detects a newer plan during a draft %s check', async (step) => {
+  await cloud()
+  const u = user()
+  await u.click(button('Schedule'))
+  await u.selectOptions(screen.getByLabelText('Daily eating window'), '10:30')
+  send
+    .mockResolvedValueOnce(Response.json({}, { status: 403 }))
+    .mockResolvedValueOnce(step === 'membership' ? load(2) : Response.json({ status: 'current' }))
+  await u.click(button('Use schedule'))
+  if (step === 'download') {
+    expect(button('Discard draft and keep editing')).toBeTruthy()
+    send.mockResolvedValueOnce(load(2)).mockResolvedValueOnce(Response.json({}, { status: 400 }))
+    await u.click(button('Download my draft'))
+  }
+  expect(await screen.findByText('Newer plan available')).toBeTruthy()
+  expect(screen.queryByText('Discard draft and keep editing')).toBeNull()
+  await u.click(button('Keep editing'))
+  await u.click(button('Use schedule'))
+  expect(send.mock.calls.filter(([, req]) => JSON.parse(String(req?.body)).action === 'save')).toHaveLength(
+    1,
+  )
+})
+
+it('exports the revised schedule and the original conflict separately without another write', async () => {
+  vi.stubGlobal('crypto', webcrypto)
+  const capture = vi.fn((_file: Blob) => 'blob:recovered')
+  vi.stubGlobal(
+    'URL',
+    class extends URL {
+      static createObjectURL = capture
+      static revokeObjectURL = vi.fn()
+    },
+  )
+  const click = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {})
+  try {
+    await cloud()
+    const u = user()
+    await u.click(button('Schedule'))
+    const change = async (time: string) => {
+      await u.selectOptions(screen.getByLabelText('Daily eating window'), time)
+      await u.click(button('Use schedule'))
+    }
+    send.mockResolvedValueOnce(Response.json({}, { status: 409 }))
+    await change('10:30')
+    await u.click(button('Keep editing'))
+    await change('11:00')
+    expect(send).toHaveBeenCalledTimes(2)
+    expect(screen.queryByText('Discard draft and keep editing')).toBeNull()
+    async function recoveredTime(label: string) {
+      capture.mockClear()
+      send
+        .mockResolvedValueOnce(load(2))
+        .mockResolvedValueOnce(Response.json({ status: 'history', weeks: [] }))
+      await u.click(button(label))
+      await waitFor(() => expect(capture).toHaveBeenCalledTimes(1))
+      const file = capture.mock.calls[0][0]
+      return JSON.parse(await file.text()).household.settings.exceptions['2026-06-14'].A.window_start
+    }
+    expect(await recoveredTime('Download my draft')).toBe('11:00')
+    expect(await recoveredTime('Download earlier draft')).toBe('10:30')
+    expect(send.mock.calls.map(([, req]) => JSON.parse(String(req?.body)).action)).toEqual([
+      'read',
+      'save',
+      'read',
+      'history',
+      'read',
+      'history',
+    ])
+  } finally {
+    click.mockRestore()
+  }
+})
 it('adopts a saved meal swap on focus, then clears the plan on revocation', async () => {
   await cloud()
   const updated = structuredClone(sample)
@@ -268,6 +340,33 @@ it('keeps Reconnect usable after a lost grocery save response and offers the dra
     'read',
     'read',
   ])
+})
+
+it('keeps a lost check recoverable until explicitly discarded before another grocery save', async () => {
+  await cloud()
+  const u = user()
+  await u.click(button('Groceries'))
+  const groceries = () => screen.getAllByRole('checkbox', { name: /^Check / })
+  send.mockResolvedValueOnce(Response.json({}, { status: 503 }))
+  await u.click(groceries()[0])
+  send.mockResolvedValueOnce(Response.json({ status: 'current' }))
+  await u.click(await screen.findByRole('button', { name: 'Reconnect' }))
+  await u.click(await screen.findByRole('button', { name: 'Keep editing' }))
+  await u.click(groceries()[1])
+  expect(screen.getByRole('alert').textContent).toContain('earlier draft')
+  expect(send).toHaveBeenCalledTimes(3)
+  expect(button('Download my draft')).toBeTruthy()
+  await u.click(button('Discard draft and keep editing'))
+  send.mockImplementationOnce(async (_, req) => {
+    const { item } = JSON.parse(String(req?.body))
+    const confirmed = recordFor(sample, 2)
+    confirmed.shopping[item.week] = { [item.food]: item.purchase }
+    return load(2, confirmed)
+  })
+  await u.click(groceries()[1])
+  expect((groceries()[1] as HTMLInputElement).checked).toBe(true)
+  expect((groceries()[0] as HTMLInputElement).checked).toBe(false)
+  expect(screen.queryByText('Unconfirmed edit')).toBeNull()
 })
 
 it('suspends an open grocery editor offline and restores its unsaved input on reconnect', async () => {

@@ -525,7 +525,7 @@ function publicFixture() {
         return Response.json({ status: 'created', house })
       }
       if (command.action === 'delete_check')
-        return Response.json({ status: state.shared ? 'shared' : 'ready' })
+        return Response.json({ status: state.shared ? 'shared' : 'ready', guarded: true })
     }
     if (path.endsWith('/household-access')) {
       expect(JSON.parse(String(init?.body))).toEqual({ action: 'delete', access: access.access_token })
@@ -541,6 +541,22 @@ function publicFixture() {
   }
   return { ...instance, owner, house, state, signup }
 }
+
+it('restores the signup prompt without retaining an address in the session response', async () => {
+  const { call, owner } = publicFixture()
+  const now = Date.now()
+  const clock = vi.spyOn(Date, 'now').mockReturnValue(now)
+  await call('auth/link', { email: owner.email, signup: true })
+  clock.mockReturnValue(now + 15000)
+  expect((await call('auth/session')).result).toEqual({
+    status: 'signed-out',
+    registration: true,
+    pendingSignup: true,
+    resendAfter: 45,
+  })
+  await call('auth/link', { email: owner.email })
+  expect((await call('auth/session')).result.pendingSignup).toBeUndefined()
+})
 
 it('only requests registration on explicit opt-in and enforces verified PKCE before onboarding', async () => {
   const { call, env, send, owner, state, signup } = publicFixture()
@@ -572,6 +588,121 @@ it('only requests registration on explicit opt-in and enforces verified PKCE bef
   state.member = false
   expect((await call('auth/session')).result.status).toBe('signed-out')
 })
+it('keeps reads, edits and history tied to the signed-in household', async () => {
+  const { call, send, state, signup } = publicFixture()
+  state.member = true
+  await signup()
+  const fallback = send.getMockImplementation()!
+  const reads = vi.fn(() => Response.json({ status: 'loaded', house: id, plan: null, version: 0 }))
+  send.mockImplementation(async (url, init) =>
+    String(url).endsWith('/meal_read') ? reads() : fallback(url, init),
+  )
+  expect((await call('household', { action: 'read', known: null })).status).toBe(403)
+  const target = { house: id, version: 1 }
+  expect((await call('household', { action: 'read', known: target })).status).toBe(403)
+  expect((await call('household', { action: 'history', ...target, offset: 0 })).status).toBe(403)
+  expect((await call('household', { action: 'edit', ...target, plan: recordFor(sample, 2) })).status).toBe(
+    403,
+  )
+  expect(reads).toHaveBeenCalledTimes(1)
+})
+
+it('requires a new login for a pre-registration session that lacks a household ID', async () => {
+  const { env, send, login, call } = fixture()
+  env.HOUSEHOLD_ACCESS_TOKEN = 'private-bridge'
+  const fallback = send.getMockImplementation()!
+  const member = { status: 'member', role: 'owner', profile: 'A' }
+  send.mockImplementation(async (url, init) => {
+    if (String(url).endsWith('/meal_people')) return Response.json(member)
+    if (String(url).endsWith('/meal_account')) return Response.json({ ...member, house: id })
+    return fallback(url, init)
+  })
+  await login()
+  env.SELF_SIGNUP = 'true'
+  expect((await call('auth/session')).result.status).toBe('signed-out')
+  await login()
+  expect((await call('auth/session')).result.membership.house).toBe(id)
+})
+
+it('ends an adult session on confirmed leave even when the upstream logout is unavailable', async () => {
+  const { send, signup, house, call } = publicFixture()
+  const fallback = send.getMockImplementation()!
+  let left = false
+  send.mockImplementation(async (url, init) => {
+    if (String(url).endsWith('/meal_account')) {
+      const { command } = JSON.parse(String(init?.body))
+      if (command.action === 'leave') {
+        expect(command.house).toBe(house)
+        left = true
+        return Response.json({ status: 'left' })
+      }
+      return Response.json({ status: 'member', role: 'adult', profile: 'B', house })
+    }
+    if (String(url).includes('/logout')) throw new Error('offline')
+    return fallback(url, init)
+  })
+  const { tag } = await signup()
+  const result = await call('household/people', { action: 'leave', house })
+  expect(left).toBe(true)
+  expect(result.result.status).toBe('left')
+  expect(result.set).toContain('Max-Age=0')
+  expect((await call('auth/session', undefined, { 'x-meal-session': tag })).result.status).toBe(
+    'signed-out',
+  )
+})
+
+it.each(['delete', 'membership'])(
+  'retains refreshed credentials after a rejected %s request',
+  async (failure) => {
+    const { call, send, signup, owner } = publicFixture()
+    const fallback = send.getMockImplementation()!
+    const now = Date.now()
+    const clock = vi.spyOn(Date, 'now').mockReturnValue(now)
+    await signup()
+    const renewals: string[] = []
+    const credentials: (string | null)[] = []
+    send.mockImplementation(async (url, init) => {
+      if (String(url).includes('grant_type=refresh_token')) {
+        renewals.push(JSON.parse(String(init?.body)).refresh_token)
+        return Response.json({ ...access, user: owner, refresh_token: 'rotated', access_token: 'new' })
+      }
+      if (String(url).endsWith('/meal_account')) {
+        credentials.push(new Headers(init?.headers).get('Authorization'))
+        if (failure === 'membership' && credentials.length === 1) throw new TypeError('Unavailable')
+      }
+      return fallback(url, init)
+    })
+    clock.mockReturnValue(now + 3600001)
+    const result = await call('auth/delete', {
+      confirm: 'DELETE',
+      scope: 'personal',
+      house: null,
+      email: owner.email,
+    })
+    expect(result.status).toBe(failure === 'delete' ? 403 : 503)
+    expect((await call('auth/session')).result.status).toBe('active')
+    expect(renewals).toEqual([access.refresh_token])
+    expect(credentials).toEqual(['Bearer new', 'Bearer new'])
+  },
+)
+
+it('keeps the account intact when a legacy database only confirms the preflight', async () => {
+  const { call, owner, send, signup, state } = publicFixture()
+  await signup()
+  send
+    .mockResolvedValueOnce(Response.json({ status: 'unlinked' }))
+    .mockResolvedValueOnce(Response.json({ status: 'ready' }))
+  const result = await call('auth/delete', {
+    scope: 'personal',
+    house: null,
+    confirm: 'DELETE',
+    email: owner.email,
+  })
+  expect(result.status).toBe(503)
+  expect(state.deleted).toBe(false)
+  expect((await call('auth/session')).result.status).toBe('active')
+})
+
 it('binds deletion to the logged-in address, household, role and a recent login', async () => {
   const { call, house, state, owner, signup } = publicFixture()
   state.member = true
@@ -594,6 +725,25 @@ it('binds deletion to the logged-in address, household, role and a recent login'
   expect(state.deleted).toBe(true)
   expect((await call('auth/session')).result.status).toBe('signed-out')
 })
+it('recovers only the deletion notice when the browser missed the cookie-clearing response', async () => {
+  const { call, owner, browser } = publicFixture()
+  await call('auth/link', { email: owner.email, signup: true })
+  const cookie = (await call(callback)).set!.split(';')[0]
+  await call('auth/session')
+  const payload = { scope: 'personal', house: null, email: owner.email, confirm: 'DELETE' }
+  expect((await call('auth/delete', payload)).status).toBe(200)
+  expect((await call('auth/session', undefined, { cookie })).result).toEqual({
+    status: 'signed-out',
+    registration: true,
+    deletedAccount: owner.id,
+  })
+  expect((await call('household', { action: 'read', known: null }, { cookie })).status).toBe(401)
+  expect((await browser().call('auth/session')).result).toEqual({
+    status: 'signed-out',
+    registration: true,
+  })
+})
+
 it('the account bridge derives its deletion target from the authenticated Supabase user', async () => {
   const send = vi.fn<typeof fetch>()
   const input = { action: 'delete', access: 'user-access' }

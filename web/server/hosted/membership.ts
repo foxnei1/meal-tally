@@ -76,10 +76,13 @@ export async function membership(env: Bindings, send: typeof fetch, account: Acc
   if (data?.status === 'denied') return
   const next = v.parse(status, data)
   const previous = account.membership
+  // Pre-4E sessions had no household ID. Require a fresh login before
+  // letting such a session use self-service household switching.
+  if (registration(env) && next.status === 'member' && !next.house) return
   // An existing session must never follow a removed member into another household.
   if (
     previous?.status === 'member' &&
-    (next.status !== 'member' || (previous.house && next.house !== previous.house))
+    (next.status !== 'member' || next.house !== previous.house || next.role !== previous.role)
   )
     return
   return next
@@ -109,9 +112,9 @@ export async function people(request: Request, env: Bindings, account: Account, 
     const command = action.action === 'create' ? { ...action, plan: recordFor(sample, 1) } : action
     const result = await rpc(env, send, account, command, true)
     const expected = { create: 'created', decline: 'declined', leave: 'left' }[action.action]
-    return result.status === expected
-      ? json({ status: expected })
-      : problem('Refresh to check household access.', 409)
+    if (result.status !== expected) return problem('Refresh to check household access.', 409)
+    if (action.action === 'leave') return 'left' as const
+    return json({ status: expected })
   }
   if (action.action === 'join') {
     if (account.membership?.status !== 'pending' || account.membership.id !== action.id) return expired()
@@ -173,10 +176,18 @@ export async function deleteAccount(request: Request, env: Bindings, account: Ac
     (m.status === 'member' ? m.role !== scope || m.house !== house : scope !== 'personal' || house !== null)
   )
     return problem('Household access changed.', 409)
-  const check = await rpc(env, send, account, { action: 'delete_check', scope, house }, true)
+  const check = await rpc(
+    env,
+    send,
+    account,
+    { action: 'delete_check', scope, house, email: account.email },
+    true,
+  )
   if (check.status === 'shared')
     return problem('Remove other adult logins before deleting this household.', 409)
   if (check.status !== 'ready') return problem('Check your account again.', 403)
+  // Older schemas can approve the preflight without enforcing it at deletion.
+  if (check.guarded !== true) return unavailable()
   const response = await send(project + '/functions/v1/household-access', {
     method: 'POST',
     redirect: 'error',

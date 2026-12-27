@@ -4,6 +4,7 @@ import { auth, LinkLimit, recheck, setSessionTag, type Session } from './session
 import { readCopy, checkAccount, forgetCopy, offlineKey, type Copy } from '../../data/offline'
 import { AccountDialog, Onboarding } from './Onboarding'
 import { Invitation } from './Invitation'
+import { forgetDeletion, pendingDeletion, removeBrowserPlan } from './browserPlan'
 import './auth.css'
 
 const OfflineView = lazy(async () => ({ default: (await import('../history/SavedWeeks')).OfflineView }))
@@ -29,12 +30,14 @@ function SignIn({
   refresh,
   resendAfter,
   registration,
+  pendingSignup,
 }: {
   refresh: () => Promise<void>
   resendAfter?: number
   registration?: boolean
+  pendingSignup?: boolean
 }) {
-  const [signup, setSignup] = useState(false)
+  const [signup, setSignup] = useState(!!registration && !!pendingSignup)
   const [email, setEmail] = useState('')
   const input = useRef<HTMLInputElement>(null)
   const address = email.trim().toLowerCase()
@@ -246,12 +249,36 @@ export function HostedApp() {
   const [leaving, setLeaving] = useState(false)
   const [accountOpen, setAccountOpen] = useState(false)
   const [deleted, setDeleted] = useState(false)
+  const [cleanup, setCleanup] = useState<string>()
+  const [cleanupFailed, setCleanupFailed] = useState(false)
   const sequence = useRef(0)
+  const lastTag = useRef<string | undefined>(undefined)
+  const checkingExpiry = useRef(false)
   const channel = useRef<BroadcastChannel | null>(null)
   const apply = useCallback((state?: Session) => {
     sequence.current++
-    if (state?.status === 'active') setDeleted(false)
-    setSessionTag(state?.status === 'active' ? state.tag : undefined)
+    checkingExpiry.current = false
+    const nextTag = state?.status === 'active' ? state.tag : undefined
+    if (nextTag !== lastTag.current) setAccountOpen(false)
+    lastTag.current = nextTag
+    if (state?.status === 'active') {
+      const pending = pendingDeletion()
+      if (pending && pending !== state.id) forgetDeletion(pending)
+      setDeleted(false)
+      setCleanup(undefined)
+      setCleanupFailed(false)
+    } else if (state?.status === 'signed-out') {
+      if (state.deletedAccount) {
+        const removed = removeBrowserPlan(state.deletedAccount)
+        setDeleted(true)
+        setCleanupFailed(!removed)
+        setCleanup(removed ? undefined : state.deletedAccount)
+      } else {
+        const pending = pendingDeletion()
+        setCleanup((prior) => pending ?? prior)
+      }
+    }
+    setSessionTag(nextTag)
     if (state?.status === 'active' && (!state.membership || state.membership.status === 'member'))
       checkAccount(state.id, state.expires)
     else forgetCopy()
@@ -263,7 +290,13 @@ export function HostedApp() {
     const request = ++sequence.current
     try {
       const next = await auth('session')
-      if (request === sequence.current) apply(next)
+      if (request === sequence.current) {
+        // Broadcast the transition once. Sibling tabs clear their tag before
+        // rechecking, so repeated signed-out responses cannot cause a loop.
+        const ended = (lastTag.current || checkingExpiry.current) && next?.status === 'signed-out'
+        apply(next)
+        if (ended) channel.current?.postMessage('changed')
+      }
     } catch (failure) {
       if (request !== sequence.current) return
       if (
@@ -280,7 +313,17 @@ export function HostedApp() {
       } else setError('Couldn’t verify this session. Check your connection or the hosted sign-in setup.')
     }
   }, [apply])
+  const enforce = useCallback(() => {
+    if (!lastTag.current) return
+    // Hide the planner immediately, retaining the transition for sibling tabs.
+    apply()
+    checkingExpiry.current = true
+    void refresh()
+  }, [apply, refresh])
   useEffect(() => {
+    // A request can return 401 as soon as apply() sets the session tag,
+    // before the active account's effects have run.
+    window.addEventListener(recheck, enforce)
     void refresh()
     if (typeof BroadcastChannel !== 'undefined') {
       channel.current = new BroadcastChannel('meal-tally.sign-in')
@@ -290,11 +333,12 @@ export function HostedApp() {
       }
     }
     return () => {
+      window.removeEventListener(recheck, enforce)
       sequence.current++
       channel.current?.close()
       setSessionTag()
     }
-  }, [apply, refresh])
+  }, [apply, enforce, refresh])
 
   useEffect(() => {
     if (current) return
@@ -330,25 +374,21 @@ export function HostedApp() {
     const resume = () => {
       if (!document.hidden) void refresh()
     }
-    const enforce = () => {
-      apply()
-      void refresh()
-    }
-    const timer = window.setTimeout(enforce, Math.max(0, expires - Date.now()))
+    const timer = window.setTimeout(() => {
+      if (lastTag.current === tag) enforce()
+    }, Math.max(0, expires - Date.now()))
     const interval = window.setInterval(resume, 300000)
-    window.addEventListener(recheck, enforce)
     window.addEventListener('pageshow', resume)
     window.addEventListener('online', resume)
     document.addEventListener('visibilitychange', resume)
     return () => {
       window.clearTimeout(timer)
       window.clearInterval(interval)
-      window.removeEventListener(recheck, enforce)
       window.removeEventListener('pageshow', resume)
       window.removeEventListener('online', resume)
       document.removeEventListener('visibilitychange', resume)
     }
-  }, [tag, expires, apply, refresh])
+  }, [tag, expires, enforce, refresh])
 
   const changed = (next: Session) => {
     apply(next)
@@ -409,12 +449,15 @@ export function HostedApp() {
           <AccountDialog
             key={current.tag + current.membership?.status}
             session={current}
+            refresh={refresh}
             close={() => setAccountOpen(false)}
-            signOut={signOut}
+            left={() => {
+              if (lastTag.current === current.tag) changed({ status: 'signed-out', registration: true })
+            }}
             deleted={() => {
-              setAccountOpen(false)
-              setDeleted(true)
-              changed({ status: 'signed-out', registration: true })
+              if (lastTag.current === current.tag)
+                changed({ status: 'signed-out', registration: true, deletedAccount: current.id })
+              else removeBrowserPlan(current.id)
             }}
           />
         )}
@@ -424,6 +467,7 @@ export function HostedApp() {
           <main className="access">
             <section className="access-card">
               <Invitation
+                key={current.tag + current.membership.id}
                 canDecline={current.registration}
                 pending={current.membership}
                 refresh={refresh}
@@ -455,6 +499,38 @@ export function HostedApp() {
             Your Meal Tally account has been deleted.
           </p>
         )}
+        {current?.status === 'signed-out' && cleanup && (
+          <div className="access-message">
+            <p role="alert">
+              {cleanupFailed
+                ? 'Couldn’t remove the browser copy. Allow site storage and try again, or clear site data on this device.'
+                : 'Account deletion was interrupted. We can’t confirm whether the account was deleted. You can still erase its plan from this browser.'}
+            </p>
+            <button
+              className="secondary"
+              onClick={() => {
+                if (removeBrowserPlan(cleanup)) {
+                  setCleanup(undefined)
+                  setCleanupFailed(false)
+                } else setCleanupFailed(true)
+              }}
+            >
+              Permanently erase this browser copy
+            </button>
+            {!deleted && (
+              <button
+                className="switch-account"
+                onClick={() => {
+                  forgetDeletion(cleanup)
+                  setCleanup(undefined)
+                  setCleanupFailed(false)
+                }}
+              >
+                Keep browser copy
+              </button>
+            )}
+          </div>
+        )}
         {current ? (
           location.pathname === '/join' ? (
             <Invitation refresh={refresh} changed={changed} />
@@ -463,6 +539,7 @@ export function HostedApp() {
               refresh={refresh}
               registration={current.registration}
               resendAfter={current.resendAfter}
+              pendingSignup={current.pendingSignup}
             />
           )
         ) : (

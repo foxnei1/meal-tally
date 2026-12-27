@@ -355,6 +355,118 @@ it('preserves the invitation until the verified recipient joins or declines', as
   expect((await people('join', { id, proof })).status).toBe('denied')
   expect((await createOwner()).status).toBe('created')
 })
+it('lets only the verified recipient review a reservation when mail delivery never bound it', async () => {
+  await write(0, first)
+  await people('remove', { id: b })
+  const id = randomUUID()
+  expect((await people('invite', { id, email, profile: 'B', digest })).status).toBe('roster')
+  await db.exec('reset role')
+  await db.query('update auth.users set email_confirmed_at=null where id=$1', [b])
+  await as(b)
+  expect((await account('status')).status).toBe('denied')
+  await db.exec('reset role')
+  expect((await db.query('select intended_user from meal_private.household_invites')).rows).toEqual([
+    { intended_user: null },
+  ])
+  await db.query('update auth.users set email_confirmed_at=now() where id=$1', [b])
+  await as(b)
+  expect(await account('status')).toMatchObject({ status: 'pending', id })
+  expect((await read()).status).toBe('denied')
+  expect((await people('join', { id, proof: 'wrong' })).status).toBe('denied')
+  expect((await createOwner()).status).toBe('conflict')
+  expect((await account('decline', { id })).status).toBe('declined')
+  expect((await createOwner()).status).toBe('created')
+})
+
+it('rechecks both insertion orders if the invitation and owner preflight checks both passed', async () => {
+  await write(0, first)
+  await people('remove', { id: b })
+  const id = randomUUID()
+  expect((await people('invite', { id, email, profile: 'B', digest })).status).toBe('roster')
+  // Exercise the final INSERT directly, skipping the earlier RPC check to
+  // model the other transaction committing between that check and the write.
+  await db.exec('reset role')
+  await expect(
+    db.query("insert into meal_private.household_users values ($1,$2,'owner')", [other, b]),
+  ).rejects.toMatchObject({ code: '23505' })
+  await as(b)
+  expect((await account('status')).status).toBe('pending')
+  expect((await account('decline', { id })).status).toBe('declined')
+  expect((await createOwner()).status).toBe('created')
+  await db.exec('reset role')
+  await expect(
+    db.query(
+      `insert into meal_private.household_invites(id,household_id,created_by,email,profile_id,token_hash)
+       values ($1,$2,$3,$4,'B',$5)`,
+      [randomUUID(), house, a, email, digest],
+    ),
+  ).rejects.toMatchObject({ code: '23505' })
+  await as(a)
+  expect(await people('list')).toMatchObject({ pending: [] })
+})
+
+it('allows only an operator to retire an expired deletion before Auth maintenance', async () => {
+  await as(b)
+  expect((await account('delete_check', { scope: 'adult', house, email })).status).toBe('ready')
+  const cancel = () => db.query('select meal_private.cancel_expired_deletion($1) as retired', [b])
+  await expect(cancel()).rejects.toMatchObject({ code: '42501' })
+  await db.exec('set role service_role')
+  await expect(cancel()).rejects.toMatchObject({ code: '42501' })
+  await db.exec('reset role')
+  expect((await cancel()).rows).toEqual([{ retired: false }])
+  await db.exec("update meal_private.delete_confirmations set expires_at=now()-interval '1 day'")
+  const remove = () => db.query('delete from auth.users where id=$1', [b])
+  await expect(remove()).rejects.toThrow(/expired/)
+  expect((await cancel()).rows).toEqual([{ retired: true }])
+  await remove()
+  await as(a)
+  expect((await read()).house).toBe(house)
+})
+
+it('does not delete a household created after personal deletion was confirmed', async () => {
+  await as(b)
+  expect((await account('leave', { house })).status).toBe('left')
+  expect(await account('delete_check', { scope: 'personal', house: null, email })).toEqual({
+    status: 'ready',
+    guarded: true,
+  })
+  const created = await createOwner()
+  expect(created.status).toBe('created')
+  const owner = { scope: 'owner', house: created.house, email }
+  expect((await account('delete_check', owner)).status).toBe('conflict')
+  await expect(db.query('select * from meal_private.delete_confirmations')).rejects.toThrow()
+  await db.exec('reset role')
+  const remove = () => db.query('delete from auth.users where id=$1', [b])
+  await expect(remove()).rejects.toThrow(/Account changed/)
+  await db.exec("update meal_private.delete_confirmations set expires_at=now()-interval '1 minute'")
+  await expect(remove()).rejects.toThrow(/expired/)
+  await as(b)
+  expect((await read()).house).toBe(created.house)
+  expect((await account('delete_check', { ...owner, email: 'other@example.test' })).status).toBe('conflict')
+  expect((await account('delete_check', owner)).status).toBe('ready')
+  await db.exec('reset role')
+  await remove()
+  expect((await db.query('select * from meal_private.delete_confirmations')).rows).toEqual([])
+  expect(
+    (await db.query('select id from meal_private.households where id=$1', [created.house])).rows,
+  ).toEqual([])
+})
+
+it('rejects a stale adult deletion after departure and permits a confirmed member deletion', async () => {
+  await as(b)
+  expect((await account('delete_check', { scope: 'adult', house, email })).status).toBe('ready')
+  expect((await account('leave', { house })).status).toBe('left')
+  await db.exec('reset role')
+  await expect(db.query('delete from auth.users where id=$1', [b])).rejects.toThrow(/Account changed/)
+  await db.query("insert into meal_private.household_users values ($1,$2,'adult')", [house, b])
+  await as(b)
+  expect((await account('delete_check', { scope: 'adult', house, email })).status).toBe('ready')
+  await db.exec('reset role')
+  await db.query('delete from auth.users where id=$1', [b])
+  await as(a)
+  expect((await read()).house).toBe(house)
+})
+
 it('blocks shared owner deletion, preserves a departing member’s shared record and removes a sole owner’s archive', async () => {
   await write(0, first)
   expect((await account('delete_check', { scope: 'owner', house })).status).toBe('shared')

@@ -26,6 +26,8 @@ A new browser with no local plan opens an existing cloud plan when available. Si
 4. **Account → Leave household** signs an invited adult out and frees their login for another household. Their profile and past entries remain in the original household. Only the owner can invite or remove other logins. Ownership transfer is unavailable.
 5. **Account → Delete account** requires a sign-in within ten minutes and typing **DELETE**. A sole owner permanently deletes their cloud plan, all saved weeks and invitations. Download a backup first and remove other adult logins under **Sync settings → Household access**. For an invited adult, deletion removes that login and keeps the original household’s shared records. Delete downloads and browser copies on other devices separately.
 
+If the connection drops during deletion, reconnect in the same tab. The browser checks for confirmation and clears the account’s local plan when deletion is confirmed. If you’re signed out and the result is still unknown, choose **Keep browser copy** or **Permanently erase this browser copy**. Erasing the browser copy cannot complete a cloud deletion. Keep it if it might be your only copy. If you’re still signed in, check **Account** before retrying.
+
 ## Household access
 
 [Invite an adult](invite-adult.png) · [Pending invitations](invite-pending.png) · [Enter a code](invite-code.png) · [Review sharing](invite-review.png) · [Manage adults](household-access.png)
@@ -50,6 +52,8 @@ The shared cloud plan includes profiles, family servings, schedules, swaps, groc
 **Moving an existing plan.** For a saved hosted plan, choose **Sync devices → Review browser plan**. Review the summary and confirm the upload. For a plan saved on localhost or another device, download it from **Backups** there. Open the cloud plan, choose **Backups** or **More → Backups** on mobile and review the file. Use the file restore screen when accounts or invitations are linked. The owner selects one imported adult per link. Both replacement paths replace the whole cloud plan, including history, on all connected devices. Download the current cloud backup first if you need to keep it.
 
 **Connection loss and conflicts.** An open cloud plan stays readable while disconnected. For offline reopening, enable the trusted-device option below. If two devices check different items, both changes survive. A conflicting update leaves the saved version intact. While connected, choose **Download my draft** to fetch the latest confirmed weekly archive and save it with your proposed edit. A recovered file can replace newer edits to other household data. Review the current plan before restoring it. If a save loses its response, verify the latest plan before trying again.
+
+If you choose **Keep editing** and submit another edit, **Download my draft** saves the latest attempt. **Download earlier draft** saves the first attempt separately. These files do not combine your changes. Further attempts replace the latest draft. Download any version you want to keep before editing again. If the cloud version is unchanged, **Discard draft and keep editing** clears the recovery drafts. Once another version is available, download your work before choosing **Load latest plan**.
 
 ## Offline viewing
 
@@ -151,10 +155,18 @@ Run `npm test -- src/domain/catalog/library.test.ts src/app/App.test.tsx server/
 
 ## Milestone 4E release
 
-Apply [the account migration](../../supabase/migrations/20261216034651_account_onboarding.sql) after the recipe migration. The authenticated `meal_account` operation resolves the confirmed Auth identity. It checks an invitation before creating a private plan. A unique account constraint and a transaction prevent two devices from creating separate households. Existing household records and memberships need no backfill.
+Apply the following migrations in order after the recipe migration and before releasing the Worker. Skip versions already recorded in the project’s migration history.
+
+1. [Account onboarding](../../supabase/migrations/20261216034651_account_onboarding.sql) creates the private plan and its owner in one transaction.
+2. [Account lifecycle guards](../../supabase/migrations/20261227180103_account_lifecycle_guards.sql) recheck the confirmed email, role and household inside the Auth deletion transaction. They also let a verified recipient review an invitation if the mail service stopped before linking it.
+3. [Account recovery](../../supabase/migrations/20261227184025_account_recovery.sql) serializes competing invitations and household creation for the same email. It releases pending invitations stranded by earlier races and adds the maintenance operation below. The updated Worker refuses to delete an account until the database reports that its deletion guard is enabled.
 
 Deploy the updated `household-access` function with its existing Worker credential. For deletion, the Worker checks the session, role, household and recent login. The function resolves the account directly through Supabase Auth. The owner cleanup trigger runs inside the Auth deletion transaction and blocks deletion if another adult still belongs to the household. A removed login loses the plan at the next connected membership check.
 
 Review the Auth diff before enabling public signup. Keep email confirmation on, the same callback URL and the existing SMTP settings. Deploy the matching web build and Worker with `SELF_SIGNUP` set to `"true"`. Keep the email limits and Kroger quotas in mind when sharing the URL. Switching off `SELF_SIGNUP` restores the original pilot roster checks and can exclude newly registered owners. Plan for their continued access before changing that setting.
 
 Run `npm run check`, `npm run check:worker` and, after deployment, `npm run check:pilot` in `web`. The hosted check sends no email. Verify real delivery and access on [two phones](two-phone-testing.md).
+
+### Interrupted deletion and Auth maintenance
+
+The app can retry a deletion with a fresh confirmation. An abandoned confirmation expires after two minutes. It still blocks a delayed delete so an old request cannot delete a newly created household. For an independent administrative deletion, first verify the account ID, current membership and intended scope. Check that the earlier request has finished and no deletion is in progress. A database operator can then run `select meal_private.cancel_expired_deletion('<account UUID>'::uuid)` with the verified UUID. A true result means the expired confirmation was removed. A false result means there was no expired confirmation to remove. This operation never deletes an account. The shared-owner protection still applies when the operator retries through Auth.

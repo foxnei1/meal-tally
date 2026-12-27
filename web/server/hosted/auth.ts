@@ -19,17 +19,17 @@ const grant = v.object({
 })
 const otp = v.strictObject({ email, signup: v.optional(v.literal(true)) })
 export const linkCookie = '__Host-meal-link'
-// Older links have no timestamp. It only controls the resend hint, never access.
+// The timestamp and signup flag only restore the inbox prompt. Older links can omit both.
 function linkProof(request: Request) {
   return request.headers
     .get('cookie')
-    ?.match(/(?:^|;\s*)__Host-meal-link=([\w-]{43})\.([\w-]{43})(?:\.(\d{10}))?(?:;|$)/)
+    ?.match(/(?:^|;\s*)__Host-meal-link=([\w-]{43})\.([\w-]{43})(?:\.(\d{10})(\.signup)?)?(?:;|$)/)
 }
 export function pendingLink(request: Request) {
   const proof = linkProof(request)
   if (!proof) return
   const age = Math.floor(Date.now() / 1000) - Number(proof[3] ?? 0)
-  return Math.max(0, 60 - Math.max(0, age))
+  return { resendAfter: Math.max(0, 60 - Math.max(0, age)), pendingSignup: proof[4] ? true : undefined }
 }
 
 export function limited(limit: 'email' | 'resend' | 'requests', seconds?: number) {
@@ -140,6 +140,7 @@ export function authApi(env: Bindings, send: typeof fetch) {
     const input = v.safeParse(otp, await readInput(request, 1024))
     if (!input.success) return problem('Enter a valid email address.')
     const address = input.output.email
+    const signup = input.output.signup === true
     const verifier = random()
     const sent = () => {
       const response = json({ status: 'sent' })
@@ -152,12 +153,12 @@ export function authApi(env: Bindings, send: typeof fetch) {
           digest(verifier + address) +
           '.' +
           Math.floor(Date.now() / 1000) +
+          (signup ? '.signup' : '') +
           '; Secure; HttpOnly; SameSite=Lax; Path=/; Max-Age=3600',
       )
       return response
     }
     if (!users) return unavailable()
-    const signup = input.output.signup === true
     if (signup && !registration(env)) return problem('Registration is closed.', 403)
     if (
       !registration(env) &&

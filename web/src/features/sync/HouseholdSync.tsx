@@ -141,7 +141,9 @@ export function HouseholdSync({
   }, [offline, active, profile, account, expires])
   const [newer, setNewer] = useState(false)
   const [busy, setBusy] = useState(false)
-  const [draft, setDraft] = useState<LocalPlan>()
+  // The first write may have committed despite a lost response. Keep that
+  // version separately while the user revises the still-open editor.
+  const [draft, setDraft] = useState<{ first: LocalPlan; latest?: LocalPlan }>()
   const [reset, setReset] = useState(0)
   const editing = useRef(false)
   const lock = useRef(false)
@@ -186,6 +188,16 @@ export function HouseholdSync({
     setError('')
     window.scrollTo(0, 0)
   }
+  function markNewer() {
+    setNewer(true)
+    stale.current = true
+  }
+  async function checkDraftBase(base: Published) {
+    const current = await readCloud(base)
+    if (!current.plan) throw new SyncError('denied')
+    if (current.version > base.version) markNewer()
+    return { ...current, plan: current.plan }
+  }
   function failed(e: unknown) {
     if (e instanceof SyncError && e.kind === 'offline') setOffline(true)
     if (e instanceof SyncError && e.kind === 'denied') {
@@ -197,10 +209,7 @@ export function HouseholdSync({
       setPanel(undefined)
       setBoot(true)
     }
-    if (e instanceof SyncError && e.kind === 'conflict') {
-      setNewer(true)
-      stale.current = true
-    }
+    if (e instanceof SyncError && e.kind === 'conflict') markNewer()
     setError(
       e instanceof SyncError
         ? e.message
@@ -277,8 +286,7 @@ export function HouseholdSync({
         stale.current ||
         draft
       ) {
-        setNewer(true)
-        stale.current = true
+        markNewer()
         return
       }
       serial.current++
@@ -345,6 +353,12 @@ export function HouseholdSync({
   function save(next: LocalPlan, done: (plan: LocalPlan) => void, shoppingOnly = false, restore = false) {
     if (!active || lock.current) throw new Error('Wait for the current save to finish.')
     if (offline || !navigator.onLine) throw new Error('Your cloud plan is read-only until you reconnect.')
+    if (draft) {
+      setDraft({ first: draft.first, latest: next })
+      setError('This edit was not sent to the cloud. Your earlier draft is still available.')
+      setPanel('problem')
+      return
+    }
     void run(async () => {
       let result: Published
       try {
@@ -354,20 +368,22 @@ export function HouseholdSync({
         // A rejected multi-section edit and lost membership both return 403.
         // Only retain a draft if a fresh read confirms the same household.
         if (e instanceof SyncError && e.kind === 'denied') {
-          let stillMember = false
           try {
-            stillMember = !!(await readCloud(active)).plan
+            await checkDraftBase(active)
           } catch {
-            /* fail closed */
+            throw e
           }
-          if (!stillMember) throw e
-          setDraft(next)
+          setDraft({ first: next })
           setPanel('problem')
-          setError('This edit needs the household owner. Your access and saved plan are unchanged.')
+          setError(
+            stale.current
+              ? 'This edit needs the household owner. A newer version is available.'
+              : 'This edit needs the household owner. Your access and saved plan are unchanged.',
+          )
           return
         }
         if (e instanceof SyncError && e.kind === 'offline') setOffline(true)
-        setDraft(next)
+        setDraft({ first: next })
         setPanel('problem')
         throw e
       }
@@ -376,15 +392,15 @@ export function HouseholdSync({
       done(result.plan)
     })
   }
-  async function saveDraft() {
+  async function saveDraft(earlier = false) {
     if (!active || !draft) return
     await run(async () => {
-      const current = await readCloud(active)
-      if (!current.plan) throw new SyncError('denied')
+      const current = await checkDraftBase(active)
       const archive = await readHistory(current)
-      const plan = completeDraft(draft, active.plan, current.plan, archive)
+      const proposed = earlier ? draft.first : (draft.latest ?? draft.first)
+      const plan = completeDraft(proposed, active.plan, current.plan, archive)
       const file = await exportBackup(plan)
-      download(file.text, 'recovered-' + file.filename)
+      download(file.text, (earlier ? 'earlier-' : 'recovered-') + file.filename)
     })
   }
   function reconnect() {
@@ -624,12 +640,31 @@ export function HouseholdSync({
                 {draft && (
                   <>
                     <p>
-                      The draft includes your edits and saved weeks. Download while connected. Restoring it
-                      will replace other recent changes. Keep the file private.
+                      Your draft includes your latest submitted edit and saved weeks.
+                      {draft.latest &&
+                        ' You can also download the first edit you tried to save as a separate file.'}{' '}
+                      Restoring a file replaces other recent changes. Keep it private.
                     </p>
                     <button className="secondary" disabled={busy} onClick={() => void saveDraft()}>
                       Download my draft
                     </button>
+                    {draft.latest && (
+                      <button className="secondary" disabled={busy} onClick={() => void saveDraft(true)}>
+                        Download earlier draft
+                      </button>
+                    )}
+                    {!newer && (
+                      <button
+                        className="secondary"
+                        disabled={busy}
+                        onClick={() => {
+                          setDraft(undefined)
+                          dismiss()
+                        }}
+                      >
+                        Discard draft and keep editing
+                      </button>
+                    )}
                   </>
                 )}
                 <button className="primary" disabled={busy} onClick={() => void openCloud()}>

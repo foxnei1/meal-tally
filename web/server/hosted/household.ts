@@ -40,6 +40,7 @@ const input = v.variant('action', [
 // No service key or client-supplied account ID. Postgres checks auth.uid() on every operation.
 export async function household(request: Request, env: Bindings, account: Account, send: typeof fetch) {
   const invalid = () => problem('Check the household data and try again.')
+  const sessionHouse = account.membership?.status === 'member' ? account.membership.house : undefined
   let args
   let operation
   let watch: { house: string; version: number } | undefined
@@ -52,6 +53,8 @@ export async function household(request: Request, env: Bindings, account: Accoun
         bytes > 0 ? Math.min(Math.max(bytes, 4096), 17 * 1024 * 1024) : 2 * 1024 * 1024,
       ),
     )
+    const target = value.action === 'read' ? value.known?.house : value.house
+    if (sessionHouse && target && target !== sessionHouse) return problem('Access denied.', 403)
     if (value.action === 'history') {
       operation = 'meal_history'
       args = { target: value.house, expected: value.version, skip_rows: value.offset }
@@ -116,6 +119,9 @@ export async function household(request: Request, env: Bindings, account: Accoun
       if (data?.status !== 'history' || !v.is(historySchema, data.weeks)) return unavailable()
       return json({ status: 'history', weeks: data.weeks })
     }
+    // A session stays with its household even if membership changes during a read.
+    if (data?.status === 'loaded' && sessionHouse && data.house !== sessionHouse)
+      return problem('Access denied.', 403)
     if (watch && data?.status === 'loaded' && data.house !== watch.house)
       return problem('Access denied.', 403)
     if (watch && data?.status === 'current') {

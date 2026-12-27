@@ -2,8 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { HousePlus, MailCheck, Trash2 } from 'lucide-react'
 import { shopFetch, type Session } from './session'
 import { setup } from '../sync/accessClient'
-import { forgetCopy } from '../../data/offline'
-import { storageKey } from '../../data/localStorageRepository'
+import { forgetDeletion, rememberDeletion } from './browserPlan'
 
 export function Onboarding({ account, refresh }: { account: string; refresh: () => Promise<void> }) {
   const [busy, setBusy] = useState(false)
@@ -89,13 +88,15 @@ type Active = Extract<Session, { status: 'active' }>
 export function AccountDialog({
   session,
   close,
-  signOut,
+  left,
   deleted,
+  refresh,
 }: {
   session: Active
   close: () => void
-  signOut: () => Promise<void>
+  left: () => void
   deleted: () => void
+  refresh: () => Promise<void>
 }) {
   const ref = useRef<HTMLDialogElement>(null)
   const [mode, setMode] = useState<'delete' | 'leave'>()
@@ -119,12 +120,11 @@ export function AccountDialog({
       if (mode === 'leave') {
         if (!house || owner) throw new Error()
         await setup({ action: 'leave', house })
-        forgetCopy()
-        close()
-        await signOut()
+        left()
         return
       }
       if (confirm !== 'DELETE') return
+      rememberDeletion(session.id)
       const reply = await shopFetch('/api/auth/delete', {
         method: 'POST',
         cache: 'no-store',
@@ -133,6 +133,7 @@ export function AccountDialog({
         signal: AbortSignal.timeout(30000),
         body: JSON.stringify({ confirm, email: session.email, scope: member?.role ?? 'personal', house }),
       })
+      if (reply.status >= 400 && reply.status < 500) forgetDeletion(session.id)
       if (reply.status === 409) {
         setError(
           'Review household access first. Owners must remove other adult logins before deleting their household.',
@@ -144,16 +145,10 @@ export function AccountDialog({
         return
       }
       if (!reply.ok || (await reply.json()).status !== 'deleted') throw new Error()
-      forgetCopy()
-      try {
-        localStorage.removeItem(storageKey + '.' + session.id)
-        localStorage.removeItem('meal-tally.sync.' + session.id)
-      } catch {
-        /* Restricted storage. */
-      }
       deleted()
     } catch {
       setError('Couldn’t confirm the change. Reconnect and check your account before trying again.')
+      await refresh()
     } finally {
       setBusy(false)
     }

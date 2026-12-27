@@ -32,6 +32,8 @@ const current = v.variant('status', [
     status: v.literal('signed-out'),
     registration: v.optional(v.boolean()),
     resendAfter: v.optional(v.number()),
+    pendingSignup: v.optional(v.boolean()),
+    deletedAccount: v.optional(v.pipe(v.string(), v.uuid())),
   }),
   v.object({ status: v.literal('local') }),
 ])
