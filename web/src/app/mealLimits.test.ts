@@ -7,7 +7,7 @@ import { dayType, mealCalories, hours, limitSummary } from './sample'
 import { estimate } from '../domain/nutrition/tdee'
 import { allocate } from '../domain/nutrition/zigzag'
 import { preview } from '../domain/nutrition/schedule'
-import { dayOptions, mealEnergy } from '../domain/nutrition/scaler'
+import { dayOptions, mealChoices, mealEnergy } from '../domain/nutrition/scaler'
 import { catalog } from '../domain/catalog/generated'
 import { batch } from '../domain/nutrition/family'
 import { q } from '../domain/nutrition/exact'
@@ -127,13 +127,52 @@ it('spreads calories evenly without refeed, preserves the original goal and appl
       expect(mealCalories(d).reduce((s, n) => s + n, 0)).toBe(d.kcal)
       d.meals.forEach((m, i) => expect(mealEnergy(catalog, m).lte(i === 1 ? 500 : 1000)).toBe(true))
     }
-    const blocked = previewSwap(week, { day: 2, index: 0, source: 'household', slot: 1 }, 'orange_crunch')
+    const stricter = structuredClone(week)
+    stricter.week.members.B.limits!.snack = 460
+    const next = week.week.menu[2][1] === 'orange_crunch' ? 'oat_snack' : 'orange_crunch'
+    const blocked = previewSwap(stricter, { day: 2, index: 0, source: 'household', slot: 1 }, next)
     expect(blocked.status).toBe('infeasible')
     expect(limitSummary(B)).toContain('kcal below the weekly goal')
     expect(swapStatus(week)).toBe('Within meal limits')
     expect(canSuggest(swapStatus(blocked, week))).toBe(false)
   }
 }, 15000)
+
+it.each([
+  ['oat_snack', 'oats', 50, 464.32, 578.02],
+  ['orange_crunch', 'date', 30, 478.05, 505.75],
+] as const)('uses a smaller %s only when the regular portion cannot fit', (id, food, base, small, regular) => {
+  const p = calendar(today).weeks[0].plans.A
+  const row = ['berry', id, 'lemon']
+  const options = (snack: number, second?: 1) => {
+    const targets = {
+      ...p,
+      targets: [1950],
+      limits: { meal: 1000, snack },
+      protein_floor_mg: 90000,
+      fiber_floor_mg: 18000,
+    }
+    return dayOptions(catalog, row, targets, 0, false, false, second)
+  }
+  expect(mealChoices(catalog, id)[0].kcal).toBeCloseTo(regular)
+  expect(mealChoices(catalog, id, 500)[0].kcal).toBeCloseTo(small)
+  for (const [limit, amount] of [[500, 20], [Math.ceil(regular), base]]) {
+    const result = options(limit)
+    if (!('bands' in result)) throw Error('Expected a feasible snack')
+    expect(result.bands[0].size).toBeGreaterThan(0)
+    for (const { day } of result.bands[0].values()) {
+      const snack = day.meals[1]
+      expect(snack.quantities[food]).toBe(amount)
+      expect(mealEnergy(catalog, snack).lte(limit)).toBe(true)
+    }
+  }
+  expect(options(Math.floor(small))).toMatchObject({
+    failure: { code: 'MEAL_LIMIT', slot: 1, minimum_kcal: Math.ceil(small) },
+  })
+  expect(options(500, 1)).toMatchObject({
+    failure: { code: 'MEAL_LIMIT', slot: 1, minimum_kcal: Math.ceil(2 * small) },
+  })
+})
 
 it.each(['maintain', 'gain_rate', 'manual_average'] as const)(
   'alerts on a capped %s plan and leaves targets untouched',

@@ -42,8 +42,8 @@
   },
   "catalog": {
     "path": "../../catalog.json",
-    "sha256_lf": "5b24a7372e00cf55b7b92a85724c42e1a334dc12a56d67ce28b4300243f378ec",
-    "version": "m1a.1"
+    "sha256_lf": "b43109d72352f26ceef0f696d930aee9ac0759dc80b3577919e317ced01ea864",
+    "version": "m1a.2"
   },
   "format_version": 1
 }

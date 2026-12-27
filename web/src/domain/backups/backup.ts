@@ -1,5 +1,5 @@
 import * as v from 'valibot'
-import { sha256 } from '../catalog/generated'
+import { readableCatalog } from '../catalog/compatibility'
 import { q } from '../nutrition/exact'
 import type { Food } from '../nutrition/types'
 import { checked, recordFor, recordVersion, type LocalPlan } from '../../data/planRecord'
@@ -207,7 +207,8 @@ export async function previewBackup(text: string, today?: string) {
     (household.version !== 5 && household.version !== recordVersion)
   )
     throw new Error('This household uses an unsupported data version.')
-  if (!('catalog' in household) || household.catalog !== sha256)
+  // Verify the checksum against the original document before checked() upgrades it.
+  if (!('catalog' in household) || !v.is(readableCatalog, household.catalog))
     throw new Error('The food catalog differs. Open this backup in a matching version of Meal Tally.')
   if (!('journals' in household) || !('shopping' in household))
     throw new Error('This backup is missing household records.')

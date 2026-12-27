@@ -92,7 +92,7 @@ def cookbook(data, path):
         [
             "Cards give one base serving. In Three weeks, choose a meal and print the recipe for the actual A and B amounts.",
             "Measure different portions separately before combining. Only use the oil listed. Water is the only extra ingredient.",
-            "Start with cooked meat and seafood. Use the linked safety guidance for eggs, casseroles and reheating.",
+            "For warm dishes, start with freshly cooked food or reheat leftovers to 165°F (74°C). Check with a food thermometer.",
             "For fish labeled to stay frozen until use, remove vacuum packaging before refrigerator thawing (FDA §3-501.13 E).",
         ]
     ):
@@ -111,7 +111,9 @@ def cookbook(data, path):
         c.bookmarkPage(key, fit="FitH", top=792 - top + 5)
         c.addOutlineEntry(f"{i + 1:02}  {m['name']}", key)
         line(31, top + 13, f"{i + 1:02}   /   {SLOTS[m['slot']].upper()}", 9, BOLD, SEA)
-        line(580, top + 13, method["tools"], 10, BOLD, MUTED, right=True)
+        tool_width = 385
+        tool_size = min(10, 10 * tool_width / c.stringWidth(method["tools"], BOLD, 10))
+        line(580, top + 13, method["tools"], tool_size, BOLD, MUTED, right=True)
         line(30, top + 39, m["name"], 19, BOLD, INK, 580)
         block(30, top + 53, 177, 258, PAPER, 8)
         line(41, top + 74, "INGREDIENTS", 9, BOLD, SEA)

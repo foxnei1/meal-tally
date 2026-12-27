@@ -659,6 +659,18 @@
     padding: 6px 4px;
   }
 }
+.portion-reminder {
+  margin: 10px 0;
+  padding: 10px 12px;
+  border-left: 3px solid var(--sea);
+  background: var(--soft);
+  font-size: 0.9rem;
+  line-height: 1.5;
+}
+.recipe-guidance a {
+  color: var(--sea);
+  text-decoration: underline;
+}
 .recipe-paper {
   display: none;
 }
@@ -695,6 +707,7 @@
   }
   .recipe-paper th,
   .recipe-paper td {
+    min-width: 0;
     font:
       10pt Arial,
       sans-serif;
@@ -716,6 +729,7 @@
     break-after: avoid;
   }
   .recipe-paper li,
+  .recipe-paper p,
   .recipe-paper div,
   .recipe-paper tr {
     break-inside: avoid;

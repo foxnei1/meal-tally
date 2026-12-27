@@ -68,6 +68,17 @@ def validate_catalog(catalog):
             or meal["slot"] != {"A": 0, "B": 0, "C": 1, "D": 2}[meal["tier"]]
         ):
             raise ValueError(f"{key}: wrong tier for slot")
+        if "smallerPortion" in meal:
+            small = meal["smallerPortion"]
+            item = small["food"]
+            base = meal["lines"].get(item)
+            if (
+                meal["slot"] != 1
+                or not isinstance(base, int)
+                or ingredients[item]["unit"] != "g"
+                or not 0 < small["amount"] < base
+            ):
+                raise ValueError(f"{key}: invalid smaller snack portion")
         for item, line in meal["lines"].items():
             if item not in ingredients:
                 raise ValueError(f"{key}: missing ingredient {item}")

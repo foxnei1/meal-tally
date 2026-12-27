@@ -37,6 +37,31 @@ it('reconciles the Tuesday meal labels and compares both servings', async () => 
   expect(screen.getByText('2,500')).toBeTruthy()
 })
 
+it('puts individual amounts before cooking steps on the shared dinner printout', async () => {
+  const user = userEvent.setup()
+  await user.click(button(/^Recipe$/))
+  expect(screen.getByRole('dialog').textContent).toContain('Measure before mixing')
+  const paper = document.querySelector('.recipe-paper')!
+  const chicken = Array.from(paper.querySelectorAll('tbody tr')).find((row) =>
+    row.textContent.includes('Chicken breast'),
+  )!
+  expect(Array.from(chicken.querySelectorAll('td'), (c) => c.textContent).slice(-3))
+    .toEqual(['14 oz', '6 oz', '8 oz'])
+  expect(paper.textContent).toContain('165°F (74°C)')
+  expect(paper.querySelector('a[href*="foodsafety.gov"]')).toBeTruthy()
+})
+
+it('shows the egg temperature and sources in the library and on paper', async () => {
+  const user = userEvent.setup()
+  await user.click(button('Recipes'))
+  await user.click(button('Open Spanish potato tortilla'))
+  for (const view of [screen.getByRole('dialog'), document.querySelector('.recipe-paper')!]) {
+    expect(view.textContent).toContain('160°F (71°C)')
+    expect(view.querySelector('a[href*="fda.gov"][href*="egg-safety"]')).toBeTruthy()
+    expect(view.querySelector('a[href*="foodsafety.gov"]')).toBeTruthy()
+  }
+})
+
 it('keeps the household dinner available to the eating partner', async () => {
   const user = userEvent.setup()
   await user.click(button('Monday, June 15'))

@@ -1,7 +1,7 @@
 import * as v from 'valibot'
 import { catalog, type MealID, type FoodID } from './generated'
 import { exact, positive, q } from '../nutrition/exact'
-import type { Amount, Catalog, Line } from '../nutrition/types'
+import type { Amount, Catalog, CatalogMeal, Line } from '../nutrition/types'
 import book from '../../../../reference/python/recipes.json'
 
 const text = (size: number) => v.pipe(v.string(), v.maxLength(size))
@@ -27,12 +27,10 @@ export const formSchema = v.strictObject({
 })
 export type RecipeForm = v.InferOutput<typeof formSchema>
 export type Item = v.InferOutput<typeof itemSchema>
-export type Dish = {
+export type Dish = CatalogMeal & {
   name: string
-  slot: number
   tier: string
   version: number
-  lines: Record<string, Line>
 }
 export const rootKey = v.pipe(v.string(), v.regex(/^dish-[a-f0-9]{24}$/))
 export const editionKey = v.pipe(v.string(), v.regex(/^dish-[a-f0-9]{24}-v[1-9]\d{0,4}$/))

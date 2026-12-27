@@ -32,6 +32,54 @@ def test_inventory(catalog):
     assert totals[0] == 745
 
 
+def test_personal_snack_limit_alternatives(catalog):
+    expected = {
+        "oat_snack": ("oats", Q("578.02"), Q("464.32")),
+        "orange_crunch": ("date", Q("505.75"), Q("478.05")),
+    }
+    for key, meal in catalog["meals"].items():
+        if meal["tier"] != "C":
+            continue
+        minimum = {
+            food: line["min"] if isinstance(line, dict) else line for food, line in meal["lines"].items()
+        }
+
+        def energy(amounts):
+            foods = catalog["ingredients"]
+            return sum(
+                Q(qty) * Q(foods[k]["gPerUnit"]) * Q(foods[k]["kcal"]) / 100
+                for k, qty in amounts.items()
+            )
+
+        if key not in expected:
+            assert energy(minimum) <= 500
+            continue
+        item, regular, small = expected[key]
+        assert energy(minimum) == regular
+        assert meal["smallerPortion"] == {"food": item, "amount": 20}
+        assert energy({**minimum, item: 20}) == small
+
+
+def test_kitchen_directions_stand_alone(catalog):
+    methods = recipe_book(catalog)["recipes"]
+    instructions = {
+        key: " ".join(step["text"] for step in method["steps"]) for key, method in methods.items()
+    }
+    for key in ["frittata", "tortilla", "strawberry_toast"]:
+        assert "160°F (71°C)" in instructions[key]
+        assert "thermometer" in methods[key]["tools"]
+    for key in ["egg_toast", "lentil"]:
+        assert "saucepan" in methods[key]["tools"].lower()
+        assert "whites and yolks are firm" in instructions[key]
+    for key in ["chicken_tray", "steak_tagliata", "eggplant_pasta"]:
+        assert "425°F (220°C)" in instructions[key]
+    assert "375°F (190°C)" in instructions["eggplant_pasta"]
+    assert "165°F (74°C)" in instructions["eggplant_pasta"]
+    assert "separate" in instructions["bean_skillet"]
+    assert "separate" in instructions["salmon_potato"]
+    assert "each diner" in instructions["shawarma"]
+
+
 @pytest.mark.parametrize("defect", ["tag", "source", "tier", "step", "piece", "yield", "food"])
 def test_reject_bad_seeds(catalog, defect):
     chicken = catalog["ingredients"]["chicken"]

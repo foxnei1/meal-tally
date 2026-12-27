@@ -189,6 +189,7 @@ function directions(m,serving){
  if(diners.length>1)prep.push('Measure A and B separately before mixing. Keep different portions in separate bowls or pans.')
  if(diners.length===1)prep.push('Make one portion for Adult '+diners[0]+'.')
  if(keys.some(k=>foods[k].yield))prep.push('Start with fully cooked meat or seafood. Weigh it cooked. Raw bag weights are for prep only.')
+ if(keys.some(k=>foods[k].state==='cooked'))prep.push('For warm dishes, start with freshly cooked food or reheat leftovers to 165°F (74°C). Check with a food thermometer.')
  if(keys.includes('potato'))prep.push('Measure potatoes before cooking.')
  const portion=k=>{
    if(!serving)return qty(k,m.base[k])
@@ -197,7 +198,7 @@ function directions(m,serving){
  const step=s=>'<li>'+s.text+(s.uses.length?'<small>'+s.uses.map(k=>label(k)+' '+portion(k)).join(' · ')+'</small>':'')+'</li>'
  let safety=''
  if(keys.includes('egg'))safety+='Follow <a href="https://www.fda.gov/food/buy-store-serve-safe-food/what-you-need-know-about-egg-safety">FDA egg guidance</a>. '
- if(keys.some(k=>foods[k].yield)||keys.includes('egg')||m.key==='eggplant_pasta'){
+ if(keys.some(k=>foods[k].state==='cooked')||keys.includes('egg')){
   safety+='Check the <a href="https://www.foodsafety.gov/food-safety-charts/safe-minimum-internal-temperatures">FoodSafety.gov thermometer chart</a> for doneness and reheating. '
  }
  if(keys.includes('salmon'))safety+='Remove fish labeled to stay frozen until use from vacuum packaging before refrigerator thawing. '

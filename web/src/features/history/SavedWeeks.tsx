@@ -12,6 +12,7 @@ import type { Cloud } from '../sync/mode'
 import { Handling } from '../kitchen/PrepSheet'
 import { Plate } from '../planner/Meals'
 import { methodFor } from '../../domain/catalog/library'
+import { RecipeMethod } from '../library/RecipeMethod'
 import './saved.css'
 
 type Link = { day: string; revision?: number }
@@ -320,16 +321,13 @@ function SavedWeeks({
                         </div>
                       ))}
                     </div>
-                    <p className="muted">
-                      Meat and seafood amounts are cooked. {m.count ? 'Both servings are included. ' : ''}
-                      {method.tools}
-                    </p>
+                    {m.count && <p className="muted">Both servings are included.</p>}
                     <h3>How to make it</h3>
-                    <ol>
-                      {method.steps.map((step, index) => (
-                        <li key={index}>{step.text}</li>
-                      ))}
-                    </ol>
+                    <RecipeMethod
+                      method={method}
+                      ingredients={Object.keys(m.quantities)}
+                      shared={batch.length > 1}
+                    />
                   </details>
                 )
               })}

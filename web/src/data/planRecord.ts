@@ -6,6 +6,7 @@ import { adultKey, homeSchema, routineSchema, scheduleFields, validateHome } fro
 import { journalSchema, type Journal } from '../app/progress'
 import { shoppingSchema, sunday, type Shopping } from '../app/kitchen'
 import { sha256 } from '../domain/catalog/generated'
+import { storedCatalog } from '../domain/catalog/compatibility'
 import { date } from '../domain/nutrition/schedule'
 import { offerFor, pricingSchema, validatePrices, type Pricing } from '../app/pricing'
 
@@ -37,7 +38,7 @@ const recordSchema = v.strictObject({
   pricing: v.optional(pricingSchema),
   shopping: v.optional(shoppingSchema, () => ({})),
   journals: v.optional(v.record(adultKey, journalSchema), () => ({})),
-  catalog: v.literal(sha256),
+  catalog: storedCatalog,
   revision: v.pipe(v.number(), v.safeInteger(), v.minValue(0)),
   configured: v.boolean(),
   draft: v.optional(draftSchema),

@@ -3,7 +3,7 @@ import { catalogFor, latest, rootOf } from '../domain/catalog/library'
 import { catalog as seedCatalog } from '../domain/catalog/generated'
 import { excludedIngredient } from '../domain/nutrition/family'
 import { mealChoices, limited, capacity } from '../domain/nutrition/scaler'
-import type { Targets } from '../domain/nutrition/types'
+import type { Catalog, Targets } from '../domain/nutrition/types'
 import {
   calendar,
   menuRow,
@@ -79,26 +79,29 @@ function fits(
   return false
 }
 
+function cachedChoices(catalog: Catalog) {
+  const grids = new Map<string, ReturnType<typeof mealChoices>>()
+  return function choices(id: string, max?: number): ReturnType<typeof mealChoices> {
+    if (max !== undefined) {
+      const key = id + ':' + max
+      if (!grids.has(key)) {
+        const grid = catalog.meals[id].smallerPortion ? mealChoices(catalog, id, max) : choices(id)
+        grids.set(key, grid.filter((m) => m.kcal <= max + 1e-8))
+      }
+      return grids.get(key)!
+    }
+    if (!grids.has(id)) grids.set(id, mealChoices(catalog, id))
+    return grids.get(id)!
+  }
+}
+
 type Pick = { row: MenuRow; extra: GeneratedDay['extra'] }
 function search(options: RegenerateOptions, settings: Settings, history: History) {
   const editions = settings.library?.editions
   const catalog = catalogFor(editions)
   const active = [...Object.keys(seedCatalog.meals), ...latest(editions).values()]
   const slots = [0, 1, 2].map((slot) => active.filter((id) => catalog.meals[id].slot === slot))
-  const grids = new Map<string, ReturnType<typeof mealChoices>>()
-  function choices(id: string, max?: number): ReturnType<typeof mealChoices> {
-    if (max !== undefined) {
-      const key = id + ':' + max
-      if (!grids.has(key))
-        grids.set(
-          key,
-          choices(id).filter((m) => m.kcal <= max + 1e-8),
-        )
-      return grids.get(key)!
-    }
-    if (!grids.has(id)) grids.set(id, mealChoices(catalog, id))
-    return grids.get(id)!
-  }
+  const choices = cachedChoices(catalog)
   const cache = new Map<string, boolean>()
   let seed = options.seed ?? Math.floor(Math.random() * 0xffffffff)
   function random() {
@@ -317,11 +320,7 @@ function retryDrift(w: PlannedWeek, options: RegenerateOptions, settings: Settin
   )
     return false
   const catalog = catalogFor(w.week.editions)
-  const cache = new Map<string, ReturnType<typeof mealChoices>>()
-  const choices = (id: string, max = Infinity) => {
-    if (!cache.has(id)) cache.set(id, mealChoices(catalog, id))
-    return cache.get(id)!.filter((item) => item.kcal <= max + 1e-8)
-  }
+  const choices = cachedChoices(catalog)
   const [person, plan] = failures[0]
   const candidates: { selection: Selection; key: string; rank: number }[] = []
   for (const [day, iso] of plan.dates.entries()) {

@@ -10,6 +10,7 @@ import { baseMeal, nutrition } from '../../app/swaps'
 import { Modal } from '../../components/Modal'
 import { Plate } from '../planner/Meals'
 import { RecipePrint } from './RecipePrint'
+import { RecipeMethod } from './RecipeMethod'
 
 export function RecipeDetails({
   id,
@@ -91,6 +92,11 @@ export function RecipeDetails({
                           {portions(l.min, k)}–{portions(l.max, k)}
                           <small>{portions(l.step, k)} steps</small>
                         </>
+                      ) : dish.smallerPortion?.food === k ? (
+                        <>
+                          {portions(dish.smallerPortion.amount, k)}
+                          <small>Only if the snack limit rules out the usual portion</small>
+                        </>
                       ) : (
                         'Fixed'
                       )}
@@ -108,12 +114,7 @@ export function RecipeDetails({
             <RecipePrint id={id} />
             <div className="kicker">{editions[id] ? 'Household recipe' : 'Kitchen draft'}</div>
             <h3>How to make it</h3>
-            <p>{method.tools}. Use the ingredient states listed above.</p>
-            <ol>
-              {method.steps.map((step, i) => (
-                <li key={i}>{step.text}</li>
-              ))}
-            </ol>
+            <RecipeMethod method={method} ingredients={ingredients} />
           </section>
           {edit && (
             <button

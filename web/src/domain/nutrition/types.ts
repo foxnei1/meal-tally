@@ -85,9 +85,16 @@ export type Line =
       base: Amount
       role: string
     }
+export type PortionRule = { food: string; amount: number }
+export type CatalogMeal = {
+  slot: number
+  lines: Record<string, Line>
+  name?: string
+  smallerPortion?: PortionRule
+}
 export type Catalog = {
   ingredients: Record<string, Food>
-  meals: Record<string, { slot: number; lines: Record<string, Line>; name?: string }>
+  meals: Record<string, CatalogMeal>
 }
 export type Energy = {
   budget: number

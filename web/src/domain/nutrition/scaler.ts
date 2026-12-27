@@ -67,12 +67,24 @@ export function capacity(p: Pick<Targets, 'limits' | 'breakfast'>, day: number) 
 export function limited(p: Targets, day: number) {
   return p.targets[day] >= capacity(p, day)
 }
+// Keep the original grid whenever any regular portion fits. The cap is per
+// serving here, so the same test also works for a doubled sitting.
+function portionLines(catalog: Catalog, id: string, cap?: number) {
+  const { lines, smallerPortion } = catalog.meals[id]
+  if (!smallerPortion || cap === undefined) return lines
+  const minimum = Object.entries(lines).reduce((sum, [key, line]) => {
+    const amount = typeof line === 'object' ? line.min : line
+    return sum.add(perUnit(catalog.ingredients[key])[0].mul(q(amount)))
+  }, zero())
+  return minimum.gt(q(cap)) ? { ...lines, [smallerPortion.food]: smallerPortion.amount } : lines
+}
+
 // A fast candidate filter for the menu generator. The published plan always
 // goes through dayOptions and combine with exact quantities and rounding.
-export function mealChoices(catalog: Catalog, id: string) {
+export function mealChoices(catalog: Catalog, id: string, cap?: number) {
   let picks = [{ kcal: 0, protein: 0, fiber: 0 }]
   const meal = catalog.meals[id]
-  for (const [key, line] of Object.entries(meal.lines)) {
+  for (const [key, line] of Object.entries(portionLines(catalog, id, cap))) {
     const [kcal, protein, fiber] = perUnit(catalog.ingredients[key]).map((n) => n.valueOf())
     const values = grid(meal.slot, key, line).values.map((n) => n.valueOf())
     picks = picks.flatMap((prev) =>
@@ -145,7 +157,8 @@ export function dayOptions(
   const aim = Math.min(target, capacity(p, index))
   const breakfast = p.breakfast?.day === index ? p.breakfast.meal : undefined
   const lines = menu.flatMap((recipe, slot) => {
-    const items = catalog.meals[recipe].lines
+    const cap = p.limits && slot === 1 ? p.limits.snack / (slot === second ? 2 : 1) : undefined
+    const items = portionLines(catalog, recipe, cap)
     return Object.keys(items)
       .sort()
       .map((key) => {

@@ -2,8 +2,8 @@
 import seed from '../../../../reference/python/catalog.json'
 import type {Catalog} from '../nutrition/types'
 
-export const version = 'm1a.1'
-export const sha256 = '5b24a7372e00cf55b7b92a85724c42e1a334dc12a56d67ce28b4300243f378ec'
+export const version = 'm1a.2'
+export const sha256 = 'b43109d72352f26ceef0f696d930aee9ac0759dc80b3577919e317ced01ea864'
 export type FoodID = keyof typeof seed.ingredients
 export type MealID = keyof typeof seed.meals
 export const catalog = seed satisfies Catalog

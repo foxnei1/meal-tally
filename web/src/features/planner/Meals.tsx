@@ -13,7 +13,6 @@ import {
 import { methodFor, catalogFor } from '../../domain/catalog/library'
 import { Ratings } from '../library/Ratings'
 import {
-  food,
   hours,
   labels,
   mealOrder,
@@ -25,6 +24,7 @@ import {
 import { Modal } from '../../components/Modal'
 import type { Serving } from '../../domain/nutrition/types'
 import { RecipePrint } from '../library/RecipePrint'
+import { RecipeMethod } from '../library/RecipeMethod'
 import { BatchTable } from './BatchTable'
 import type { PlannedWeek } from '../../app/calendar'
 
@@ -66,7 +66,6 @@ export function Detail({
   const meal = batch(catalogFor(data.week.editions), data.week, data.plans, day, slot, key)
   const lines = Object.keys(dish.lines)
   const count = Object.keys(meal.servings).length
-  const note = lines.some((id) => food(id).unit === 'oz') ? 'Meat and seafood weights are cooked.' : ''
   return (
     <section className="detail" aria-label={dish.name + ' portions'}>
       <div className="photo">
@@ -117,14 +116,7 @@ export function Detail({
               {data.week.editions?.[key] ? 'Household recipe · v' + dish.version : 'Kitchen draft'}
             </div>
             <h3>How to make it</h3>
-            <p>
-              {method.tools}. {note} {count > 1 ? 'Set aside any measured portions before serving.' : ''}
-            </p>
-            <ol>
-              {method.steps.map((step, index) => (
-                <li key={index}>{step.text}</li>
-              ))}
-            </ol>
+            <RecipeMethod method={method} ingredients={lines} shared={count > 1} />
           </section>
         )}
       </div>

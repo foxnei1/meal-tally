@@ -4,6 +4,7 @@ import type { Calendar, PlannedWeek } from '../app/calendar'
 import { checkedFor, purchase, sunday } from '../app/kitchen'
 import { adultKey, zones } from '../app/household'
 import { catalog, sha256 } from '../domain/catalog/generated'
+import { storedCatalog } from '../domain/catalog/compatibility'
 import { q, zero } from '../domain/nutrition/exact'
 import type { Amount, Food } from '../domain/nutrition/types'
 import { familyServing } from '../domain/nutrition/family'
@@ -38,7 +39,7 @@ export const snapshotSchema = v.strictObject({
   start: sunday,
   revision: v.pipe(n, v.minValue(1)),
   at: v.pipe(v.string(), v.isoTimestamp()),
-  catalog: v.literal(sha256),
+  catalog: storedCatalog,
   engine: v.literal(1),
   name: title,
   zone: v.picklist(zones),

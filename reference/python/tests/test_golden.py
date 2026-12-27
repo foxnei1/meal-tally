@@ -23,7 +23,7 @@ def test_clean_regeneration():
     seed = (FIXTURES / manifest["catalog"]["path"]).resolve()
     assert seed == ROOT / "catalog.json"
     digest = hashlib.sha256(seed.read_text(encoding="utf-8").encode()).hexdigest()
-    assert manifest["catalog"] == {"version": "m1a.1", "path": "../../catalog.json", "sha256_lf": digest}
+    assert manifest["catalog"] == {"version": "m1a.2", "path": "../../catalog.json", "sha256_lf": digest}
 
 
 def test_check_detects_missing_extra_and_changed_without_writing(tmp_path):

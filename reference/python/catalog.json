@@ -1,5 +1,5 @@
 {
-  "version": "m1a.1",
+  "version": "m1a.2",
   "source": "USDA FoodData Central, SR Legacy, April 2018",
   "url": "https://fdc.nal.usda.gov/fdc-datasets/FoodData_Central_sr_legacy_food_csv_2018-04.zip",
   "yieldSource": "Meal Tally v1.0 section 4.5, pilot assumptions only",
@@ -858,7 +858,7 @@
         "oil": 1
       },
       "version": 1,
-      "serving": "Tuck eggs, mashed chickpeas and spinach into warm pita. Add diced tomato, feta and a drizzle of oil."
+      "serving": "Wilt spinach in olive oil and fold in the eggs. Fill warm pita with the eggs, mashed chickpeas, diced tomato and feta."
     },
     "lentil": {
       "name": "Lentil + feta salad",
@@ -946,6 +946,7 @@
       "name": "Banana oat parfait",
       "slot": 1,
       "tier": "C",
+      "smallerPortion": { "food": "oats", "amount": 20 },
       "lines": {
         "yogurt": 300,
         "banana": 1,
@@ -1095,7 +1096,7 @@
         "lemon": 15
       },
       "version": 1,
-      "serving": "Spoon garlic shrimp and sweet peppers over rice. Fold in the spinach and finish with lemon."
+      "serving": "Serve shrimp over rice with sweet peppers, spinach and garlicky lemon pan juices."
     },
     "salmon": {
       "name": "Salmon + greens",
@@ -1337,7 +1338,7 @@
       "slot": 0,
       "tier": "A",
       "version": 1,
-      "serving": "Spread ricotta on crisp toast. Add tomato and torn basil and serve with peppery garlic lentils and spinach.",
+      "serving": "Spread ricotta on crisp toast. Add tomato and torn basil and serve with garlic lentils and spinach.",
       "lines": {
         "bread": 2,
         "ricotta": 130,
@@ -1614,6 +1615,7 @@
       "name": "Orange and almond yogurt",
       "slot": 1,
       "tier": "C",
+      "smallerPortion": { "food": "date", "amount": 20 },
       "version": 1,
       "serving": "Layer orange segments, oats, yogurt and chopped dates. Add the almonds for crunch.",
       "lines": {

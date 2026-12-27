@@ -70,3 +70,5 @@ git status --short --untracked-files=all reference/python/tests/fixtures
 ```
 
 **Version 1 baseline.** The three existing menus, 1B profiles and two 1C households retain their prior results. New cases pin the cancellation response, missing-slot details, timing and tolerance boundaries, and 21-day estimates. Only fictional inputs belong in the examples.
+
+**Catalog m1a.2.** Three serving descriptions changed and two snacks gained an optional smaller portion for personal meal limits. Uncapped portions, ingredients, yields, units and IDs are unchanged from m1a.1. Regeneration changed only the catalog version and digest in the manifest. None of the 39 case inputs or results changed. The [upgrade tests](../../web/src/data/catalogUpgrade.test.ts) cover local storage, cloud publication, offline history and backup checksums. Review compatibility again for each new digest before changing the [list of readable versions](../../web/src/domain/catalog/compatibility.ts).

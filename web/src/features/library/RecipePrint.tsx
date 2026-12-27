@@ -3,6 +3,7 @@ import { Printer } from 'lucide-react'
 import { methodFor } from '../../domain/catalog/library'
 import { useCookbook } from './Ratings'
 import { useNames } from '../../app/names'
+import { RecipeMethod } from './RecipeMethod'
 import { food, portions, recipe } from '../../app/sample'
 import { baseMeal, nutrition } from '../../app/swaps'
 import { type batch } from '../../domain/nutrition/family'
@@ -20,6 +21,7 @@ export function RecipePrint({ id, scheduled }: { id: string; scheduled?: Schedul
   const quantities = scheduled?.meal.total ?? serving.quantities
   const ingredients = Object.keys(quantities)
   const diners = Object.entries(scheduled?.meal.servings ?? {})
+  const columns = diners.length > 1 && diners.length <= 4
   return (
     <>
       <button className="recipe-print-button" onClick={() => window.print()}>
@@ -35,7 +37,11 @@ export function RecipePrint({ id, scheduled }: { id: string; scheduled?: Schedul
           <h1>{recipe(id, editions).name}</h1>
           <p>
             {scheduled
-              ? scheduled.date + ' · ' + diners.length + ' ' + (diners.length === 1 ? 'person' : 'people')
+              ? scheduled.date +
+                ' · ' +
+                diners.length +
+                ' ' +
+                (diners.length === 1 ? 'person' : 'people')
               : 'One base serving · ' +
                 stats.energy +
                 ' kcal · ' +
@@ -50,6 +56,14 @@ export function RecipePrint({ id, scheduled }: { id: string; scheduled?: Schedul
                 <th>Ingredient</th>
                 <th>State</th>
                 <th>{scheduled ? 'Batch total' : 'Base amount'}</th>
+                {columns &&
+                  diners.map(([who, plate]) => (
+                    <th key={who} scope="col">
+                      {names[who] ?? scheduled?.family[who].name}
+                      {plate.count === 2 && ' (two servings)'}
+                      {scheduled?.family[who] && ' (estimate)'}
+                    </th>
+                  ))}
               </tr>
             </thead>
             <tbody>
@@ -58,21 +72,15 @@ export function RecipePrint({ id, scheduled }: { id: string; scheduled?: Schedul
                   <td>{food(k).name}</td>
                   <td>{food(k).state}</td>
                   <td>{portions(quantities[k], k)}</td>
+                  {columns &&
+                    diners.map(([who, plate]) => <td key={who}>{portions(plate.quantities[k], k)}</td>)}
                 </tr>
               ))}
             </tbody>
           </table>
-          <h2>How to make it</h2>
-          <p>{method.tools}. Use ingredients in the states listed above.</p>
-          <ol>
-            {method.steps.map((s, i) => (
-              <li key={i}>{s.text}</li>
-            ))}
-          </ol>
-          {scheduled && diners.length > 1 && (
+          {scheduled && diners.length > 1 && !columns && (
             <>
-              <h2>Divide the batch</h2>
-              <p>Set aside the measured plates first. Family amounts are cooking estimates.</p>
+              <h2>Measure each portion</h2>
               {diners.map(([who, plate]) => (
                 <div key={who}>
                   <b>
@@ -89,6 +97,8 @@ export function RecipePrint({ id, scheduled }: { id: string; scheduled?: Schedul
               ))}
             </>
           )}
+          <h2>How to make it</h2>
+          <RecipeMethod method={method} ingredients={ingredients} shared={diners.length > 1} />
         </article>,
         document.body,
       )}
