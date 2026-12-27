@@ -235,6 +235,56 @@ it('treats clearing one remaining grocery as a bulk action', async () => {
   expect(JSON.parse(String(send.mock.calls.at(-1)![1]?.body))).toMatchObject({ action: 'save', version: 2 })
   expect(screen.getByRole('alert').textContent).toMatch(/Another device/)
 })
+it('keeps Reconnect usable after a lost grocery save response and offers the draft without resending', async () => {
+  await cloud()
+  const u = user()
+  await u.click(button('Groceries'))
+  send.mockRejectedValueOnce(new TypeError('Lost response'))
+  await u.click(screen.getAllByRole('checkbox', { name: /^Check / })[0])
+  await screen.findByRole('button', { name: 'Reconnect' })
+  // A hidden native modal can still block the entire document.
+  expect(document.querySelector('dialog[open]')).toBeNull()
+  const check = JSON.parse(String(send.mock.calls[1][1]?.body))
+  expect(check.action).toBe('check')
+  const confirmed = recordFor(sample, 2)
+  const { week, food, purchase } = check.item
+  confirmed.shopping[week] = { [food]: purchase }
+  send.mockRejectedValueOnce(new TypeError('Still offline'))
+  await u.click(button('Reconnect'))
+  expect(document.querySelector('dialog[open]')).toBeNull()
+  send.mockResolvedValueOnce(load(2, confirmed))
+  await u.click(button('Reconnect'))
+  expect(await screen.findByRole('button', { name: 'Download my draft' })).toBeTruthy()
+  expect(screen.getByRole('alert').textContent).toMatch(/Connection restored/)
+  expect(screen.getByText('Newer plan available')).toBeTruthy()
+  send.mockResolvedValueOnce(load(2, confirmed))
+  await u.click(button('Load latest plan'))
+  await u.click(button('Groceries'))
+  expect(screen.getAllByRole('checkbox', { name: /^Check /, checked: true })).toHaveLength(1)
+  expect(send.mock.calls.map(([, req]) => JSON.parse(String(req?.body)).action)).toEqual([
+    'read',
+    'check',
+    'read',
+    'read',
+    'read',
+  ])
+})
+
+it('suspends an open grocery editor offline and restores its unsaved input on reconnect', async () => {
+  await cloud()
+  const u = user()
+  await u.click(button('Groceries'))
+  await u.click(button('Store & budget'))
+  await u.type(screen.getByLabelText('Weekly budget ($)'), '85')
+  fireEvent(window, new Event('offline'))
+  expect(document.querySelector('dialog[open]')).toBeNull()
+  send.mockResolvedValueOnce(load(2))
+  fireEvent(window, new Event('online'))
+  expect(await screen.findByRole('dialog', { name: 'Store and budget' })).toBeTruthy()
+  expect((screen.getByLabelText('Weekly budget ($)') as HTMLInputElement).value).toBe('85')
+  expect(screen.getByText('Newer plan available')).toBeTruthy()
+})
+
 it('uses the trusted copy across a Sunday boundary when a new future week cannot be scheduled', async () => {
   vi.useFakeTimers({ toFake: ['Date'] })
   try {

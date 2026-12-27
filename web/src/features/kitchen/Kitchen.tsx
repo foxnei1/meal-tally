@@ -1,5 +1,6 @@
 import { useCloudMode } from '../sync/mode'
-import { useEffect, useRef, useState } from 'react'
+import { useState } from 'react'
+import { useModalDialog } from '../../components/useModalDialog'
 import { ArrowRight, ArrowLeft, ShoppingBasket, CookingPot } from 'lucide-react'
 import { dateRange, type PlannedWeek } from '../../app/calendar'
 import { type Change } from '../../app/kitchen'
@@ -81,14 +82,8 @@ export function Kitchen({ page, data, saved, index, changeWeek, navigate, saveCh
 
 export type Pending = { changes: Change[]; commit: () => void }
 export function RecheckDialog({ pending, cancel }: { pending: Pending; cancel: () => void }) {
-  const ref = useRef<HTMLDialogElement>(null)
+  const ref = useModalDialog()
   const [error, setError] = useState('')
-  useEffect(() => {
-    const el = ref.current!
-    if (el.showModal) el.showModal()
-    else el.setAttribute('open', '')
-    return () => el.close?.()
-  }, [])
   return (
     <dialog ref={ref} className="recheck-dialog" aria-labelledby="recheck-heading" onCancel={cancel}>
       <div className="kicker">Shopping update</div>

@@ -55,13 +55,15 @@ The shared cloud plan includes profiles, family servings, schedules, swaps, groc
 
 1. Open the hosted cloud plan on a trusted device. Under **Sync settings**, enable **Keep a read-only copy on this device**. Wait for **Ready offline**. Repeat for each browser you use.
 2. Go offline and reopen the home page. The screen shows the saved time, the exact dates covered, individual meals, recipe directions, the grocery list and prep bags. Editing and live pricing require a connection. Expired or missing copies require sign-in online.
-3. Reconnect to recheck account and household access. The app refreshes the plan and offers a review if a remote change conflicts with an open editor.
+3. Restore service and tap **Reconnect** if needed. Keep the tab open. The app checks access and brings back any open editor with its unsaved input. If the connection dropped during a save, download the draft before choosing **Load latest plan**. Check whether the edit already arrived before trying it again.
 
 The public app files and meal images use a versioned service worker cache. The browser saves an optional copy of three weeks separately. It includes household names, portions, calorie targets and grocery checks. It omits weigh-ins, journals, credentials, email and pricing accounts. Anyone with access to that browser profile can read the saved weeks. Sign-out, switching accounts, a confirmed denial or switching to the browser plan clears the offline copy. A disconnected device learns of remote revocation on reconnect. Turn the option off in **Sync settings** to remove the copy.
 
 ## Verification
 
-Use the [two-phone test guide](two-phone-testing.md) or [print the checklist](two-phone-testing.pdf) for invitation, sync, restore and offline testing. Reserve the write and restore tests for a disposable cloud household.
+Start with the [physical phone check](phone-check.md) or [two-page checklist](phone-check.pdf). The [full walkthrough](two-phone-testing.md) includes more conflict and recovery cases. Reserve the write and restore tests for a disposable cloud household.
+
+The 4E reconnect fix was tested with two isolated, touch-enabled Chrome sessions, synthetic identities and a local database. A grocery save succeeded and its response was deliberately dropped. Tapping **Reconnect** opened the draft recovery controls, and loading the latest plan showed the same checks on both devices. An unsaved budget also survived a separate disconnect. The [regression tests](../../web/src/features/sync/HouseholdSync.test.tsx) cover manual and automatic reconnection.
 
 The live site served the login screen at phone and desktop widths. Direct links reopened sign-in. Signed-out pricing, cart status and cart connection requests returned HTTP 401. A callback without valid proof returned to sign-in. Both Kroger callback targets were checked at the Edge Function, without adding items or placing an order. Email receipt and customer authorization are separate checks on the shopper’s phone.
 

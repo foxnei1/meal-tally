@@ -2,6 +2,8 @@
 
 [Print the four-page checklist](two-phone-testing.pdf) · [4D results](../stabilization.md) · [Sign-in help](hosting.md)
 
+For a first pass on physical phones, use the [short phone check](phone-check.md) or [two-page form](phone-check.pdf). The full walkthrough below also covers simultaneous edits, saved portions, conflict recovery and a Saturday-to-Sunday check.
+
 ## Get both phones ready
 
 Set aside about 30 minutes together, plus a short Saturday-to-Sunday check. Keep this guide open on a computer or print it. Use ordinary browser tabs on two trusted phones. Keep both screens awake during the sync tests.

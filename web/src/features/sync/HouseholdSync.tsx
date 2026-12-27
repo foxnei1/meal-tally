@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useEffectEvent, useRef, useState, type ReactNode } from 'react'
 import { Cloud as CloudIcon, CloudCheck, Monitor, RefreshCw, X } from 'lucide-react'
+import { DialogsPaused, useModalDialog } from '../../components/useModalDialog'
 import {
   readHistory,
   readCloud,
@@ -37,14 +38,8 @@ function prefersCloud(account: string, hasPlan = false) {
   }
 }
 type Panel = 'options' | 'copy' | 'problem' | 'switch' | 'refresh' | 'people'
-function Dialog({ close, children }: { close: () => void; children: ReactNode }) {
-  const ref = useRef<HTMLDialogElement>(null)
-  useEffect(() => {
-    const el = ref.current!
-    if (el.showModal) el.showModal()
-    else el.setAttribute('open', '')
-    return () => el.close?.()
-  }, [])
+function Dialog({ close, children, paused }: { close: () => void; children: ReactNode; paused: boolean }) {
+  const ref = useModalDialog(paused)
   return (
     <dialog
       ref={ref}
@@ -271,11 +266,14 @@ export function HouseholdSync({
       const next = await readCloud(active, watch)
       if (id !== serial.current || watch?.aborted) return
       setOffline(false)
+      if (offline && draft && panel === 'problem')
+        setError('Connection restored. Check the latest plan before trying your edit again.')
       if (next === active) return
       if (!next.plan) throw new SyncError('denied')
       if (
         editing.current ||
-        document.querySelector('dialog[open],.price-modal,.basket-confirm') ||
+        // A paused editor still holds unsaved changes during the reconnect read.
+        document.querySelector('dialog,.basket-confirm') ||
         stale.current ||
         draft
       ) {
@@ -300,6 +298,7 @@ export function HouseholdSync({
     return () => window.removeEventListener('online', retry)
   }, [boot, offline])
   const connected = !!active
+  const showOffline = offline && connected
   useEffect(() => {
     if (!connected) return
     const resume = () => void refresh()
@@ -426,12 +425,12 @@ export function HouseholdSync({
         (offlinePage ?? (
           <main className="wrap">
             <p role="alert">Offline · Saved weeks unavailable. Reconnect to reopen your plan.</p>
-            <button className="primary" onClick={() => void openCloud()}>
+            <button className="primary" onClick={reconnect}>
               Reconnect
             </button>
           </main>
         ))}
-      <div hidden={offline && connected} inert={offline && connected}>
+      <div hidden={showOffline} inert={showOffline}>
         <div className={'sync-strip' + (offline || newer || draft ? ' attention' : '')}>
           <div className="wrap">
             {active ? <CloudCheck size={17} /> : <Monitor size={17} />}
@@ -464,7 +463,7 @@ export function HouseholdSync({
           )}
         </div>
         {panel && (
-          <Dialog close={dismiss}>
+          <Dialog close={dismiss} paused={showOffline}>
             {error && (
               <p role="alert" className="notice">
                 {error}
@@ -643,28 +642,30 @@ export function HouseholdSync({
             </button>
           </Dialog>
         )}
-        <div key={reset} className="sync-content" inert={busy && connected}>
-          {children(
-            active
-              ? {
-                  history: async () => {
-                    try {
-                      return await readHistory(active)
-                    } catch (e) {
-                      if (e instanceof SyncError && e.kind === 'denied') failed(e)
-                      throw e
-                    }
-                  },
-                  plan: active.plan,
-                  save,
-                  editing: setEditing,
-                  adult,
-                  profile,
-                  manageAccess,
-                }
-              : undefined,
-          )}
-        </div>
+        <DialogsPaused.Provider value={showOffline || !!panel}>
+          <div key={reset} className="sync-content" inert={busy && connected}>
+            {children(
+              active
+                ? {
+                    history: async () => {
+                      try {
+                        return await readHistory(active)
+                      } catch (e) {
+                        if (e instanceof SyncError && e.kind === 'denied') failed(e)
+                        throw e
+                      }
+                    },
+                    plan: active.plan,
+                    save,
+                    editing: setEditing,
+                    adult,
+                    profile,
+                    manageAccess,
+                  }
+                : undefined,
+            )}
+          </div>
+        </DialogsPaused.Provider>
       </div>
     </CloudMode.Provider>
   )

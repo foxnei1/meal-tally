@@ -1,5 +1,6 @@
-import { useRef, useEffect, type ReactNode } from 'react'
+import type { ReactNode } from 'react'
 import { X } from 'lucide-react'
+import { useModalDialog } from './useModalDialog'
 
 export function Modal({
   children,
@@ -10,13 +11,7 @@ export function Modal({
   label: string
   close: () => void
 }) {
-  const ref = useRef<HTMLDialogElement>(null)
-  useEffect(() => {
-    const dialog = ref.current!
-    if (dialog.showModal) dialog.showModal()
-    else dialog.setAttribute('open', '')
-    return () => dialog.close?.()
-  }, [])
+  const ref = useModalDialog()
   return (
     <dialog
       ref={ref}
