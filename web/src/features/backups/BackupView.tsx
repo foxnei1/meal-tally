@@ -5,7 +5,7 @@ import { useEffect, useRef, useState } from 'react'
 import { ArrowRight, CheckCircle2, Download, FileCheck2, FileUp, LockKeyhole, RotateCcw } from 'lucide-react'
 import { dateRange, householdToday, type Calendar } from '../../app/calendar'
 import { namesOf } from '../../app/household'
-import { manage } from '../sync/accessClient'
+import { manage, reservationNotice } from '../sync/accessClient'
 import {
   bindProfiles,
   exportBackup,
@@ -291,6 +291,7 @@ export function BackupView({ current, today, restored, account, cloud }: Props) 
               'The linked adult could not be matched. Use a backup made after they joined this household.',
             )
         const roster = await manage({ action: 'list' })
+        if (roster.departed?.length) throw new Error(reservationNotice)
         // The live cloud document does not include the separate weekly archive.
         setCurrentWeeks(
           await cloud.history().then(

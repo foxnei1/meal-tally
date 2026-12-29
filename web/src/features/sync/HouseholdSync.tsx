@@ -14,6 +14,7 @@ import { completeDraft, exportBackup } from '../../domain/backups/backup'
 import { download, Summary } from '../backups/BackupView'
 import { CloudMode, type Cloud } from './mode'
 import type { MemberAccess } from '../auth/session'
+import { cleanupWarning } from '../../data/cleanupWarning'
 import { android, clearReminders } from '../../native/notifications'
 import { cacheCopy, forgetCopy, frozenWeeks, readCopy, offlineKey } from '../../data/offline'
 import { OfflineView } from '../history/SavedWeeks'
@@ -542,16 +543,18 @@ export function HouseholdSync({
                           : ready
                             ? 'Use a trusted device. '
                             : 'Waiting for offline support in this browser. '}
-                        Anyone using this browser offline can view the last three-week plan, portions and
-                        shopping list until sign-out or session expiry. Access changes take effect on
-                        reconnect.
+                        Anyone using this {android ? 'app' : 'browser'} offline can view the last three-week
+                        plan, portions and shopping list until sign-out or session expiry. Access changes
+                        take effect on reconnect.
                       </p>
                       {cacheIssue === 'save' && (
-                        <p role="alert">Couldn’t save an offline copy. Check browser storage and try again.</p>
+                        <p role="alert">
+                          Couldn’t save an offline copy. Check {android ? 'app' : 'browser'} storage and try again.
+                        </p>
                       )}
                       {cacheIssue === 'remove' && (
                         <>
-                          <p role="alert">Couldn’t remove the offline copy. Allow site storage or clear site data.</p>
+                          <p role="alert">{cleanupWarning(android, true)}</p>
                           <button className="secondary" onClick={discard}>Retry offline cleanup</button>
                         </>
                       )}

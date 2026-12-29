@@ -257,6 +257,55 @@ it('keeps the plan and draft when an edit is denied but membership is still vali
   await u.click(button('Keep editing'))
   expect((screen.getByLabelText('Daily eating window') as HTMLSelectElement).value).toBe('10:30')
 })
+it('explains a reserved profile before a restore, without requesting history or submitting changes', async () => {
+  vi.stubGlobal('crypto', webcrypto)
+  const u = user()
+  await cloud()
+  await u.click(button('Backups'))
+  send.mockResolvedValueOnce(Response.json({ members: [], pending: [], departed: ['B'] }))
+  const file = await exportBackup({ ...sample, revision: 2 })
+  await u.upload(
+    screen.getByLabelText('Backup file'),
+    new File([file.text], 'backup.json', { type: 'application/json' }),
+  )
+  expect((await screen.findByText(/former member’s profile is reserved/)).textContent).toContain('rejoin')
+  expect(screen.queryByRole('button', { name: 'Replace household' })).toBeNull()
+  expect(send).toHaveBeenCalledTimes(2)
+})
+
+it('reserves invitations for returning adults, including a departure after the roster loaded', async () => {
+  const u = user()
+  localStorage.setItem('meal-tally.sync.' + account, 'cloud')
+  const members = [{ id: account, email: 'owner@example.test', profile: 'A', role: 'owner' }]
+  const plan = recordFor(sample, 1)
+  plan.settings.home.profiles['adult-c'] = { ...plan.settings.home.profiles.B, name: 'Adult C' }
+  send
+    .mockResolvedValueOnce(load(1, plan))
+    .mockResolvedValueOnce(Response.json({ members, pending: [] }))
+    .mockResolvedValueOnce(Response.json({ reason: 'departed' }, { status: 409 }))
+    .mockResolvedValueOnce(Response.json({ members, pending: [], departed: ['B'] }))
+  render(
+    <App today="2026-06-16" account={account} access={{ status: 'member', role: 'owner', profile: 'A' }} />,
+  )
+  await u.click(await screen.findByRole('button', { name: 'Sync settings' }))
+  await u.click(button('Household access'))
+  await u.click(await screen.findByRole('button', { name: 'Invite an adult' }))
+  await u.type(screen.getByLabelText('Email address'), 'sam@example.test')
+  await u.selectOptions(screen.getByLabelText('Their adult profile'), 'B')
+  await u.click(button('Send invitation'))
+  expect((await screen.findByRole('alert')).textContent).toContain('former member’s profile is reserved')
+  await u.click(button('Go back'))
+  await u.click(button('Refresh list'))
+  expect(await screen.findByText(/former member’s profile is reserved/)).toBeTruthy()
+  const options = (label: string) =>
+    [...(screen.getByLabelText(label) as HTMLSelectElement).options].map((option) => option.value)
+  await u.click(button('Change'))
+  expect(options('Your adult profile')).toEqual(['', 'adult-c'])
+  await u.click(button('Go back'))
+  await u.click(button('Invite an adult'))
+  expect(options('Their adult profile')).toEqual(['', 'B'])
+})
+
 it('maps linked profiles and pending invitations explicitly before replacing the cloud plan', async () => {
   vi.stubGlobal('crypto', webcrypto)
   const u = user()
@@ -291,6 +340,26 @@ it('maps linked profiles and pending invitations explicitly before replacing the
     },
   })
 }, 12000)
+it('explains a departure between preview and confirmation of a restore', async () => {
+  vi.stubGlobal('crypto', webcrypto)
+  const u = user()
+  await cloud()
+  await u.click(button('Backups'))
+  send
+    .mockResolvedValueOnce(Response.json({ members: [], pending: [] }))
+    .mockResolvedValueOnce(Response.json({ status: 'history', weeks: [] }))
+    .mockResolvedValueOnce(Response.json({ reason: 'departed' }, { status: 422 }))
+  const file = await exportBackup({ ...sample, revision: 2 })
+  await u.upload(
+    screen.getByLabelText('Backup file'),
+    new File([file.text], 'backup.json', { type: 'application/json' }),
+  )
+  await u.click(await screen.findByRole('checkbox', { name: /Replace the entire household/ }))
+  await u.click(button('Replace household'))
+  expect(await screen.findByText(/former member’s profile is reserved/)).toBeTruthy()
+  expect(screen.queryByText(/remove access first/)).toBeNull()
+})
+
 it('downloads an interrupted restore with the imported revision and weeks after reconnecting', async () => {
   vi.stubGlobal('crypto', webcrypto)
   const download = vi.spyOn(backups, 'download').mockResolvedValue(true)

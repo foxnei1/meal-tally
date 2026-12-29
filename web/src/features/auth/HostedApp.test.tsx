@@ -10,6 +10,7 @@ import userEvent from '@testing-library/user-event'
 import { HostedApp } from './HostedApp'
 import { rememberDeletion, removeBrowserPlan } from './browserPlan'
 import * as session from './session'
+import * as notifications from '../../native/notifications'
 
 afterEach(() => {
   cleanup()
@@ -442,6 +443,34 @@ it('never offers a previous account’s pending cleanup to the next person signi
   expect(screen.queryByText('Permanently erase this browser copy')).toBeNull()
   expect(localStorage.getItem(key)).toBe('first plan')
   expect(sessionStorage.length).toBe(0)
+})
+
+it('warns about an offline Android restart when both storage areas are read-only', async () => {
+  vi.spyOn(notifications, 'android', 'get').mockReturnValue(true)
+  cacheCopy(plan, verified.id, verified.expires, 'A', true)
+  const fail = () => {
+    throw new DOMException('Read-only storage')
+  }
+  const remove = vi.spyOn(Storage.prototype, 'removeItem').mockImplementation(fail)
+  const write = vi.spyOn(Storage.prototype, 'setItem').mockImplementation(fail)
+  vi.stubGlobal('fetch', async () =>
+    Response.json({ status: 'signed-out', registration: true, deletedAccount: verified.id }),
+  )
+  try {
+    render(<HostedApp />)
+    const warning = await screen.findByText(/Couldn’t remove the app copy/)
+    expect(warning.textContent).toContain('app storage in Android Settings')
+    expect(warning.textContent).toContain('reappear if you restart offline')
+    expect(warning.textContent).not.toContain('browser')
+    expect(localStorage.getItem(offlineKey)).toContain(verified.id)
+    expect(readCopy()).toBeUndefined()
+  } finally {
+    remove.mockRestore()
+    write.mockRestore()
+  }
+  await userEvent.setup().click(button('Permanently erase this app copy'))
+  expect(localStorage.getItem(offlineKey)).toBeNull()
+  expect(screen.queryByText(/Couldn’t remove the app copy/)).toBeNull()
 })
 
 it('keeps a failed confirmed cleanup visible until the browser permits removal', async () => {

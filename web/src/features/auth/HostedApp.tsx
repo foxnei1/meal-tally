@@ -10,6 +10,7 @@ import {
   type Copy,
 } from '../../data/offline'
 import { AccountDialog, Onboarding } from './Onboarding'
+import { cleanupWarning } from '../../data/cleanupWarning'
 import { clearReminders, android } from '../../native/notifications'
 import { returned, takeSignInReturn } from '../../native/links'
 import { PrivacyLinks } from './PrivacyLinks'
@@ -553,9 +554,7 @@ export function HostedApp() {
   }
   const offlineWarning = offlineCleanupFailed && (
     <div className="access-message">
-      <p role="alert">
-        Couldn’t remove the offline copy. Allow site storage and try again, or clear site data on this device.
-      </p>
+      <p role="alert">{cleanupWarning(android, true)}</p>
       <button className="secondary" onClick={() => setOfflineCleanupFailed(!retryOfflineRemoval())}>
         Retry offline cleanup
       </button>
@@ -661,8 +660,10 @@ export function HostedApp() {
           <div className="access-message">
             <p role="alert">
               {cleanupFailed
-                ? 'Couldn’t remove the browser copy. Allow site storage and try again, or clear site data on this device.'
-                : 'We couldn’t confirm an earlier request to delete this account. Signing out keeps the plan on this browser. You can erase the browser copy separately.'}
+                ? cleanupWarning(android, false)
+                : android
+                  ? 'We couldn’t confirm an earlier request to delete this account. Signing out keeps the plan in this app. You can erase the app copy separately.'
+                  : 'We couldn’t confirm an earlier request to delete this account. Signing out keeps the plan on this browser. You can erase the browser copy separately.'}
             </p>
             <button
               className="secondary"
@@ -674,7 +675,7 @@ export function HostedApp() {
                 } else setCleanupFailed(true)
               }}
             >
-              Permanently erase this browser copy
+              {android ? 'Permanently erase this app copy' : 'Permanently erase this browser copy'}
             </button>
             {!deleted && (
               <button
@@ -685,7 +686,7 @@ export function HostedApp() {
                   setCleanupFailed(false)
                 }}
               >
-                Keep browser copy
+                {android ? 'Keep app copy' : 'Keep browser copy'}
               </button>
             )}
           </div>

@@ -77,3 +77,59 @@ it('upgrades an active and a former adult without changing portions, then delete
     await db.close()
   }
 }, 30000)
+
+it('flags an orphaned legacy invite before upgrading and catches an incomplete backfill on retry', async () => {
+  const db = new PGlite()
+  const owner = crypto.randomUUID()
+  const adult = crypto.randomUUID()
+  const house = crypto.randomUUID()
+  const sql = (file: string) => readFile(new URL('../../supabase/' + file, import.meta.url), 'utf8')
+  const erasure = '20261229054622_profile_erasure.sql'
+  try {
+    await prepareHouseholdDatabase(db, erasure)
+    const preflight = await sql('checks/profile_erasure_preflight.sql')
+    const followup = await sql('migrations/20261229181248_profile_reservations.sql')
+    const legacy = recordFor({ ...sample, configured: true }, 8)
+    const originalB = legacy.settings.home.profiles.B
+    delete legacy.settings.home.profiles.B
+    await db.query(
+      "insert into auth.users (id,email) values ($1,'owner@example.test'),($2,'former@example.test')",
+      [owner, adult],
+    )
+    await db.query(
+      'insert into meal_private.households(id,document,generation,saved_at) values ($1,$2,10,now())',
+      [house, legacy],
+    )
+    await db.query("insert into meal_private.household_users values ($1,$2,'owner','A')", [house, owner])
+    await db.query(
+      `insert into meal_private.household_invites
+        (id,household_id,created_by,email,intended_user,profile_id,token_hash,accepted_at)
+        values(gen_random_uuid(),$1,$2,'former@example.test',$3,'B',repeat('a',64),now())`,
+      [house, owner, adult],
+    )
+    await expect(db.exec(preflight)).rejects.toThrow(/legacy profile.*missing or ambiguous/)
+    // Simulate an installation that already ran migration nine without the preflight.
+    await db.exec(await sql('migrations/' + erasure))
+    await db.query("select set_config('request.jwt.claim.sub',$1,false)", [owner])
+    const save = async (generation: number) =>
+      (await db.query<{ result: { status: string } }>(
+        'select public.meal_write($1,$2,$3,null) as result', [house, generation, { ...legacy, revision: 9 }],
+      )).rows[0].result.status
+    expect(await save(10)).toBe('linked')
+    await expect(db.exec(followup)).rejects.toThrow(/Incomplete profile erasure backfill/)
+    // Only the fixture knows the original profile with certainty.
+    legacy.settings.home.profiles.B = originalB
+    await db.query('update meal_private.households set document=$1 where id=$2', [legacy, house])
+    await db.exec(preflight)
+    await expect(db.exec(followup)).rejects.toThrow(/missing a personKey/)
+    await db.query("select meal_private.mark_profile($1,'B')", [house])
+    await db.exec(followup)
+    expect(await save(11)).toBe('linked')
+    const { rows } = await db.query<{ document: unknown }>('select document from meal_private.households')
+    legacy.settings.home.profiles.B = checked(rows[0].document).settings.home.profiles.B
+    legacy.journals.A = { '2026-12-13': { weightLb: 179, goalLoss: null, intake: { status: 'untracked' } } }
+    expect(await save(11)).toBe('loaded')
+  } finally {
+    await db.close()
+  }
+}, 30000)

@@ -638,19 +638,18 @@ it.each(['delete', 'leave', 'remove'])(
       await as(a)
     }
     if (path !== 'delete') {
+      expect(await people('list')).toMatchObject({ status: 'roster', departed: ['B'] })
       expect(
-        (
-          await people('invite', {
-            id: randomUUID(),
-            email: 'replacement@example.test',
-            profile: 'B',
-            digest,
-          })
-        ).status,
-      ).toBe('conflict')
+        await people('invite', {
+          id: randomUUID(),
+          email: 'replacement@example.test',
+          profile: 'B',
+          digest,
+        }),
+      ).toEqual({ status: 'conflict', departed: ['B'] })
       expect(
-        (await run('meal_publish($1,$2,$3,$4,$5)', [house, version, recordFor(plan, 3), '[]', true])).status,
-      ).toBe('linked')
+        await run('meal_publish($1,$2,$3,$4,$5)', [house, version, recordFor(plan, 3), '[]', true]),
+      ).toEqual({ status: 'linked', reason: 'departed' })
       expect((await read()).plan.journals.B).toEqual(plan.journals.B)
     }
     await as(b)
@@ -666,6 +665,7 @@ it.each(['delete', 'leave', 'remove'])(
     await db.query('delete from auth.users where id=$1', [b])
     expect((await db.query('select * from meal_private.profile_assignments')).rows).toEqual([])
     await as(a)
+    expect(await people('list')).not.toHaveProperty('departed')
     const result = await read()
     expect(result.version).toBe(version + 1)
     const remaining = checked(result.plan)

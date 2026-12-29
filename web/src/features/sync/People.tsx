@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { inDemo } from '../auth/reviewMode'
 import { Mail, UserRound, UsersRound } from 'lucide-react'
 import type { Home } from '../../app/household'
-import { manage, sharing, type Roster } from './accessClient'
+import { manage, reservationNotice, sharing, type Roster } from './accessClient'
 
 type Choice = { id: string; email: string; action: 'cancel' | 'remove' }
 const message = (e: unknown) =>
@@ -79,7 +79,10 @@ export function People({ home, linked }: { home: Home; linked: (profile: string)
   const available = Object.entries(home.profiles).filter(
     ([id]) => ![...(data?.members ?? []), ...(data?.pending ?? [])].some((p) => p.profile === id),
   )
-  const options = available.map(([id, p]) => (
+  const departed = data?.departed ?? []
+  const invitees = departed.length ? available.filter(([id]) => departed.includes(id)) : available
+  const linkable = available.filter(([id]) => !departed.includes(id))
+  const options = (link ? linkable : invitees).map(([id, p]) => (
     <option value={id} key={id}>
       {p.name}
     </option>
@@ -87,6 +90,7 @@ export function People({ home, linked }: { home: Home; linked: (profile: string)
   return (
     <div className="people">
       <h2>Household access</h2>
+      {!!departed.length && !error && <p className="notice">{reservationNotice}</p>}
       {error && (
         <p className="notice" role="alert">
           {error}
@@ -205,7 +209,7 @@ export function People({ home, linked }: { home: Home; linked: (profile: string)
                     <small>{person.email}</small>
                   </div>
                   {person.role === 'owner' ? (
-                    available.length > 0 && (
+                    linkable.length > 0 && (
                       <button
                         disabled={busy}
                         onClick={() => {
@@ -248,7 +252,7 @@ export function People({ home, linked }: { home: Home; linked: (profile: string)
                   </div>
                 </div>
               ))}
-              {available.length > 0 ? (
+              {invitees.length > 0 ? (
                 <button
                   className="primary"
                   disabled={busy}
@@ -260,6 +264,8 @@ export function People({ home, linked }: { home: Home; linked: (profile: string)
                 >
                   <UsersRound size={17} /> Invite an adult
                 </button>
+              ) : departed.length ? (
+                <p>Check pending invitations for the returning adult.</p>
               ) : (
                 <p>
                   Add another adult plan in Household to invite someone else. Children and family portions

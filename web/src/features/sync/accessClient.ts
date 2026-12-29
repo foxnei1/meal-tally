@@ -8,8 +8,12 @@ const roster = v.object({
     v.object({ id, email, profile: v.nullable(v.string()), role: v.picklist(['owner', 'adult']) }),
   ),
   pending: v.array(v.object({ id, email, profile: v.string(), expires: v.string() })),
+  departed: v.optional(v.array(v.string())),
   delivered: v.optional(v.boolean()),
 })
+export const reservationNotice =
+  'A former member’s profile is reserved. You can invite them back to that profile. To restore a backup or invite someone new, wait until they rejoin or delete their account, or contact support.'
+
 export type Roster = v.InferOutput<typeof roster>
 type Manage =
   | { action: 'list' }
@@ -29,6 +33,10 @@ async function send(command: Manage | Setup | { action: 'join'; consent: true; i
     signal: AbortSignal.timeout(25000),
     body: JSON.stringify(command),
   })
+  if (result.status === 409 && command.action === 'invite') {
+    const detail = await result.json().catch(() => null)
+    if (detail?.reason === 'departed') throw new Error(reservationNotice)
+  }
   if (result.status === 409 && ['create', 'decline', 'leave'].includes(command.action))
     throw new Error('Household access changed. Refresh to check your invitation or plan.')
   if (result.status === 409)

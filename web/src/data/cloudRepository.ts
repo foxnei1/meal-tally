@@ -1,6 +1,7 @@
 import { historySchema, type Snapshot } from './history'
 import * as v from 'valibot'
 import { shopFetch } from '../features/auth/session'
+import { reservationNotice } from '../features/sync/accessClient'
 import { sha256 } from '../domain/catalog/generated'
 import { checked, recordFor, type LocalPlan } from './planRecord'
 import { equalPurchase, type Shopping } from '../app/kitchen'
@@ -20,11 +21,12 @@ const reply = v.strictObject({
 export type Head = { house: string; version: number; savedAt: string | null; plan: LocalPlan | null }
 export type Published = Head & { plan: LocalPlan }
 export class SyncError extends Error {
-  kind: 'denied' | 'conflict' | 'invalid' | 'offline' | 'linked'
+  kind: 'denied' | 'conflict' | 'invalid' | 'offline' | 'linked' | 'departed'
   constructor(kind: SyncError['kind']) {
     super(
       {
         denied: 'Household access is unavailable. Sign in again or check membership.',
+        departed: reservationNotice,
         linked:
           'This profile is linked or reserved. Keep the original adult and use a backup made after they joined. For a former member, contact support before restoring.',
         conflict: 'Another device saved changes first. Your edit was not applied.',
@@ -53,7 +55,10 @@ async function call(body: unknown, watch?: AbortSignal): Promise<unknown> {
   }
   if (res.status === 403 || res.status === 401) throw new SyncError('denied')
   if (res.status === 409) throw new SyncError('conflict')
-  if (res.status === 422) throw new SyncError('linked')
+  if (res.status === 422) {
+    const detail = await res.json().catch(() => null)
+    throw new SyncError(detail?.reason === 'departed' ? 'departed' : 'linked')
+  }
   if (res.status === 400) throw new SyncError('invalid')
   if (!res.ok) throw new SyncError('offline')
   try {

@@ -139,6 +139,8 @@ export async function people(request: Request, env: Bindings, account: Account, 
       : action
   const data = await rpc(env, send, account, action.action === 'resend' ? { action: 'list' } : command)
   if (data.status === 'denied') return problem('Access denied.', 403)
+  if (data.status === 'conflict' && action.action === 'invite' && data.departed?.length)
+    return json({ reason: 'departed', error: 'A former member has a reserved profile.' }, 409)
   if (data.status === 'conflict') return problem('That address or profile is unavailable.', 409)
   if (data.status !== 'roster') return unavailable()
   let delivered
@@ -150,7 +152,7 @@ export async function people(request: Request, env: Bindings, account: Account, 
     const outcome = await bridge(env, send, target.email, target.id).catch(() => null)
     delivered = outcome?.status === 'sent'
   }
-  return json({ members: data.members, pending: data.pending, delivered })
+  return json({ members: data.members, pending: data.pending, departed: data.departed, delivered })
 }
 
 // A delete request is bound to the displayed membership and a recent passwordless login.

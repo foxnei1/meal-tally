@@ -88,6 +88,7 @@ export function newDemo(role: 'owner' | 'adult') {
         case 'remove':
           if (data.id !== adult.id || roster.members.length !== 2) return conflict()
           roster.members = [owner]
+          roster.departed = [adult.profile]
           break
         case 'invite':
           if (roster.members.length === 1 && (data.profile !== adult.profile || data.email !== adult.email))
@@ -134,8 +135,10 @@ export function newDemo(role: 'owner' | 'adult') {
         plan = recordFor({ ...plan, shopping: { ...plan.shopping, [week]: list } }, plan.revision + 1)
       } else if (data.action === 'edit' || (data.action === 'save' && role === 'owner')) {
         if (data.restore && role !== 'owner') return denied()
+        if (data.restore && roster.departed?.length) return json({ reason: 'departed' }, 422)
         const next = checked(data.plan)
         if (
+          roster.departed?.some((profile) => !Object.hasOwn(next.settings.home.profiles, profile)) ||
           [...roster.members, ...roster.pending].some(
             (m) => m.profile && !Object.hasOwn(next.settings.home.profiles, m.profile),
           )

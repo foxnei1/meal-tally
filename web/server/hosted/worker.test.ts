@@ -169,6 +169,27 @@ it('only provisions after an approved reservation and sends invitations through 
   expect(String(send.mock.calls[6][0])).toContain('/auth/v1/otp?redirect_to=')
   expect(JSON.parse(String(send.mock.calls[6][1]?.body))).toEqual({ email, create_user: false })
 })
+it('reports a departed reservation to the owner without trying to deliver a replacement invitation', async () => {
+  const { call, send, env, login } = fixture()
+  await login()
+  env.HOUSEHOLD_ACCESS_TOKEN = 'private-bridge'
+  const auth = () => Response.json({ status: 'member', role: 'owner', profile: 'A' })
+  send.mockClear()
+  send
+    .mockResolvedValueOnce(auth())
+    .mockResolvedValueOnce(Response.json({ status: 'roster', members: [], pending: [], departed: ['B'] }))
+  expect((await call('household/people', { action: 'list' })).result.departed).toEqual(['B'])
+  send
+    .mockResolvedValueOnce(auth())
+    .mockResolvedValueOnce(Response.json({ status: 'conflict', departed: ['B'] }))
+  const failed = await call('household/people', {
+    action: 'invite', email: 'replacement@example.test', profile: 'B',
+  })
+  expect(failed.status).toBe(409)
+  expect(failed.result.reason).toBe('departed')
+  expect(send).toHaveBeenCalledTimes(4)
+})
+
 it('only resends a pending code to the address from the owner roster', async () => {
   const { call, send, env, login } = fixture()
   await login()
@@ -289,6 +310,10 @@ it('rejects stale writes before any RPC but reads m1a.1 plans and accepts review
   const restore = { action: 'save', ...target, restore: true, weeks: [], plan }
   expect((await call('household', restore)).status).toBe(200)
   expect(send.mock.calls[2][0]).toBe(project + '/rest/v1/rpc/meal_publish')
+  send.mockResolvedValueOnce(Response.json({ status: 'linked', reason: 'departed' }))
+  const blocked = await call('household', restore)
+  expect(blocked.status).toBe(422)
+  expect(blocked.result.reason).toBe('departed')
 })
 it('requires the registered origin and a valid session before contacting either Kroger relay', async () => {
   const { env, send, call } = fixture()

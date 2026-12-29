@@ -118,7 +118,9 @@ export async function household(request: Request, env: Bindings, account: Accoun
     const data = await res.json()
     if (data?.status === 'denied') return problem('Access denied.', 403)
     if (data?.status === 'invalid') return invalid()
-    if (data?.status === 'linked') return problem('An adult profile still has account access.', 422)
+    if (data?.status === 'linked' && data.reason === 'departed')
+      return json({ reason: 'departed', error: 'A former member has a reserved profile.' }, 422)
+    if (data?.status === 'linked') return problem('An adult profile is linked or reserved.', 422)
     if (data?.status === 'conflict') return problem('The cloud plan changed.', 409)
     if (operation === 'meal_history') {
       if (data?.status !== 'history' || !Array.isArray(data.weeks)) return unavailable()
