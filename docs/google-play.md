@@ -1,10 +1,10 @@
 # Meal Tally on Google Play
 
-**Web pilot deployed · 0.5.2 (3) · dev.turntally.mealtally · December 29, 2026**
+**Web pilot deployed · 0.5.3 (4) · dev.turntally.mealtally · December 29, 2026**
 
 This is a working disclosure sheet for the first Play submission. Registration is pending guidance from Google. No account type has been confirmed. No declarations or releases have been submitted. Keep support cases, credentials, invitation codes and private certificates out of release notes.
 
-The [external review brief](review/android-0.5.2-review-brief.md) records the release, migration checks and remaining device tests. The first two smoke checks saw temporary maintenance responses. Repeated checks passed after propagation.
+The [build 4 rollout record](review/android-0.5.3-rollout.md) covers the live checks, signed artifacts and remaining device tests. The [build 3 brief](review/android-0.5.2-review-brief.md) records the earlier deployment.
 
 ## Before uploading
 

@@ -16,8 +16,8 @@ android {
     defaultConfig {
         applicationId "dev.turntally.mealtally"
         minSdkVersion rootProject.ext.minSdkVersion
-        versionCode = (System.getenv("MEAL_TALLY_VERSION_CODE") ?: "3").toInteger()
-        versionName "0.5.2"
+        versionCode = (System.getenv("MEAL_TALLY_VERSION_CODE") ?: "4").toInteger()
+        versionName "0.5.3"
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         aaptOptions {
              // Files and dirs to omit from the packaged assets dir, modified to accommodate modern web apps.
