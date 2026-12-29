@@ -1,18 +1,22 @@
 # Meal Tally on Google Play
 
-**Local preparation · 0.5.2 (3) · dev.turntally.mealtally · December 29, 2026**
+**Web pilot deployed · 0.5.2 (3) · dev.turntally.mealtally · December 29, 2026**
 
 This is a working disclosure sheet for the first Play submission. Registration is pending guidance from Google. No account type has been confirmed. No declarations or releases have been submitted. Keep support cases, credentials, invitation codes and private certificates out of release notes.
+
+The [external review brief](review/android-0.5.2-review-brief.md) records the release, migration checks and remaining device tests. The first two smoke checks saw temporary maintenance responses. Repeated checks passed after propagation.
 
 ## Before uploading
 
 - [ ] Retain Google's response on account type. The [registration policy](https://support.google.com/googleplay/android-developer/answer/10788890?hl=en) lists health apps under Organization accounts. The [health categories](https://support.google.com/googleplay/android-developer/answer/13996367?hl=en) include nutrition tracking.
-- [ ] Complete the [Android rollout steps](android-capacitor.md) for the new return paths. The current production configuration must be updated before installing this build for live testing.
-- [ ] Review both draft pages with the publisher. Confirm public support coverage, actual provider logs, recovery retention and deletion handling. After deployment check both planned links from a signed-out browser without JavaScript. Check links from the Android sign-in screen and Account dialog.
-  - Privacy policy — [local source](../web/public/privacy/index.html) · [planned public URL](https://meal-tally.turntally-family.workers.dev/privacy/)
-  - Account deletion — [local source](../web/public/delete-account/index.html) · [planned public URL](https://meal-tally.turntally-family.workers.dev/delete-account/)
+- [x] Deploy the matching web app, Worker, database migration, Auth return and cart relay. Verify signed-out routes and both browser demo roles.
+- [ ] Finish the [Android rollout steps](android-capacitor.md). Test browser email sign-in, update both devices and verify app handoffs. Confirm the Android return in the Kroger developer console before live cart testing.
+- [x] Check both public pages while signed out with JavaScript disabled. Both opened at 360 px with the support contact visible.
+- [ ] Review both pages with the publisher. Confirm support coverage, actual provider logs, recovery retention and deletion handling. Check links from the Android sign-in screen and Account dialog.
+  - Privacy policy — [local source](../web/public/privacy/index.html) · [public URL](https://meal-tally.turntally-family.workers.dev/privacy/)
+  - Account deletion — [local source](../web/public/delete-account/index.html) · [public URL](https://meal-tally.turntally-family.workers.dev/delete-account/)
 - [ ] Test the in-app and web deletion flows on synthetic owner, invited adult and unlinked accounts. Address the shared-data question below before certifying deletion.
-- [ ] Prepare reusable reviewer access and verify it from a fresh installation. Confirm store and email availability in every intended launch region.
+- [ ] Verify both reviewer roles from a fresh installation. Confirm store and email availability in every intended launch region.
 
 ## Store listing draft
 
