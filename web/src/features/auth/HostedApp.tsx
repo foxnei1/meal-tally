@@ -3,6 +3,8 @@ import { ArrowRight, LockKeyhole, LogOut, Mail } from 'lucide-react'
 import { auth, LinkLimit, recheck, setSessionTag, type Session } from './session'
 import { readCopy, checkAccount, forgetCopy, offlineKey, type Copy } from '../../data/offline'
 import { AccountDialog, Onboarding } from './Onboarding'
+import { clearReminders, android } from '../../native/notifications'
+import { returned } from '../../native/links'
 import { Invitation } from './Invitation'
 import { forgetDeletion, pendingDeletion, removeBrowserPlan } from './browserPlan'
 import './auth.css'
@@ -148,8 +150,9 @@ function SignIn({
               : 'Only your exact approved address receives a link. Check the spelling, including dots and any + alias.'}
           </p>
           <p className="muted">
-            Open the newest link once in this browser profile. If you started in a private window, open it
-            there too.
+            {android
+              ? 'Open the newest link on this phone. Choose Meal Tally if asked. If it opens in a browser, enable Open supported links for Meal Tally in Android settings, then request a new link.'
+              : 'Open the newest link once in this browser profile. If you started in a private window, open it there too.'}
           </p>
         </>
       ) : (
@@ -157,7 +160,8 @@ function SignIn({
           {registration
             ? signup
               ? 'Verify your email to start a private household or join one by invitation. No password needed.'
-              : 'Enter your email and open the one-time sign-in link in this browser.'
+              : android ? 'Enter your email and open the one-time link on this phone.'
+                : 'Enter your email and open the one-time sign-in link in this browser.'
             : 'This pilot is invite-only. Enter your approved email and open the one-time link in this browser.'}
         </p>
       )}
@@ -281,7 +285,10 @@ export function HostedApp() {
     setSessionTag(nextTag)
     if (state?.status === 'active' && (!state.membership || state.membership.status === 'member'))
       checkAccount(state.id, state.expires)
-    else forgetCopy()
+    else {
+      forgetCopy()
+      if (state) clearReminders()
+    }
     setCopy(undefined)
     setCurrent(state)
     setError('')
@@ -324,6 +331,7 @@ export function HostedApp() {
     // A request can return 401 as soon as apply() sets the session tag,
     // before the active account's effects have run.
     window.addEventListener(recheck, enforce)
+    window.addEventListener(returned, refresh)
     void refresh()
     if (typeof BroadcastChannel !== 'undefined') {
       channel.current = new BroadcastChannel('meal-tally.sign-in')
@@ -334,6 +342,7 @@ export function HostedApp() {
     }
     return () => {
       window.removeEventListener(recheck, enforce)
+      window.removeEventListener(returned, refresh)
       sequence.current++
       channel.current?.close()
       setSessionTag()

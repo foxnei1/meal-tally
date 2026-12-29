@@ -1,8 +1,10 @@
 import { useCloudMode } from '../features/sync/mode'
+import { android } from '../native/notifications'
 import { useNames } from '../app/names'
 import { useState, type ReactNode } from 'react'
 import {
   Archive,
+  Bell,
   CalendarDays,
   BookOpen,
   ShoppingBasket,
@@ -27,6 +29,7 @@ const icons = {
   Progress: ChartSpline,
   Household: UsersRound,
   Backups: Archive,
+  Reminders: Bell,
 }
 export type Page = keyof typeof icons
 type HeaderProps = {
@@ -41,7 +44,18 @@ export function PageShell({ member, onMember, page, go, children }: HeaderProps)
   const cloud = useCloudMode()
   const names = useNames()
   const [more, setMore] = useState(false)
-  const additional = ['Recipes', 'Schedule', 'Progress', 'Household', 'Backups']
+  const additional = [
+    android ? 'Week' : 'Progress',
+    'Recipes',
+    'Schedule',
+    'Household',
+    'Backups',
+    'Reminders',
+  ]
+  const short: Partial<Record<Page, string>> = android
+    ? { Today: 'Plan', Progress: 'Weigh-in', Groceries: 'Grocery' }
+    : {}
+  const tabs = Object.keys(icons) as Page[]
   const navigate = (next: Page) => {
     setMore(false)
     go(next)
@@ -69,7 +83,10 @@ export function PageShell({ member, onMember, page, go, children }: HeaderProps)
               if (e.key === 'Escape') setMore(false)
             }}
           >
-            {(Object.keys(icons) as Page[]).map((tab) => {
+            {[
+              ...tabs.filter((tab) => !additional.includes(tab)),
+              ...tabs.filter((tab) => additional.includes(tab)),
+            ].map((tab) => {
               const Icon = icons[tab]
               return (
                 <button
@@ -81,7 +98,7 @@ export function PageShell({ member, onMember, page, go, children }: HeaderProps)
                   <span>
                     <Icon size={19} />
                   </span>
-                  {tab}
+                  {short[tab] ?? tab}
                 </button>
               )
             })}
@@ -131,7 +148,13 @@ export function PageShell({ member, onMember, page, go, children }: HeaderProps)
 
 export function Waves() {
   return (
-    <svg className="waves" viewBox="0 0 1200 160" fill="none" preserveAspectRatio="none" aria-hidden="true">
+    <svg
+      className="waves"
+      viewBox="0 0 1200 160"
+      fill="none"
+      preserveAspectRatio="none"
+      aria-hidden="true"
+    >
       {Array.from({ length: 13 }, (_, i) => (
         <path
           key={i}

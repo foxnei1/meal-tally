@@ -559,5 +559,5 @@ Milestone 0 is a short proof before the original five milestones. Its purpose is
 
 **Next on the roadmap**
 
-* **5 · Android distribution and reminders.** Start with the Capacitor shell and verify the existing sign-in and household flows on Android. Continue with reminder settings, scheduling and the two-device checks in §7.
+* **5 · Android distribution and reminders · Pilot build ready.** The [Android guide](docs/android-capacitor.md) covers the signed APK and App Bundle, verified links, notification settings and seven-day schedule. Complete the installed-app checks on both phones and the Google Play Internal Testing rollout in §7.4. Cooking alerts remain unavailable without verified schedules.
 * **6 · Recipe variety and custom imports · Proposed for the first post-launch update.** Use the [catalog review](docs/review/receipe_review.md) and [trial recipes](docs/recipe-expansion/README.md#current-catalog-review) during the Android pilot. Test preparation for unequal portions and optional meal limits. Verify that existing plans, history and backups survive a catalog upgrade before adding dishes or ingredients. Use household feedback to choose cuisines and build on the editor, import review and approval flow from 4A.

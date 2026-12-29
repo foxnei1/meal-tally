@@ -1,4 +1,6 @@
 import type { Cloud } from '../sync/mode'
+import { registerPlugin } from '@capacitor/core'
+import { android } from '../../native/notifications'
 import { useEffect, useRef, useState } from 'react'
 import {
   ArrowRight,
@@ -37,7 +39,17 @@ type Props = {
   restored: (saved: LocalPlan, dates: Calendar) => void
 }
 
-export function download(text: string, filename: string) {
+const picker = registerPlugin<{
+  choose: (options: { filename: string }) => Promise<{ selected: boolean }>
+  save: (options: { text: string }) => Promise<void>
+}>('MealBackup')
+
+export async function download(text: string, filename: string) {
+  if (android) {
+    const { selected } = await picker.choose({ filename })
+    if (selected) await picker.save({ text })
+    return selected
+  }
   const link = document.createElement('a')
   const url = URL.createObjectURL(new Blob([text], { type: 'application/json' }))
   link.href = url
@@ -49,6 +61,7 @@ export function download(text: string, filename: string) {
     link.remove()
     window.setTimeout(() => URL.revokeObjectURL(url), 30000)
   }
+  return true
 }
 
 function readFile(file: File) {
@@ -250,8 +263,8 @@ export function BackupView({ current, today, restored, account, cloud }: Props) 
         : await exportBackup(
             cloud ? { ...cloud.plan, history: await cloud.history() } : readCurrent(current, account),
           )
-      download(file.text, file.filename)
-      setFilename(file.filename)
+      if (await download(file.text, file.filename)) setFilename(file.filename)
+      else setExportError('Save cancelled. Choose Download backup to try again.')
     } catch (e) {
       setExportError(storageMessage(e))
     } finally {
@@ -359,7 +372,7 @@ export function BackupView({ current, today, restored, account, cloud }: Props) 
             {filename && (
               <p className="backup-ok" role="status">
                 <CheckCircle2 size={17} />
-                Check your downloads for {filename}
+                {android ? 'Backup saved in the location you chose.' : 'Check your downloads for ' + filename}
               </p>
             )}
             {exportError && (

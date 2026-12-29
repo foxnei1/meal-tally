@@ -14,6 +14,7 @@ assert.equal(config.main, 'server/hosted/worker.ts')
 assert(config.compatibility_flags.includes('fetch_redirect_error'))
 assert(config.durable_objects.bindings.some((binding) => binding.name === 'SHOPPERS'))
 const dist = config.assets.directory
+assert((await stat(join(dist, '.well-known', 'assetlinks.json'))).isFile(), 'Missing Android App Links')
 // Check actual local credentials when present. Never print them in diagnostics.
 const localEnv = await readFile('.env.local', 'utf8').catch((error) => {
   if (error.code !== 'ENOENT') throw error
@@ -55,6 +56,18 @@ for (const asset of [...paths, '/cove/manrope-OFL.txt', '/cove/manrope.woff2']) 
 for (const file of await readdir(dist, { recursive: true })) {
   if ((await stat(join(dist, file))).isDirectory()) continue
   if (file === '_headers') continue
+  if (file.replaceAll('\\', '/') === '.well-known/assetlinks.json') {
+    const text = await readFile(join(dist, file), 'utf8')
+    assert(!secrets.some((secret) => text.includes(secret)))
+    const entries = JSON.parse(text)
+    assert.equal(entries.length, 1)
+    assert.deepEqual(entries[0].relation, ['delegate_permission/common.handle_all_urls'])
+    assert.equal(entries[0].target.namespace, 'android_app')
+    assert.equal(entries[0].target.package_name, 'dev.turntally.mealtally')
+    const hashes = entries[0].target.sha256_cert_fingerprints
+    assert(hashes.length && hashes.every((h) => /^(?:[A-F0-9]{2}:){31}[A-F0-9]{2}$/.test(h)))
+    continue
+  }
   assert(/\.(html|js|css|svg|woff2|webp|txt)$/.test(file), 'Unexpected build output ' + file)
   if (/\.(html|js|css|svg|txt)$/.test(file)) {
     const text = await readFile(join(dist, file), 'utf8')

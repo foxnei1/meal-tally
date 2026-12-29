@@ -1,6 +1,9 @@
 import { createContext, useContext } from 'react'
 import type { LocalPlan } from '../../data/planRecord'
 export type Cloud = {
+  house?: string
+  expires?: number
+  stale?: boolean
   history: () => Promise<NonNullable<LocalPlan['history']>>
   plan: LocalPlan
   profile?: string

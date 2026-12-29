@@ -1,4 +1,6 @@
 *.pdf binary
 *.png binary
 *.woff2 binary
+web/android/gradlew text eol=lf
+web/android/gradle/wrapper/gradle-wrapper.jar binary
 reference/python/tests/fixtures/*.json text eol=lf

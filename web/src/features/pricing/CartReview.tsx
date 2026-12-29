@@ -8,6 +8,7 @@ import { methods, money } from '../../app/pricing'
 import { CartComparison } from './CartComparison'
 import { usePrices } from './PriceContext'
 import { cartClient } from './cartClient'
+import { android } from '../../native/notifications'
 
 const cartLink = 'https://www.kroger.com/cart'
 type Props = {
@@ -72,13 +73,14 @@ export function CartReview({ data, checked, close, compareOnly = false }: Props)
   async function connect() {
     setBusy(true)
     setError('')
-    const tab = window.open('about:blank', '_blank')
+    const tab = android ? null : window.open('about:blank', '_blank')
     if (tab) tab.opener = null
     try {
       const result = await cartClient.start()
       setAuthLink(result.url)
       setSession({ status: 'pending' })
       if (tab) tab.location.replace(result.url)
+      else if (android) window.location.assign(result.url)
     } catch (e) {
       tab?.close()
       setError(e instanceof Error ? e.message : 'Could not start sign-in.')

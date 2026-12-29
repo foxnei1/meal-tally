@@ -34,3 +34,18 @@ jobs:
           cache-dependency-path: web/package-lock.json
       - run: npm ci
       - run: npm run check
+      - name: Sync the release build into Android
+        run: npx cap sync android
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Build the Android pilot without signing credentials
+        run: |
+          if command -v android >/dev/null && android sdk --help >/dev/null 2>&1; then
+            android sdk install "platforms;android-37.0" "build-tools;37.0.0"
+          else
+            sdkmanager "platforms;android-37.0" "build-tools;37.0.0"
+          fi
+          cd android
+          ./gradlew :app:assembleDebug :app:assembleDebugAndroidTest

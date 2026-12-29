@@ -1,6 +1,7 @@
 import { Cookbook } from '../features/library/Ratings'
 import { emptyLibrary, type Library } from '../domain/catalog/library'
 import { PlanHistory } from '../features/history/SavedWeeks'
+import { Reminders } from '../native/Reminders'
 import { snapshot, publication, mergeHistory } from '../data/history'
 import { HouseholdSync } from '../features/sync/HouseholdSync'
 import type { Cloud } from '../features/sync/mode'
@@ -107,7 +108,7 @@ function Workspace({ today, account, cloud }: { today?: string; account?: string
   const [restored, setRestored] = useState(false)
   const editing = cloud?.editing
   useEffect(() => {
-    editing?.(!!history || !!pending || !!builder || !['Today', 'Week', 'Groceries'].includes(page))
+    editing?.(!!history || !!pending || !!builder || !['Today', 'Week', 'Groceries', 'Reminders'].includes(page))
   }, [editing, pending, page, builder, history])
   if (cloud && cloud.plan !== state.saved) {
     const updated = openPlanner(today, account, cloud.plan)
@@ -301,6 +302,19 @@ function Workspace({ today, account, cloud }: { today?: string; account?: string
             )}
           </PageShell>
           <main className={'wrap ' + page}>
+            <Reminders
+              key={JSON.stringify([account, cloud?.house, member])}
+              visible={page === 'Reminders'}
+              scope={JSON.stringify([account, cloud?.house, member])}
+              member={member}
+              plan={saved}
+              dates={dates}
+              cloud={cloud}
+              open={(next) => {
+                setWeekIndex(0)
+                navigate(next)
+              }}
+            />
             {error && (
               <p className="notice" role="alert">
                 {error}

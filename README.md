@@ -4,6 +4,10 @@
 
 [15-minute phone check](docs/web-pilot/phone-check.md) · [Fillable checklist](docs/web-pilot/phone-check.pdf) · [Full walkthrough](docs/web-pilot/two-phone-testing.md) · [4D results](docs/stabilization.md) · [Review of Milestones 0–4](docs/milestone-review.md) · [Targeted testing](docs/fuzzing.md)
 
+## Milestone 5 · Android pilot
+
+The [Android guide](docs/android-capacitor.md) covers installation, verified sign-in links, device reminders, backups and Google Play Internal Testing. Test the signed APK on both phones. The hosted app and installed app have separate sessions and device settings.
+
 ## Milestone 4E · Accounts and households
 
 [Open Meal Tally](https://meal-tally.turntally-family.workers.dev/) and choose **Create account** or sign in with your existing email. Open the one-time link in the same browser. [Desktop](docs/web-pilot/hosted-sign-in.png) · [Phone](docs/web-pilot/hosted-sign-in-phone.png) · [Sign-in help](docs/web-pilot/hosting.md)

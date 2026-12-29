@@ -287,6 +287,8 @@ export function plannedGap(weeks: PlannedWeek[], index: number, member: Adult, p
     weekdays[time.dayOfWeek % 7] + ' at ' + localTime(time.hour + ':' + time.minute)
   return {
     hours: (end.epochMilliseconds - start.epochMilliseconds) / 3600000,
+    startAt: start.epochMilliseconds,
+    endAt: end.epochMilliseconds,
     from: label(start),
     to: label(end),
   }

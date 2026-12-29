@@ -1641,22 +1641,26 @@ body:has(dialog[open]) {
     margin: 0;
   }
   nav.expanded-nav .secondary-tab:nth-child(5) {
-    bottom: calc(100% + 236px);
+    bottom: calc(100% + 292px);
     border-radius: 18px 18px 0 0;
   }
   nav.expanded-nav .secondary-tab:nth-child(6) {
-    bottom: calc(100% + 180px);
+    bottom: calc(100% + 236px);
     border-radius: 0;
   }
   nav.expanded-nav .secondary-tab:nth-child(7) {
-    bottom: calc(100% + 124px);
+    bottom: calc(100% + 180px);
     border-radius: 0;
   }
   nav.expanded-nav .secondary-tab:nth-child(8) {
-    bottom: calc(100% + 68px);
+    bottom: calc(100% + 124px);
     border-radius: 0;
   }
   nav.expanded-nav .secondary-tab:nth-child(9) {
+    bottom: calc(100% + 68px);
+    border-radius: 0;
+  }
+  nav.expanded-nav .secondary-tab:nth-child(10) {
     bottom: calc(100% + 12px);
     border-radius: 0 0 18px 18px;
   }

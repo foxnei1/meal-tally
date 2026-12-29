@@ -1,0 +1,12 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "dev.turntally.mealtally",
+      "sha256_cert_fingerprints": [
+        "97:6F:59:12:95:E3:A1:05:18:E7:77:DC:7E:C1:79:81:74:73:6D:A2:9A:3A:F4:BA:35:AA:A1:41:B0:F6:EE:8E"
+      ]
+    }
+  }
+]

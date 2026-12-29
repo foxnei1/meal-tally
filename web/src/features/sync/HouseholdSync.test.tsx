@@ -293,7 +293,7 @@ it('maps linked profiles and pending invitations explicitly before replacing the
 }, 12000)
 it('downloads an interrupted restore with the imported revision and weeks after reconnecting', async () => {
   vi.stubGlobal('crypto', webcrypto)
-  const download = vi.spyOn(backups, 'download').mockImplementation(() => {})
+  const download = vi.spyOn(backups, 'download').mockResolvedValue(true)
   try {
     const u = user()
     await cloud()

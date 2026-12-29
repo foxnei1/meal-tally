@@ -24,6 +24,10 @@ for (const path of ['/', '/groceries/next-week']) {
   assert.match(response.headers.get('x-robots-tag') ?? '', /noindex/)
 }
 const script = await get(bundle)
+const association = await get('/.well-known/assetlinks.json')
+assert.equal(association.status, 200)
+assert.match(association.headers.get('content-type') ?? '', /application\/json/)
+assert.deepEqual(await association.json(), JSON.parse(await readFile('dist/.well-known/assetlinks.json', 'utf8')))
 assert.equal(script.status, 200)
 assert.match(script.headers.get('content-type') ?? '', /javascript/)
 for (const [path, kind, expected] of [

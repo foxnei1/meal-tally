@@ -14,6 +14,7 @@ import { completeDraft, exportBackup } from '../../domain/backups/backup'
 import { download, Summary } from '../backups/BackupView'
 import { CloudMode, type Cloud } from './mode'
 import type { MemberAccess } from '../auth/session'
+import { android, clearReminders } from '../../native/notifications'
 import { cacheCopy, forgetCopy, frozenWeeks, readCopy, offlineKey } from '../../data/offline'
 import { OfflineView } from '../history/SavedWeeks'
 import { People } from './People'
@@ -84,11 +85,13 @@ export function HouseholdSync({
   const [error, setError] = useState('')
   const [offline, setOffline] = useState(false)
   const [trusted, setTrusted] = useState(() => readCopy()?.account === account)
-  const [ready, setReady] = useState(false)
+  // Android already has the app shell in the signed package. The opt-in
+  // copy of the household still requires the same access and expiry checks.
+  const [ready, setReady] = useState(android)
   const [cacheIssue, setCacheIssue] = useState('')
   useEffect(() => {
     let live = true
-    if ('serviceWorker' in navigator)
+    if (!android && 'serviceWorker' in navigator)
       void navigator.serviceWorker.ready.then(() => {
         if (live) setReady(true)
       })
@@ -202,6 +205,7 @@ export function HouseholdSync({
   function failed(e: unknown) {
     if (e instanceof SyncError && e.kind === 'offline') setOffline(true)
     if (e instanceof SyncError && e.kind === 'denied') {
+      clearReminders()
       discard()
       setOffline(false)
       setActive(undefined)
@@ -405,7 +409,8 @@ export function HouseholdSync({
         ? proposed.plan
         : completeDraft(proposed.plan, active.plan, current.plan, await readHistory(current))
       const file = await exportBackup(plan)
-      download(file.text, (earlier ? 'earlier-' : 'recovered-') + file.filename)
+      if (!(await download(file.text, (earlier ? 'earlier-' : 'recovered-') + file.filename)))
+        setError('Save cancelled. Your draft is still here.')
     })
   }
   function reconnect() {
@@ -696,6 +701,9 @@ export function HouseholdSync({
                       }
                     },
                     plan: active.plan,
+                    house: active.house,
+                    expires,
+                    stale: newer,
                     save,
                     editing: setEditing,
                     adult,

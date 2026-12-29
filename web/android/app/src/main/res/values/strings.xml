@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Meal Tally</string>
+    <string name="title_activity_main">Meal Tally</string>
+    <string name="package_name">dev.turntally.mealtally</string>
+    <string name="custom_url_scheme">dev.turntally.mealtally</string>
+</resources>
