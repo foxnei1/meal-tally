@@ -435,6 +435,7 @@ export function HouseholdSync({
     if (active) window.dispatchEvent(new Event('online'))
     else void openCloud()
   }
+  const localScope = android ? 'app' : 'browser'
   const offlinePage = viewer ? (
     <OfflineView rows={viewer.weeks} member={viewer.member} savedAt={viewer.savedAt} retry={reconnect} />
   ) : null
@@ -450,9 +451,9 @@ export function HouseholdSync({
               <button className="primary" disabled={busy} onClick={() => void openCloud()}>
                 Try again
               </button>
-                {!adult && !inDemo() && (
+              {!adult && !inDemo() && (
                 <button className="secondary" disabled={busy} onClick={() => switchPlan()}>
-                  Open browser copy
+                  Open {localScope} copy
                 </button>
               )}
             </>
@@ -489,7 +490,7 @@ export function HouseholdSync({
                       ? 'Unconfirmed edit'
                       : active
                         ? 'Synced · ' + time(active.savedAt!)
-                        : 'This browser only'}
+                        : `This ${localScope} only`}
             </span>
             {active && (newer || draft) && (
               <button disabled={busy} onClick={() => setPanel('refresh')}>
@@ -542,14 +543,14 @@ export function HouseholdSync({
                           ? 'Ready offline. '
                           : ready
                             ? 'Use a trusted device. '
-                            : 'Waiting for offline support in this browser. '}
-                        Anyone using this {android ? 'app' : 'browser'} offline can view the last three-week
+                            : `Waiting for offline support in this ${localScope}. `}
+                        Anyone using this {localScope} offline can view the last three-week
                         plan, portions and shopping list until sign-out or session expiry. Access changes
                         take effect on reconnect.
                       </p>
                       {cacheIssue === 'save' && (
                         <p role="alert">
-                          Couldn’t save an offline copy. Check {android ? 'app' : 'browser'} storage and try again.
+                          Couldn’t save an offline copy. Check {localScope} storage and try again.
                         </p>
                       )}
                       {cacheIssue === 'remove' && (
@@ -570,7 +571,7 @@ export function HouseholdSync({
                   )}
                   {!adult && !inDemo() && (
                     <button className="secondary" disabled={busy} onClick={() => setPanel('switch')}>
-                      Switch to browser copy
+                      Switch to {localScope} copy
                     </button>
                   )}
                 </>
@@ -578,8 +579,8 @@ export function HouseholdSync({
                 <>
                   <h2>One plan across devices</h2>
                   <p>
-                    Keep meals, schedules, grocery checks and saved prices together. Your current browser
-                    copy stays separate.
+                    Keep meals, schedules, grocery checks and saved prices together. Your current
+                    {' '}{localScope} copy stays separate.
                   </p>
                   {busy && <p role="status">Checking for a cloud plan…</p>}
                   {preview && (
@@ -609,12 +610,12 @@ export function HouseholdSync({
                       </button>
                       {!!local?.revision && (
                         <button className="secondary" disabled={busy} onClick={() => setPanel('copy')}>
-                          Review browser plan
+                          Review {localScope} plan
                         </button>
                       )}
                       <p className="sync-foot">
-                        For a plan from another browser, open the cloud plan and choose Backups to review a
-                        file.
+                        For a plan from another device or browser, open the cloud plan and choose Backups
+                        to review a file.
                       </p>
                     </>
                   )}
@@ -631,7 +632,7 @@ export function HouseholdSync({
                   <Summary plan={local} />
                 </div>
                 <p>
-                  Copy this browser’s saved plan to Supabase, including profiles, measurements, budgets,
+                  Copy this {localScope}’s saved plan to Supabase, including profiles, measurements, budgets,
                   product matches, progress and drafts. Anyone using the account can see them.
                 </p>
                 <label className="backup-confirm">
@@ -642,7 +643,7 @@ export function HouseholdSync({
                   />
                   {preview.plan
                     ? 'Replace the cloud plan and its history on all connected devices. This cannot be undone.'
-                    : 'Upload my saved household. Keep the original browser copy.'}
+                    : `Upload my saved household. Keep the original ${localScope} copy.`}
                 </label>
                 <button
                   className="primary"
@@ -658,13 +659,13 @@ export function HouseholdSync({
             )}
             {panel === 'switch' && (
               <>
-                <h2>Open this browser’s plan?</h2>
+                <h2>Open this {localScope}’s plan?</h2>
                 <p>
-                  The cloud plan stays on Supabase. This device will use its separate browser copy or a
+                  The cloud plan stays on Supabase. This device will use its separate {localScope} copy or a
                   fresh sample. Unsaved edits will be lost.
                 </p>
                 <button className="primary" onClick={() => switchPlan()}>
-                  Use browser copy
+                  Use {localScope} copy
                 </button>
               </>
             )}

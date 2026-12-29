@@ -91,15 +91,20 @@ export function newDemo(role: 'owner' | 'adult') {
           roster.departed = [adult.profile]
           break
         case 'invite':
-          if (roster.members.length === 1 && (data.profile !== adult.profile || data.email !== adult.email))
-            return conflict()
           if (
+            taken(data.profile) ||
+            typeof data.email !== 'string' ||
+            !/^[a-z0-9._+-]+@example\.test$/i.test(data.email) ||
             [...roster.members, ...roster.pending].some(
               (m) => m.email.toLowerCase() === data.email.toLowerCase(),
             )
           )
             return conflict()
-          if (taken(data.profile) || !/^[a-z0-9._+-]+@example\.test$/i.test(data.email)) return conflict()
+          if (
+            roster.departed?.length &&
+            (data.profile !== adult.profile || data.email.toLowerCase() !== adult.email)
+          )
+            return json({ reason: 'departed', error: 'A former member has a reserved profile.' }, 409)
           roster.pending.push({
             id: crypto.randomUUID(),
             email: data.email,

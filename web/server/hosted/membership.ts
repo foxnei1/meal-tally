@@ -139,7 +139,7 @@ export async function people(request: Request, env: Bindings, account: Account, 
       : action
   const data = await rpc(env, send, account, action.action === 'resend' ? { action: 'list' } : command)
   if (data.status === 'denied') return problem('Access denied.', 403)
-  if (data.status === 'conflict' && action.action === 'invite' && data.departed?.length)
+  if (data.status === 'conflict' && action.action === 'invite' && data.reason === 'departed')
     return json({ reason: 'departed', error: 'A former member has a reserved profile.' }, 409)
   if (data.status === 'conflict') return problem('That address or profile is unavailable.', 409)
   if (data.status !== 'roster') return unavailable()

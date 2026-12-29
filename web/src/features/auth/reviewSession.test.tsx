@@ -14,6 +14,32 @@ afterEach(() => {
   sessionStorage.clear()
 })
 
+it('uses reservation guidance only for blocked demo invitations', async () => {
+  const demo = newDemo('owner')
+  const { tag } = await (await demo('/api/auth/session', {})).json()
+  const people = (body: object) =>
+    demo('/api/household/people', {
+      headers: { 'X-Meal-Session': tag },
+      body: JSON.stringify(body),
+    })
+  const { members } = await (await people({ action: 'list' })).json()
+  const removed = await people({ action: 'remove', id: members.find((m: { role: string }) => m.role === 'adult').id })
+  expect((await removed.json()).departed).toEqual(['B'])
+  const invite = (email: string) => people({ action: 'invite', email, profile: 'B' })
+  const replacement = await invite('guest@example.test')
+  expect(replacement.status).toBe(409)
+  expect(await replacement.json()).toMatchObject({ reason: 'departed' })
+  for (const address of ['owner@example.test', 'bad-address', 'other@example.org']) {
+    const invalid = await invite(address)
+    expect(invalid.status).toBe(409)
+    expect(await invalid.json()).not.toHaveProperty('reason')
+  }
+  expect((await invite('ADULT@example.test')).status).toBe(200)
+  const duplicate = await invite('adult@example.test')
+  expect(duplicate.status).toBe(409)
+  expect(await duplicate.json()).not.toHaveProperty('reason')
+})
+
 it('isolates simultaneous owner and adult visits, simulates a cart and starts fresh after deletion', async () => {
   const send = vi.fn()
   vi.stubGlobal('fetch', send)

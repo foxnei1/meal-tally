@@ -584,6 +584,33 @@ it('blocks shared owner deletion, preserves a departing member’s shared record
   expect((await createOwner()).status).toBe('denied')
 })
 
+it('distinguishes ordinary invitation conflicts from a reserved profile', async () => {
+  const id = await invite()
+  expect((await people('join', { id, proof })).status).toBe('joined')
+  expect((await account('leave', { house })).status).toBe('left')
+  await as(a)
+  const current = await read()
+  const plan = recordFor(current.plan, 2)
+  plan.settings.home.profiles['adult-c'] = { ...plan.settings.home.profiles.B, name: 'C' }
+  delete plan.settings.home.profiles['adult-c'].personKey
+  expect((await write(current.version, plan)).status).toBe('loaded')
+  const request = (address: string, profile = 'B', invitation = randomUUID()) =>
+    people('invite', { id: invitation, email: address, profile, digest })
+  const reserved = { status: 'conflict', reason: 'departed' }
+  expect(await request('replacement@example.test')).toEqual(reserved)
+  expect(await request('replacement@example.test', 'adult-c')).toEqual(reserved)
+  expect(await request('owner@example.test')).toEqual({ status: 'conflict' })
+  const pending = randomUUID()
+  expect(await request(email, 'B', pending)).toMatchObject({ status: 'roster', departed: ['B'] })
+  expect(await request(email)).toEqual({ status: 'conflict' })
+  expect((await people('cancel', { id: pending })).status).toBe('roster')
+  await as(b)
+  expect((await createOwner()).status).toBe('created')
+  await as(a)
+  expect(await request(email)).toEqual({ status: 'conflict' })
+  expect(await people('list')).toMatchObject({ pending: [], departed: ['B'] })
+})
+
 it.each(['delete', 'leave', 'remove'])(
   'erases a linked adult after %s and protects the remaining household',
   async (path) => {
@@ -646,7 +673,7 @@ it.each(['delete', 'leave', 'remove'])(
           profile: 'B',
           digest,
         }),
-      ).toEqual({ status: 'conflict', departed: ['B'] })
+      ).toEqual({ status: 'conflict', reason: 'departed' })
       expect(
         await run('meal_publish($1,$2,$3,$4,$5)', [house, version, recordFor(plan, 3), '[]', true]),
       ).toEqual({ status: 'linked', reason: 'departed' })

@@ -78,6 +78,64 @@ it('upgrades an active and a former adult without changing portions, then delete
   }
 }, 30000)
 
+it.each(['two actors', 'owner overlap', 'unbound acceptance', 'repeat and pending'])(
+  'checks legacy identity history even on a database already at migration nine (%s)',
+  async (scenario) => {
+    const db = new PGlite()
+    const house = crypto.randomUUID()
+    const owner = crypto.randomUUID()
+    const adult = crypto.randomUUID()
+    const other = crypto.randomUUID()
+    const erasure = '20261229054622_profile_erasure.sql'
+    const sql = (file: string) => readFile(new URL('../../supabase/' + file, import.meta.url), 'utf8')
+    try {
+      await prepareHouseholdDatabase(db, erasure)
+      await db.query(
+        `insert into auth.users(id,email) values
+          ($1,'owner@example.test'),($2,'first@example.test'),($3,'second@example.test')`,
+        [owner, adult, other],
+      )
+      await db.query(
+        'insert into meal_private.households(id,document,generation,saved_at) values ($1,$2,10,now())',
+        [house, recordFor({ ...sample, configured: true }, 8)],
+      )
+      await db.query("insert into meal_private.household_users values ($1,$2,'owner',$3)", [
+        house, owner, scenario === 'owner overlap' ? 'B' : 'A',
+      ])
+      const invite = (actor: string | null, email: string, accepted = true) =>
+        db.query(
+          `insert into meal_private.household_invites
+            (id,household_id,created_by,email,intended_user,profile_id,token_hash,accepted_at)
+            values(gen_random_uuid(),$1,$2,$3,$4,'B',repeat('a',64),case when $5 then now() end)`,
+          [house, owner, email, actor, accepted],
+        )
+      await invite(adult, 'first@example.test')
+      if (scenario === 'two actors') await invite(other, 'second@example.test')
+      if (scenario === 'unbound acceptance') await invite(null, 'unbound@example.test')
+      if (scenario === 'repeat and pending') {
+        await invite(adult, 'first@example.test')
+        await invite(null, 'first@example.test', false)
+      }
+      const preflight = await sql('checks/profile_erasure_preflight.sql')
+      const upgrade = await sql('migrations/20261229181248_profile_reservations.sql')
+      if (scenario === 'repeat and pending') await db.exec(preflight)
+      else await expect(db.exec(preflight)).rejects.toThrow(/missing or ambiguous/)
+      await db.exec(await sql('migrations/' + erasure))
+      const state = () => db.query<{ marker: string; generation: number }>(
+        "select document #>> '{settings,home,profiles,B,personKey}' as marker, generation from meal_private.households",
+      )
+      const before = (await state()).rows
+      expect(before[0].marker).toBeTruthy()
+      if (scenario === 'repeat and pending') await db.exec(upgrade)
+      else await expect(db.exec(upgrade)).rejects.toThrow(/ambiguous|unbound/)
+      expect((await state()).rows).toEqual(before)
+    } finally {
+      await db.close()
+    }
+  },
+  30000,
+)
+
 it('flags an orphaned legacy invite before upgrading and catches an incomplete backfill on retry', async () => {
   const db = new PGlite()
   const owner = crypto.randomUUID()

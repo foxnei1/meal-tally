@@ -12,6 +12,7 @@ import { App } from '../../app/App'
 import { savePlan, loadPlan } from '../../data/localStorageRepository'
 import { sample, recordFor } from '../../data/planRecord'
 import { setSessionTag } from '../auth/session'
+import * as notifications from '../../native/notifications'
 
 const house = '11111111-1111-4111-8111-111111111111'
 const account = '22222222-2222-4222-8222-222222222222'
@@ -229,6 +230,22 @@ it('adopts a saved meal swap on focus, then clears the plan on revocation', asyn
   expect(screen.queryByText('Today’s meals')).toBeNull()
   expect(loadPlan(account).revision).toBe(0)
 })
+it('labels the separate local plan as an app copy on Android', async () => {
+  const platform = vi.spyOn(notifications, 'android', 'get').mockReturnValue(true)
+  try {
+    const u = user()
+    await cloud()
+    await u.click(button('Sync settings'))
+    await u.click(button('Switch to app copy'))
+    expect(screen.getByText('Open this app’s plan?')).toBeTruthy()
+    await u.click(button('Use app copy'))
+    expect(screen.getByText('This app only')).toBeTruthy()
+    expect(screen.queryByText(/browser copy/i)).toBeNull()
+  } finally {
+    platform.mockRestore()
+  }
+})
+
 it('keeps cloud mode on network failure and never opens a different browser household automatically', async () => {
   const p = structuredClone(sample)
   p.settings.home.name = 'Unrelated plan'
@@ -260,8 +277,12 @@ it('keeps the plan and draft when an edit is denied but membership is still vali
 it('explains a reserved profile before a restore, without requesting history or submitting changes', async () => {
   vi.stubGlobal('crypto', webcrypto)
   const u = user()
-  await cloud()
-  await u.click(button('Backups'))
+  localStorage.setItem('meal-tally.sync.' + account, 'cloud')
+  const active = recordFor(sample, 1)
+  active.settings.home.profiles.B.personKey = house
+  send.mockResolvedValueOnce(load(1, active))
+  mount()
+  await u.click(await screen.findByRole('button', { name: 'Backups' }))
   send.mockResolvedValueOnce(Response.json({ members: [], pending: [], departed: ['B'] }))
   const file = await exportBackup({ ...sample, revision: 2 })
   await u.upload(

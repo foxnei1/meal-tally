@@ -181,13 +181,23 @@ it('reports a departed reservation to the owner without trying to deliver a repl
   expect((await call('household/people', { action: 'list' })).result.departed).toEqual(['B'])
   send
     .mockResolvedValueOnce(auth())
-    .mockResolvedValueOnce(Response.json({ status: 'conflict', departed: ['B'] }))
+    .mockResolvedValueOnce(Response.json({ status: 'conflict', reason: 'departed' }))
   const failed = await call('household/people', {
     action: 'invite', email: 'replacement@example.test', profile: 'B',
   })
   expect(failed.status).toBe(409)
   expect(failed.result.reason).toBe('departed')
-  expect(send).toHaveBeenCalledTimes(4)
+  for (const details of [{}, { departed: ['B'] }]) {
+    send
+      .mockResolvedValueOnce(auth())
+      .mockResolvedValueOnce(Response.json({ status: 'conflict', ...details }))
+    const ordinary = await call('household/people', {
+      action: 'invite', email: 'adult@example.test', profile: 'B',
+    })
+    expect(ordinary.status).toBe(409)
+    expect(ordinary.result).toEqual({ error: 'That address or profile is unavailable.' })
+  }
+  expect(send).toHaveBeenCalledTimes(8)
 })
 
 it('only resends a pending code to the address from the owner roster', async () => {

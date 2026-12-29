@@ -459,6 +459,7 @@ it('warns about an offline Android restart when both storage areas are read-only
   try {
     render(<HostedApp />)
     const warning = await screen.findByText(/Couldn’t remove the app copy/)
+    expect(screen.getByText(/App copies stay here after sign-out/)).toBeTruthy()
     expect(warning.textContent).toContain('app storage in Android Settings')
     expect(warning.textContent).toContain('reappear if you restart offline')
     expect(warning.textContent).not.toContain('browser')

@@ -87,7 +87,9 @@ function SignIn({
   }, [waiting])
   const [error, setError] = useState(() =>
     new URLSearchParams(location.search).get('signin') === 'retry'
-      ? 'This link couldn’t sign you in. Open the latest email in the same browser that requested it, or request a new link.'
+      ? android
+        ? 'This link couldn’t sign you in. Open the latest email link on this phone or request a new link.'
+        : 'This link couldn’t sign you in. Open the latest email in the same browser that requested it, or request a new link.'
       : '',
   )
   const [busy, setBusy] = useState(false)
@@ -254,7 +256,9 @@ function SignIn({
               : android
                 ? 'Enter your email and open the one-time link on this phone.'
                 : 'Enter your email and open the one-time sign-in link in this browser.'
-            : 'This pilot is invite-only. Enter your approved email and open the one-time link in this browser.'}
+            : android
+              ? 'This pilot is invite-only. Enter your approved email and open the one-time link on this phone.'
+              : 'This pilot is invite-only. Enter your approved email and open the one-time link in this browser.'}
         </p>
       )}
       {!sent && (
@@ -345,7 +349,7 @@ function SignIn({
       )}
       <div className="sign-in-note">
         <LockKeyhole size={17} />
-        Use a trusted device. Browser copies stay here after sign-out.
+        Use a trusted device. {android ? 'App' : 'Browser'} copies stay here after sign-out.
       </div>
     </form>
   )

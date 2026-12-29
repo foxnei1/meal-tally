@@ -282,6 +282,8 @@ export function BackupView({ current, today, restored, account, cloud }: Props) 
           throw Error(
             'This backup predates an account deletion or belongs to another household. Choose a newer backup from this household.',
           )
+        const roster = await manage({ action: 'list' })
+        if (roster.departed?.length) throw new Error(reservationNotice)
         for (const { personKey } of Object.values(cloud.plan.settings.home.profiles))
           if (
             personKey &&
@@ -290,8 +292,6 @@ export function BackupView({ current, today, restored, account, cloud }: Props) 
             throw Error(
               'The linked adult could not be matched. Use a backup made after they joined this household.',
             )
-        const roster = await manage({ action: 'list' })
-        if (roster.departed?.length) throw new Error(reservationNotice)
         // The live cloud document does not include the separate weekly archive.
         setCurrentWeeks(
           await cloud.history().then(
