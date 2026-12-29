@@ -1,4 +1,5 @@
 import { useEffect, useEffectEvent, useState } from 'react'
+import { inDemo } from '../features/auth/reviewMode'
 import {
   AlarmClock,
   Bell,
@@ -17,16 +18,20 @@ import type { Cloud } from '../features/sync/mode'
 import {
   android,
   enableNotifications,
+  lastSchedule,
   reconcileNotifications,
+  rememberReminderMember,
   routeTaps,
   type Destination,
   type Refresh,
+  type Tap,
 } from './notifications'
 import {
   categories,
   channels,
   confirmedDays,
   defaults,
+  matchesTap,
   schedule,
   type Alert,
   type Category,
@@ -44,7 +49,9 @@ const hints = [
   'Choose a morning below',
 ]
 const clock = /^([01]\d|2[0-3]):[0-5]\d$/
+const demoPreferences = new Map<string, Preferences>()
 function read(key: string): Preferences {
+  if (inDemo()) return demoPreferences.get(key) ?? defaults
   try {
     const values = JSON.parse(localStorage.getItem(key) ?? 'null')
     if (
@@ -83,14 +90,31 @@ export function Reminders({ visible, scope, member, plan, dates, cloud, open }: 
   const [tick, setTick] = useState(0)
   const { home } = plan.settings
   const zone = home.zone
-  const allowed = plan.configured && plan.revision > 0 && !cloud?.stale
-  const active = allowed && settings.enabled.length > 0
+  const configured = plan.configured && plan.revision > 0
+  const allowed = configured && !cloud?.stale
+  const enabled = configured && settings.enabled.length > 0
+  const active = enabled && !cloud?.stale
   const refresh = () => setTick((n) => n + 1)
-  const onTap = useEffectEvent(open)
+  const onTap = useEffectEvent((tap: Tap) => {
+    if (!active || !settings.enabled.includes(tap.category) || (cloud?.expires ?? Infinity) <= Date.now()) return
+    let id: string | null
+    try {
+      id = localStorage.getItem('meal-tally.reminders.installation')
+    } catch {
+      return
+    }
+    if (
+      id &&
+      matchesTap(id + scope, householdToday(zone), tap.category, tap.id, tap.at, zone)
+    ) open(channels[tap.category][2])
+  })
   const getHistory = useEffectEvent(() =>
     cloud ? cloud.history() : Promise.resolve(plan.history ?? []),
   )
-  useEffect(() => routeTaps((page) => onTap(page)), [])
+  useEffect(() => routeTaps((tap) => onTap(tap)), [])
+  useEffect(() => {
+    rememberReminderMember(enabled ? scope : undefined)
+  }, [enabled, scope])
   useEffect(() => {
     if (!active) return
     const context = () => householdToday(zone) + Intl.DateTimeFormat().resolvedOptions().timeZone
@@ -120,13 +144,12 @@ export function Reminders({ visible, scope, member, plan, dates, cloud, open }: 
     let current = true
     async function update() {
       const token = key + '/' + plan.revision + '/' + JSON.stringify(settings)
-      const last = 'meal-tally.reminders.last'
       // Cancel before loading a new revision. A failed history read must
       // not leave a previous member's alerts on this installation.
-      if (android && (!active || localStorage.getItem(last) !== token)) {
+      if (android && (!active || localStorage.getItem(lastSchedule) !== token)) {
         await reconcileNotifications([], true)
         if (!current) return
-        localStorage.removeItem(last)
+        localStorage.removeItem(lastSchedule)
       }
       if (!current) return
       let alerts: Alert[] = []
@@ -143,6 +166,7 @@ export function Reminders({ visible, scope, member, plan, dates, cloud, open }: 
           member,
           history.filter((w) => w.revision <= plan.revision),
           zone,
+          settings.enabled.includes('fasting_cues') ? plan.settings : undefined,
         )
         const idKey = 'meal-tally.reminders.installation'
         const id = localStorage.getItem(idKey) ?? crypto.randomUUID()
@@ -153,14 +177,23 @@ export function Reminders({ visible, scope, member, plan, dates, cloud, open }: 
       }
       const status = await reconcileNotifications(alerts)
       if (!current) return
-      if (android && status === 'ready' && active) localStorage.setItem(last, token)
+      if (android && status === 'ready' && active) localStorage.setItem(lastSchedule, token)
       setResult({ status, alerts, updated: Date.now() })
       setRefreshIssue(false)
     }
-    void update().catch(() => {
-      if (current) setRefreshIssue(true)
-    })
+    let timer: number | undefined
+    let retries = 0
+    function attempt() {
+      void update().catch(() => {
+        if (!current) return
+        setRefreshIssue(true)
+        if (active && retries < 4)
+          timer = window.setTimeout(attempt, 5000 * 2 ** retries++)
+      })
+    }
+    attempt()
     return () => {
+      window.clearTimeout(timer)
       current = false
     }
   }, [tick, key, active, scope, zone, plan, member, dates, settings, cloud?.expires, visible])
@@ -173,7 +206,8 @@ export function Reminders({ visible, scope, member, plan, dates, cloud, open }: 
         setIssue('Reminders unavailable. Allow notifications in Android settings to turn them on.')
         return
       }
-      localStorage.setItem(key, JSON.stringify(next))
+      if (inDemo()) demoPreferences.set(key, next)
+      else localStorage.setItem(key, JSON.stringify(next))
       setIssue('')
       setSettings(next)
     } catch {

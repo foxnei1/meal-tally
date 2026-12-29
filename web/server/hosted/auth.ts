@@ -17,7 +17,11 @@ const grant = v.object({
   refresh_token: v.pipe(v.string(), v.nonEmpty()),
   expires_in: v.pipe(v.number(), v.minValue(1)),
 })
-const otp = v.strictObject({ email, signup: v.optional(v.literal(true)) })
+const otp = v.strictObject({
+  email,
+  signup: v.optional(v.literal(true)),
+  android: v.optional(v.literal(true)),
+})
 export const linkCookie = '__Host-meal-link'
 // The timestamp and signup flag only restore the inbox prompt. Older links can omit both.
 function linkProof(request: Request) {
@@ -166,7 +170,7 @@ export function authApi(env: Bindings, send: typeof fetch) {
       !(await approvedAdult(env, send, address))
     )
       return sent()
-    const target = encodeURIComponent(env.APP_ORIGIN + '/api/auth/callback')
+    const target = encodeURIComponent(env.APP_ORIGIN + (input.output.android ? '/api/auth/android' : '/api/auth/callback'))
     const response = await auth('otp?redirect_to=' + target, {
       email: address,
       create_user: signup,

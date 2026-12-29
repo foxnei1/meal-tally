@@ -3,10 +3,10 @@ import * as v from 'valibot'
 // Keep customer authorization separate from the read-only pricing credential.
 export const callbackPath = '/api/kroger/cart/callback'
 export const cartCallback = 'http://127.0.0.1:5173' + callbackPath
-export function hostedCallback(origin?: string) {
+export function hostedCallback(origin?: string, android = false) {
   if (!origin || !URL.canParse(origin)) return
   const url = new URL(origin)
-  if (url.protocol === 'https:' && url.origin === origin) return origin + callbackPath
+  if (url.protocol === 'https:' && url.origin === origin) return origin + (android ? '/api/kroger/cart/android' : callbackPath)
 }
 export const cartScope = 'cart.basic:write'
 export const authorizeUrl = 'https://api.kroger.com/v1/connect/oauth2/authorize'
@@ -45,11 +45,11 @@ const schema = v.variant('action', [
     action: v.literal('start'),
     challenge: proof,
     state: proof,
-    hosted: v.optional(v.literal(true)),
+    hosted: v.optional(v.union([v.literal(true), v.literal('android')])),
   }),
   v.strictObject({
     action: v.literal('exchange'),
-    hosted: v.optional(v.literal(true)),
+    hosted: v.optional(v.union([v.literal(true), v.literal('android')])),
     code: v.pipe(v.string(), v.minLength(1), v.maxLength(2048)),
     verifier: proof,
   }),

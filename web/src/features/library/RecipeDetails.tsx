@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { ArrowRight } from 'lucide-react'
 import { download } from '../backups/BackupView'
 import { copyForm, methodFor } from '../../domain/catalog/library'
@@ -29,6 +30,23 @@ export function RecipeDetails({
     library: { editions },
   } = useCookbook()
   const dish = recipe(id, editions)
+  const [saving, setSaving] = useState(false)
+  const [message, setMessage] = useState('')
+  async function exportRecipe() {
+    setMessage('')
+    setSaving(true)
+    try {
+      const ok = await download(
+        JSON.stringify(copyForm(id, editions), null, 2),
+        'meal-tally-recipe-v' + dish.version + '.json',
+      )
+      setMessage(ok ? 'Recipe export started.' : 'Recipe download cancelled. You can try again.')
+    } catch {
+      setMessage('Couldn’t save the recipe. Check storage or choose a different location and try again.')
+    } finally {
+      setSaving(false)
+    }
+  }
   const method = methodFor(id, editions)
   const base = baseMeal(id, editions)
   const stats = nutrition(base)
@@ -117,18 +135,11 @@ export function RecipeDetails({
             <RecipeMethod method={method} ingredients={ingredients} />
           </section>
           {edit && (
-            <button
-              className="k-button"
-              onClick={() =>
-                download(
-                  JSON.stringify(copyForm(id, editions), null, 2),
-                  'meal-tally-recipe-v' + dish.version + '.json',
-                )
-              }
-            >
+            <button className="k-button" disabled={saving} onClick={() => void exportRecipe()}>
               Download recipe
             </button>
           )}
+          {message && <p className="notice" role="status">{message}</p>}
           <details className="recipe-sources">
             <summary>Ingredient data</summary>
             {editions[id]?.source && <p>{editions[id].source}</p>}

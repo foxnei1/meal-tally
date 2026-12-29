@@ -54,6 +54,9 @@ const dinerSchema = v.strictObject({
   exclude: exclusions,
 })
 const profileSchema = v.strictObject({
+  // Random profile provenance, never an Auth ID or a credential. It travels
+  // with a person's data through backup remapping and setup drafts.
+  personKey: v.optional(v.pipe(v.string(), v.uuid())),
   name: title,
   source: v.picklist(['known', 'estimate']),
   units: v.picklist(['us', 'metric']),

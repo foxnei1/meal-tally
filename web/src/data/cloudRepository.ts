@@ -26,7 +26,7 @@ export class SyncError extends Error {
       {
         denied: 'Household access is unavailable. Sign in again or check membership.',
         linked:
-          'This change would delete a linked adult profile. The owner must change the link, cancel the invitation or remove access first.',
+          'This profile is linked or reserved. Keep the original adult and use a backup made after they joined. For a former member, contact support before restoring.',
         conflict: 'Another device saved changes first. Your edit was not applied.',
         invalid: 'This plan could not be verified. Check the data and reload the latest app.',
         offline: 'Couldn’t reach your cloud plan. Check your connection and try again.',

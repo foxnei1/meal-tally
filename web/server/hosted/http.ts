@@ -48,6 +48,7 @@ export async function readInput(request: Request, limit: number) {
 }
 
 export type Bindings = {
+  PLAY_REVIEW_CODE?: string
   APP_ORIGIN?: string
   SUPABASE_PUBLISHABLE_KEY?: string
   PILOT_ACCOUNTS?: string

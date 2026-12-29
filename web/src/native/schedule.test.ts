@@ -5,6 +5,23 @@ import { snapshot } from '../data/history'
 import { categories, confirmedDays, defaults, quiet, schedule, type Preferences } from './schedule'
 
 const now = Date.parse('2026-06-14T11:00:00Z') // Sunday, 6 AM Chicago
+it('keeps a verified Saturday fast end when Sunday becomes the first day in view', () => {
+  const settings = structuredClone(home.settings)
+  Object.assign(settings.home.profiles.A.routine, { fast: 6, feast: 4, refeed: 2 })
+  const saturday = calendar('2027-01-02', settings)
+  const sunday = calendar('2027-01-03', settings)
+  const history = saturday.weeks.slice(0, 2).map((week) => snapshot({ ...home, settings }, week, 2))
+  const end = Date.parse('2027-01-03T18:00:00Z')
+  const cues = (view: typeof sunday, saved: typeof history, now: number) =>
+    schedule(confirmedDays(view, 'A', saved, zone, settings), prefs, zone, now, 'a')
+      .filter((event) => event.event === 'end' && event.at === end)
+  const before = cues(saturday, history, end - 30 * 3600000)
+  expect(before).toHaveLength(1)
+  expect(cues(sunday, history, end - 6 * 3600000)).toEqual(before)
+  expect(cues(sunday, history.slice(1), end - 6 * 3600000)).toEqual([])
+  expect(cues(sunday, history.slice(0, 1), end - 6 * 3600000)).toEqual([])
+})
+
 const zone = 'America/Chicago'
 const prefs: Preferences = { ...defaults, enabled: categories }
 const day = { date: '2026-06-14', meals: [now + 9 * 3600000] }

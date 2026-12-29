@@ -3,7 +3,7 @@ project_id = "meal-tally"
 [auth]
 enable_signup = true
 site_url = "https://meal-tally.turntally-family.workers.dev"
-additional_redirect_urls = ["https://meal-tally.turntally-family.workers.dev/api/auth/callback", "https://meal-tally.turntally-family.workers.dev/join"]
+additional_redirect_urls = ["https://meal-tally.turntally-family.workers.dev/api/auth/callback", "https://meal-tally.turntally-family.workers.dev/api/auth/android", "https://meal-tally.turntally-family.workers.dev/join"]
 
 [auth.email]
 enable_confirmations = true

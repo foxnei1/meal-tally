@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { inDemo } from '../auth/reviewMode'
 import { Check, MapPin, Search } from 'lucide-react'
 import { Modal } from '../../components/Modal'
 import { dollars, methods, priceText, type Method, type Location } from '../../app/pricing'
@@ -224,9 +225,9 @@ export function StoreEditor({ start, close }: { start: string; close: () => void
               Use lower advertised promo prices when available
             </label>
             <p className="k-note">
-              Each store and shopping method keeps separate matches. Kroger receives your ZIP for store
-              lookup, then your store, shopping method and product searches. Discounts may require
-              membership.
+              {inDemo()
+                ? 'Demo store. Try ZIP 43001. Searches and prices are simulated on this device.'
+                : 'Each store and shopping method keeps separate matches. Kroger receives your ZIP for store lookup, then your store, shopping method and product searches. Discounts may require membership.'}
             </p>
           </>
         )}

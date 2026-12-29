@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { inDemo } from '../auth/reviewMode'
 import { Mail, UserRound, UsersRound } from 'lucide-react'
 import type { Home } from '../../app/household'
 import { manage, sharing, type Roster } from './accessClient'
@@ -55,7 +56,12 @@ export function People({ home, linked }: { home: Home; linked: (profile: string)
         setNote('Your next visit will start on this profile.')
       }
       if (command.action === 'invite' || command.action === 'resend') {
-        if (result.delivered) setNote('Invitation sent. They’ll need to confirm before joining.')
+        if (result.delivered)
+          setNote(
+            inDemo()
+              ? 'Simulated invitation. No email was sent.'
+              : 'Invitation sent. They’ll need to confirm before joining.',
+          )
         else
           setError(
             'The invitation is pending. We couldn’t confirm delivery. Check the address and wait a minute before resending.',
@@ -99,7 +105,7 @@ export function People({ home, linked }: { home: Home; linked: (profile: string)
           </strong>
           <p>
             {choice.action === 'remove'
-              ? 'They’ll lose access to the cloud plan. Their profile and history stay here. Copies already downloaded cannot be recalled.'
+              ? 'They’ll lose access. Their records stay here. Only they can be invited back until their data is removed. Contact support if you need help. Downloads cannot be recalled.'
               : 'They won’t be able to join with this invitation.'}
           </p>
           <button
@@ -124,6 +130,12 @@ export function People({ home, linked }: { home: Home; linked: (profile: string)
           {!link && (
             <>
               <p>{sharing}</p>
+              {inDemo() && (
+                <p>
+                  Use adult@example.test to invite the original adult back. For a new profile, use
+                  guest@example.test while both adults are still members.
+                </p>
+              )}
               <label>
                 Email address
                 <input
@@ -154,7 +166,9 @@ export function People({ home, linked }: { home: Home; linked: (profile: string)
           <p>
             {link
               ? 'Your plan will open on this adult’s meals and progress. The household menu lead stays the same.'
-              : 'This invitation lasts seven days. The selected profile will open first when they sign in.'}
+              : inDemo()
+                ? 'This sample invitation expires when the demo ends.'
+                : 'This invitation lasts seven days. The selected profile will open first when they sign in.'}
           </p>
           <button className="primary" disabled={busy || !(link ? mine : email && profile)}>
             {link ? 'Use this profile' : 'Send invitation'}

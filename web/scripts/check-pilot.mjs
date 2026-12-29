@@ -23,6 +23,12 @@ for (const path of ['/', '/groceries/next-week']) {
   assert.match(response.headers.get('content-security-policy') ?? '', /frame-ancestors 'none'/)
   assert.match(response.headers.get('x-robots-tag') ?? '', /noindex/)
 }
+for (const dir of ['privacy', 'delete-account']) {
+  const result = await get('/' + dir + '/')
+  assert.equal(result.status, 200, dir)
+  assert.match(result.headers.get('content-type') ?? '', /text\/html/)
+  assert.equal(await result.text(), await readFile('dist/' + dir + '/index.html', 'utf8'))
+}
 const script = await get(bundle)
 const association = await get('/.well-known/assetlinks.json')
 assert.equal(association.status, 200)
@@ -41,8 +47,18 @@ for (const [path, kind, expected] of [
   assert.match(result.headers.get('content-type') ?? '', /application\/json/)
   assert.match(result.headers.get('cache-control') ?? '', /no-store/)
   assert(!result.headers.has('set-cookie'))
-  if (path === '/api/auth/session')
-    assert.deepEqual(await result.json(), { status: 'signed-out', registration: true })
+  if (path === '/api/auth/session') {
+    const { review, ...session } = await result.json()
+    assert.deepEqual(session, { status: 'signed-out', registration: true })
+    assert(review === undefined || review === true, 'Unexpected review setting')
+    if (process.argv.includes('--require-review'))
+      assert.equal(review, true, 'The deployed Worker does not advertise the reviewer demo')
+    // A GET must never unlock a sample session or consume a code attempt.
+    const probe = await get('/api/review')
+    assert.equal(probe.status, review ? 403 : 404)
+    assert.match(probe.headers.get('cache-control') ?? '', /no-store/)
+    assert(!probe.headers.has('set-cookie'))
+  }
 }
 const household = await fetch(new URL('/api/household', origin), {
   method: 'POST',
@@ -56,5 +72,19 @@ assert.match(household.headers.get('cache-control') ?? '', /no-store/)
 const callback = await get('/api/auth/callback')
 assert.equal(callback.status, 303)
 assert(!callback.headers.has('set-cookie'))
-assert.equal(new URL(callback.headers.get('location'), origin).href, origin + '/?signin=retry')
+assert.equal(new URL(callback.headers.get('location'), origin).href, origin + '/?signin=retry#')
+const native = await get('/api/auth/android', 'auth')
+assert.equal(native.status, 303)
+assert(!native.headers.has('set-cookie'))
+assert.equal(new URL(native.headers.get('location'), origin).href, origin + '/?signin=retry#')
+for (const path of ['/api/auth/android', '/api/kroger/cart/android']) {
+  const response = await get(path)
+  assert.equal(response.status, 303)
+  assert(!response.headers.has('set-cookie'))
+  assert.equal(new URL(response.headers.get('location'), origin).href, origin + '/api/auth/android-help#')
+}
+const help = await get('/api/auth/android-help')
+assert.equal(help.status, 200)
+assert.match(help.headers.get('cache-control') ?? '', /no-store/)
+assert.match(await help.text(), /Enable supported links/)
 console.log('Live release, signed-out access and callback checks passed for ' + origin)

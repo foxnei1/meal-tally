@@ -1,8 +1,9 @@
 import { hostedCallback } from '../cart-contract'
+import { reviewEnabled, unlockReview } from './review'
 import { ApiFailure, failed } from '../kroger-api'
 import { hostedPricing, pricingInput } from '../kroger'
 import { accounts, authApi, session, linkCookie, limited, pendingLink, type Account } from './auth'
-import { cartAction, currentCart } from './cart'
+import { cartAction, cartPage, currentCart, finishCart } from './cart'
 import { household, ChangeSignal } from './household'
 import { people, membership, deleteAccount } from './membership'
 import {
@@ -27,14 +28,16 @@ const shop = '/api/kroger/'
 const cart = shop + 'cart/'
 const view = auth + 'session'
 const verify = auth + 'callback'
+const androidHelp = auth + 'android-help'
+const verifies = (path: string) => path === verify || path === auth + 'android'
 const link = auth + 'link'
 const redeem = auth + 'invite'
 const roster = '/api/household/people'
 function finishLink(id?: string) {
-  // Redirect immediately so the browser never mounts the planner on an auth code URL.
+  // An explicit empty fragment stops browsers inheriting a provider's fragment on redirect.
   const response = new Response(null, {
     status: 303,
-    headers: { ...headers, Location: id ? '/' : '/?signin=retry' },
+    headers: { ...headers, Location: id ? '/#' : '/?signin=retry#' },
   })
   if (id) {
     cookie(response, id)
@@ -48,12 +51,16 @@ function finishLink(id?: string) {
 const logout = auth + 'logout'
 const remove = auth + 'delete'
 const cartPosts = ['start', 'add', 'disconnect', 'another']
-const safePage = (path: string) => path === cart + 'callback' || path === cart + 'result'
+const cartReturn = (path: string) => path === cart + 'callback' || path === cart + 'android'
+const safePage = (path: string) => cartReturn(path) || path === cart + 'result'
 const invalid = () => problem('Open Meal Tally to continue.', 403)
 function accessDenied(path: string, request: Request, env: Bindings, deletedAccount?: string) {
+  if (cartReturn(path)) return finishCart()
+  if (path === cart + 'result') return cartPage(false)
   if (path === view)
     return json({
       status: 'signed-out',
+      review: reviewEnabled(env) || undefined,
       deletedAccount,
       ...pendingLink(request),
       registration: registration(env) || undefined,
@@ -68,9 +75,10 @@ function accessDenied(path: string, request: Request, env: Bindings, deletedAcco
 export async function route(request: Request, env: Bindings, send: typeof fetch = fetch) {
   const url = new URL(request.url)
   const path = url.pathname
+  if (path === '/api/review') return unlockReview(request, env)
   const isCart = path.startsWith(cart)
   const isAuth = path.startsWith(auth)
-  const page = safePage(path) || path === verify
+  const page = safePage(path) || verifies(path)
   const post = isCart
     ? cartPosts.includes(path.slice(cart.length))
     : path === link ||
@@ -81,7 +89,7 @@ export async function route(request: Request, env: Bindings, send: typeof fetch 
       path === roster
   if (
     !(isAuth
-      ? [view, link, verify, logout, redeem, remove].includes(path)
+      ? [view, link, verify, auth + 'android', androidHelp, logout, redeem, remove].includes(path)
       : isCart
         ? post || page || path === cart + 'status'
         : [sync, roster, shop + 'status', shop + 'locations', shop + 'search', shop + 'product'].includes(
@@ -90,10 +98,23 @@ export async function route(request: Request, env: Bindings, send: typeof fetch 
   )
     return problem('Unknown API route.', 404)
   if (request.method !== (post ? 'POST' : 'GET')) return problem('Method unavailable.', 405)
-  if (!hostedCallback(env.APP_ORIGIN) || !accounts(env) || !env.SHOPPERS || !env.AUTH_LIMIT)
-    return problem('Hosted sign-in needs to be configured.', 503)
-  if (url.origin !== env.APP_ORIGIN) return invalid()
+  const host = hostedCallback(env.APP_ORIGIN)
+  if (host && url.origin !== env.APP_ORIGIN) return invalid()
   const h = request.headers
+  // A browser fallback has no access to the originating WebView's cookie jar.
+  if (path.endsWith('/android') && h.get('x-meal-tally') !== (isCart ? 'cart' : 'auth'))
+    return new Response(null, { status: 303, headers: { ...headers, Location: androidHelp + '#' } })
+  if (path === androidHelp)
+    return new Response(
+      'Enable supported links for Meal Tally in Android settings, then start again in the app.',
+      { headers: { ...headers, 'Content-Type': 'text/plain; charset=utf-8' } },
+    )
+  if (!host || !accounts(env) || !env.SHOPPERS || !env.AUTH_LIMIT) {
+    // Discard browser callback credentials even during a partial deployment.
+    if (verifies(path)) return finishLink()
+    if (cartReturn(path)) return finishCart()
+    return problem('Hosted sign-in needs to be configured.', 503)
+  }
   if (
     !page &&
     (h.get('x-meal-tally') !==
@@ -104,10 +125,10 @@ export async function route(request: Request, env: Bindings, send: typeof fetch 
   )
     return invalid()
   try {
-    if (path === link || path === verify || path === redeem) {
+    if (path === link || verifies(path) || path === redeem) {
       const ip = h.get('cf-connecting-ip') ?? 'local'
       if (!(await env.AUTH_LIMIT.limit({ key: ip })).success)
-        return path === verify ? finishLink() : limited('requests', 60)
+        return verifies(path) ? finishLink() : limited('requests', 60)
       if (path === link) return await authApi(env, send).requestLink(request)
     }
     const value = h
@@ -116,11 +137,12 @@ export async function route(request: Request, env: Bindings, send: typeof fetch 
       .map((x) => x.trim())
       .find((x) => x.startsWith(cookieName + '='))
       ?.slice(cookieName.length + 1)
-    const id = path === verify || path === redeem ? random() : value
+    const id = verifies(path) || path === redeem ? random() : value
     if (!id || !/^[\w-]{43}$/.test(id)) return accessDenied(path, request, env)
     const stub = env.SHOPPERS.get(env.SHOPPERS.idFromName(id))
     const result = await stub.fetch(request)
-    if (path === verify) return finishLink(result.ok ? id : undefined)
+    if (verifies(path)) return finishLink(result.ok ? id : undefined)
+    if (cartReturn(path) && result.status !== 303) return finishCart()
     if (path === redeem && result.ok) {
       const response = cookie(new Response(result.body, result), id)
       response.headers.append(
@@ -135,7 +157,8 @@ export async function route(request: Request, env: Bindings, send: typeof fetch 
     }
     return result
   } catch {
-    return path === verify ? finishLink() : unavailable()
+    if (cartReturn(path)) return finishCart()
+    return verifies(path) ? finishLink() : unavailable()
   }
 }
 
@@ -178,8 +201,8 @@ export class ShopperSession {
     const storage = this.ctx.storage
     const authClient = authApi(env, send)
     try {
-      if (path === verify || path === redeem) {
-        const result = await (path === verify ? authClient.signIn(request) : authClient.redeem(request))
+      if (verifies(path) || path === redeem) {
+        const result = await (verifies(path) ? authClient.signIn(request) : authClient.redeem(request))
         if (result instanceof Response) return result
         if (env.HOUSEHOLD_ACCESS_TOKEN) {
           result.membership = await membership(env, send, result)
@@ -259,7 +282,7 @@ export class ShopperSession {
         return problem('Choose a household first.', 403)
       if (path === sync) return await household(request, env, validated, send)
       if (path.startsWith(cart)) {
-        const body = path === cart + 'add' ? await readInput(request, 16000) : undefined
+        const body = path === cart + 'add' || path === cart + 'start' ? await readInput(request, 16000) : undefined
         // Serialize cart operations without holding the session lock for price lookups.
         return await this.ctx.blockConcurrencyWhile(async () => {
           try {

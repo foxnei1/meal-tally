@@ -1,12 +1,30 @@
+import { useState } from 'react'
+import { registerPlugin } from '@capacitor/core'
+import { android } from '../../native/notifications'
 import { Printer } from 'lucide-react'
 import { quantity, type Change } from '../../app/kitchen'
 import { food } from '../../app/sample'
-export function Print({ label }: { label: string }) {
+const printer = registerPlugin<{ print: () => Promise<void> }>('MealPrint')
+
+export function Print({ label, className = 'k-button' }: { label: string; className?: string }) {
+  const [failed, setFailed] = useState(false)
+  async function print() {
+    setFailed(false)
+    try {
+      if (android) await printer.print()
+      else window.print()
+    } catch {
+      setFailed(true)
+    }
+  }
   return (
-    <button type="button" className="k-button" onClick={() => window.print()}>
-      <Printer size={17} />
-      {label}
-    </button>
+    <>
+      <button type="button" className={className} onClick={() => void print()}>
+        <Printer size={17} />
+        {label}
+      </button>
+      {failed && <p className="notice" role="alert">Couldn’t open print preview. Try again or print from your browser.</p>}
+    </>
   )
 }
 

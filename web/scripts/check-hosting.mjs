@@ -29,10 +29,18 @@ const secrets = [parseEnv(localEnv), process.env].flatMap((env) =>
     'SUPABASE_SECRET_KEY',
     'PILOT_ACCOUNTS',
     'HOUSEHOLD_ACCESS_TOKEN',
+    'PLAY_REVIEW_CODE',
   ]
     .map((key) => env[key])
     .filter((value) => value && value.length >= 12),
 )
+for (const dir of ['privacy', 'delete-account']) {
+  const page = await readFile(join(dist, dir, 'index.html'), 'utf8')
+  assert(page.includes('Meal Tally') && page.includes('mailto:foxneil@gmail.com'))
+  assert(page.includes('/account-help.css') && !page.includes('<script'))
+  if (dir === 'delete-account') assert(page.includes('/?account=delete') && page.includes('Permanently delete account'))
+}
+assert((await stat(join(dist, 'account-help.css'))).size > 0)
 const index = await readFile(join(dist, 'index.html'), 'utf8')
 const paths = Array.from(index.matchAll(/(?:href|src)="([^"]+)"/g), (m) => m[1])
 assert(paths.some((file) => file.endsWith('.js')) && paths.some((file) => file.endsWith('.css')))

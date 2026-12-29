@@ -5,8 +5,10 @@ import { afterEach, vi, it, expect } from 'vitest'
 import { calendar } from '../../app/calendar'
 import { cartReview } from '../../app/cart'
 import { defaultPricing, updateOffer, quoteKey, type Product, type Quotes } from '../../app/pricing'
+import { cartReturned } from '../../native/links'
 import { CartReview } from './CartReview'
 import { cartClient } from './cartClient'
+import * as reviewMode from '../auth/reviewMode'
 import { PriceProvider, usePrices } from './PriceContext'
 
 const week = calendar('2026-06-16').weeks[0]
@@ -140,6 +142,31 @@ function show(compareOnly = false) {
   return { save, change: () => act(() => update({ ...live, regular: 799 })) }
 }
 const button = (name: string) => screen.getByRole('button', { name })
+it('labels every demo transaction and keeps the reviewer out of a real cart', async () => {
+  vi.spyOn(reviewMode, 'inDemo').mockReturnValue(true)
+  vi.spyOn(cartClient, 'status').mockResolvedValue({ status: 'connected', intent: 'demo' })
+  vi.spyOn(cartClient, 'add').mockResolvedValue({ status: 'added' })
+  const user = userEvent.setup()
+  show()
+  await screen.findByText('Demo cart connected')
+  await user.click(button('Review 1 product'))
+  expect(screen.queryByText(/existing Kroger cart|check out on Kroger/)).toBeNull()
+  await user.click(button('Add to demo cart'))
+  await screen.findByText('Added to demo cart')
+  expect(button('Disconnect demo cart')).toBeTruthy()
+  expect(screen.queryByRole('link', { name: 'Open Kroger cart' })).toBeNull()
+})
+it('rechecks Kroger after a return without replaying cart contents', async () => {
+  const status = vi.spyOn(cartClient, 'status').mockResolvedValue({ status: 'pending' })
+  const add = vi.spyOn(cartClient, 'add')
+  show()
+  await screen.findByText('Cancel sign-in')
+  status.mockResolvedValue({ status: 'connected', intent: 'test-intent' })
+  act(() => { window.dispatchEvent(new Event(cartReturned)) })
+  expect(await screen.findByText('Kroger connected')).toBeTruthy()
+  expect(add).not.toHaveBeenCalled()
+})
+
 it('compares entered checkout totals without signing in, adding or saving', async () => {
   const user = userEvent.setup()
   const status = vi.spyOn(cartClient, 'status').mockResolvedValue({ status: 'added' })

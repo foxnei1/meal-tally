@@ -14,14 +14,77 @@ const view = v.strictObject({
   member: v.string(),
 })
 export type Copy = v.InferOutput<typeof view>
-export function forgetCopy() {
+const pendingKey = offlineKey + '.removal'
+let blocked: string | undefined
+
+function removalPending() {
   try {
-    localStorage.removeItem(offlineKey)
+    return blocked ?? sessionStorage.getItem(pendingKey)
   } catch {
-    /* Restricted storage. */
+    return blocked
+  }
+}
+
+function clearBlock() {
+  blocked = undefined
+  try {
+    if (removalPending()) sessionStorage.removeItem(pendingKey)
+  } catch {
+    // The old offline copy is already gone.
+  }
+}
+
+function copyOwner(raw: string | null) {
+  if (!raw) return
+  try {
+    const owner = JSON.parse(raw)?.account
+    if (typeof owner === 'string') return owner
+  } catch {
+    // Discard unreadable copies too.
+  }
+}
+
+export function retryOfflineRemoval() {
+  const pending = removalPending()
+  return !pending || forgetCopy(pending === '*' ? undefined : pending)
+}
+
+export function forgetCopy(account?: string) {
+  let raw: string | null | undefined
+  let owner: string | undefined
+  try {
+    raw = localStorage.getItem(offlineKey)
+    owner = copyOwner(raw)
+    // A late confirmation or retry must not erase a different user's new copy.
+    if (account && owner && owner !== account) {
+      if (removalPending() === account) clearBlock()
+      return true
+    }
+    if (raw !== null) {
+      localStorage.removeItem(offlineKey)
+      if (localStorage.getItem(offlineKey) !== null) throw new Error()
+    }
+    clearBlock()
+    return true
+  } catch {
+    // Suppress reads immediately, including across reloads if either store
+    // still permits writes. Always offer a retry until removal is confirmed.
+    blocked = owner ?? account ?? '*'
+    try {
+      if (raw && localStorage.getItem(offlineKey) === raw) localStorage.setItem(offlineKey, '')
+    } catch {
+      // Local storage may be read-only.
+    }
+    try {
+      sessionStorage.setItem(pendingKey, blocked)
+    } catch {
+      // Both stores may be disabled. Preserve the in-memory block.
+    }
+    return false
   }
 }
 export function readCopy() {
+  if (removalPending()) return
   try {
     const raw = localStorage.getItem(offlineKey)
     if (!raw) return
@@ -34,8 +97,10 @@ export function readCopy() {
   forgetCopy()
 }
 export function checkAccount(account?: string, expires?: number) {
+  if (!retryOfflineRemoval()) return false
   const copy = readCopy()
-  if (copy && (copy.account !== account || copy.expires !== expires)) forgetCopy()
+  if (copy && (copy.account !== account || copy.expires !== expires)) return forgetCopy()
+  return !removalPending()
 }
 export function frozenWeeks(active: Published) {
   const { plan } = active
@@ -49,6 +114,7 @@ export function cacheCopy(
   member: string,
   enable = false,
 ) {
+  if (removalPending() && (!enable || !retryOfflineRemoval())) return false
   const prior = readCopy()
   if (
     !enable &&

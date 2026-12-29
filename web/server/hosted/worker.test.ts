@@ -137,7 +137,7 @@ function fixture() {
       await call('auth/link', { email })
       const r = await call(callback)
       expect(r.status).toBe(303)
-      expect(r.location).toBe('/')
+      expect(r.location).toBe('/#')
       expect((await call('auth/session')).result).toMatchObject({ id, email, status: 'active' })
       expect(r.set).toMatch(/^__Host-meal-session=[\w-]{43}; Secure; HttpOnly; SameSite=Lax; Path=\//)
       return { cookie, tag }
@@ -299,7 +299,7 @@ it('requires the registered origin and a valid session before contacting either 
   expect((await call('auth/link', { email }, { 'sec-fetch-site': 'cross-site' })).status).toBe(403)
   expect((await call('other')).status).toBe(404)
   expect((await call('auth/link', { email: 'other@example.test' })).result.status).toBe('sent')
-  expect((await call(callback)).location).toBe('/?signin=retry')
+  expect((await call(callback)).location).toBe('/?signin=retry#')
   env.AUTH_LIMIT.limit = async () => ({ success: false })
   expect(await call('auth/link', { email })).toMatchObject({
     status: 429,
@@ -345,7 +345,7 @@ it('restores the inbox prompt on reload and keeps a pending link usable after a 
   })
   const legacy = link.set!.split(';')[0].replace(/\.\d{10}$/, '')
   expect((await call('auth/session', undefined, { cookie: legacy })).result.resendAfter).toBe(0)
-  expect((await call(callback, undefined, { cookie: legacy })).location).toBe('/')
+  expect((await call(callback, undefined, { cookie: legacy })).location).toBe('/#')
 })
 it('forwards only safe retry times and keeps network limits distinct from email limits', async () => {
   const { send, call } = fixture()
@@ -390,7 +390,7 @@ it('never creates accounts and matches both the confirmed email and the immutabl
     send.mockResolvedValueOnce(Response.json({ ...access, user: { ...shopper, ...change } }))
     const denied = await call(callback)
     expect(denied.status).toBe(303)
-    expect(denied.location).toBe('/?signin=retry')
+    expect(denied.location).toBe('/?signin=retry#')
     expect(denied.set).toBeNull()
   }
 })
@@ -432,6 +432,77 @@ it('blocks a removed pilot account immediately and keeps failures separate from 
   expect((await call('auth/session')).status).toBe(503)
 })
 
+it.each(['auth/android', 'kroger/cart/android'])(
+  'clears query and fragment before showing Android browser help for %s',
+  async (path) => {
+    const { env, send, vendor } = fixture()
+    const request = new Request(origin + '/api/' + path + '?code=example&state=pending#error=expired')
+    const redirect = await route(request, env, send)
+    expect(redirect.status).toBe(303)
+    expect(redirect.headers.get('location')).toBe('/api/auth/android-help#')
+    const help = await route(new Request(origin + redirect.headers.get('location')), env, send)
+    expect(help.status).toBe(200)
+    expect(await help.text()).toContain('Enable supported links')
+    for (const response of [redirect, help]) {
+      expect(response.headers.has('set-cookie')).toBe(false)
+      expect(response.headers.get('cache-control')).toContain('no-store')
+      expect(response.headers.get('referrer-policy')).toBe('no-referrer')
+    }
+    expect(send).not.toHaveBeenCalled()
+    expect(vendor).not.toHaveBeenCalled()
+  },
+)
+
+it('strips callback URLs during an incomplete deployment without opening the API', async () => {
+  const { env, send } = fixture()
+  env.PILOT_ACCOUNTS = undefined
+  const request = (path: string) => route(new Request(origin + '/api/' + path + '?code=example'), env, send)
+  expect((await request('auth/session')).status).toBe(503)
+  expect((await request('auth/callback')).headers.get('location')).toBe('/?signin=retry#')
+  expect((await request('auth/android')).headers.get('location')).toBe('/api/auth/android-help#')
+  expect((await request('kroger/cart/callback')).headers.get('location')).toBe('/api/kroger/cart/result#')
+  expect(send).not.toHaveBeenCalled()
+})
+
+it('routes Android sign-in and Kroger through dedicated paths and requires the originating session', async () => {
+  const { call, send, browser, vendor } = fixture()
+  await call('auth/link', { email, android: true })
+  expect(new URL(String(send.mock.calls[0][0])).searchParams.get('redirect_to')).toBe(origin + '/api/auth/android')
+  const native = 'auth/android?code=one-time-auth-code'
+  expect((await browser().call(native)).location).toBe('/?signin=retry#')
+  expect((await call(native, undefined, { 'x-meal-tally': '' })).location).toBe('/api/auth/android-help#')
+  expect(send).toHaveBeenCalledOnce()
+  expect((await call(native)).location).toBe('/#')
+  expect((await call('auth/session')).result.status).toBe('active')
+  const start = await call('kroger/cart/start', { android: true })
+  const params = new URL(start.result.url).searchParams
+  expect(params.get('redirect_uri')).toBe(origin + '/api/kroger/cart/android')
+  const query = '?state=' + params.get('state') + '&code=allow'
+  await call('kroger/cart/callback' + query)
+  expect((await call('kroger/cart/status')).result.status).toBe('pending')
+  const again = await call('kroger/cart/start', { android: true })
+  const next = new URL(again.result.url).searchParams
+  await call('kroger/cart/android' + query)
+  expect(vendor).not.toHaveBeenCalled()
+  const valid = 'kroger/cart/android?state=' + next.get('state') + '&code=new'
+  await call(valid)
+  await call(valid)
+  expect(vendor).toHaveBeenCalledOnce()
+  expect(new URLSearchParams(String(vendor.mock.calls[0][1]?.body)).get('redirect_uri')).toBe(next.get('redirect_uri'))
+  expect((await call('kroger/cart/status')).result.status).toBe('connected')
+})
+
+it('clears the cart callback URL even when the session is gone', async () => {
+  const { env, send } = fixture()
+  const callback = new Request(origin + '/api/kroger/cart/callback?code=example&state=pending#expired')
+  const redirect = await route(callback, env, send)
+  expect(redirect.status).toBe(303)
+  expect(redirect.headers.get('location')).toBe('/api/kroger/cart/result#')
+  const result = await route(new Request(origin + redirect.headers.get('location')), env, send)
+  expect(await result.text()).toContain('Connect Kroger to try again')
+  expect(send).not.toHaveBeenCalled()
+})
+
 it('binds the HTTPS callback to one login and submits each cart intent at most once', async () => {
   const { login, call, vendor, browser } = fixture()
   await login()
@@ -446,7 +517,7 @@ it('binds the HTTPS callback to one login and submits each cart intent at most o
   expect(vendor).not.toHaveBeenCalled()
   const redirect = await call(callback)
   expect(redirect.status).toBe(303)
-  expect(redirect.location).toBe('/api/kroger/cart/result')
+  expect(redirect.location).toBe('/api/kroger/cart/result#')
   await call(callback)
   expect(vendor).toHaveBeenCalledTimes(1)
   const token = new URLSearchParams(String(vendor.mock.calls[0][1]?.body))
@@ -510,18 +581,18 @@ it('binds the email link to a secure cookie and exchanges the code only with the
   const requested = await call('auth/link', { email })
   expect(requested.set).toContain('Secure; HttpOnly; SameSite=Lax; Path=/')
   expect(requested.set).not.toContain(email)
-  expect((await browser().call(callback)).location).toBe('/?signin=retry')
-  expect((await call(callback + '&code=duplicate')).location).toBe('/?signin=retry')
+  expect((await browser().call(callback)).location).toBe('/?signin=retry#')
+  expect((await call(callback + '&code=duplicate')).location).toBe('/?signin=retry#')
   expect(send).toHaveBeenCalledTimes(1)
   const signedIn = await call(callback)
-  expect(signedIn.location).toBe('/')
+  expect(signedIn.location).toBe('/#')
   expect(send.mock.calls[1][0]).toBe(project + '/auth/v1/token?grant_type=pkce')
   const proof = JSON.parse(String(send.mock.calls[1][1]?.body))
   expect(proof.auth_code).toBe('one-time-auth-code')
   expect(createHash('sha256').update(proof.code_verifier).digest('base64url')).toBe(
     JSON.parse(String(send.mock.calls[0][1]?.body)).code_challenge,
   )
-  expect((await call(callback)).location).toBe('/?signin=retry')
+  expect((await call(callback)).location).toBe('/?signin=retry#')
   expect(send).toHaveBeenCalledTimes(2)
 })
 
@@ -556,7 +627,7 @@ function publicFixture() {
         return Response.json({ status: 'created', house })
       }
       if (command.action === 'delete_check')
-        return Response.json({ status: state.shared ? 'shared' : 'ready', guarded: true })
+        return Response.json({ status: state.shared ? 'shared' : 'ready', guarded: true, erasureReady: true })
     }
     if (path.endsWith('/household-access')) {
       expect(JSON.parse(String(init?.body))).toEqual({ action: 'delete', access: access.access_token })
@@ -567,7 +638,7 @@ function publicFixture() {
   })
   const signup = async () => {
     await instance.call('auth/link', { email: owner.email, signup: true })
-    expect((await instance.call(callback)).location).toBe('/')
+    expect((await instance.call(callback)).location).toBe('/#')
     return (await instance.call('auth/session')).result
   }
   return { ...instance, owner, house, state, signup }
@@ -605,7 +676,7 @@ it('only requests registration on explicit opt-in and enforces verified PKCE bef
     create_user: true,
     code_challenge_method: 's256',
   })
-  expect((await call(callback)).location).toBe('/?signin=retry')
+  expect((await call(callback)).location).toBe('/?signin=retry#')
   state.verified = true
   expect(await signup()).toMatchObject({ membership: { status: 'unlinked' } })
   expect((await call('household', { action: 'read', known: null })).status).toBe(403)
@@ -722,7 +793,7 @@ it('keeps the account intact when a legacy database only confirms the preflight'
   await signup()
   send
     .mockResolvedValueOnce(Response.json({ status: 'unlinked' }))
-    .mockResolvedValueOnce(Response.json({ status: 'ready' }))
+    .mockResolvedValueOnce(Response.json({ status: 'ready', guarded: true }))
   const result = await call('auth/delete', {
     scope: 'personal',
     house: null,

@@ -57,6 +57,7 @@ export function completeDraft(
 ): LocalPlan {
   const baseRevision = base.revision
   if (
+    base.erasure !== latest.erasure ||
     !Object.keys(base.settings.home.profiles).some((id) =>
       Object.hasOwn(latest.settings.home.profiles, id),
     ) ||

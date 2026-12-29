@@ -2,6 +2,9 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools">
 
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" tools:node="remove" />
+
     <application
         android:allowBackup="false"
         android:usesCleartextTraffic="false"
@@ -30,9 +33,10 @@
                 <action android:name="android.intent.action.VIEW" />
                 <category android:name="android.intent.category.DEFAULT" />
                 <category android:name="android.intent.category.BROWSABLE" />
-                <data android:scheme="https" android:host="meal-tally.turntally-family.workers.dev" />
-                <data android:path="/api/auth/callback" />
-                <data android:path="/api/kroger/cart/callback" />
+                <data android:scheme="https" />
+                <data android:host="meal-tally.turntally-family.workers.dev" />
+                <data android:path="/api/auth/android" />
+                <data android:path="/api/kroger/cart/android" />
                 <data android:path="/join" />
             </intent-filter>
         </activity>
@@ -48,8 +52,4 @@
         </provider>
     </application>
 
-    <!-- Permissions -->
-
-    <uses-permission android:name="android.permission.INTERNET" />
-    <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" tools:node="remove" />
 </manifest>

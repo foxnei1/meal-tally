@@ -5,7 +5,43 @@ import { categories, channels, type Alert } from './schedule'
 export const android = Capacitor.getPlatform() === 'android'
 export type Destination = (typeof channels)[keyof typeof channels][2]
 
-let destination: Destination | undefined
+export type Tap = { category: keyof typeof channels; id: number; at: number }
+export const lastSchedule = 'meal-tally.reminders.last'
+const selectedScope = 'meal-tally.reminders.selected'
+export const reminderScope = (account: string | undefined, house: string | undefined, member: string) =>
+  JSON.stringify([account, house, member])
+
+// The selected profile survives a stale revision or failed history read even
+// while all unsafe alerts and the successful schedule marker are cleared.
+export function rememberReminderMember(scope?: string) {
+  if (!android) return
+  try {
+    if (scope) localStorage.setItem(selectedScope, scope)
+    else {
+      localStorage.removeItem(selectedScope)
+      localStorage.removeItem(lastSchedule)
+    }
+  } catch {
+    // Restricted storage must not prevent cancellation or sign-out.
+  }
+}
+
+export function reminderMember(account: string | undefined, house: string | undefined, profiles: string[]) {
+  if (!android) return
+  try {
+    const scope = localStorage.getItem(selectedScope)
+    if (scope) return profiles.find((member) => scope === reminderScope(account, house, member))
+    // Version 0.5.0 stored the active profile only in the schedule marker.
+    const token = localStorage.getItem(lastSchedule)
+    return profiles.find((member) =>
+      token?.startsWith('meal-tally.reminders.' + reminderScope(account, house, member) + '/'),
+    )
+  } catch {
+    return undefined
+  }
+}
+
+let destination: Tap | undefined
 let onTap: (() => void) | undefined
 export function listenForTaps() {
   if (!android) return
@@ -13,17 +49,17 @@ export function listenForTaps() {
     if (actionId !== 'tap') return
     const category = categories.find((id) => id === notification.extra?.category)
     if (!category) return
-    destination = channels[category][2]
+    destination = { category, at: notification.extra.at, id: notification.id }
     onTap?.()
   })
 }
 
-export function routeTaps(open: (page: Destination) => void) {
+export function routeTaps(open: (tap: Tap) => void) {
   function take() {
     if (!destination) return
-    const page = destination
+    const tap = destination
     destination = undefined
-    open(page)
+    open(tap)
   }
   onTap = take
   take()
@@ -82,6 +118,7 @@ export function reconcileNotifications(alerts: Alert[], clearDelivered = false):
 
 export function clearReminders() {
   destination = undefined
+  rememberReminderMember()
   void reconcileNotifications([], true).catch(() => {
     // A notification failure may never block sign-out or revocation.
   })

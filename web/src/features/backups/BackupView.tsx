@@ -2,15 +2,7 @@ import type { Cloud } from '../sync/mode'
 import { registerPlugin } from '@capacitor/core'
 import { android } from '../../native/notifications'
 import { useEffect, useRef, useState } from 'react'
-import {
-  ArrowRight,
-  CheckCircle2,
-  Download,
-  FileCheck2,
-  FileUp,
-  LockKeyhole,
-  RotateCcw,
-} from 'lucide-react'
+import { ArrowRight, CheckCircle2, Download, FileCheck2, FileUp, LockKeyhole, RotateCcw } from 'lucide-react'
 import { dateRange, householdToday, type Calendar } from '../../app/calendar'
 import { namesOf } from '../../app/household'
 import { manage } from '../sync/accessClient'
@@ -176,8 +168,8 @@ function Review({
       ) : (
         currentWeeks > (plan.history?.length ?? 0) && (
           <p role="alert" className="notice">
-            This restore would reduce saved week versions from {currentWeeks} to {plan.history?.length ?? 0}
-            . Download the current backup first if you need those weeks.
+            This restore would reduce saved week versions from {currentWeeks} to {plan.history?.length ?? 0}.
+            Download the current backup first if you need those weeks.
           </p>
         )
       )}
@@ -186,7 +178,7 @@ function Review({
           <legend>Keep household access</legend>
           <p>
             Choose the imported adult for each account and pending invitation. Each person needs a separate
-            profile.
+            profile. Linked adults must match their original profile in the backup.
           </p>
           {links.map(({ email, profile, pending }) => (
             <label key={profile}>
@@ -204,7 +196,11 @@ function Review({
                   <option
                     key={id}
                     value={id}
-                    disabled={Object.values(choices).includes(id) && choices[profile] !== id}
+                    disabled={
+                      (Object.values(choices).includes(id) && choices[profile] !== id) ||
+                      (!!cloud?.plan.settings.home.profiles[profile]?.personKey &&
+                        cloud.plan.settings.home.profiles[profile].personKey !== p.personKey)
+                    }
                   >
                     {i + 1}. {p.name}
                   </option>
@@ -282,6 +278,18 @@ export function BackupView({ current, today, restored, account, cloud }: Props) 
         throw Error('This older conflict draft may omit saved weeks. Choose a full backup.')
       const incoming = await previewBackup(await readFile(file), today)
       if (cloud) {
+        if (cloud.plan.erasure && incoming.plan.erasure !== cloud.plan.erasure)
+          throw Error(
+            'This backup predates an account deletion or belongs to another household. Choose a newer backup from this household.',
+          )
+        for (const { personKey } of Object.values(cloud.plan.settings.home.profiles))
+          if (
+            personKey &&
+            !Object.values(incoming.plan.settings.home.profiles).some((p) => p.personKey === personKey)
+          )
+            throw Error(
+              'The linked adult could not be matched. Use a backup made after they joined this household.',
+            )
         const roster = await manage({ action: 'list' })
         // The live cloud document does not include the separate weekly archive.
         setCurrentWeeks(
@@ -313,15 +321,17 @@ export function BackupView({ current, today, restored, account, cloud }: Props) 
     if (!preview) return
     try {
       if ((today ?? householdToday(preview.plan.settings.home.zone)) !== preview.day)
-        throw new Error(
-          'The planning date changed. Cancel and choose the file again to refresh the preview.',
-        )
+        throw new Error('The planning date changed. Cancel and choose the file again to refresh the preview.')
       if (cloud) {
         const matched = bindProfiles(
           preview,
           links.map((l) => l.profile),
           choices,
         )
+        if (cloud.plan.erasure && matched.plan.erasure !== cloud.plan.erasure)
+          throw Error(
+            'This backup predates an account deletion or belongs to another household. Choose a newer backup from this household.',
+          )
         cloud.save(matched.plan, (saved) => restored(saved, matched.dates), false, true)
         return
       }
@@ -362,11 +372,7 @@ export function BackupView({ current, today, restored, account, cloud }: Props) 
           )}
           <div className="backup-save">
             <button className="primary" disabled={!!busy} onClick={saveFile}>
-              {busy === 'write'
-                ? 'Preparing file…'
-                : recovery
-                  ? 'Download original data'
-                  : 'Download backup'}
+              {busy === 'write' ? 'Preparing file…' : recovery ? 'Download original data' : 'Download backup'}
               <Download size={19} />
             </button>
             {filename && (
@@ -444,9 +450,8 @@ export function BackupView({ current, today, restored, account, cloud }: Props) 
                 <small>Or drop a JSON file here · Up to 16 MB</small>
               </button>
               <p className="backup-caption">
-                Restoring replaces the saved household{' '}
-                {cloud ? 'on all connected devices' : 'on this device'}. Download a copy first to keep your
-                current plan.
+                Restoring replaces the saved household {cloud ? 'on all connected devices' : 'on this device'}
+                . Download a copy first to keep your current plan.
               </p>
             </>
           )}

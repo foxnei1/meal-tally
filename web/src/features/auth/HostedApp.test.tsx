@@ -1,15 +1,20 @@
 // @vitest-environment jsdom
+// @vitest-environment-options {"url":"https://meal-tally.turntally-family.workers.dev/"}
 import { afterEach, it, expect, vi } from 'vitest'
-import { cleanup, render, screen, fireEvent } from '@testing-library/react'
+import { cleanup, render, screen, fireEvent, within } from '@testing-library/react'
+import { openLink } from '../../native/links'
 import { Invitation } from './Invitation'
 import { recordFor, sample } from '../../data/planRecord'
+import { cacheCopy, readCopy, offlineKey, forgetCopy } from '../../data/offline'
 import userEvent from '@testing-library/user-event'
 import { HostedApp } from './HostedApp'
-import { rememberDeletion } from './browserPlan'
+import { rememberDeletion, removeBrowserPlan } from './browserPlan'
 import * as session from './session'
 
 afterEach(() => {
   cleanup()
+  vi.restoreAllMocks()
+  forgetCopy()
   sessionStorage.clear()
   localStorage.clear()
   vi.unstubAllGlobals()
@@ -49,6 +54,14 @@ function mount(resendAfter?: number) {
   return sent
 }
 const button = (name: string | RegExp) => screen.getByRole('button', { name })
+
+it('reports an expired or interrupted native link after the session recheck without resending', async () => {
+  const sent = mount(12)
+  await screen.findByText('Check your email')
+  await openLink(location.origin + '/api/auth/android?error=expired')
+  expect((await screen.findByRole('alert')).textContent).toContain('fresh link')
+  expect(sent).toEqual([])
+})
 
 it('shows the submitted address, permits a correction immediately and never resends on a status check', async () => {
   const user = userEvent.setup()
@@ -218,9 +231,12 @@ it('removes a departed adult’s planner immediately without a second logout req
     throw new TypeError('Offline')
   })
   render(<HostedApp />)
-  await screen.findByRole('button', { name: 'Sync settings' })
+  await screen.findByRole('button', { name: 'Sync settings' }, { timeout: 5000 })
   await u.click(button('Account'))
   await u.click(button('Leave household'))
+  expect(screen.getByText(/Only you can be invited back/)).toBeTruthy()
+  await u.click(screen.getByRole('link', { name: 'how to request data removal' }))
+  await u.click(button('Back to account'))
   await u.click(button('Leave and sign out'))
   expect(await screen.findByRole('button', { name: 'Create account' })).toBeTruthy()
   expect(logout).not.toHaveBeenCalled()
@@ -229,6 +245,56 @@ it('removes a departed adult’s planner immediately without a second logout req
   expect(screen.queryByText('Saved meal plan')).toBeNull()
   expect(screen.queryByText('Sync settings')).toBeNull()
 })
+
+const house = '55555555-5555-4555-8555-555555555555'
+const plan = {
+  house,
+  version: 1,
+  plan: recordFor({ ...sample, configured: true }, 1),
+  savedAt: '2026-12-26T17:00:00Z',
+}
+
+it('keeps a conflicted schedule draft mounted across both account help pages', async () => {
+  const u = userEvent.setup()
+  const saves = vi.fn()
+  vi.stubGlobal('scrollTo', vi.fn())
+  vi.stubGlobal('matchMedia', () => ({ matches: false }))
+  vi.stubGlobal('fetch', async (url: string, init: RequestInit) => {
+    if (url === '/api/auth/session')
+      return Response.json({
+        ...verified,
+        membership: { status: 'member', role: 'owner', profile: 'A', house, hasPlan: true },
+      })
+    if (url !== '/api/household') throw new TypeError('Offline')
+    const request = JSON.parse(String(init.body))
+    if (request.action === 'read' && !request.known) return Response.json({ status: 'loaded', ...plan })
+    if (request.action === 'read' || request.action === 'watch') return Response.json({ status: 'current' })
+    if (request.action === 'history') return Response.json({ status: 'history', weeks: [] })
+    saves()
+    return Response.json({}, { status: 409 })
+  })
+  render(<HostedApp />)
+  await screen.findByRole('button', { name: 'Sync settings' }, { timeout: 5000 })
+  await u.click(button('Schedule'))
+  await u.selectOptions(screen.getByLabelText('Daily eating window'), '10:30')
+  await u.click(button('Use schedule'))
+  await screen.findByRole('button', { name: 'Download my draft' })
+  await u.click(button('Keep editing'))
+  const schedule = screen.getByLabelText('Daily eating window')
+  for (const name of ['Privacy policy', 'Account deletion']) {
+    await u.click(button('Account'))
+    await u.click(screen.getByRole('link', { name }))
+    const help = within(screen.getByRole('dialog', { name }))
+    expect(help.getByRole('heading', { level: 1 })).toBeTruthy()
+    await u.click(help.getByRole('link', { name: 'Open planner' }))
+    expect(screen.queryByRole('dialog')).toBeNull()
+    expect(screen.getByLabelText('Daily eating window')).toBe(schedule)
+    expect((schedule as HTMLSelectElement).value).toBe('10:30')
+  }
+  await u.click(button('Review'))
+  expect(button('Download my draft')).toBeTruthy()
+  expect(saves).toHaveBeenCalledOnce()
+}, 15000)
 
 it.each(['confirmed', 'unknown', 'rejected'])(
   'handles a %s account deletion after reconnect',
@@ -404,11 +470,123 @@ it('keeps a failed confirmed cleanup visible until the browser permits removal',
   expect(screen.queryByText(/Couldn’t remove the browser copy/)).toBeNull()
 })
 
+it.each(['deleted', 'signed-out'])(
+  'suppresses an offline copy even when removal fails and retries after %s',
+  async (outcome) => {
+    cacheCopy(plan, verified.id, verified.expires, 'A', true)
+    expect(readCopy()?.account).toBe(verified.id)
+    const remove = Storage.prototype.removeItem
+    const failure = vi.spyOn(Storage.prototype, 'removeItem').mockImplementation(function (
+      this: Storage,
+      key,
+    ) {
+      if (key === offlineKey) throw new DOMException('Restricted storage')
+      remove.call(this, key)
+    })
+    vi.stubGlobal('fetch', async () =>
+      Response.json({
+        status: 'signed-out',
+        registration: true,
+        deletedAccount: outcome === 'deleted' ? verified.id : undefined,
+      }),
+    )
+    const app = render(<HostedApp />)
+    const name = outcome === 'deleted' ? 'Permanently erase this browser copy' : 'Retry offline cleanup'
+    const retry = await screen.findByRole('button', { name })
+    expect(readCopy()).toBeUndefined()
+    expect(localStorage.getItem(offlineKey)).not.toContain(verified.id)
+    failure.mockRestore()
+    await userEvent.setup().click(retry)
+    expect(screen.queryByRole('button', { name })).toBeNull()
+    expect(localStorage.getItem(offlineKey)).toBeNull()
+    app.unmount()
+    vi.stubGlobal('fetch', async () => { throw new TypeError('Offline') })
+    render(<HostedApp />)
+    expect(await screen.findByText(/No saved cloud plan/)).toBeTruthy()
+    expect(screen.queryByText(/Offline · Read only/)).toBeNull()
+  },
+)
+
+it('blocks reads across an offline restart and protects a new account during a late retry', async () => {
+  cacheCopy(plan, verified.id, verified.expires, 'A', true)
+  const other = 'cccccccc-cccc-4ccc-8ccc-cccccccccccc'
+  const replacement = JSON.stringify({ ...readCopy(), account: other, member: 'B' })
+  const remove = vi.spyOn(Storage.prototype, 'removeItem').mockImplementation(() => {
+    throw new DOMException('Read only')
+  })
+  const set = Storage.prototype.setItem
+  const write = vi.spyOn(Storage.prototype, 'setItem').mockImplementation(function (this: Storage, key, value) {
+    if (this === localStorage) throw new DOMException('Read only')
+    set.call(this, key, value)
+  })
+  expect(removeBrowserPlan(verified.id)).toBe(false)
+  expect(localStorage.getItem(offlineKey)).toContain(verified.id)
+  expect(readCopy()).toBeUndefined()
+  vi.stubGlobal('fetch', async () => { throw new TypeError('Offline') })
+  render(<HostedApp />)
+  const retry = await screen.findByRole('button', { name: 'Retry offline cleanup' })
+  expect(screen.queryByText(/Offline · Read only/)).toBeNull()
+  remove.mockRestore()
+  write.mockRestore()
+  localStorage.setItem(offlineKey, replacement)
+  await userEvent.setup().click(retry)
+  expect(removeBrowserPlan(verified.id)).toBe(true)
+  expect(readCopy()?.account).toBe(other)
+})
+
+it('keeps failed removal retryable in the offline viewer', async () => {
+  cacheCopy(plan, verified.id, verified.expires, 'A', true)
+  vi.stubGlobal('fetch', async () => { throw new TypeError('Offline') })
+  render(<HostedApp />)
+  const u = userEvent.setup()
+  const remove = await screen.findByRole('button', { name: 'Remove offline copy from this device' })
+  const failure = vi.spyOn(Storage.prototype, 'removeItem').mockImplementation(() => {})
+  await u.click(remove)
+  expect(readCopy()).toBeUndefined()
+  expect(screen.queryByText(/Offline copy removed/)).toBeNull()
+  expect(screen.queryByText(/Offline · Read only/)).toBeNull()
+  failure.mockRestore()
+  await u.click(button('Retry offline cleanup'))
+  expect(localStorage.getItem(offlineKey)).toBeNull()
+  expect(screen.queryByText(/Couldn’t remove the offline copy/)).toBeNull()
+})
+
+it('opens account settings from the deletion page without submitting a request', async () => {
+  history.replaceState(null, '', '/?account=delete')
+  const request = vi.fn().mockImplementation(async () =>
+    Response.json({ ...verified, membership: { status: 'unlinked' } }),
+  )
+  vi.stubGlobal('fetch', request)
+  render(<HostedApp />)
+  expect(await screen.findByRole('button', { name: 'Delete account' })).toBeTruthy()
+  expect(screen.getByRole('link', { name: 'Privacy policy' }).getAttribute('href')).toBe('/privacy/')
+  expect(screen.getByRole('link', { name: 'Account deletion' }).getAttribute('href')).toBe('/delete-account/')
+  fireEvent.click(screen.getByRole('link', { name: 'Privacy policy' }))
+  const policy = within(screen.getByRole('dialog', { name: 'Privacy policy' }))
+  fireEvent.click(policy.getByRole('link', { name: 'Account and data deletion' }))
+  const help = screen.getByRole('dialog', { name: 'Account deletion' })
+  fireEvent.click(within(help).getByRole('link', { name: 'Open Meal Tally account settings' }))
+  fireEvent.click(button('Delete account'))
+  const field = screen.getByLabelText('Type DELETE to confirm') as HTMLInputElement
+  fireEvent.change(field, { target: { value: 'DEL' } })
+  fireEvent.click(screen.getByRole('link', { name: 'how to request data removal' }))
+  fireEvent(screen.getByRole('dialog', { name: 'Account deletion' }), new Event('cancel', { cancelable: true }))
+  expect(screen.getByLabelText('Type DELETE to confirm')).toBe(field)
+  expect(field.value).toBe('DEL')
+  expect(screen.queryByRole('dialog', { name: 'Account deletion' })).toBeNull()
+  expect(request).toHaveBeenCalledOnce()
+  expect(request.mock.calls[0][0]).toBe('/api/auth/session')
+  expect(location.search).toBe('')
+})
+
 it('requires typed deletion confirmation and removes only browser data for that account', async () => {
   const u = userEvent.setup()
   const key = 'meal-tally.household.' + verified.id
   localStorage.setItem(key, 'test')
   localStorage.setItem('meal-tally.household', 'other plan')
+  const prefs = 'meal-tally.reminders.' + JSON.stringify([verified.id, 'house', 'B'])
+  localStorage.setItem(prefs, '{}')
+  localStorage.setItem('meal-tally.reminders.["other","house","B"]', 'keep')
   const commands: unknown[] = []
   let deleted = false
   vi.stubGlobal('fetch', async (url: string, init: RequestInit) => {
@@ -433,5 +611,7 @@ it('requires typed deletion confirmation and removes only browser data for that 
   expect(commands).toEqual([{ scope: 'personal', house: null, confirm: 'DELETE', email: verified.email }])
   expect(localStorage.getItem(key)).toBeNull()
   expect(localStorage.getItem('meal-tally.household')).toBe('other plan')
+  expect(localStorage.getItem(prefs)).toBeNull()
+  expect(localStorage.getItem('meal-tally.reminders.["other","house","B"]')).toBe('keep')
   localStorage.clear()
 })

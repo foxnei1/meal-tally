@@ -1,3 +1,23 @@
+.privacy-links {
+  display: flex;
+  gap: 6px 20px;
+  justify-content: center;
+  flex-wrap: wrap;
+  font-size: .85rem;
+  line-height: 1.5;
+  margin: 16px 0 0;
+}
+.privacy-links a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--sea);
+  text-underline-offset: 3px;
+}
+.access-card > .privacy-links {
+  padding: 0 12px 14px;
+  margin-top: -12px;
+}
 .access {
   display: grid;
   min-height: 100dvh;
@@ -253,6 +273,47 @@
 .account-dialog button:disabled {
   opacity: 0.55;
   cursor: default;
+}
+.account-help {
+  width: min(680px, 94vw);
+  padding-top: 0;
+  line-height: 1.55;
+  overscroll-behavior: contain;
+}
+.account-help nav,
+.account-help footer {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 0;
+}
+.account-help nav {
+  position: sticky;
+  top: 0;
+  background: white;
+  border-bottom: 1px solid var(--line);
+}
+.account-help nav .secondary {
+  width: auto;
+  margin: 0;
+}
+.account-help h1 {
+  font-size: 1.6rem;
+}
+.account-help h2 {
+  font-size: 1.15rem;
+}
+.account-help a {
+  color: var(--sea);
+  text-underline-offset: 3px;
+  scroll-margin-top: 120px;
+}
+.account-help aside {
+  padding: 16px;
+  border-radius: 12px;
+  background: #eff8fb;
 }
 .signup-switch {
   font-size: 1rem;

@@ -1,10 +1,19 @@
 import { lazy, useCallback, useEffect, useRef, useState } from 'react'
 import { ArrowRight, LockKeyhole, LogOut, Mail } from 'lucide-react'
 import { auth, LinkLimit, recheck, setSessionTag, type Session } from './session'
-import { readCopy, checkAccount, forgetCopy, offlineKey, type Copy } from '../../data/offline'
+import {
+  readCopy,
+  checkAccount,
+  forgetCopy,
+  offlineKey,
+  retryOfflineRemoval,
+  type Copy,
+} from '../../data/offline'
 import { AccountDialog, Onboarding } from './Onboarding'
 import { clearReminders, android } from '../../native/notifications'
-import { returned } from '../../native/links'
+import { returned, takeSignInReturn } from '../../native/links'
+import { PrivacyLinks } from './PrivacyLinks'
+import { inDemo, startDemo } from './reviewMode'
 import { Invitation } from './Invitation'
 import { forgetDeletion, pendingDeletion, removeBrowserPlan } from './browserPlan'
 import './auth.css'
@@ -29,17 +38,23 @@ export const Planner = lazy(async () => {
 })
 
 function SignIn({
+  review,
   refresh,
   resendAfter,
   registration,
   pendingSignup,
+  failedReturn,
 }: {
   refresh: () => Promise<void>
   resendAfter?: number
   registration?: boolean
   pendingSignup?: boolean
+  review?: boolean
+  failedReturn: number
 }) {
   const [signup, setSignup] = useState(!!registration && !!pendingSignup)
+  const [showDemo, setShowDemo] = useState(false)
+  const [role, setRole] = useState<'owner' | 'adult'>('owner')
   const [email, setEmail] = useState('')
   const input = useRef<HTMLInputElement>(null)
   const address = email.trim().toLowerCase()
@@ -76,6 +91,12 @@ function SignIn({
   )
   const [busy, setBusy] = useState(false)
   useEffect(() => {
+    if (failedReturn)
+      setError(
+        'That link couldn’t sign you in. Open the newest email on this phone or request a fresh link in Meal Tally.',
+      )
+  }, [failedReturn])
+  useEffect(() => {
     const resume = () => {
       if (!document.hidden) void refresh()
     }
@@ -99,10 +120,16 @@ function SignIn({
       if (sent && !resend) {
         await refresh()
         setError(
-          'Still waiting for sign-in. Open the newest link in the browser profile that requested it. This check doesn’t send another email.',
+          android
+            ? 'Still waiting for sign-in. Open the newest email link in Meal Tally on this phone.'
+            : 'Still waiting for sign-in. Open the newest link in the browser profile that requested it. This check doesn’t send another email.',
         )
       } else {
-        await auth('link', { email: address, ...(signup && registration ? { signup: true } : {}) })
+        await auth('link', {
+          email: address,
+          ...(signup && registration ? { signup: true } : {}),
+          ...(android ? { android: true } : {}),
+        })
         // Keep the address in component memory only. A correction can be sent
         // immediately, while an identical request still observes the timer.
         setLastSignup(signup)
@@ -124,6 +151,69 @@ function SignIn({
       setBusy(false)
     }
   }
+  if (review && showDemo)
+    return (
+      <form
+        onSubmit={async (e) => {
+          e.preventDefault()
+          if (busy) return
+          setBusy(true)
+          setError('')
+          try {
+            await startDemo(String(new FormData(e.currentTarget).get('code') ?? '').trim(), role)
+            await refresh()
+          } catch (failure) {
+            setError(
+              failure instanceof Error && failure.name === 'Error'
+                ? failure.message
+                : 'Couldn’t open the demo. Try again.',
+            )
+          } finally {
+            setBusy(false)
+          }
+        }}
+      >
+        <h1>Review a sample household</h1>
+        <p className="muted">
+          Use sample data only. Each visit starts fresh. Sync, email and shopping are simulated. Device
+          reminders and downloaded files are real.
+        </p>
+        <label>
+          Demo role
+          <select
+            disabled={busy}
+            value={role}
+            onChange={(e) => setRole(e.target.value === 'owner' ? 'owner' : 'adult')}
+          >
+            <option value="owner">Household owner</option>
+            <option value="adult">Invited adult</option>
+          </select>
+        </label>
+        <label>
+          Demo access code
+          <input type="password" name="code" autoComplete="off" maxLength={128} required disabled={busy} />
+        </label>
+        {error && (
+          <p role="alert" className="notice">
+            {error}
+          </p>
+        )}
+        <button type="submit" className="primary" disabled={busy}>
+          {busy ? 'Opening…' : 'Start demo'}
+        </button>
+        <button
+          type="button"
+          className="switch-account"
+          disabled={busy}
+          onClick={() => {
+            setShowDemo(false)
+            setError('')
+          }}
+        >
+          Back to sign in
+        </button>
+      </form>
+    )
   return (
     <form
       onSubmit={(e) => {
@@ -160,7 +250,8 @@ function SignIn({
           {registration
             ? signup
               ? 'Verify your email to start a private household or join one by invitation. No password needed.'
-              : android ? 'Enter your email and open the one-time link on this phone.'
+              : android
+                ? 'Enter your email and open the one-time link on this phone.'
                 : 'Enter your email and open the one-time sign-in link in this browser.'
             : 'This pilot is invite-only. Enter your approved email and open the one-time link in this browser.'}
         </p>
@@ -238,6 +329,19 @@ function SignIn({
           Have an invitation code?
         </a>
       )}
+      {review && !sent && !signup && (
+        <button
+          type="button"
+          className="switch-account"
+          disabled={busy}
+          onClick={() => {
+            setShowDemo(true)
+            setError('')
+          }}
+        >
+          Reviewer demo
+        </button>
+      )}
       <div className="sign-in-note">
         <LockKeyhole size={17} />
         Use a trusted device. Browser copies stay here after sign-out.
@@ -248,6 +352,7 @@ function SignIn({
 
 export function HostedApp() {
   const [current, setCurrent] = useState<Session>()
+  const [failedReturn, setFailedReturn] = useState(0)
   const [copy, setCopy] = useState<Copy>()
   const [error, setError] = useState('')
   const [leaving, setLeaving] = useState(false)
@@ -255,6 +360,7 @@ export function HostedApp() {
   const [deleted, setDeleted] = useState(false)
   const [cleanup, setCleanup] = useState<string>()
   const [cleanupFailed, setCleanupFailed] = useState(false)
+  const [offlineCleanupFailed, setOfflineCleanupFailed] = useState(false)
   const sequence = useRef(0)
   const lastTag = useRef<string | undefined>(undefined)
   const checkingExpiry = useRef(false)
@@ -263,8 +369,25 @@ export function HostedApp() {
     sequence.current++
     checkingExpiry.current = false
     const nextTag = state?.status === 'active' ? state.tag : undefined
-    if (nextTag !== lastTag.current) setAccountOpen(false)
+    if (nextTag !== lastTag.current) {
+      const requested = new URLSearchParams(location.search).get('account') === 'delete'
+      setAccountOpen(!!nextTag && requested)
+      if (nextTag && requested) window.history.replaceState(null, '', '/')
+    }
+    if (state && takeSignInReturn() && state.status === 'signed-out') setFailedReturn((n) => n + 1)
+    if (state?.status === 'active') setFailedReturn(0)
     lastTag.current = nextTag
+    // A live sibling tab can sign in while a demo is open. Leave all live
+    // account cleanup, deletion markers and offline copies alone in the demo.
+    if (inDemo()) {
+      setSessionTag(nextTag)
+      setDeleted(state?.status === 'signed-out' && !!state.deletedAccount)
+      if (state?.status === 'signed-out') clearReminders()
+      setCopy(undefined)
+      setCurrent(state)
+      setError('')
+      return
+    }
     if (state?.status === 'active') {
       const pending = pendingDeletion()
       if (pending && pending !== state.id) forgetDeletion(pending)
@@ -284,9 +407,11 @@ export function HostedApp() {
     }
     setSessionTag(nextTag)
     if (state?.status === 'active' && (!state.membership || state.membership.status === 'member'))
-      checkAccount(state.id, state.expires)
+      setOfflineCleanupFailed(!checkAccount(state.id, state.expires))
     else {
-      forgetCopy()
+      // Confirmed deletion already includes the offline copy in its scoped retry.
+      const deletedAccount = state?.status === 'signed-out' && state.deletedAccount
+      setOfflineCleanupFailed(deletedAccount ? false : !forgetCopy())
       if (state) clearReminders()
     }
     setCopy(undefined)
@@ -302,15 +427,20 @@ export function HostedApp() {
         // rechecking, so repeated signed-out responses cannot cause a loop.
         const ended = (lastTag.current || checkingExpiry.current) && next?.status === 'signed-out'
         apply(next)
-        if (ended) channel.current?.postMessage('changed')
+        if (ended && !inDemo()) channel.current?.postMessage('changed')
       }
     } catch (failure) {
       if (request !== sequence.current) return
+      if (inDemo()) {
+        setError('Couldn’t open the sample household. Reload to start again.')
+        return
+      }
       if (
         !navigator.onLine ||
         failure instanceof TypeError ||
         (failure instanceof DOMException && failure.name === 'TimeoutError')
       ) {
+        setOfflineCleanupFailed(!retryOfflineRemoval())
         const stored = readCopy()
         if (stored) {
           setCopy(stored)
@@ -336,6 +466,7 @@ export function HostedApp() {
     if (typeof BroadcastChannel !== 'undefined') {
       channel.current = new BroadcastChannel('meal-tally.sign-in')
       channel.current.onmessage = () => {
+        if (inDemo()) return
         apply()
         void refresh()
       }
@@ -361,7 +492,7 @@ export function HostedApp() {
     const timer = copy
       ? window.setTimeout(
           () => {
-            forgetCopy()
+            setOfflineCleanupFailed(!forgetCopy())
             setCopy(undefined)
             retry()
           },
@@ -383,9 +514,12 @@ export function HostedApp() {
     const resume = () => {
       if (!document.hidden) void refresh()
     }
-    const timer = window.setTimeout(() => {
-      if (lastTag.current === tag) enforce()
-    }, Math.max(0, expires - Date.now()))
+    const timer = window.setTimeout(
+      () => {
+        if (lastTag.current === tag) enforce()
+      },
+      Math.max(0, expires - Date.now()),
+    )
     const interval = window.setInterval(resume, 300000)
     window.addEventListener('pageshow', resume)
     window.addEventListener('online', resume)
@@ -401,7 +535,7 @@ export function HostedApp() {
 
   const changed = (next: Session) => {
     apply(next)
-    channel.current?.postMessage('changed')
+    if (!inDemo()) channel.current?.postMessage('changed')
   }
   async function signOut() {
     setLeaving(true)
@@ -417,6 +551,16 @@ export function HostedApp() {
       setLeaving(false)
     }
   }
+  const offlineWarning = offlineCleanupFailed && (
+    <div className="access-message">
+      <p role="alert">
+        Couldn’t remove the offline copy. Allow site storage and try again, or clear site data on this device.
+      </p>
+      <button className="secondary" onClick={() => setOfflineCleanupFailed(!retryOfflineRemoval())}>
+        Retry offline cleanup
+      </button>
+    </div>
+  )
   if (!current && copy)
     return (
       <OfflineView
@@ -425,9 +569,10 @@ export function HostedApp() {
         savedAt={copy.savedAt}
         retry={() => void refresh()}
         remove={() => {
-          forgetCopy()
+          const removed = forgetCopy(copy.account)
+          setOfflineCleanupFailed(!removed)
           setCopy(undefined)
-          setError('Offline copy removed. Reconnect to sign in.')
+          setError(removed ? 'Offline copy removed. Reconnect to sign in.' : 'Reconnect to sign in.')
         }}
       />
     )
@@ -437,7 +582,7 @@ export function HostedApp() {
       <>
         <div className="account-strip">
           <div className="wrap">
-            <span>{current.email}</span>
+            <span>{inDemo() ? 'Demo · ' + current.email : current.email}</span>
             {current.registration && (
               <button className="account-open" onClick={() => setAccountOpen(true)}>
                 Account
@@ -454,6 +599,7 @@ export function HostedApp() {
             </p>
           )}
         </div>
+        {offlineWarning}
         {accountOpen && current.registration && (
           <AccountDialog
             key={current.tag + current.membership?.status}
@@ -505,9 +651,12 @@ export function HostedApp() {
         </div>
         {deleted && (
           <p role="status" className="access-message">
-            Your Meal Tally account has been deleted.
+            {inDemo()
+              ? 'Sample account deleted. No real account was changed.'
+              : 'Your Meal Tally account has been deleted.'}
           </p>
         )}
+        {offlineWarning}
         {current?.status === 'signed-out' && cleanup && (
           <div className="access-message">
             <p role="alert">
@@ -521,6 +670,7 @@ export function HostedApp() {
                 if (removeBrowserPlan(cleanup)) {
                   setCleanup(undefined)
                   setCleanupFailed(false)
+                  setOfflineCleanupFailed(false)
                 } else setCleanupFailed(true)
               }}
             >
@@ -540,15 +690,34 @@ export function HostedApp() {
             )}
           </div>
         )}
-        {current ? (
+        {!inDemo() && current && new URLSearchParams(location.search).get('account') === 'delete' && (
+          <p className="access-message">
+            Sign in to review account deletion. Then choose Account and Delete account.
+          </p>
+        )}
+        {current && error && (
+          <p role="alert" className="access-message">
+            {error}
+          </p>
+        )}
+        {inDemo() && current ? (
+          <div className="access-message">
+            <p>Demo ended. Start again with a fresh sample household.</p>
+            <button className="primary" onClick={() => location.reload()}>
+              Return to sign in
+            </button>
+          </div>
+        ) : current ? (
           location.pathname === '/join' ? (
             <Invitation refresh={refresh} changed={changed} />
           ) : (
             <SignIn
+              review={current.review && !cleanup}
               refresh={refresh}
               registration={current.registration}
               resendAfter={current.resendAfter}
               pendingSignup={current.pendingSignup}
+              failedReturn={failedReturn}
             />
           )
         ) : (
@@ -571,6 +740,7 @@ export function HostedApp() {
             )}
           </div>
         )}
+        <PrivacyLinks />
       </section>
     </main>
   )

@@ -18,6 +18,7 @@ import { android, clearReminders } from '../../native/notifications'
 import { cacheCopy, forgetCopy, frozenWeeks, readCopy, offlineKey } from '../../data/offline'
 import { OfflineView } from '../history/SavedWeeks'
 import { People } from './People'
+import { inDemo } from '../auth/reviewMode'
 import './sync.css'
 
 const preference = (account: string) => 'meal-tally.sync.' + account
@@ -84,11 +85,11 @@ export function HouseholdSync({
   const [approved, setApproved] = useState(false)
   const [error, setError] = useState('')
   const [offline, setOffline] = useState(false)
-  const [trusted, setTrusted] = useState(() => readCopy()?.account === account)
+  const [trusted, setTrusted] = useState(() => !inDemo() && readCopy()?.account === account)
   // Android already has the app shell in the signed package. The opt-in
   // copy of the household still requires the same access and expiry checks.
   const [ready, setReady] = useState(android)
-  const [cacheIssue, setCacheIssue] = useState('')
+  const [cacheIssue, setCacheIssue] = useState<'remove' | 'save'>()
   useEffect(() => {
     let live = true
     if (!android && 'serviceWorker' in navigator)
@@ -96,7 +97,7 @@ export function HouseholdSync({
         if (live) setReady(true)
       })
     const changed = (ev: StorageEvent) => {
-      if (!ev.key || ev.key === offlineKey) setTrusted(readCopy()?.account === account)
+      if (!inDemo() && (!ev.key || ev.key === offlineKey)) setTrusted(readCopy()?.account === account)
     }
     window.addEventListener('storage', changed)
     return () => {
@@ -105,18 +106,18 @@ export function HouseholdSync({
     }
   }, [account])
   function discard() {
-    forgetCopy()
+    const removed = inDemo() || forgetCopy(account)
     setTrusted(false)
-    setCacheIssue('')
+    setCacheIssue(removed ? undefined : 'remove')
+    return removed
   }
   function cache(enable: boolean) {
     if (!active || !expires) return
     try {
       setTrusted(cacheCopy(active, account, expires, profile ?? active.plan.settings.home.lead, enable))
-      setCacheIssue('')
+      setCacheIssue(undefined)
     } catch {
-      discard()
-      setCacheIssue('Couldn’t save an offline copy. Check browser storage and try again.')
+      if (discard()) setCacheIssue('save')
     }
   }
   useEffect(() => {
@@ -124,7 +125,7 @@ export function HouseholdSync({
   }, [active, expires, profile])
   const viewer = useMemo(() => {
     if (!offline) return
-    const copy = readCopy()
+    const copy = inDemo() ? undefined : readCopy()
     if (
       copy?.account === account &&
       copy.expires === expires &&
@@ -159,6 +160,7 @@ export function HouseholdSync({
   }
 
   function remember(cloud: boolean) {
+    if (inDemo()) return
     try {
       localStorage.setItem(preference(account), cloud ? 'cloud' : 'browser')
     } catch {
@@ -175,7 +177,7 @@ export function HouseholdSync({
   }
   function switchPlan(next?: Published) {
     serial.current++
-    const cached = readCopy()
+    const cached = inDemo() ? undefined : readCopy()
     if (!next || (cached && cached.house !== next.house)) discard()
     remember(!!next)
     setActive(next)
@@ -196,9 +198,17 @@ export function HouseholdSync({
     setNewer(true)
     stale.current = true
   }
+  function afterErasure(next: Published) {
+    switchPlan(next)
+    setError('A household member’s data was removed. We closed older drafts. Recheck groceries and make a new backup.')
+  }
   async function checkDraftBase(base: Published) {
     const current = await readCloud(base)
     if (!current.plan) throw new SyncError('denied')
+    if (current.plan.erasure !== base.plan.erasure) {
+      afterErasure({ ...current, plan: current.plan })
+      throw new SyncError('conflict')
+    }
     if (current.version > base.version) markNewer()
     return { ...current, plan: current.plan }
   }
@@ -261,6 +271,8 @@ export function HouseholdSync({
   }
   function start(base: Head, source: LocalPlan) {
     void run(async () => {
+      if (base.plan?.erasure && source.erasure !== base.plan.erasure)
+        throw Error('Choose a cloud backup made after the most recent account deletion.')
       if (source !== sample) readCurrent(source, account)
       const result = await writeCloud(base, source, false, false, true)
       switchPlan(result)
@@ -284,6 +296,11 @@ export function HouseholdSync({
         setError('Connection restored. Check the latest plan before trying your edit again.')
       if (next === active) return
       if (!next.plan) throw new SyncError('denied')
+      // A household erasure invalidates even in-progress recovery drafts.
+      if (next.plan.erasure !== active.plan.erasure) {
+        afterErasure({ ...next, plan: next.plan })
+        return
+      }
       if (
         editing.current ||
         // A paused editor still holds unsaved changes during the reconnect read.
@@ -432,7 +449,7 @@ export function HouseholdSync({
               <button className="primary" disabled={busy} onClick={() => void openCloud()}>
                 Try again
               </button>
-              {!adult && (
+                {!adult && !inDemo() && (
                 <button className="secondary" disabled={busy} onClick={() => switchPlan()}>
                   Open browser copy
                 </button>
@@ -503,18 +520,18 @@ export function HouseholdSync({
                 <>
                   <h2>{active.plan.configured ? active.plan.settings.home.name : 'Sample plan'}</h2>
                   <p>
-                    Changes sync while Meal Tally is open. Reconnecting checks for the latest saved plan.
+                    {inDemo() ? 'Simulated sync. Your sample changes last for this visit only.' : 'Changes sync while Meal Tally is open. Reconnecting checks for the latest saved plan.'}
                   </p>
                   <p>
                     Saved {time(active.savedAt!)} · Version {active.version}
                   </p>
-                  {expires && (
+                  {expires && !inDemo() && (
                     <div className="offline-choice">
                       <label>
                         <input
                           type="checkbox"
                           checked={trusted}
-                          disabled={!trusted && !ready}
+                          disabled={cacheIssue === 'remove' || (!trusted && !ready)}
                           onChange={(e) => (e.target.checked ? cache(true) : discard())}
                         />{' '}
                         Keep a read-only copy on this device
@@ -529,7 +546,15 @@ export function HouseholdSync({
                         shopping list until sign-out or session expiry. Access changes take effect on
                         reconnect.
                       </p>
-                      {cacheIssue && <p role="alert">{cacheIssue}</p>}
+                      {cacheIssue === 'save' && (
+                        <p role="alert">Couldn’t save an offline copy. Check browser storage and try again.</p>
+                      )}
+                      {cacheIssue === 'remove' && (
+                        <>
+                          <p role="alert">Couldn’t remove the offline copy. Allow site storage or clear site data.</p>
+                          <button className="secondary" onClick={discard}>Retry offline cleanup</button>
+                        </>
+                      )}
                     </div>
                   )}
                   <button className="primary" disabled={busy} onClick={() => setPanel('refresh')}>
@@ -540,7 +565,7 @@ export function HouseholdSync({
                       Household access
                     </button>
                   )}
-                  {!adult && (
+                  {!adult && !inDemo() && (
                     <button className="secondary" disabled={busy} onClick={() => setPanel('switch')}>
                       Switch to browser copy
                     </button>

@@ -19,23 +19,28 @@ export function ProgressView({
   edit,
   commit,
   history,
+  weighInRequest,
 }: {
   saved: LocalPlan
   member: string
   dates: Calendar
   edit: () => void
   history: (day: string, revision?: number) => void
+  weighInRequest: number
   commit: (next: LocalPlan, dates: Calendar, done?: () => void) => void
 }) {
   const cloud = useCloudMode()
   const p = saved.settings.home.profiles[member]
   const plan = dates.weeks[0].plans[member]
   const today = plan.dates[dates.todayIndex]
-  const [day, setDay] = useState(today)
+  // An accepted weigh-in tap targets today even if Progress was already open.
+  // Keeping the same DailyLog key preserves an in-progress entry for today.
+  const [selection, setSelection] = useState<{ day: string; request: number }>()
+  const day = selection?.request === weighInRequest ? selection.day : today
   const log = saved.journals[member]
   const points = useMemo(() => weightSeries(log ?? {}, p.units, today), [log, p.units, today])
   const select = (d: string) => {
-    setDay(d)
+    setSelection({ day: d, request: weighInRequest })
     document.getElementById('daily-entry')?.scrollIntoView?.({ block: 'center' })
   }
   if (plan.status === 'infeasible') return null

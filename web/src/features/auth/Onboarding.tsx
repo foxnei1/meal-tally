@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
 import { HousePlus, MailCheck, Trash2 } from 'lucide-react'
 import { shopFetch, type Session } from './session'
+import { inDemo } from './reviewMode'
+import { PrivacyLink, PrivacyLinks } from './PrivacyLinks'
 import { setup } from '../sync/accessClient'
 import { forgetDeletion, rememberDeletion } from './browserPlan'
 
@@ -124,7 +126,7 @@ export function AccountDialog({
         return
       }
       if (confirm !== 'DELETE') return
-      rememberDeletion(session.id)
+      if (!inDemo()) rememberDeletion(session.id)
       const reply = await shopFetch('/api/auth/delete', {
         method: 'POST',
         cache: 'no-store',
@@ -133,7 +135,7 @@ export function AccountDialog({
         signal: AbortSignal.timeout(30000),
         body: JSON.stringify({ confirm, email: session.email, scope: member?.role ?? 'personal', house }),
       })
-      if (reply.status >= 400 && reply.status < 500) forgetDeletion(session.id)
+      if (!inDemo() && reply.status >= 400 && reply.status < 500) forgetDeletion(session.id)
       if (reply.status === 409) {
         setError(
           'Review household access first. Owners must remove other adult logins before deleting their household.',
@@ -166,6 +168,7 @@ export function AccountDialog({
       <div className="kicker">
         Meal Tally · {owner ? 'Household owner' : member ? 'Household adult' : 'Verified email'}
       </div>
+      {inDemo() && <p role="note">Demo only. This affects the sample household and cannot change a real account.</p>}
       <h2 id="account-title">
         {mode === 'delete'
           ? 'Delete your account?'
@@ -191,6 +194,7 @@ export function AccountDialog({
           <button className="secondary danger-text" onClick={() => setMode('delete')}>
             <Trash2 size={17} /> Delete account
           </button>
+          <PrivacyLinks planner={close} />
         </>
       ) : (
         <form
@@ -199,26 +203,34 @@ export function AccountDialog({
             void apply()
           }}
         >
-          {owner ? (
+          {mode === 'leave' ? (
+            <p>
+              You’ll sign out and lose access. Leaving or having your access removed keeps your profile,
+              measurements and history visible in this household. Only you can be invited back to that
+              profile until you delete your account or support verifies a request to release it. See{' '}
+              <PrivacyLink topic="delete-account" planner={close}>how to request data removal</PrivacyLink>.
+            </p>
+          ) : owner ? (
             <p>
               Deleting your login permanently deletes your cloud household, saved weeks, recipes, shopping,
               logs and invitations. Remove other adult logins first. Save a copy from Backups before
               continuing.
             </p>
-          ) : member ? (
-            <p>
-              You will lose access and sign out. Your profile, measurements and history remain visible in
-              the shared household. Contact its owner to manage those records.
-            </p>
           ) : (
-            <p>This permanently deletes your login and any invitation linked to it.</p>
+            <p>This permanently deletes your login and invitations and ends your household access.</p>
           )}
           {mode === 'delete' && (
             <>
               <p>
-                This also removes this account’s plan from this browser. Downloads and copies on other
-                devices may remain. This cannot be undone. Sign in again first if it’s been over ten
-                minutes.
+                In each household you joined as an adult, deletion removes your profile, personal logs
+                and linked history, even if you left or were removed. Other members of those households
+                keep their meals and records.{' '}
+                See <PrivacyLink topic="delete-account" planner={close}>how to request data removal</PrivacyLink>.
+              </p>
+              <p>
+                This also removes this account’s plan from this browser. We can’t recall downloads or
+                independent copies on other devices. This cannot be undone. Sign in again first if it’s
+                been over ten minutes.
               </p>
               <label>
                 Type DELETE to confirm

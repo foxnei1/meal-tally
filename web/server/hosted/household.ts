@@ -4,6 +4,7 @@ import { checked, recordVersion } from '../../src/data/planRecord'
 import { sunday, purchaseSchema } from '../../src/app/kitchen'
 import { catalog, sha256 } from '../../src/domain/catalog/generated'
 import type { Account } from './auth'
+import { rebuildErasedWeek } from './erasedWeek'
 import { expired, json, problem, project, readInput, unavailable, type Bindings } from './http'
 
 const house = v.pipe(v.string(), v.uuid())
@@ -120,8 +121,10 @@ export async function household(request: Request, env: Bindings, account: Accoun
     if (data?.status === 'linked') return problem('An adult profile still has account access.', 422)
     if (data?.status === 'conflict') return problem('The cloud plan changed.', 409)
     if (operation === 'meal_history') {
-      if (data?.status !== 'history' || !v.is(historySchema, data.weeks)) return unavailable()
-      return json({ status: 'history', weeks: data.weeks })
+      if (data?.status !== 'history' || !Array.isArray(data.weeks)) return unavailable()
+      const weeks = data.weeks.map(rebuildErasedWeek)
+      if (!v.is(historySchema, weeks)) return unavailable()
+      return json({ status: 'history', weeks })
     }
     // A session stays with its household even if membership changes during a read.
     if (data?.status === 'loaded' && sessionHouse && data.house !== sessionHouse)

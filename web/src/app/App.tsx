@@ -1,6 +1,7 @@
 import { Cookbook } from '../features/library/Ratings'
 import { emptyLibrary, type Library } from '../domain/catalog/library'
 import { PlanHistory } from '../features/history/SavedWeeks'
+import { reminderMember, reminderScope } from '../native/notifications'
 import { Reminders } from '../native/Reminders'
 import { snapshot, publication, mergeHistory } from '../data/history'
 import { HouseholdSync } from '../features/sync/HouseholdSync'
@@ -84,14 +85,15 @@ export function App({
 }
 function Workspace({ today, account, cloud }: { today?: string; account?: string; cloud?: Cloud }) {
   const [state, setState] = useState(() => openPlanner(today, account, cloud?.plan))
-  const [member, setMember] = useState<Adult>(
-    cloud?.profile && state.saved?.settings.home.profiles[cloud.profile]
-      ? cloud.profile
-      : (state.saved?.settings.home.lead ?? 'A'),
-  )
+  const [member, setMember] = useState<Adult>(() => {
+    const home = state.saved?.settings.home
+    const scheduled = home && reminderMember(account, cloud?.house, Object.keys(home.profiles))
+    return scheduled ?? (cloud?.profile && home?.profiles[cloud.profile] ? cloud.profile : home?.lead ?? 'A')
+  })
   const [weekIndex, setWeekIndex] = useState(0)
   const [day, setDay] = useState(state.dates?.todayIndex ?? 0)
   const [page, setPage] = useState<Page>('Today')
+  const [weighInRequest, setWeighInRequest] = useState(0)
   const [swapStart, setSwapStart] = useState<{ selection: Selection; from: Page }>()
   const [changedMeal, setChangedMeal] = useState<{ date: string; slot: number; name: string }>()
   const [editMember, setEditMember] = useState<string>()
@@ -107,9 +109,10 @@ function Workspace({ today, account, cloud }: { today?: string; account?: string
   const [error, setError] = useState('')
   const [restored, setRestored] = useState(false)
   const editing = cloud?.editing
+  const editingPlan = !!history || !!pending || !!builder || !['Today', 'Week', 'Groceries', 'Reminders'].includes(page)
   useEffect(() => {
-    editing?.(!!history || !!pending || !!builder || !['Today', 'Week', 'Groceries', 'Reminders'].includes(page))
-  }, [editing, pending, page, builder, history])
+    editing?.(editingPlan)
+  }, [editing, editingPlan])
   if (cloud && cloud.plan !== state.saved) {
     const updated = openPlanner(today, account, cloud.plan)
     setState(updated)
@@ -256,19 +259,21 @@ function Workspace({ today, account, cloud }: { today?: string; account?: string
     window.scrollTo(0, 0)
   }
   const navigate = (next: Page) => {
-    if (next === 'Today') choose(0, todayIndex)
-    else if (next === 'Week') showWeek(weekIndex)
-    else if (next === 'Recipes' || next === 'Progress' || next === 'Groceries' || next === 'Prep') {
+    let currentDay = todayIndex
+    if (['Today', 'Recipes', 'Progress', 'Groceries', 'Prep'].includes(next)) {
       if (!today && householdToday(home.zone) !== weeks[0].plans[member].dates[todayIndex]) {
         const fresh = openPlanner(today, account, cloud?.plan)
         setState(fresh)
         if (fresh.saved && !fresh.saved.settings.home.profiles[member])
           setMember(fresh.saved.settings.home.lead)
         setWeekIndex(0)
-        setDay(fresh.dates?.todayIndex ?? 0)
+        currentDay = fresh.dates?.todayIndex ?? 0
+        setDay(currentDay)
       }
-      go(next)
-    } else go(next)
+    }
+    if (next === 'Today') choose(0, currentDay)
+    else if (next === 'Week') showWeek(weekIndex)
+    else go(next)
   }
   return (
     <NamesContext.Provider value={namesOf(home)}>
@@ -303,14 +308,17 @@ function Workspace({ today, account, cloud }: { today?: string; account?: string
           </PageShell>
           <main className={'wrap ' + page}>
             <Reminders
-              key={JSON.stringify([account, cloud?.house, member])}
+              key={reminderScope(account, cloud?.house, member)}
               visible={page === 'Reminders'}
-              scope={JSON.stringify([account, cloud?.house, member])}
+              scope={reminderScope(account, cloud?.house, member)}
               member={member}
               plan={saved}
               dates={dates}
               cloud={cloud}
               open={(next) => {
+                if (document.querySelector('dialog[open], .sync-content[inert]')) return
+                if (editingPlan && !window.confirm('Open the reminder and leave this screen? Unsaved edits may be lost.')) return
+                if (next === 'Progress') setWeighInRequest((n) => n + 1)
                 setWeekIndex(0)
                 navigate(next)
               }}
@@ -489,6 +497,7 @@ function Workspace({ today, account, cloud }: { today?: string; account?: string
               <div hidden={!!history}>
                 <ProgressView
                   history={openHistory}
+                  weighInRequest={weighInRequest}
                   key={member + weeks[0].plans[member].dates[todayIndex]}
                   dates={dates}
                   member={member}

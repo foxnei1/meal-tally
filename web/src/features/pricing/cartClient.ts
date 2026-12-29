@@ -1,4 +1,5 @@
 import type { CartSession, CartItem } from '../../../server/cart-contract'
+import { android } from '../../native/notifications'
 import { shopFetch } from '../auth/session'
 
 type Result = CartSession & { rejected?: boolean }
@@ -19,7 +20,7 @@ async function request<T>(action: string, body?: unknown): Promise<T> {
 }
 export const cartClient = {
   status: () => request<Result>('status'),
-  start: () => request<{ url: string }>('start', {}),
+  start: () => request<{ url: string }>('start', android ? { android: true } : {}),
   disconnect: () => request<Result>('disconnect', {}),
   another: () => request<Result>('another', {}),
   add: (intent: string, items: CartItem[]) => request<Result>('add', { intent, items }),

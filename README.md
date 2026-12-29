@@ -6,7 +6,7 @@
 
 ## Milestone 5 · Android pilot
 
-The [Android guide](docs/android-capacitor.md) covers installation, verified sign-in links, device reminders, backups and Google Play Internal Testing. Test the signed APK on both phones. The hosted app and installed app have separate sessions and device settings.
+The [Google Play worksheet](docs/google-play.md) covers store copy, disclosures and remaining submission checks. The [Android guide](docs/android-capacitor.md) covers installation, verified sign-in links, device reminders, backups and Google Play Internal Testing. Test the signed APK on both phones. The hosted app and installed app have separate sessions and device settings.
 
 ## Milestone 4E · Accounts and households
 

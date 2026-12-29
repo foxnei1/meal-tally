@@ -33,6 +33,7 @@ const swaps = v.array(
   }),
 )
 const recordSchema = v.strictObject({
+  erasure: v.optional(v.pipe(v.string(), v.uuid())),
   version: v.picklist([1, 2, 3, 4, 5, recordVersion]),
   history: v.optional(historySchema),
   pricing: v.optional(pricingSchema),
@@ -56,6 +57,7 @@ const recordSchema = v.strictObject({
   }),
 })
 export type LocalPlan = {
+  erasure?: string
   history?: Snapshot[]
   pricing?: Pricing
   shopping: Shopping
@@ -182,6 +184,7 @@ export function recordFor(plan: LocalPlan, revision = plan.revision) {
   return checked(
     {
       version: recordVersion,
+      erasure: plan.erasure,
       history: plan.history,
       pricing: plan.pricing,
       shopping: plan.shopping,

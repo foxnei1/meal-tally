@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { inDemo } from '../auth/reviewMode'
 import { Check, ChevronLeft, ExternalLink, Minus, Plus, ShoppingCart } from 'lucide-react'
 import { Modal } from '../../components/Modal'
 import type { CartSession } from '../../../server/cart-contract'
@@ -8,6 +9,7 @@ import { methods, money } from '../../app/pricing'
 import { CartComparison } from './CartComparison'
 import { usePrices } from './PriceContext'
 import { cartClient } from './cartClient'
+import { cartReturned } from '../../native/links'
 import { android } from '../../native/notifications'
 
 const cartLink = 'https://www.kroger.com/cart'
@@ -25,6 +27,15 @@ export function CartReview({ data, checked, close, compareOnly = false }: Props)
   const [approved, setApproved] = useState('')
   const [session, setSession] = useState<CartSession>()
   const [authLink, setAuthLink] = useState('')
+  const [returns, setReturns] = useState(0)
+  useEffect(() => {
+    const recheck = () => {
+      setAuthLink('')
+      setReturns((n) => n + 1)
+    }
+    window.addEventListener(cartReturned, recheck)
+    return () => window.removeEventListener(cartReturned, recheck)
+  }, [])
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
   const [submittedHere, setSubmittedHere] = useState(false)
@@ -42,7 +53,7 @@ export function CartReview({ data, checked, close, compareOnly = false }: Props)
   const methodName = method === 'DELIVERY' ? 'Delivery' : 'Pickup'
   const warnings = review.selected.filter((r) => r.warning).length
   useEffect(() => {
-    if (comparing) return
+    if (comparing || busy) return
     if (status && status !== 'pending' && status !== 'sending') return
     let ignore = false
     let timer: number | undefined
@@ -52,8 +63,7 @@ export function CartReview({ data, checked, close, compareOnly = false }: Props)
         if (ignore) return
         setError('')
         setSession(result)
-        if (result.status === 'pending' || result.status === 'sending')
-          timer = window.setTimeout(poll, 1500)
+        if (result.status === 'pending' || result.status === 'sending') timer = window.setTimeout(poll, 1500)
         else setAuthLink('')
       } catch (e) {
         if (!ignore) setError(e instanceof Error ? e.message : 'Could not check sign-in.')
@@ -65,7 +75,7 @@ export function CartReview({ data, checked, close, compareOnly = false }: Props)
       ignore = true
       window.clearTimeout(timer)
     }
-  }, [status, comparing])
+  }, [status, comparing, returns, busy])
 
   function edit(upc: string, change: Edits[string]) {
     setEdits((old) => ({ ...old, [upc]: { ...old[upc], ...change } }))
@@ -73,10 +83,16 @@ export function CartReview({ data, checked, close, compareOnly = false }: Props)
   async function connect() {
     setBusy(true)
     setError('')
-    const tab = android ? null : window.open('about:blank', '_blank')
+    const tab = android || inDemo() ? null : window.open('about:blank', '_blank')
     if (tab) tab.opener = null
     try {
+      if (inDemo()) {
+        await cartClient.start()
+        setSession(await cartClient.status())
+        return
+      }
       const result = await cartClient.start()
+      setReturns(0)
       setAuthLink(result.url)
       setSession({ status: 'pending' })
       if (tab) tab.location.replace(result.url)
@@ -144,43 +160,61 @@ export function CartReview({ data, checked, close, compareOnly = false }: Props)
       ))}
     </details>
   )
+  const cartTitle = comparing
+    ? inDemo()
+      ? 'Compare with demo cart'
+      : 'Compare with Kroger'
+    : inDemo()
+      ? 'Review demo cart'
+      : 'Review Kroger cart'
   return (
-    <Modal label={comparing ? 'Compare with Kroger' : 'Review Kroger cart'} close={close}>
+    <Modal label={cartTitle} close={close}>
       <section className="price-modal cart-review">
+        {inDemo() && <p role="note">Demo cart · All prices and cart actions are simulated.</p>}
         <div className="kicker">
           {complete && !submittedHere ? 'Previous cart request' : 'Week of ' + data.week.week_start}
         </div>
         <h2>
           {comparing
-            ? 'Compare with Kroger'
+            ? cartTitle
             : complete
               ? status === 'added'
-                ? 'Added to Kroger'
-                : 'Check your Kroger cart'
+                ? inDemo()
+                  ? 'Added to demo cart'
+                  : 'Added to Kroger'
+                : inDemo()
+                  ? 'Check your demo cart'
+                  : 'Check your Kroger cart'
               : confirm
                 ? 'Confirm items'
-                : 'Review Kroger cart'}
+                : cartTitle}
         </h2>
         {complete ? (
           <>
             <p role="status">
               {status === 'added'
-                ? 'Kroger accepted your items. Review the store, substitutions and final prices before checkout.'
-                : 'We couldn’t confirm whether Kroger added the items. Check your cart before sending anything again.'}
+                ? inDemo()
+                  ? 'No items were sent to Kroger.'
+                  : 'Kroger accepted your items. Review the store, substitutions and final prices before checkout.'
+                : inDemo()
+                  ? 'We couldn’t confirm this sample action.'
+                  : 'We couldn’t confirm whether Kroger added the items. Check your cart before sending anything again.'}
             </p>
             <p className="k-note">Your Meal Tally checklist is unchanged. No order has been placed.</p>
             {submittedHere && otherItems}
-            <a className="primary cart-visit" href={cartLink} target="_blank" rel="noreferrer">
-              Open Kroger cart <ExternalLink size={16} />
-            </a>
+            {!inDemo() && (
+              <a className="primary cart-visit" href={cartLink} target="_blank" rel="noreferrer">
+                Open Kroger cart <ExternalLink size={16} />
+              </a>
+            )}
             <button className="cart-link" onClick={() => setComparing(true)} disabled={busy}>
-              Compare with Kroger
+              {inDemo() ? 'Compare with demo cart' : 'Compare with Kroger'}
             </button>
             <button className="cart-link" disabled={busy} onClick={() => void reset('another')}>
               I checked my cart · Review another list
             </button>
             <button className="cart-link" disabled={busy} onClick={() => void reset('disconnect')}>
-              Disconnect Kroger
+              {inDemo() ? 'Disconnect demo cart' : 'Disconnect Kroger'}
             </button>
           </>
         ) : (
@@ -229,7 +263,9 @@ export function CartReview({ data, checked, close, compareOnly = false }: Props)
                 {comparing
                   ? ''
                   : confirm
-                    ? 'Review additions to your existing Kroger cart. Already there? Adding again increases the quantity.'
+                    ? inDemo()
+                      ? 'Review the items for your sample cart. Nothing will be sent to a store.'
+                      : 'Review additions to your existing Kroger cart. Already there? Adding again increases the quantity.'
                     : 'Uncheck anything you have at home. Changes here only affect the cart.'}
                 {!confirm && review.onHand > 0
                   ? ' ' + review.onHand + ' checked off your grocery list and skipped.'
@@ -280,9 +316,7 @@ export function CartReview({ data, checked, close, compareOnly = false }: Props)
                             .join(' · ')}
                         </small>
                         {row.include && row.detail && <small>{row.detail}</small>}
-                        {row.include && row.warning && (
-                          <small className="cart-warning">{row.warning}</small>
-                        )}
+                        {row.include && row.warning && <small className="cart-warning">{row.warning}</small>}
                       </span>
                     </label>
                     <div className="cart-numbers">
@@ -321,9 +355,11 @@ export function CartReview({ data, checked, close, compareOnly = false }: Props)
             {!confirm && otherItems}
             {comparing ? (
               <div className="price-actions">
-                <a className="cart-link" href={cartLink} target="_blank" rel="noreferrer">
-                  Open Kroger cart <ExternalLink size={14} />
-                </a>
+                {!inDemo() && (
+                  <a className="cart-link" href={cartLink} target="_blank" rel="noreferrer">
+                    Open Kroger cart <ExternalLink size={14} />
+                  </a>
+                )}
                 <button className="secondary" onClick={compareOnly ? close : () => setComparing(false)}>
                   {compareOnly ? 'Done' : 'Back'}
                 </button>
@@ -336,14 +372,18 @@ export function CartReview({ data, checked, close, compareOnly = false }: Props)
                   </p>
                 )}
                 <p className="k-note">
-                  Confirm your store and final price on Kroger.{' '}
+                  {inDemo() ? 'Demo store. ' : 'Confirm your store and final price on Kroger. '}
                   {confirm
-                    ? 'This adds items only. You’ll check out on Kroger.'
+                    ? inDemo()
+                      ? 'Adding items only updates this sample cart.'
+                      : 'This adds items only. You’ll check out on Kroger.'
                     : 'Your saved matches and shopping method stay the same.'}
                 </p>
                 {pending && (
                   <p className="notice" role="status">
-                    Finish signing in on Kroger, then return here.{' '}
+                    {android && !authLink
+                      ? 'We couldn’t confirm the Kroger return. If you already finished, restart sign-in with a new link.'
+                      : 'Finish signing in on Kroger, then return here.'}{' '}
                     {authLink && (
                       <a href={authLink} target="_blank" rel="noreferrer">
                         Open sign-in
@@ -355,14 +395,16 @@ export function CartReview({ data, checked, close, compareOnly = false }: Props)
                   <details className="cart-extras">
                     <summary>Sign-in help</summary>
                     <p>
-                      If Kroger reports a redirect mismatch, the app owner can add this exact Web Redirect
-                      URL in{' '}
+                      If Kroger reports a redirect mismatch, the app owner can add this exact Web Redirect URL
+                      in{' '}
                       <a href="https://developer.kroger.com/manage/apps" target="_blank" rel="noreferrer">
                         Kroger Developers
                       </a>
                       .
                     </p>
-                    <code>{window.location.origin}/api/kroger/cart/callback</code>
+                    <code>
+                      {window.location.origin}/api/kroger/cart/{android ? 'android' : 'callback'}
+                    </code>
                   </details>
                 )}
                 {status === 'sending' && <p role="status">Waiting for Kroger…</p>}
@@ -380,7 +422,7 @@ export function CartReview({ data, checked, close, compareOnly = false }: Props)
                 {connected && !confirm && (
                   <div className="cart-account">
                     <span>
-                      <Check size={15} /> Kroger connected
+                      <Check size={15} /> {inDemo() ? 'Demo cart connected' : 'Kroger connected'}
                     </span>
                     <button className="cart-link" disabled={busy} onClick={() => void reset('disconnect')}>
                       Disconnect
@@ -401,13 +443,24 @@ export function CartReview({ data, checked, close, compareOnly = false }: Props)
                       Cancel
                     </button>
                   )}
+                  {pending && android && !authLink && (
+                    <button className="primary" disabled={busy} onClick={() => void connect()}>
+                      Restart sign-in
+                    </button>
+                  )}
                   {connected ? (
                     <button
                       className="primary"
                       disabled={busy || changed || !review.valid}
                       onClick={() => (confirm ? void add() : setApproved(review.signature))}
                     >
-                      {busy ? 'Sending…' : confirm ? 'Add to Kroger cart' : 'Review ' + products}{' '}
+                      {busy
+                        ? 'Sending…'
+                        : confirm
+                          ? inDemo()
+                            ? 'Add to demo cart'
+                            : 'Add to Kroger cart'
+                          : 'Review ' + products}{' '}
                       <ShoppingCart size={16} />
                     </button>
                   ) : (
@@ -416,7 +469,8 @@ export function CartReview({ data, checked, close, compareOnly = false }: Props)
                     status !== 'sending' &&
                     status !== 'unconfigured' && (
                       <button className="primary" disabled={busy} onClick={() => void connect()}>
-                        {busy ? 'Connecting…' : 'Connect Kroger'} <ExternalLink size={16} />
+                        {busy ? 'Connecting…' : inDemo() ? 'Connect demo cart' : 'Connect Kroger'}{' '}
+                        {!inDemo() && <ExternalLink size={16} />}
                       </button>
                     )
                   )}

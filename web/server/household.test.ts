@@ -176,17 +176,21 @@ it('accepts only the intended confirmed adult once and removes access from live 
   await as(b)
   expect((await people('join', { id, proof })).status).toBe('joined')
   expect(await people('status')).toEqual({ status: 'member', profile: 'B', role: 'adult' })
+  const linked = await read()
+  expect(linked.plan.settings.home.profiles.B.personKey).toBeTruthy()
   expect((await people('join', { id, proof })).status).toBe('denied')
   expect((await people('list')).status).toBe('denied')
   expect((await people('remove', { id: a })).status).toBe('denied')
   expect((await write(1, recordFor(first, 2))).status).toBe('denied')
-  expect((await run('meal_edit($1,$2,$3,$4)', [house, 1, { ...first, revision: 15 }, null])).status).toBe(
-    'denied',
-  )
+  expect(
+    (await run('meal_edit($1,$2,$3,$4)', [house, linked.version, { ...linked.plan, revision: 15 }, null]))
+      .status,
+  ).toBe('denied')
   await expect(
     db.query('select meal_private.commit_checked($1,$2,$3,$4)', [house, 1, first, null]),
   ).rejects.toThrow()
-  expect((await write(1, null, rice)).status).toBe('loaded')
+  expect((await write(1, null, rice)).status).toBe('conflict')
+  expect((await write(linked.version, null, rice)).status).toBe('loaded')
   await as(a)
   expect((await people('remove', { id: a })).status).toBe('conflict')
   expect((await people('remove', { id: b })).status).toBe('roster')
@@ -516,6 +520,7 @@ it('does not delete a household created after personal deletion was confirmed', 
   expect(await account('delete_check', { scope: 'personal', house: null, email })).toEqual({
     status: 'ready',
     guarded: true,
+    erasureReady: true,
   })
   const created = await createOwner()
   expect(created.status).toBe('created')
@@ -577,4 +582,135 @@ it('blocks shared owner deletion, preserves a departing member’s shared record
   await as(a)
   expect((await account('status')).status).toBe('denied')
   expect((await createOwner()).status).toBe('denied')
+})
+
+it.each(['delete', 'leave', 'remove'])(
+  'erases a linked adult after %s and protects the remaining household',
+  async (path) => {
+    const id = await invite()
+    expect((await people('join', { id, proof })).status).toBe('joined')
+    await as(a)
+    const linked = await read()
+    const plan = recordFor({ ...linked.plan, configured: true }, 2)
+    const day = '2026-12-13'
+    const journal = (weightLb: number) => ({
+      [day]: { weightLb, goalLoss: null, intake: { status: 'untracked' as const } },
+    })
+    plan.journals = { A: journal(150), B: journal(187) }
+    plan.settings.home.lead = 'B'
+    plan.settings.home.profiles.B.name = 'Private diner'
+    plan.settings.library = { ...emptyLibrary, ratings: { greek: { A: 4, B: 2 } } }
+    plan.settings.exceptions[day] = { B: plan.settings.home.profiles.B.routine }
+    plan.draft = { home: plan.settings.home, menu: plan.settings.menu }
+    const week = snapshot(plan, calendar(day, plan.settings).weeks[0], 2)
+    expect(
+      (
+        await run('meal_publish($1,$2,$3,$4,$5)', [
+          house,
+          linked.version,
+          plan,
+          JSON.stringify([week]),
+          false,
+        ])
+      ).status,
+    ).toBe('loaded')
+    const version = linked.version + 1
+    const { bindProfiles, exportBackup, previewBackup } = await import('../src/domain/backups/backup')
+    const preview = await previewBackup((await exportBackup({ ...plan, history: [week] })).text, day)
+    const [sourceA, sourceB] = Object.keys(preview.plan.settings.home.profiles)
+    const swapped = bindProfiles(preview, ['A', 'B'], { A: sourceB, B: sourceA }).plan
+    const swappedWrite = recordFor({ ...swapped, history: undefined }, 3)
+    expect(
+      (
+        await run('meal_publish($1,$2,$3,$4,$5)', [
+          house,
+          version,
+          swappedWrite,
+          JSON.stringify(swapped.history),
+          true,
+        ])
+      ).status,
+    ).toBe('linked')
+    if (path === 'remove') expect((await people('remove', { id: b })).status).toBe('roster')
+    if (path === 'leave') {
+      await as(b)
+      expect((await account('leave', { house })).status).toBe('left')
+      await as(a)
+    }
+    if (path !== 'delete') {
+      expect(
+        (
+          await people('invite', {
+            id: randomUUID(),
+            email: 'replacement@example.test',
+            profile: 'B',
+            digest,
+          })
+        ).status,
+      ).toBe('conflict')
+      expect(
+        (await run('meal_publish($1,$2,$3,$4,$5)', [house, version, recordFor(plan, 3), '[]', true])).status,
+      ).toBe('linked')
+      expect((await read()).plan.journals.B).toEqual(plan.journals.B)
+    }
+    await as(b)
+    expect(
+      (
+        await account(
+          'delete_check',
+          path === 'delete' ? { scope: 'adult', house } : { scope: 'personal', house: null },
+        )
+      ).status,
+    ).toBe('ready')
+    await db.exec('reset role')
+    await db.query('delete from auth.users where id=$1', [b])
+    expect((await db.query('select * from meal_private.profile_assignments')).rows).toEqual([])
+    await as(a)
+    const result = await read()
+    expect(result.version).toBe(version + 1)
+    const remaining = checked(result.plan)
+    expect(remaining.erasure).toBeTruthy()
+    expect(remaining.settings.home.lead).toBe('A')
+    expect(remaining.settings.home.profiles).toEqual({ A: plan.settings.home.profiles.A })
+    expect(remaining.journals).toEqual({ A: journal(150) })
+    expect(remaining.settings.library?.ratings.greek).toEqual({ A: 4 })
+    expect(remaining.settings.exceptions).toEqual({})
+    expect(remaining.draft?.home.profiles).toEqual(remaining.settings.home.profiles)
+    const archive = (await run('meal_history($1,$2,$3)', [house, result.version, 0])) as unknown as {
+      weeks: (typeof week)[]
+    }
+    expect(archive.weeks[0].people).toEqual({ A: week.people.A })
+    expect(JSON.stringify(archive.weeks)).not.toContain('Private diner')
+    expect(archive.weeks[0].bags.every((bag) => !Object.hasOwn(bag.portions, 'B'))).toBe(true)
+    expect((await write(version, null, chicken)).status).toBe('conflict')
+    expect((await write(result.version, recordFor(plan, 4))).status).toBe('conflict')
+    expect(
+      (
+        await run('meal_publish($1,$2,$3,$4,$5)', [
+          house,
+          result.version,
+          recordFor(plan, 4),
+          JSON.stringify([week]),
+          true,
+        ])
+      ).status,
+    ).toBe('conflict')
+    expect((await write(result.version, recordFor(remaining, 4))).status).toBe('loaded')
+  },
+)
+
+it('cleans only invitations for a verified address, including failed delivery', async () => {
+  await write(0, first)
+  await people('remove', { id: b })
+  const id = randomUUID()
+  await people('invite', { id, email, profile: 'B', digest })
+  await people('cancel', { id })
+  await db.exec('reset role')
+  const count = async () =>
+    (await db.query('select * from meal_private.household_invites where intended_user is null')).rows.length
+  expect(await count()).toBe(1)
+  await db.query('delete from auth.users where id=$1', [outsider])
+  expect(await count()).toBe(1)
+  await db.query('delete from auth.users where id=$1', [b])
+  expect(await count()).toBe(0)
 })

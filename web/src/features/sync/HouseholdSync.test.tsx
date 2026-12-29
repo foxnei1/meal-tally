@@ -1,4 +1,4 @@
-import { cacheCopy } from '../../data/offline'
+import { cacheCopy, forgetCopy, offlineKey, readCopy } from '../../data/offline'
 import { calendar } from '../../app/calendar'
 import { webcrypto } from 'node:crypto'
 import { exportBackup, previewBackup } from '../../domain/backups/backup'
@@ -437,6 +437,38 @@ it('suspends an open grocery editor offline and restores its unsaved input on re
   expect(screen.getByText('Newer plan available')).toBeTruthy()
 })
 
+it('keeps failed offline removal visible in sync settings until the user retries', async () => {
+  const u = user()
+  const expires = Date.now() + 3600000
+  const plan = recordFor(sample, 1)
+  const savedAt = '2026-06-16T21:00:00Z'
+  cacheCopy({ house, plan, savedAt, version: 1 }, account, expires, 'A', true)
+  localStorage.setItem('meal-tally.sync.' + account, 'cloud')
+  send.mockResolvedValueOnce(load())
+  render(<App today="2026-06-16" account={account} expires={expires} />)
+  await u.click(await screen.findByRole('button', { name: 'Sync settings' }))
+  const keep = screen.getByLabelText('Keep a read-only copy on this device') as HTMLInputElement
+  expect(keep.checked).toBe(true)
+  const remove = Storage.prototype.removeItem
+  const blocked = vi.spyOn(Storage.prototype, 'removeItem').mockImplementation(function (this: Storage, key) {
+    if (key === offlineKey) throw new DOMException('Unavailable')
+    remove.call(this, key)
+  })
+  try {
+    await u.click(keep)
+    expect(keep.checked).toBe(false)
+    expect(readCopy()).toBeUndefined()
+    expect(screen.getByText(/Couldn’t remove the offline copy/)).toBeTruthy()
+    blocked.mockRestore()
+    await u.click(button('Retry offline cleanup'))
+    expect(screen.queryByText(/Couldn’t remove the offline copy/)).toBeNull()
+    expect(localStorage.getItem(offlineKey)).toBeNull()
+  } finally {
+    blocked.mockRestore()
+    forgetCopy()
+  }
+})
+
 it('uses the trusted copy across a Sunday boundary when a new future week cannot be scheduled', async () => {
   vi.useFakeTimers({ toFake: ['Date'] })
   try {
@@ -457,5 +489,28 @@ it('uses the trusted copy across a Sunday boundary when a new future week cannot
     expect(screen.queryByText(/Saved weeks unavailable/)).toBeNull()
   } finally {
     vi.useRealTimers()
+  }
+})
+
+it('closes a stale editor and blocks a recovery export after another member erases their data', async () => {
+  await cloud()
+  const u = user()
+  const download = vi.spyOn(backups, 'download').mockResolvedValue(true)
+  try {
+    await u.click(button('Schedule'))
+    await u.selectOptions(screen.getByLabelText('Daily eating window'), '10:30')
+    send.mockResolvedValueOnce(Response.json({}, { status: 409 }))
+    await u.click(button('Use schedule'))
+    const clean = recordFor(sample, 2)
+    clean.erasure = 'aaaa0000-0000-4000-8000-000000000002'
+    delete clean.settings.home.profiles.B
+    send.mockResolvedValueOnce(load(2, clean))
+    await u.click(button('Download my draft'))
+    expect(await screen.findByText(/closed older drafts/)).toBeTruthy()
+    expect(screen.queryByText('Download my draft')).toBeNull()
+    expect(screen.queryByText('Keep editing')).toBeNull()
+    expect(download).not.toHaveBeenCalled()
+  } finally {
+    download.mockRestore()
   }
 })

@@ -1,5 +1,5 @@
 import { createPortal } from 'react-dom'
-import { Printer } from 'lucide-react'
+import { Print } from '../kitchen/Actions'
 import { methodFor } from '../../domain/catalog/library'
 import { useCookbook } from './Ratings'
 import { useNames } from '../../app/names'
@@ -24,10 +24,7 @@ export function RecipePrint({ id, scheduled }: { id: string; scheduled?: Schedul
   const columns = diners.length > 1 && diners.length <= 4
   return (
     <>
-      <button className="recipe-print-button" onClick={() => window.print()}>
-        <Printer size={16} />
-        Print recipe
-      </button>
+      <Print label="Print recipe" className="recipe-print-button" />
       {createPortal(
         <article className="recipe-paper">
           <small>

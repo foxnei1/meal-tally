@@ -1,4 +1,5 @@
 import * as v from 'valibot'
+import { apiFetch } from './reviewMode'
 
 const membership = v.variant('status', [
   v.object({ status: v.literal('unlinked') }),
@@ -30,6 +31,7 @@ const current = v.variant('status', [
   }),
   v.object({
     status: v.literal('signed-out'),
+    review: v.optional(v.boolean()),
     registration: v.optional(v.boolean()),
     resendAfter: v.optional(v.number()),
     pendingSignup: v.optional(v.boolean()),
@@ -47,10 +49,10 @@ export function setSessionTag(value?: string) {
 }
 export async function shopFetch(path: string, init: RequestInit) {
   const active = tag
-  if (!active) return fetch(path, init)
+  if (!active) return apiFetch(path, init)
   const headers = new Headers(init.headers)
   headers.set('X-Meal-Session', active)
-  const result = await fetch(path, { ...init, headers })
+  const result = await apiFetch(path, { ...init, headers })
   if (result.status === 401 && active === tag) window.dispatchEvent(new Event(recheck))
   return result
 }
@@ -80,7 +82,7 @@ export async function auth(
   action: 'session' | 'link' | 'logout' | 'invite',
   input?: Record<string, string | boolean>,
 ) {
-  const response = await fetch('/api/auth/' + action, {
+  const response = await apiFetch('/api/auth/' + action, {
     method: input ? 'POST' : 'GET',
     cache: 'no-store',
     redirect: 'error',

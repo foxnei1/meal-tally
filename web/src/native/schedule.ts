@@ -1,5 +1,5 @@
 import { Temporal } from '@js-temporal/polyfill'
-import { plannedGap, type Calendar } from '../app/calendar'
+import { calendar as buildCalendar, plannedGap, type Calendar, type Settings } from '../app/calendar'
 import type { Snapshot } from '../data/history'
 import type { Adult } from '../app/sample'
 
@@ -36,17 +36,26 @@ export type Day = {
 
 // A saved preference or a generated rotation alone cannot publish a date.
 // Only use the latest saved week, and never infer timers from a serving time.
-export function confirmedDays(calendar: Calendar, member: Adult, history: Snapshot[], zone: string) {
+export function confirmedDays(calendar: Calendar, member: Adult, history: Snapshot[], zone: string, settings?: Settings) {
   const days: Day[] = []
   const latest = new Map<string, Snapshot>()
   for (const row of history)
     if ((latest.get(row.start)?.revision ?? 0) < row.revision) latest.set(row.start, row)
-  for (const [index, week] of calendar.weeks.entries()) {
+  let weeks = calendar.weeks
+  // A Saturday fast can end after the calendar rolls forward on Sunday.
+  // Verify the previous schedule against its own saved snapshot as well.
+  const first = weeks[0]
+  const previous = Temporal.PlainDate.from(first.week.week_start).subtract({ weeks: 1 }).toString()
+  if (settings && first.boundaries.before?.[member]?.fast === 6 && latest.has(previous)) {
+    const prior = buildCalendar(previous, settings).weeks[0]
+    if (prior.plans[member]?.status !== 'infeasible') weeks = [prior, ...weeks]
+  }
+  for (const [index, week] of weeks.entries()) {
     const plan = week.plans[member]
     const row = latest.get(week.week.week_start)
     if (!row || row.zone !== zone || !row.people[member] || !plan || plan.status === 'infeasible')
       continue
-    const gap = plannedGap(calendar.weeks, index, member, plan)
+    const gap = plannedGap(weeks, index, member, plan)
     const saved = row.people[member].days
     if (
       !saved.every(
@@ -90,6 +99,24 @@ function stableId(key: string) {
   let n = 2166136261
   for (const ch of key) n = Math.imul(n ^ ch.charCodeAt(0), 16777619)
   return n & 0x7fffffff || 1
+}
+
+export function matchesTap(
+  scope: string,
+  date: string,
+  channel: Category,
+  id: number,
+  at: number,
+  zone: string,
+) {
+  if (!Number.isSafeInteger(at) || Math.abs(at) > 8.64e15) return false
+  const local = Temporal.Instant.fromEpochMilliseconds(at).toZonedDateTimeISO(zone)
+  if (local.toPlainDate().toString() !== date) return false
+  const events = {
+    weigh_in: ['check-in'], daily_plan: ['preview'], fasting_cues: ['start', 'end'],
+    grocery_reminders: ['list'], prep_reminders: ['labels'], kitchen_timers: [],
+  }
+  return events[channel].some((event) => stableId(JSON.stringify([scope, date, channel, event])) === id)
 }
 
 export function schedule(days: Day[], prefs: Preferences, zone: string, now: number, scope: string) {

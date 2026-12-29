@@ -20,12 +20,12 @@ public class PackagingTest {
         try (var html = context.getAssets().open("public/index.html")) {
             assertTrue(html.read() >= 0);
         }
-        for (String path : new String[]{"/join", "/api/auth/callback", "/api/kroger/cart/callback", "/other"}) {
+        for (String path : new String[]{"/join", "/api/auth/android", "/api/kroger/cart/android", "/api/auth/callback", "/api/kroger/cart/callback", "/other"}) {
             Intent link = new Intent(Intent.ACTION_VIEW,
                 Uri.parse("https://meal-tally.turntally-family.workers.dev" + path));
             link.setPackage(context.getPackageName());
             boolean handled = !context.getPackageManager().queryIntentActivities(link, PackageManager.MATCH_DEFAULT_ONLY).isEmpty();
-            assertEquals(!path.equals("/other"), handled);
+            assertEquals(path.equals("/join") || path.endsWith("/android"), handled);
         }
     }
 }

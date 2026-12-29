@@ -187,7 +187,7 @@ export async function deleteAccount(request: Request, env: Bindings, account: Ac
     return problem('Remove other adult logins before deleting this household.', 409)
   if (check.status !== 'ready') return problem('Check your account again.', 403)
   // Older schemas can approve the preflight without enforcing it at deletion.
-  if (check.guarded !== true) return unavailable()
+  if (check.guarded !== true || check.erasureReady !== true) return unavailable()
   const response = await send(project + '/functions/v1/household-access', {
     method: 'POST',
     redirect: 'error',

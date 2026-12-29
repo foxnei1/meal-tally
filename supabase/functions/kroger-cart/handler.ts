@@ -78,7 +78,7 @@ export function cartEndpoint(config: Config, send: typeof fetch = fetch) {
     const input = parsed.output
     // A caller selects a registered channel only. Never accept a caller-supplied URL.
     const callback = input.action !== 'add' && input.hosted
-      ? hostedCallback(config.KROGER_HOSTED_ORIGIN)
+      ? hostedCallback(config.KROGER_HOSTED_ORIGIN, input.hosted === 'android')
       : cartCallback
     if (!callback) return reply('unconfigured', {}, 503)
     if (input.action === 'start') {

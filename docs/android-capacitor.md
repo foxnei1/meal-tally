@@ -1,10 +1,20 @@
 # Meal Tally for Android
 
-The **0.5.0 pilot** uses the same accounts and cloud households as [Meal Tally on the web](https://meal-tally.turntally-family.workers.dev/). It has its own sign-in session, local data and reminder preferences. The [December 28 two-phone pass](web-pilot/hosting.md#4e-pilot-results) was on the hosted web app. Run these checks on both installed apps before accepting the Android release.
+The **0.5.2 release candidate** uses the same accounts and cloud households as [Meal Tally on the web](https://meal-tally.turntally-family.workers.dev/). It has its own sign-in session, local data and reminder preferences. The [December 28 two-phone pass](web-pilot/hosting.md#4e-pilot-results) was on the hosted web app. Run these checks on both installed apps before accepting the Android release.
+
+## Rollout for 0.5.2
+
+Build 3 replaces the held build 2. It includes separate Android return addresses, revised deletion handling and a disposable reviewer demo. Keep build 1 for the update check. Use test accounts until rollout is verified.
+
+1. Add `https://meal-tally.turntally-family.workers.dev/api/auth/android` to the Supabase Auth redirect allowlist. Preserve the exact browser callback, site URL and invitation URL. Compare [Auth configuration](../supabase/config.toml) and [email templates](../supabase/templates/) before applying. Preserve SMTP and confirmation settings.
+2. For cart access, register `https://meal-tally.turntally-family.workers.dev/api/kroger/cart/android` with Kroger alongside the existing web and local redirects. Deploy the matching [Kroger cart function](../supabase/functions/kroger-cart/) with the existing hosted origin. The Worker and relay must agree on the fixed redirect during both authorization and token exchange.
+3. Review the [Play worksheet](google-play.md) and both public pages. Apply migrations through `20261229054622_profile_erasure.sql` in order and follow the [erasure rollout](#erasure-rollout). Release the matching Worker and web assets together. If using the reviewer demo, set the secret in the Play worksheet. Run `npm run check:pilot` in web or `npm run check:pilot -- --require-review` for the reviewer build. Check public privacy and deletion links, then verify browser sign-in before installing the APK.
+4. Update both devices. A version 1 installation can still intercept web callbacks until updated or removed. Confirm that the app handles only the Android returns and `/join`. Test browser and installed-app sign-in separately with both clients present. Verify expired links show guidance, declined Kroger authorization returns safely and interrupted sign-in can restart without adding items.
+5. If rollback is needed, pause distribution of build 3 and keep support for its callback paths while users still have it installed. The browser endpoints are unchanged. Android upgrades require a higher version code and the same signing identity.
 
 ## Install and sign in
 
-1. Use **Meal-Tally-0.5.0.apk** on each test phone. The AAB is for Play Console. Use only the signed pilot APK from the release folder. If Android asks, allow the file manager to install this app and turn that permission back off afterward.
+1. Use **Meal-Tally-0.5.2.apk** on each test phone. The AAB is for Play Console. Use only the signed pilot APK from the release folder. If Android asks, allow the file manager to install this app and turn that permission back off afterward.
 2. Open Android **Settings → Apps → Meal Tally → Open by default**. Check that supported links are enabled for `meal-tally.turntally-family.workers.dev`. The menu name varies by phone. If both a web shortcut and the new app are installed, launch the new app from Android Settings the first time.
 3. Use a disposable household. Start sign-in in the installed app, then open the newest email link on that phone. Choose Meal Tally if prompted. The first sign-in requires internet access. If an email reader opens an embedded browser, use its external browser option. If a link opens the website and the app stays signed out, check supported links and request a fresh link from the app. Keep links and codes private.
 4. Repeat the [phone check](web-pilot/phone-check.md) from the installed app. Test both an invitation and a returning sign-in. Save an Android backup using the file picker. Cancel a second export and confirm it shows a cancellation. Restore only the test backup to the test household.
@@ -19,6 +29,14 @@ Use **More → Reminders**. Settings apply to the selected adult on this install
 - Keep A offline across an upcoming alert, with the read-only copy enabled. Confirm the alert can arrive without a connection. Change the plan on B, reconnect A and compare the new schedule. Sign out of A and confirm its pending reminders stop. Reopen each app at least once a week to refresh the next seven days.
 - Android can delay delivery. Never use a notification to decide whether food is safe. Record the phone models, Android versions, local times and any delay. Keep account identifiers, credentials and backup contents out of reports.
 - On the next build, install a higher version code signed with the same key over the first installation. Verify the household, settings and stale reminder cancellation on both phones.
+
+## Regression checks on both phones
+
+- Select adult B on a login linked to A, schedule a weigh-in, close the app without force-stopping it and tap the notification. Verify B is selected, then type a test weight. Tap a meal reminder and cancel the navigation prompt. Confirm the weight is still in the form.
+- Leave the planner open overnight. Tap the next day's meal preview and check the household date. Repeat at a Sunday boundary. With both weeks saved and a Saturday fast, refresh on Sunday before the first meal and confirm the end reminder is still present.
+- Interrupt a history refresh after a new revision. Restore connectivity without editing the plan. Confirm reminders return for the correct profile. Check that switching accounts or revoking access clears old alerts.
+- Open a recipe, the grocery list and prep sheet. Verify Android print preview and the saved PDF match the visible household and amounts. Cancel a recipe download, retry and reopen the saved JSON.
+- Check Privacy policy and Account deletion from the sign-in screen and Account. Use a disposable account for deletion. Confirm that visiting the page alone does not erase anything.
 
 ## Packaging and access
 
@@ -42,10 +60,20 @@ cd android
 
 On Windows use `gradlew.bat`. Run `:app:connectedDebugAndroidTest` with a connected test device for the packaging checks. Test verified email and cart links using a release signature.
 
-For release builds, supply `MEAL_TALLY_UPLOAD_KEY` as the absolute path of a private PKCS12 keystore with alias `upload`. Supply `MEAL_TALLY_UPLOAD_PASSWORD` privately to Gradle. Set `MEAL_TALLY_VERSION_CODE` to an increasing positive integer, starting at 1. Run `:app:assembleRelease :app:bundleRelease`. Check the APK with `apksigner verify --verbose --print-certs` and the AAB with `jarsigner -verify`. Keep the key and password backed up securely outside the project.
+For release builds, supply `MEAL_TALLY_UPLOAD_KEY` as the absolute path of a private PKCS12 keystore with alias `upload`. Supply `MEAL_TALLY_UPLOAD_PASSWORD` privately to Gradle. Set `MEAL_TALLY_VERSION_CODE` to an increasing positive integer, using 3 for 0.5.2. Run `:app:assembleRelease :app:bundleRelease`. Check the APK with `apksigner verify --verbose --print-certs` and the AAB with `jarsigner -verify`. Keep the key and password backed up securely outside the project.
 
 ## Google Play Internal Testing
 
 Use the signed AAB for package `dev.turntally.mealtally`. In [Play Console](https://play.google.com/console/) create the internal release, select the tester list and check the signing setup. Compare the **app signing** SHA-256 fingerprint with [assetlinks.json](../web/public/.well-known/assetlinks.json). If Google uses a different signing key, add its public fingerprint alongside the pilot fingerprint and verify the hosted JSON before inviting testers. See [Android App Links](https://developer.android.com/training/app-links/configure-assetlinks) and [Play App Signing](https://developer.android.com/studio/publish/app-signing).
 
 A Play installation signed by a different key cannot replace a sideloaded APK in place. Confirm cloud synchronization and save a private backup before uninstalling. Uninstalling removes local data and reminder preferences. Repeat sign-in, offline delivery and update checks using the Play installation.
+
+## Erasure rollout
+
+1. Pause writes, invitations and deletions during the change. Retain a protected recovery point under your retention policy. Rehearse the migration on synthetic households first. Inspect old profile reassignments, past restores and previously deleted accounts with verified support. A missing or ambiguous legacy link cannot be recovered reliably from the letters A or B. Reconcile those cases before reopening access.
+2. Apply the migrations to the target database including [profile erasure](../supabase/migrations/20261229054622_profile_erasure.sql). The migration backfills private assignments from accepted invitations and active memberships. A random key is added to each identified profile and its setup draft. Affected households advance their sync version. Their saved portions are unchanged. Release the matching Worker, asset bundle and APK before re-enabling writes. Older clients do not understand the new fields. Reload web sessions online and upgrade installed clients.
+3. Verify the database with disposable owner, adult and replacement logins. Test current membership and departure before deletion. Reject reversed backup mappings, reassignment of a reserved profile and old cloud restores. Delete the adult, verify surviving journals and frozen portions, then add a new adult profile, invite the replacement and check that the old data stays absent. Verify removal on devices after reconnecting. Repeat both demo roles if enabled.
+4. Compare the remaining household's totals and download a fresh backup. The active shopping checks reset because their quantities refer to the old household. Saved weeks keep surviving portions and available check flags. Historical grocery and bag totals are rebuilt from those frozen portions. Historical purchase rounding uses catalog packs because the old weeks did not record custom pack sizes. When the only adult profile disappears, the unlinked owner gets a new example profile to configure.
+5. Keep the erasure checks in place during rollback. If needed, pause the pilot and roll forward with a corrected build. Never restore a pre-erasure database into service without reconciling subsequent deletion requests. Manually downloaded files, printouts, disconnected devices, shared free text and provider copies require separate handling. Verify processor and retention practices before submitting Play declarations.
+
+To reproduce the release checks on a low-memory Windows workstation, use `$env:VITEST_MAX_WORKERS = '4'` before `npm run check`. This limits the number of simultaneous browser and database test processes without changing the assertions or timeouts.
