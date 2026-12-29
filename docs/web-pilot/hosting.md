@@ -65,11 +65,21 @@ The public app files and meal images use a versioned service worker cache. The b
 
 ## Verification
 
+### 4E pilot results
+
+On December 28, 2026, the tester reported that the hosted [4E release](https://github.com/foxnei1/meal-tally/commit/18e4d1b1241559d636137fec71fd194936b6bffd) passed the two-phone check on two physical Android phones. The tester also created a separate household successfully on desktop.
+
+Live email delivery worked after the tester authorized a new Supabase sending IP in Brevo. If a future sign-in or invitation stalls, [check the blocked SMTP event](#brevo-ip-authorization) before retrying.
+
+These results cover the hosted web app. The native Android build, physical kitchen trials and live Kroger cart authorization have separate checks.
+
+### Test guides and automated checks
+
 Start with the [physical phone check](phone-check.md) or [two-page checklist](phone-check.pdf). The [full walkthrough](two-phone-testing.md) includes more conflict and recovery cases. Reserve the write and restore tests for a disposable cloud household.
 
 The 4E reconnect fix was tested with two isolated, touch-enabled Chrome sessions, synthetic identities and a local database. A grocery save succeeded and its response was deliberately dropped. Tapping **Reconnect** opened the draft recovery controls, and loading the latest plan showed the same checks on both devices. An unsaved budget also survived a separate disconnect. The [regression tests](../../web/src/features/sync/HouseholdSync.test.tsx) cover manual and automatic reconnection.
 
-The live site served the login screen at phone and desktop widths. Direct links reopened sign-in. Signed-out pricing, cart status and cart connection requests returned HTTP 401. A callback without valid proof returned to sign-in. Both Kroger callback targets were checked at the Edge Function, without adding items or placing an order. Email receipt and customer authorization are separate checks on the shopper’s phone.
+The live site served the login screen at phone and desktop widths. Direct links reopened sign-in. Signed-out pricing, cart status and cart connection requests returned HTTP 401. A callback without valid proof returned to sign-in. Both Kroger callback targets were checked at the Edge Function, without adding items or placing an order. Customer authorization still needs a live test with a separate Kroger cart.
 
 | Check | Local result |
 | --- | --- |
@@ -101,7 +111,13 @@ After deploying a release, run `npm run check:pilot` from `web` with that releas
 
 **After changing email providers**, keep a working session open and use a separate browser profile to request one link for a registered account. Open it in the requesting profile. Verify delivery, successful sign-in and access to the planner. A successful settings check or a Brevo campaign test alone cannot verify the full flow.
 
-**If Brevo rejects a sign-in email with [525 5.7.1 Unauthorized IP address](https://help.brevo.com/hc/en-us/articles/115000188150-Troubleshooting-Issues-with-Brevo-SMTP)**, check [Settings → Security → Authorized IPs](https://app.brevo.com/security/authorised_ips) in Brevo. Under **Unauthorized IP addresses**, match the blocked SMTP event to the dedicated key and the time of the Supabase Auth request. The sending connection comes from Supabase. The device requesting a link uses a separate connection. Authorize only a trusted, matching entry, then request a fresh link. Leave unfamiliar entries blocked. Brevo [shares this allowlist across API and SMTP keys](https://help.brevo.com/hc/en-us/articles/5740111683858-Authorize-and-block-IP-addresses-for-API-and-SMTP-security).
+### Brevo IP authorization
+
+When Brevo blocks unknown IPs for SMTP, a new Supabase sending address can interrupt sign-in and invitation emails for any device. The phone or desktop requesting the link has a separate connection.
+
+If Brevo reports [525 5.7.1 Unauthorized IP address](https://help.brevo.com/hc/en-us/articles/115000188150-Troubleshooting-Issues-with-Brevo-SMTP), open [Settings → Security → Authorized IPs](https://app.brevo.com/security/authorised_ips). Under **Unauthorized IP addresses**, match the blocked SMTP event to the dedicated key and the time of the Supabase Auth request. Authorize only a trusted, matching entry, then request a fresh link. Leave unfamiliar entries blocked. Brevo [shares this allowlist across API and SMTP keys](https://help.brevo.com/hc/en-us/articles/5740111683858-Authorize-and-block-IP-addresses-for-API-and-SMTP-security).
+
+### Worker sessions
 
 The [Worker configuration](../../web/wrangler.jsonc) routes API calls separately from public assets and enables [redirect rejection](https://developers.cloudflare.com/workers/configuration/compatibility-flags/) on outbound calls. An opaque Secure, HttpOnly cookie identifies a private Durable Object per browser login. It stores Supabase credentials, the identity, an expiring encrypted Kroger ticket and single-use authorization state. It receives no saved household plans. Sessions last at most seven days with refresh during use. The Worker checks household membership on each authorized request and revalidates the account with Auth after five minutes of activity or at refresh. Kroger sign-in expires after ten minutes and the resulting cart connection lasts up to four hours. The session object also schedules cleanup on expiry.
 
@@ -135,7 +151,7 @@ Deploy the [household-access Edge Function](../../supabase/functions/household-a
 
 New invitees receive a Supabase Auth invitation. Reinvited confirmed accounts receive a code through the passwordless email template. Each invitation is bound to its Auth ID and exact normalized email. A verified account with a pending invitation can review sharing. Only explicit acceptance with the Worker’s proof matching the stored digest creates the adult membership. Expired, canceled and previously accepted invitations cannot be used. The server checks adult membership on each request. Each browser has its own Kroger session.
 
-Tested with simulated email delivery on desktop and phone. A disposable household on the hosted pilot verified a generated invitation code, consent, profile selection, a shared edit and revocation. The test did not send mail. Check delivery with the first real invitation.
+The 3B tests simulated email delivery on desktop and phone. A disposable household on the hosted pilot verified a generated invitation code, consent, profile selection, a shared edit and revocation. The [4E pilot](#4e-pilot-results) later verified live email delivery.
 
 ## Live updates and plan history
 

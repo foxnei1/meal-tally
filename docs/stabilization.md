@@ -1,6 +1,6 @@
 # 4D · Stabilization before Android
 
-The local build addresses all 22 findings from the [Milestone 0–4 review](milestone-review.md). The nine examples that failed under the original fuzz seed now pass. Two physical phones and a real invitation remain to be checked before Android.
+The local build addresses all 22 findings from the [Milestone 0–4 review](milestone-review.md). The nine examples that failed under the original fuzz seed now pass. The [4E pilot](web-pilot/hosting.md#4e-pilot-results) subsequently passed the hosted two-phone check on Android, including live email delivery.
 
 ## Before restoring a household
 
@@ -56,6 +56,8 @@ The Python engine checks exclusion lists, ingredient IDs and tags before solving
 The browser walkthrough used the production bundle, a local Worker household handler and an in-memory PGlite database with the project migrations. Authentication, change notifications and transport were simulated. A linked owner restored a full backup with three saved versions and three checked purchases. Restoring the conflict file then preserved seven saved versions, the edited schedule and the owner link. All data was synthetic. No live household was changed and no email was sent.
 
 ## Two-phone acceptance checklist
+
+Use a fresh copy for each run. The [December 28 pilot result](web-pilot/hosting.md#4e-pilot-results) covers the two-phone check as a whole. The extended cases below have no individual results recorded.
 
 Follow the [two-phone test guide](web-pilot/two-phone-testing.md) or [print the checklist](web-pilot/two-phone-testing.pdf). Use a disposable household with fictional profiles. Record both phone models, OS and browser versions, the build, starting revision and saved week count.
 

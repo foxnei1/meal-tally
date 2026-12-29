@@ -2,7 +2,7 @@
 
 Five reviewers each took one milestone from [the roadmap](../meal_tally_technical_specification.md#9-implementation-roadmap) at [8d5de7c](https://github.com/foxnei1/meal-tally/commit/8d5de7cb3769c1b843ca691fb7a2f095e54ebf66). They used the example catalog, synthetic households and local databases. This review covers software behavior against the project specification. It does not validate nutrition advice, food handling or a live deployment.
 
-**4D update.** The [stabilization report](stabilization.md) records the local fixes and the checks that still require devices. The tables below describe the original findings at `8d5de7c`.
+**Follow-up.** The [4D stabilization report](stabilization.md) records the local fixes. The [4E pilot results](web-pilot/hosting.md#4e-pilot-results) cover testing on two Android phones and a desktop. The tables below describe the original findings at `8d5de7c`.
 
 **Earlier releases.** Use **Backups → Download backup** for a full copy. A file from **Download my draft** after a sync conflict can include the current plan and omit older weeks. Keep that draft for reference. Restoring it over a household can erase saved weeks.
 
@@ -59,7 +59,7 @@ Repeat plan → swap → print → reload → restore together. Compare the meas
 | P2 | With the first week excluded, readings on November 16, 24 and December 1, 8, 15 pass [the elapsed-day check](../web/src/app/progress.ts#L117). November 17 is missing, yet the example still offers an adjustment. | Check all five weekly dates specified in §4.7 and explain which date is missing. | `skipWeek` |
 | P3 | [Clear all](../web/src/features/kitchen/GroceryList.tsx#L140) with just one item becomes a [single check](../web/src/data/cloudRepository.ts#L109). A concurrent second check survives silently, whereas clearing two items reports a conflict. | Send the user's operation explicitly and require the current revision for any bulk clear. | |
 
-The [pilot report](web-pilot/hosting.md#milestone-3a-implementation) records concurrent edits in two browser sessions and simulated invitation delivery. The user confirmed a desktop-to-mobile swap. Concurrent edits on two physical phones and a real invitation still need a documented check.
+The [earlier pilot](web-pilot/hosting.md#milestone-3a-implementation) covered concurrent edits in two browser sessions and simulated invitation delivery. The user confirmed a desktop-to-mobile swap. The [4E pilot](web-pilot/hosting.md#4e-pilot-results) subsequently passed the two-phone check with live email.
 
 ## Milestone 4 · Recipes, ratings and generation
 
