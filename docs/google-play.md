@@ -4,7 +4,7 @@
 
 This is the working disclosure sheet for [Phase 3](roadmap.md#phase-3--google-play). Direct Android testing and remaining product work come first. Registration is pending guidance from Google. No account type has been confirmed. No declarations or releases have been submitted. Keep support cases, credentials, invitation codes and private certificates out of release notes.
 
-The [installation guide](android-capacitor.md) covers direct distribution and the local build 7 review candidate. The [build 4 rollout record](review/android-0.5.3-rollout.md) covers the last database change.
+The [installation guide](android-capacitor.md) covers direct distribution and the build 9 pilot. The [build 4 rollout record](review/android-0.5.3-rollout.md) covers the last database change.
 
 ## Before uploading
 

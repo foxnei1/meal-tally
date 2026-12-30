@@ -1,7 +1,7 @@
 {
-  "version": "0.5.6",
-  "build": 7,
-  "bytes": 10474436,
-  "sha256": "79fbba6379b2c21c1cff88b663b05f651de54414c0476795628b823ccbf027c4",
-  "notes": "Revised equipment lists, reheating steps and shared-pan directions for different serving sizes. Family recipes include guidance for young diners."
+  "version": "0.5.8",
+  "build": 9,
+  "bytes": 10474492,
+  "sha256": "c4be924be10ea63abee53c8f6bb8cc855b2610f22fd7fa99c38b1b9cf642395c",
+  "notes": "Recipes now show how to heat beans and chickpeas in the skillet, which pans to use for leftovers and how to keep unequal portions separate. Includes a browser option for phones that restrict APK installation."
 }

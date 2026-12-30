@@ -18,7 +18,7 @@
 3. From `web`, stage only the verified APK. Set `ANDROID_HOME` to the SDK with Build Tools 37.0.0 and use JDK 21. The release script checks the compiled application ID, build, version, signing certificate, size and digest. Wrangler runs the same check on the staged file before packaging the installer. If any step fails, fix it before continuing.
 
 ```powershell
-$apk = "$HOME/Documents/Meal-Tally-Android-0.5.6/Meal-Tally-0.5.6.apk"
+$apk = "$HOME/Documents/Meal-Tally-Android-0.5.8/Meal-Tally-0.5.8.apk"
 node.exe scripts/stage-android.mjs $apk
 if ($LASTEXITCODE) { throw 'Staging failed' }
 npm.cmd run check
@@ -29,7 +29,7 @@ npx.cmd wrangler deploy --config installer/wrangler.jsonc --dry-run
 if ($LASTEXITCODE) { throw 'Installer checks failed' }
 ```
 
-4. Confirm that the installer dry run verifies the intended build and reads exactly one asset. Check the [installer configuration](../web/installer/wrangler.jsonc) for disabled public routes and preview URLs. Deploy that configuration first, then upload and deploy the corresponding main Worker version with its matching web assets. During any gap the installer refuses a mismatched digest. Reload an old page after a release. For rollback, restore the matching installer and website versions together. Returning the site to build 5 leaves phones already on build 6 or 7 at their installed version. To fix those phones in place, sign a build with a higher version code using the same key. Uninstalling clears local plans and reminders.
+4. Confirm that the installer dry run verifies the intended build and reads exactly one asset. Check the [installer configuration](../web/installer/wrangler.jsonc) for disabled public routes and preview URLs. Deploy that configuration first, then upload and deploy the corresponding main Worker version with its matching web assets. During any gap the installer refuses a mismatched digest. Reload an old page after a release. For rollback, restore the matching installer and website versions together. Returning the site to build 5 leaves phones on their installed version. After rollback, reload an old tab, verify the build 5 download against its [release record](review/android-0.5.4-rollout.md) and check that a phone on a later build can still sync. To fix those phones in place, sign a build with a higher version code using the same key. Uninstalling clears local plans and reminders.
 5. Run `npm run check:pilot -- --require-review` with the deployed web build in `dist`. This checks the public page and signed-out responses. With a disposable test login, sign in from the Android page, download the APK and compare its hash with the signed original. Sign out, reopen the page and verify it requires sign-in again. Complete the [phone checks](android-capacitor.md#install-and-sign-in).
 
 New installations and updates are initiated by the user. In-app notices are tracked in [Phase 1](roadmap.md).

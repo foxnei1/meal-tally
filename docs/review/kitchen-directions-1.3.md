@@ -1,10 +1,16 @@
-# Kitchen directions 1.3.1
+# Kitchen directions 1.3.3
 
 The [recipe book](../../reference/python/recipes.json) keeps all 48 meal IDs, meal versions and ingredient quantities from catalog `m1a.2`. The catalog, purchase yields and nutrition calculations are unchanged. The [printable booklet](../library/recipes.pdf) puts preparation guidance on page 2. The app and [offline library](../library/meal-library.html) show the relevant components with each recipe, including on printouts.
 
 Build 7 follows up on the external review of draft 1.3. The equipment list covers thermometers and reheating pans. Nine dinners now state the conditions for sharing a pan in the numbered steps. The citrus salmon amount appears where the fish is weighed. The basil toast starts with reheating leftover lentils.
 
+In build 8, recipes that reheat leftovers list a covered saucepan for each component to reheat. For example, leave the vegetables in the skillet while reheating the sirloin and quinoa in separate covered saucepans. If burners are limited, reheat the components in turns.
+
+Build 9 distinguishes food heated in the skillet from food reheated separately. The catalog tests follow each cooked ingredient to its numbered step. Of the 49 uses across 30 dishes, 34 have separate reheating instructions, 11 are served without heating and four use the skillet. This covers steps that used to assume the beans or chickpeas were already hot.
+
 ## What to check in the kitchen
+
+- In Sirloin + chickpeas, heat the drained chickpeas with the peppers. The two covered saucepans are for the rice and sirloin. For Spanish potato tortilla, use the skillet after the tortilla comes out. In the white bean skillet and chickpea shakshuka, heat each diner's beans or chickpeas in their own sauce before adding eggs. Test both newly opened canned legumes and chilled leftovers. The times are estimates. Verify leftovers reach 165°F (74°C) throughout with a thermometer.
 
 - Raw shopping weights are estimates. Cook the protein first and weigh each serving cooked. Dry grain ratios describe a batch. Weigh the listed amount after cooking. Use no-salt-added canned pulses or follow the dry preparation instructions.
 - For a shared sauté using 1 tsp per diner, two people allocated 1 and 4 tsp contribute 1 tsp each to the pan. Split the equal vegetable portions, then drizzle the remaining 3 tsp onto the second plate. If a smaller serving has less than 1 tsp available or the vegetables differ, use separate pans. Keep unequal grains, proteins and dressings separate.
@@ -20,6 +26,8 @@ Run `python docs/review/kitchen_simulator.py` from the project root. The [origin
 | 1.2 | 0 | 29 | 76 | 148 |
 | 1.3 | 0 | 17 | 32 | 57 |
 | 1.3.1 | 0 | 17 | 32 | 57 |
+| 1.3.2 | 0 | 17 | 32 | 57 |
+| 1.3.3 | 0 | 17 | 32 | 57 |
 
 The remaining flags need interpretation.
 

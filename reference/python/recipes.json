@@ -1,5 +1,5 @@
 {
-  "version": "1.3.1",
+  "version": "1.3.3",
   "status": "draft",
   "prep": {
     "kit": "Basic kit includes a kitchen scale, measuring cups and spoons, knife, cutting board, strainer and food thermometer.",
@@ -7,7 +7,7 @@
     "spices": "Use a precision scale for small spices, or split 1 g into four equal piles. Use one for 0.25 g or two for 0.5 g.",
     "shared": "Keep each diner’s oil and dressing separate. Share a pan only when every ingredient going into it has equal portions, including the oil used for cooking. Otherwise use separate pans or cook in turns and serve as ready.",
     "handling": "Raw bag weights are estimates. Unpack before cooking. Keep raw meat and seafood separate from ready-to-eat food. Check temperatures in the thickest part with a food thermometer.",
-    "cooked": "Weigh ingredients marked cooked after cooking and draining. Scale dry batches for all plates. Serve warm dishes fresh or reheat leftovers with a splash of water in a covered saucepan over medium heat. Check for 165°F (74°C) throughout with a food thermometer.",
+    "cooked": "Weigh after cooking and draining. Scale dry batches for all plates. To reheat, use the skillet where directed or separate covered saucepans with a splash of water over medium heat. Check for 165°F (74°C) throughout with a thermometer.",
     "storage": "Chill cold dishes and leftovers in shallow containers at 40°F (4°C) or below within 2 hours, or 1 hour above 90°F (32°C).",
     "egg": "Cook whole eggs until whites and yolks are firm. For a fraction, cook one extra separately and cut through yolk and white. For mixed dishes, weigh the fraction of a beaten egg before adding it. Check for 160°F (71°C) with a thermometer, or 165°F (74°C) for casseroles and leftovers.",
     "pita": "For part of a pita, warm it whole, then cut off the listed share and serve any extra filling alongside.",
@@ -84,7 +84,7 @@
       "steps": [
         {"uses": ["onion", "pepper", "oil"], "text": "Use one small pan per diner on parallel burners. Finely dice onion and sweet pepper. Soften in the oil over medium heat for 5–7 minutes until the onion looks translucent."},
         {"uses": ["cumin", "paprika", "tomato"], "text": "Crush cumin seeds with a mug. Stir in cumin and paprika over medium heat for 20 seconds. Add chopped tomatoes and juice. Simmer uncovered for 6–8 minutes, crushing the pieces."},
-        {"uses": ["chickpeas"], "text": "Stir in that diner’s weighed cooked chickpeas. Add water by the spoonful to loosen the sauce. Simmer for 2–3 minutes."},
+        {"uses": ["chickpeas"], "text": "Stir each diner’s weighed, drained cooked chickpeas into their skillet. Loosen with a spoonful of water. Simmer for 2–3 minutes or until hot. Heat leftovers to 165°F (74°C)."},
         {"uses": ["egg", "pita"], "text": "Crack each egg into a shallow well. Cover and cook on low for 7–10 minutes until whites and yolks are firm. Warm the whole pita in a dry skillet over medium heat for 30–60 seconds per side. Serve with the eggs."}
       ]
     },
@@ -149,7 +149,7 @@
       "steps": [
         {"uses": ["potato", "onion", "oil"], "text": "Use parallel pans. Weigh raw potatoes per diner. Slice thinly and simmer each portion separately in water for 6–8 minutes until tender. Drain. Soften sliced onion in half that diner’s oil over medium heat for 5 minutes."},
         {"uses": ["egg"], "text": "Add potatoes in a shallow layer. Save excess for the side. Pour in beaten eggs and cover. Cook on low for 8–12 minutes until a food thermometer reads 160°F (71°C) in the center."},
-        {"uses": ["garlic", "spinach", "beans", "paprika"], "text": "Slide onto a clean plate. Warm minced garlic in remaining oil over low heat for 30 seconds. Wilt spinach over medium heat for 1–2 minutes. Add hot cooked beans, paprika and extra potato slices."},
+        {"uses": ["garlic", "spinach", "beans", "paprika"], "text": "Slide tortilla onto a clean plate. Warm minced garlic in remaining oil on low for 30 seconds. Wilt spinach over medium heat for 1–2 minutes. Add drained cooked beans, paprika and extra potato slices. Stir in the skillet for 2–3 minutes or until hot. Heat leftovers to 165°F (74°C)."},
         {"uses": ["bread"], "text": "Toast the bread. Cut the tortilla into wedges and serve with the beans, greens and toast."}
       ]
     },
@@ -276,7 +276,7 @@
     },
     "lemon": {
       "mealVersion": 1,
-      "tools": "Lidded skillet, knife, peeler, strainer, bowls and whisk",
+      "tools": "Lidded skillet, knife, peeler, strainer, bowls, whisk and two covered saucepans",
       "steps": [
         {"uses": ["broccoli"], "text": "Cut broccoli into small florets and thinly slice the peeled stalk. Bring ¼ cup water to a simmer over medium heat in the skillet. Add broccoli, cover and steam for 4–6 minutes until fork-tender. Drain well."},
         {"uses": ["garlic", "oil", "lemon"], "text": "Make a dressing in a separate bowl for each diner. Mince the garlic finely, stir into the lemon juice and whisk in just that diner’s olive oil."},
@@ -285,7 +285,7 @@
     },
     "pepper": {
       "mealVersion": 1,
-      "tools": "Wide skillet and sharp knife",
+      "tools": "Wide skillet, sharp knife and two covered saucepans",
       "steps": [
         {"uses": ["pepper", "oil"], "text": "Seed the pepper and cut into strips. Share a pan only for equal portions with 1 tsp oil each. Otherwise cook separately with 1 tsp or the smaller amount listed. Brown the strips over medium heat for 5–7 minutes."},
         {"uses": ["garlic", "spinach"], "text": "Stir in minced garlic over medium heat for 30 seconds until fragrant. Add spinach and stir for 1–2 minutes until wilted."},
@@ -303,7 +303,7 @@
     },
     "shrimp": {
       "mealVersion": 1,
-      "tools": "Wide skillet, knife and bowls",
+      "tools": "Wide skillet, knife, bowls and two covered saucepans",
       "steps": [
         {"uses": ["pepper", "garlic", "oil"], "text": "Share a pan only for equal portions with 1 tsp oil each. Otherwise cook separately with 1 tsp or the smaller amount listed. Slice pepper into strips and soften in the oil over medium heat for 5–7 minutes. Stir in minced garlic for 30 seconds until fragrant."},
         {"uses": ["spinach", "lemon"], "text": "Turn spinach through the peppers over medium heat for 1–2 minutes until wilted. Off the heat, stir in lemon juice and scrape up the browned bits."},
@@ -312,7 +312,7 @@
     },
     "salmon": {
       "mealVersion": 1,
-      "tools": "Lidded skillet, knife, peeler, strainer, bowls and whisk",
+      "tools": "Lidded skillet, knife, peeler, strainer, bowls, whisk and two covered saucepans",
       "steps": [
         {"uses": ["broccoli", "spinach"], "text": "Cut broccoli into small florets and thinly slice the peeled stalk. Bring ¼ cup water to a simmer over medium heat in the skillet. Add broccoli, cover and steam for 4–6 minutes until fork-tender. Add spinach and cover over medium heat for 1 minute to wilt. Drain well."},
         {"uses": ["lemon", "oil"], "text": "Whisk lemon juice with each diner’s oil in separate bowls. Toss the portioned greens with half their matching dressing."},
@@ -321,9 +321,9 @@
     },
     "steak": {
       "mealVersion": 1,
-      "tools": "Wide skillet, knife and strainer",
+      "tools": "Wide skillet, knife, strainer and two covered saucepans",
       "steps": [
-        {"uses": ["pepper", "oil", "chickpeas", "oregano"], "text": "Share a pan only for equal portions with 1 tsp oil each. Otherwise cook separately with 1 tsp or the smaller amount listed. Dice the seeded pepper. Soften in the oil over medium heat for 5–7 minutes until lightly browned. Stir in drained hot cooked chickpeas and crumbled oregano."},
+        {"uses": ["pepper", "oil", "chickpeas", "oregano"], "text": "Share a pan only for equal portions with 1 tsp oil each. Otherwise cook separately with 1 tsp or the smaller amount listed. Brown diced pepper in the oil over medium heat for 5–7 minutes. Add drained cooked chickpeas and oregano. Stir in the skillet for 2–3 minutes or until hot. Heat leftovers to 165°F (74°C)."},
         {"uses": ["steak", "rice"], "text": "Reheat leftovers to 165°F (74°C) first. Slice warm cooked sirloin thinly across the grain. Weigh hot cooked rice and steak onto each plate."},
         {"uses": ["feta"], "text": "Split a shared pan of chickpeas and peppers evenly. Crumble feta over the vegetables. Drizzle each plate with its remaining oil."}
       ]
@@ -349,7 +349,7 @@
     },
     "chicken_pasta": {
       "mealVersion": 1,
-      "tools": "Wide skillet, knife, bowls and grater",
+      "tools": "Wide skillet, knife, bowls, grater and two covered saucepans",
       "steps": [
         {"uses": ["zucchini", "oil", "garlic"], "text": "Share a pan only for equal portions with 1 tsp oil each. Otherwise cook separately with 1 tsp or the smaller amount listed. Brown thin half-moons of zucchini in one layer over medium heat for 4–6 minutes. Stir in chopped garlic for 30 seconds until fragrant."},
         {"uses": ["tomato", "basil"], "text": "Add chopped tomatoes with juice and half the torn basil. Simmer uncovered for 6–8 minutes, pressing tomatoes with a spoon to form a loose sauce."},
@@ -359,7 +359,7 @@
     },
     "chicken_tray": {
       "mealVersion": 1,
-      "tools": "Sheet pan, baking parchment, knife, bowls and saucepan",
+      "tools": "Sheet pan, baking parchment, knife, bowls and covered saucepan",
       "steps": [
         {"uses": ["potato", "paprika", "oil"], "text": "Heat oven to 425°F (220°C). Weigh raw potatoes per diner. Cut narrow wedges. Toss each portion with paprika and most of its oil. With 1 tsp oil or less, add 1 tbsp water to help coat. Roast in separate groups on parchment rated for this heat for 15–20 minutes."},
         {"uses": ["pepper", "onion", "garlic"], "text": "Slice pepper and onion into strips. Toss each share with its remaining oil and minced garlic. Carefully turn wedges when golden underneath and add matching vegetables."},
@@ -369,7 +369,7 @@
     },
     "chicken_caponata": {
       "mealVersion": 1,
-      "tools": "Wide lidded skillet, knife and strainer",
+      "tools": "Wide lidded skillet, knife, strainer and two covered saucepans",
       "steps": [
         {"uses": ["eggplant", "onion", "oil"], "text": "Share a pan only for equal portions with 1 tsp oil each. Otherwise cook separately with 1 tsp or the smaller amount listed. Dice eggplant and onion. Soften in the oil over medium heat for 8–10 minutes. Add a splash of water and cover if the pan dries out."},
         {"uses": ["tomato", "olives"], "text": "Drain and pit olives before weighing and slicing. Add chopped tomatoes and olives to the softened eggplant. Simmer uncovered for 6–8 minutes until glossy and thick."},
@@ -388,7 +388,7 @@
     },
     "salmon_potato": {
       "mealVersion": 1,
-      "tools": "Saucepan per diner, knife, colander, whisk and bowls",
+      "tools": "Covered saucepan per diner, knife, colander, whisk and bowls",
       "steps": [
         {"uses": ["potato"], "text": "Weigh raw potatoes separately. Cut into even 1-inch chunks. Cover each portion with water in its own saucepan. Bring to a boil, then simmer for 10–15 minutes until fork-tender. Drain into separate bowls."},
         {"uses": ["lemon", "oil", "parsley", "beans"], "text": "Whisk each diner’s lemon juice, oil and chopped parsley separately. Reserve half of each dressing for the final step. Fold the other half into the matching warm potatoes and drained cooked beans."},
@@ -398,7 +398,7 @@
     },
     "shrimp_saganaki": {
       "mealVersion": 1,
-      "tools": "Wide skillet, knife, bowls and wooden spoon",
+      "tools": "Wide skillet, knife, bowls, wooden spoon and two covered saucepans",
       "steps": [
         {"uses": ["onion", "oil", "garlic", "oregano"], "text": "Share a pan only for equal portions with 1 tsp oil each. Otherwise cook separately with 1 tsp or the smaller amount listed. Soften finely diced onion in the oil over medium heat for 4–6 minutes. Stir in minced garlic and crushed oregano for 30 seconds until fragrant."},
         {"uses": ["tomato"], "text": "Add chopped tomatoes with their juice. Simmer uncovered for 8–10 minutes, pressing the pieces with a spoon until a trail in the sauce closes slowly."},
@@ -408,7 +408,7 @@
     },
     "shrimp_pasta": {
       "mealVersion": 1,
-      "tools": "Vegetable peeler, wide skillet, knife and bowls",
+      "tools": "Vegetable peeler, wide skillet, knife, bowls and two covered saucepans",
       "steps": [
         {"uses": ["almonds", "zucchini"], "text": "Toast chopped almonds in a dry skillet over medium-low heat for 2–3 minutes until fragrant, stirring often. Tip onto a plate. Shave zucchini into ribbons with a peeler. Thinly slice the core."},
         {"uses": ["oil", "garlic", "lemon"], "text": "Share a pan only for equal portions with 1 tsp oil each. Otherwise cook separately with 1 tsp or the smaller amount listed. Warm minced garlic in the oil over low heat for 30 seconds. Toss in zucchini over medium heat for 2–3 minutes until flexible. Off the heat, stir in lemon juice."},
@@ -426,7 +426,7 @@
     },
     "steak_tahini": {
       "mealVersion": 1,
-      "tools": "Wide skillet, knife and small whisk",
+      "tools": "Wide skillet, knife, small whisk and two covered saucepans",
       "steps": [
         {"uses": ["tahini", "lemon"], "text": "Stir lemon juice into the tahini. It will thicken at first. Whisk in water a spoonful at a time until the sauce runs off the whisk in a ribbon."},
         {"uses": ["mushroom", "onion", "oil"], "text": "Share a pan only for equal portions with 1 tsp oil each. Otherwise cook separately with 1 tsp or the smaller amount listed. Slice mushrooms and onion. Brown mushrooms in one layer in the oil over medium heat for 5–7 minutes. When dry, add onion and cook for 4–6 minutes until golden."},
@@ -435,7 +435,7 @@
     },
     "tuna_pasta": {
       "mealVersion": 1,
-      "tools": "Wide skillet, knife, strainer and fork",
+      "tools": "Wide skillet, knife, strainer, fork and covered saucepan",
       "steps": [
         {"uses": ["garlic", "oil", "tomato", "olives"], "text": "Drain and pit olives before weighing and slicing. Share a pan only for equal portions with 1 tsp oil each. Otherwise cook separately with 1 tsp or the smaller amount listed. Soften minced garlic in the oil over low heat for 30 seconds. Add diced tomatoes, their juice and olives. Simmer for 6–8 minutes until soft."},
         {"uses": ["pasta"], "text": "Reheat leftovers to 165°F (74°C) first. Weigh hot cooked pasta per plate. Split a shared pan of sauce evenly. Toss each portion with its sauce and a splash of water if needed."},
@@ -444,7 +444,7 @@
     },
     "stuffed_pepper": {
       "mealVersion": 1,
-      "tools": "Lidded skillet, knife, strainer, bowls and broiler-safe dishes",
+      "tools": "Lidded skillet, knife, strainer, bowls, broiler-safe dishes and two covered saucepans",
       "steps": [
         {"uses": ["pepper"], "text": "Halve peppers lengthwise and remove seeds and ribs. Steam cut side down with ¼ cup water in a covered skillet over medium heat for 5–7 minutes until flexible."},
         {"uses": ["tomato", "garlic", "oil", "oregano"], "text": "Drain peppers and dry skillet. Soften minced garlic in oil over low heat for 30 seconds. Add diced tomato and oregano. Simmer for 5–7 minutes until thick."},
@@ -454,7 +454,7 @@
     },
     "eggplant_pasta": {
       "mealVersion": 1,
-      "tools": "Sheet pan, parchment, knife, skillet, dishes, grater and thermometer",
+      "tools": "Sheet pan, parchment, knife, skillet, dishes, grater, thermometer and covered saucepan",
       "steps": [
         {"uses": ["eggplant", "oil"], "text": "Heat oven to 425°F (220°C). Toss diced eggplant with each diner’s oil separately. Roast in distinct groups on parchment rated for this heat for 15–20 minutes until tender, turning halfway."},
         {"uses": ["tomato", "spinach", "basil"], "text": "Reduce oven to 375°F (190°C). Simmer diced tomatoes in a skillet over medium heat for 6–8 minutes until thickened. Wilt spinach for 1–2 minutes and stir in torn basil."},
@@ -467,7 +467,7 @@
       "tools": "Lidded skillet per diner, knife, mug, spoon and toaster",
       "steps": [
         {"uses": ["cumin", "garlic", "oil", "tomato"], "text": "Use separate skillets on parallel burners. Crush cumin with a mug. Stir with minced garlic in each diner’s oil over low heat for 30 seconds until fragrant. Add chopped tomato and simmer for 6–8 minutes until pulpy."},
-        {"uses": ["beans", "spinach"], "text": "Fold in that diner’s weighed hot cooked beans. Mash a spoonful to thicken the sauce. Wilt spinach over medium heat for 1–2 minutes."},
+        {"uses": ["beans", "spinach"], "text": "Stir each diner’s weighed, drained cooked beans into their skillet. Mash a spoonful to thicken. Simmer over medium heat for 2–3 minutes or until hot. Heat leftovers to 165°F (74°C). Wilt spinach for 1–2 minutes."},
         {"uses": ["egg"], "text": "Make shallow hollows in the beans. Crack an egg into each hollow. Cover and cook on low for 7–10 minutes until whites and yolks are firm."},
         {"uses": ["bread"], "text": "Toast the bread and cut into wide strips. Serve with the skillet beans, using the toast to scoop up sauce."}
       ]

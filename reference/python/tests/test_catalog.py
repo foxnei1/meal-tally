@@ -166,15 +166,59 @@ def test_component_prep_and_shared_oil(catalog):
             assert "chilled, or reheat leftovers" in steps
 
 
-def test_reheating_equipment_and_step_order(catalog):
+# Classify by recipe and ingredient, even when the directions omit the word "reheat".
+# All other cooked components need an explicit, separate saucepan step.
+UNHEATED = {
+    "chickpeas": {"pita", "mezze", "tuna_pita", "pea_dip"},
+    "lentils": {"lentil", "frittata"},
+    "beans": {"tuna_toast", "bean_dip", "salmon_potato"},
+    "bulgur": {"shawarma"},
+    "chicken": {"shawarma"},
+}
+SKILLET = {
+    "steak": "chickpeas",
+    "shakshuka": "chickpeas",
+    "tortilla": "beans",
+    "bean_skillet": "beans",
+}
+
+
+def test_cooked_component_equipment(catalog):
     book = recipe_book(catalog)
     assert "food thermometer" in book["prep"]["kit"]
-    recipes = book["recipes"]
-    for key, method in recipes.items():
-        if any("reheat" in step["text"].lower() for step in method["steps"]):
-            assert any(vessel in method["tools"].lower() for vessel in ("saucepan", "skillet")), key
-    for key in ["steak_tagliata", "basil_toast"]:
-        assert "covered saucepan" in recipes[key]["tools"], key
+    assert "covered saucepan" in book["prep"]["cooked"]
+    for key, method in book["recipes"].items():
+        pans = []
+        for step in method["steps"]:
+            text = step["text"].lower()
+            for food in set(step["uses"]) & book["prep"]["components"].keys():
+                if SKILLET.get(key) == food:
+                    continue
+                if key in UNHEATED.get(food, ()):
+                    assert "hot cooked" not in text and "warm cooked" not in text, (key, food)
+                    continue
+                assert "reheat" in text and "165°f (74°c)" in text, (key, food)
+                pans.append(food)
+        if pans:
+            assert len(pans) <= 2, (key, pans)
+            expected = "two covered saucepans" if len(pans) == 2 else "covered saucepan"
+            assert expected in method["tools"].lower(), (key, pans)
+
+
+@pytest.mark.parametrize("key,food", SKILLET.items())
+def test_heat_legumes_in_the_skillet(catalog, key, food):
+    method = recipe_book(catalog)["recipes"][key]
+    assert "skillet" in method["tools"].lower()
+    text = next(step["text"] for step in method["steps"] if food in step["uses"]).lower()
+    assert "hot cooked" not in text and "warm cooked" not in text
+    # Heat the legumes after adding them, before plating or adding eggs.
+    after = text.split(food, 1)[1]
+    assert "simmer" in after or "stir" in after
+    assert "minutes" in after and "165°f (74°c)" in after
+
+
+def test_reheating_step_order(catalog):
+    recipes = recipe_book(catalog)["recipes"]
     lentils = recipes["basil_toast"]["steps"][0]["text"]
     assert lentils.index("Reheat") < lentils.index("Fold in")
     citrus = recipes["salmon_citrus"]["steps"]
