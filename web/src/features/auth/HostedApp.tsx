@@ -13,7 +13,8 @@ import { AccountDialog, Onboarding } from './Onboarding'
 import { cleanupWarning } from '../../data/cleanupWarning'
 import { clearReminders, android } from '../../native/notifications'
 import { returned, takeSignInReturn } from '../../native/links'
-import { PrivacyLinks } from './PrivacyLinks'
+import { PrivacyLinks, downloadPage } from './PrivacyLinks'
+import { AndroidDownload, AndroidPage } from './AndroidDownload'
 import { inDemo, startDemo } from './reviewMode'
 import { Invitation } from './Invitation'
 import { forgetDeletion, pendingDeletion, removeBrowserPlan } from './browserPlan'
@@ -132,6 +133,7 @@ function SignIn({
           email: address,
           ...(signup && registration ? { signup: true } : {}),
           ...(android ? { android: true } : {}),
+          ...(downloadPage() ? { download: true } : {}),
         })
         // Keep the address in component memory only. A correction can be sent
         // immediately, while an identical request still observes the timer.
@@ -224,7 +226,11 @@ function SignIn({
         void submit()
       }}
     >
-      <h1>{sent ? 'Check your email' : signup ? 'Create your account' : 'Sign in to Meal Tally'}</h1>
+      {downloadPage() ? (
+        <h2>{sent ? 'Check your email' : signup ? 'Create your account' : 'Sign in to download'}</h2>
+      ) : (
+        <h1>{sent ? 'Check your email' : signup ? 'Create your account' : 'Sign in to Meal Tally'}</h1>
+      )}
       {sent ? (
         <>
           {address && (
@@ -330,7 +336,7 @@ function SignIn({
         </button>
       )}
       {!sent && (
-        <a href="/join" className="switch-account">
+        <a href={downloadPage() ? '/android?invite' : '/join'} className="switch-account">
           Have an invitation code?
         </a>
       )}
@@ -580,6 +586,7 @@ export function HostedApp() {
       />
     )
   if (current?.status === 'local') return <Planner />
+  const download = downloadPage()
   if (current?.status === 'active')
     return (
       <>
@@ -619,7 +626,17 @@ export function HostedApp() {
             }}
           />
         )}
-        {current.membership?.status === 'unlinked' ? (
+        {download ? (
+          <AndroidPage>
+            <AndroidDownload key={current.tag} />
+            {current.membership?.status === 'pending' && (
+              <p className="muted">
+                Your invitation is still pending. <a href="/">Review household sharing</a> when you’re ready.
+              </p>
+            )}
+            <PrivacyLinks />
+          </AndroidPage>
+        ) : current.membership?.status === 'unlinked' ? (
           <Onboarding account={current.id} refresh={refresh} />
         ) : current.membership?.status === 'pending' ? (
           <main className="access">
@@ -643,6 +660,105 @@ export function HostedApp() {
         )}
       </>
     )
+  const signIn = (
+    <>
+      {deleted && (
+        <p role="status" className="access-message">
+          {inDemo()
+            ? 'Sample account deleted. No real account was changed.'
+            : 'Your Meal Tally account has been deleted.'}
+        </p>
+      )}
+      {offlineWarning}
+      {current?.status === 'signed-out' && cleanup && (
+        <div className="access-message">
+          <p role="alert">
+            {cleanupFailed
+              ? cleanupWarning(android, false)
+              : android
+                ? 'We couldn’t confirm an earlier request to delete this account. Signing out keeps the plan in this app. You can erase the app copy separately.'
+                : 'We couldn’t confirm an earlier request to delete this account. Signing out keeps the plan on this browser. You can erase the browser copy separately.'}
+          </p>
+          <button
+            className="secondary"
+            onClick={() => {
+              if (removeBrowserPlan(cleanup)) {
+                setCleanup(undefined)
+                setCleanupFailed(false)
+                setOfflineCleanupFailed(false)
+              } else setCleanupFailed(true)
+            }}
+          >
+            {android ? 'Permanently erase this app copy' : 'Permanently erase this browser copy'}
+          </button>
+          {!deleted && (
+            <button
+              className="switch-account"
+              onClick={() => {
+                forgetDeletion(cleanup)
+                setCleanup(undefined)
+                setCleanupFailed(false)
+              }}
+            >
+              {android ? 'Keep app copy' : 'Keep browser copy'}
+            </button>
+          )}
+        </div>
+      )}
+      {!inDemo() && current && new URLSearchParams(location.search).get('account') === 'delete' && (
+        <p className="access-message">
+          Sign in to review account deletion. Then choose Account and Delete account.
+        </p>
+      )}
+      {current && error && (
+        <p role="alert" className="access-message">
+          {error}
+        </p>
+      )}
+      {inDemo() && current ? (
+        <div className="access-message">
+          <p>Demo ended. Start again with a fresh sample household.</p>
+          <button className="primary" onClick={() => location.reload()}>
+            Return to sign in
+          </button>
+        </div>
+      ) : current ? (
+        location.pathname === '/join' || (download && new URLSearchParams(location.search).has('invite')) ? (
+          <Invitation refresh={refresh} changed={changed} installer={download} />
+        ) : (
+          <SignIn
+            review={current.review && !cleanup && !download}
+            refresh={refresh}
+            registration={current.registration}
+            resendAfter={current.resendAfter}
+            pendingSignup={current.pendingSignup}
+            failedReturn={failedReturn}
+          />
+        )
+      ) : (
+        <div className="access-message">
+          {error ? (
+            <>
+              <p role="alert">{error}</p>
+              <button
+                className="primary"
+                onClick={() => {
+                  setError('')
+                  void refresh()
+                }}
+              >
+                Try again
+              </button>
+            </>
+          ) : (
+            <p role="status">Checking sign-in…</p>
+          )}
+        </div>
+      )}
+      <PrivacyLinks />
+    </>
+  )
+  if (download) return <AndroidPage>{signIn}</AndroidPage>
   return (
     <main className="access">
       <section className="access-card">
@@ -652,100 +768,7 @@ export function HostedApp() {
             Meal Tally
           </span>
         </div>
-        {deleted && (
-          <p role="status" className="access-message">
-            {inDemo()
-              ? 'Sample account deleted. No real account was changed.'
-              : 'Your Meal Tally account has been deleted.'}
-          </p>
-        )}
-        {offlineWarning}
-        {current?.status === 'signed-out' && cleanup && (
-          <div className="access-message">
-            <p role="alert">
-              {cleanupFailed
-                ? cleanupWarning(android, false)
-                : android
-                  ? 'We couldn’t confirm an earlier request to delete this account. Signing out keeps the plan in this app. You can erase the app copy separately.'
-                  : 'We couldn’t confirm an earlier request to delete this account. Signing out keeps the plan on this browser. You can erase the browser copy separately.'}
-            </p>
-            <button
-              className="secondary"
-              onClick={() => {
-                if (removeBrowserPlan(cleanup)) {
-                  setCleanup(undefined)
-                  setCleanupFailed(false)
-                  setOfflineCleanupFailed(false)
-                } else setCleanupFailed(true)
-              }}
-            >
-              {android ? 'Permanently erase this app copy' : 'Permanently erase this browser copy'}
-            </button>
-            {!deleted && (
-              <button
-                className="switch-account"
-                onClick={() => {
-                  forgetDeletion(cleanup)
-                  setCleanup(undefined)
-                  setCleanupFailed(false)
-                }}
-              >
-                {android ? 'Keep app copy' : 'Keep browser copy'}
-              </button>
-            )}
-          </div>
-        )}
-        {!inDemo() && current && new URLSearchParams(location.search).get('account') === 'delete' && (
-          <p className="access-message">
-            Sign in to review account deletion. Then choose Account and Delete account.
-          </p>
-        )}
-        {current && error && (
-          <p role="alert" className="access-message">
-            {error}
-          </p>
-        )}
-        {inDemo() && current ? (
-          <div className="access-message">
-            <p>Demo ended. Start again with a fresh sample household.</p>
-            <button className="primary" onClick={() => location.reload()}>
-              Return to sign in
-            </button>
-          </div>
-        ) : current ? (
-          location.pathname === '/join' ? (
-            <Invitation refresh={refresh} changed={changed} />
-          ) : (
-            <SignIn
-              review={current.review && !cleanup}
-              refresh={refresh}
-              registration={current.registration}
-              resendAfter={current.resendAfter}
-              pendingSignup={current.pendingSignup}
-              failedReturn={failedReturn}
-            />
-          )
-        ) : (
-          <div className="access-message">
-            {error ? (
-              <>
-                <p role="alert">{error}</p>
-                <button
-                  className="primary"
-                  onClick={() => {
-                    setError('')
-                    void refresh()
-                  }}
-                >
-                  Try again
-                </button>
-              </>
-            ) : (
-              <p role="status">Checking sign-in…</p>
-            )}
-          </div>
-        )}
-        <PrivacyLinks />
+        {signIn}
       </section>
     </main>
   )

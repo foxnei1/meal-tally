@@ -4,6 +4,9 @@ import privacy from '../../../public/privacy/index.html?raw'
 import deletion from '../../../public/delete-account/index.html?raw'
 import { useModalDialog } from '../../components/useModalDialog'
 import { android } from '../../native/notifications'
+import { inDemo } from './reviewMode'
+
+export const downloadPage = () => !android && !inDemo() && /^\/android\/?$/.test(location.pathname)
 
 const pages = { privacy, 'delete-account': deletion }
 type Topic = keyof typeof pages
@@ -45,6 +48,8 @@ function AccountHelp({
         if (!follow(event) || !(event.target instanceof Element)) return
         const link = event.target.closest('a')
         if (!link || link.origin !== location.origin) return
+        // On the installer there is no planner behind the dialog to return to.
+        if (downloadPage() && link.pathname === '/' && !link.search) return
         event.preventDefault()
         if (link.pathname.startsWith('/delete-account/')) open('delete-account')
         else if (link.pathname.startsWith('/privacy/')) open('privacy')
@@ -93,7 +98,12 @@ export function PrivacyLink({
 
 export function PrivacyLinks({ planner }: { planner?: () => void }) {
   return (
-    <div role="navigation" className="privacy-links" aria-label="Privacy and deletion">
+    <div role="navigation" className="privacy-links" aria-label="App and account links">
+      {!android && !inDemo() && !downloadPage() && (
+        <a href="/android" target={planner ? '_blank' : undefined} rel="noopener noreferrer">
+          Get the Android app
+        </a>
+      )}
       <PrivacyLink topic="privacy" planner={planner}>
         Privacy policy
       </PrivacyLink>

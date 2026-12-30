@@ -16,6 +16,7 @@ def cookbook(data, path):
     c.setAuthor("Meal Tally")
     foods = data["foods"]
     book = data["book"]
+    prep = book["prep"]
     meals = sorted(data["meals"], key=lambda m: (m["tier"], m["name"].lower()))
 
     def block(x, top, width, height, color, radius=0):
@@ -52,7 +53,7 @@ def cookbook(data, path):
         line(
             582,
             751,
-            f"{c.getPageNumber():02}   /   {1 + len(meals) // 2}",
+            f"{c.getPageNumber():02}   /   {2 + (len(meals) + 1) // 2}",
             9,
             BOLD,
             SEA,
@@ -61,6 +62,8 @@ def cookbook(data, path):
         link(30, 769, "FoodSafety.gov thermometer chart", CHART)
         link(220, 769, "FDA egg guidance", EGGS)
         link(335, 769, "FDA safe food handling", HANDLING)
+        line(450, 751, "Prep guide · p. 2", 9, BOLD, SEA)
+        c.linkAbsolute("", "prep", (448, 38, 533, 52), thickness=0)
         line(582, 769, "Return to index", 9.5, BOLD, SEA, right=True)
         c.linkAbsolute("", "start", (499, 19, 582, 34), thickness=0)
         c.showPage()
@@ -91,12 +94,43 @@ def cookbook(data, path):
     for j, s in enumerate(
         [
             "Cards give one base serving. In Three weeks, choose a meal and print the recipe for the actual A and B amounts.",
-            "Measure different portions separately before combining. Only use the oil listed. Water is the only extra ingredient.",
+            "See page 2 for cooking raw ingredients, measuring spices and preparing separate portions.",
+            prep["seasoning"],
             "For warm dishes, start with freshly cooked food or reheat leftovers to 165°F (74°C). Check with a food thermometer.",
-            "For fish labeled to stay frozen until use, remove vacuum packaging before refrigerator thawing (FDA §3-501.13 E).",
+            "For salmon or shrimp labeled to stay frozen until use, remove vacuum packaging before refrigerator thawing.",
         ]
     ):
-        line(32, 671 + j * 15, s, 10.1, REG, MUTED, 580)
+        line(32, 669 + j * 14, s, 10.1, REG, MUTED, 580)
+    footer()
+
+    c.bookmarkPage("prep")
+    c.addOutlineEntry("Preparation and safe temperatures", "prep")
+    block(0, 0, 612, 60, SEA)
+    line(30, 38, "Preparation and safe temperatures", 22, BOLD, WHITE)
+    y = 82
+
+    def note(title, body):
+        nonlocal y
+        lines = simpleSplit(body, REG, 10, 435)
+        line(30, y, title, 10, BOLD, SEA, 136)
+        for s in lines:
+            line(145, y, s, 10)
+            y += 12
+        y += 5
+
+    note("Equipment", prep["kit"])
+    note("Separate portions", prep["shared"])
+    note("Spices", prep["spices"])
+    note("Serving warm", prep["cooked"])
+    note("Cold food and leftovers", prep["storage"])
+    note("Eggs", prep["egg"])
+    note("Pita", prep["pita"])
+    note("Raw purchases", prep["handling"])
+    for key, text in prep["components"].items():
+        note(foods[key]["name"], text)
+    if y > 716:
+        raise ValueError("Preparation guide overflow")
+    link(30, 720, "FDA Food Code §3-501.13(E) · thawing vacuum-packed seafood", prep["fishCode"])
     footer()
 
     for i, m in enumerate(meals):
@@ -142,7 +176,7 @@ def cookbook(data, path):
             units.append("Weigh oats dry.")
         if "potato" in m["base"]:
             units.append("Weigh potatoes raw.")
-        if "salmon" in m["base"]:
+        if "salmon" in m["base"] or "shrimp" in m["base"]:
             units.append("Remove vacuum wrap before refrigerator thawing.")
         if not units:
             units.append("Weigh edible portions only.")

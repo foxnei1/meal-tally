@@ -6,6 +6,7 @@
   "main": "server/hosted/worker.ts",
   "compatibility_date": "2026-01-01",
   "compatibility_flags": ["nodejs_compat", "fetch_redirect_error"],
+  "services": [{ "binding": "ANDROID_INSTALLER", "service": "meal-tally-android-installer" }],
   "durable_objects": {
     "bindings": [{ "name": "SHOPPERS", "class_name": "ShopperSession" }]
   },

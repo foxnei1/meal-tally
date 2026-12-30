@@ -2,7 +2,8 @@ import { hostedCallback } from '../cart-contract'
 import { reviewEnabled, unlockReview } from './review'
 import { ApiFailure, failed } from '../kroger-api'
 import { hostedPricing, pricingInput } from '../kroger'
-import { accounts, authApi, session, linkCookie, limited, pendingLink, type Account } from './auth'
+import { installer, installerPath, releasePath, releaseDetails } from './installer'
+import { accounts, authApi, session, linkCookie, limited, pendingLink, downloadReturn, type Account } from './auth'
 import { cartAction, cartPage, currentCart, finishCart } from './cart'
 import { household, ChangeSignal } from './household'
 import { people, membership, deleteAccount } from './membership'
@@ -33,11 +34,12 @@ const verifies = (path: string) => path === verify || path === auth + 'android'
 const link = auth + 'link'
 const redeem = auth + 'invite'
 const roster = '/api/household/people'
-function finishLink(id?: string) {
+function finishLink(request: Request, id?: string) {
+  const download = new URL(request.url).pathname === verify && downloadReturn(request)
   // An explicit empty fragment stops browsers inheriting a provider's fragment on redirect.
   const response = new Response(null, {
     status: 303,
-    headers: { ...headers, Location: id ? '/#' : '/?signin=retry#' },
+    headers: { ...headers, Location: (download ? '/android' : '/') + (id ? '#' : '?signin=retry#') },
   })
   if (id) {
     cookie(response, id)
@@ -78,6 +80,7 @@ export async function route(request: Request, env: Bindings, send: typeof fetch 
   if (path === '/api/review') return unlockReview(request, env)
   const isCart = path.startsWith(cart)
   const isAuth = path.startsWith(auth)
+  const isInstaller = path === installerPath || path === releasePath
   const page = safePage(path) || verifies(path)
   const post = isCart
     ? cartPosts.includes(path.slice(cart.length))
@@ -92,7 +95,7 @@ export async function route(request: Request, env: Bindings, send: typeof fetch 
       ? [view, link, verify, auth + 'android', androidHelp, logout, redeem, remove].includes(path)
       : isCart
         ? post || page || path === cart + 'status'
-        : [sync, roster, shop + 'status', shop + 'locations', shop + 'search', shop + 'product'].includes(
+        : [sync, roster, installerPath, releasePath, shop + 'status', shop + 'locations', shop + 'search', shop + 'product'].includes(
             path,
           ))
   )
@@ -111,14 +114,22 @@ export async function route(request: Request, env: Bindings, send: typeof fetch 
     )
   if (!host || !accounts(env) || !env.SHOPPERS || !env.AUTH_LIMIT) {
     // Discard browser callback credentials even during a partial deployment.
-    if (verifies(path)) return finishLink()
+    if (verifies(path)) return finishLink(request)
     if (cartReturn(path)) return finishCart()
     return problem('Hosted sign-in needs to be configured.', 503)
   }
+  const purpose = isInstaller
+    ? 'android'
+    : path === sync || path === roster
+      ? 'household'
+      : isAuth
+        ? 'auth'
+        : isCart
+          ? 'cart'
+          : 'pricing'
   if (
     !page &&
-    (h.get('x-meal-tally') !==
-      (path === sync || path === roster ? 'household' : isAuth ? 'auth' : isCart ? 'cart' : 'pricing') ||
+    (h.get('x-meal-tally') !== purpose ||
       (h.has('sec-fetch-site') && h.get('sec-fetch-site') !== 'same-origin') ||
       ((post || h.has('origin')) && h.get('origin') !== url.origin) ||
       (post && h.get('content-type') !== 'application/json'))
@@ -128,7 +139,7 @@ export async function route(request: Request, env: Bindings, send: typeof fetch 
     if (path === link || verifies(path) || path === redeem) {
       const ip = h.get('cf-connecting-ip') ?? 'local'
       if (!(await env.AUTH_LIMIT.limit({ key: ip })).success)
-        return verifies(path) ? finishLink() : limited('requests', 60)
+        return verifies(path) ? finishLink(request) : limited('requests', 60)
       if (path === link) return await authApi(env, send).requestLink(request)
     }
     const value = h
@@ -141,7 +152,7 @@ export async function route(request: Request, env: Bindings, send: typeof fetch 
     if (!id || !/^[\w-]{43}$/.test(id)) return accessDenied(path, request, env)
     const stub = env.SHOPPERS.get(env.SHOPPERS.idFromName(id))
     const result = await stub.fetch(request)
-    if (verifies(path)) return finishLink(result.ok ? id : undefined)
+    if (verifies(path)) return finishLink(request, result.ok ? id : undefined)
     if (cartReturn(path) && result.status !== 303) return finishCart()
     if (path === redeem && result.ok) {
       const response = cookie(new Response(result.body, result), id)
@@ -158,7 +169,7 @@ export async function route(request: Request, env: Bindings, send: typeof fetch 
     return result
   } catch {
     if (cartReturn(path)) return finishCart()
-    return verifies(path) ? finishLink() : unavailable()
+    return verifies(path) ? finishLink(request) : unavailable()
   }
 }
 
@@ -269,6 +280,8 @@ export class ShopperSession {
       })
       if (validated instanceof Response) return validated
       if (path === view) return session(validated, env)
+      if (path === releasePath) return releaseDetails()
+      if (path === installerPath) return await installer(env)
       if (path === roster) {
         const result = await people(request, env, validated, send)
         if (result !== 'left') return result

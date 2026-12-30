@@ -98,6 +98,10 @@ def recipe_book(catalog, book=None):
     recipes = book["recipes"]
     if not book["version"] or book["status"] != "draft" or recipes.keys() != catalog["meals"].keys():
         raise ValueError("Missing or unexpected recipe, version or draft status")
+    components = book.get("prep", {}).get("components", {})
+    cooked = {k for k, food in catalog["ingredients"].items() if food["state"] == "cooked"}
+    if components.keys() != cooked or any(not text.strip() for text in components.values()):
+        raise ValueError("Supply preparation instructions for each cooked ingredient")
     for key, method in recipes.items():
         meal = catalog["meals"][key]
         if method["mealVersion"] != meal["version"]:

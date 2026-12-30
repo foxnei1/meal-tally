@@ -1,0 +1,143 @@
+.access.android-page {
+  min-height: calc(100dvh - 3rem);
+}
+.access-card.android-card {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.07fr);
+  width: min(100%, 880px);
+}
+.android-intro {
+  background: #eaf6fb;
+}
+.android-intro .access-photo {
+  height: 168px;
+}
+.android-about,
+.android-install {
+  padding: clamp(22px, 4vw, 34px);
+}
+.android-install {
+  padding-bottom: 4px;
+}
+.android-about .kicker,
+.android-back,
+.android-success {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.android-about h1 {
+  margin-top: 10px;
+  font-size: clamp(1.65rem, 3vw, 2.2rem);
+}
+.android-version {
+  font-size: 0.85rem;
+  font-weight: 750;
+  margin-top: 16px;
+  color: var(--sea);
+}
+.android-protection {
+  font-size: 0.9rem;
+  margin: 12px 0 0;
+  line-height: 1.45;
+}
+.android-protection a {
+  color: var(--sea);
+  font-weight: 750;
+  text-decoration: underline;
+}
+.android-qr {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-top: 24px;
+  color: var(--muted);
+  font-size: 0.85rem;
+  line-height: 1.5;
+}
+.android-qr strong {
+  display: block;
+  color: var(--ink);
+}
+.android-qr img {
+  border-radius: 12px;
+}
+.android-panel {
+  min-width: 0;
+  align-self: center;
+}
+.android-panel .privacy-links {
+  margin: 0;
+  padding: 4px 16px;
+}
+.android-panel form {
+  padding-bottom: 12px;
+}
+.android-back {
+  justify-content: center;
+  min-height: 44px;
+  margin-bottom: 10px;
+  color: var(--sea);
+  font-weight: 750;
+  font-size: 0.9rem;
+  text-decoration: none;
+}
+.android-back:hover {
+  text-decoration: underline;
+}
+.android-install ol {
+  padding-left: 1.25rem;
+  font-size: 0.94rem;
+  line-height: 1.6;
+  margin: 22px 0;
+}
+.android-install li {
+  margin: 10px 0;
+  padding-left: 5px;
+}
+.android-install li::marker {
+  color: var(--sea);
+  font-weight: 800;
+}
+.android-install details {
+  border-block: 1px solid var(--border);
+  font-size: 0.87rem;
+}
+.android-install summary {
+  cursor: pointer;
+  color: var(--sea);
+  font-weight: 750;
+  padding: 14px 0;
+}
+.android-install details p {
+  margin-bottom: 8px;
+}
+.android-install code {
+  display: block;
+  overflow-wrap: anywhere;
+  padding-bottom: 16px;
+}
+.android-success {
+  font-size: 0.9rem;
+  margin-top: 14px;
+  color: #006449;
+}
+@media (max-width: 760px) {
+  .access-card.android-card {
+    grid-template-columns: 100%;
+    max-width: 460px;
+  }
+  .android-intro .access-photo {
+    height: 96px;
+  }
+  .android-about .muted,
+  .android-qr {
+    display: none;
+  }
+  .android-version {
+    margin-top: 8px;
+  }
+  .access.android-page {
+    padding: 12px;
+  }
+}

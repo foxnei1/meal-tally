@@ -1,46 +1,77 @@
 {
-  "version": "1.2",
+  "version": "1.3.1",
   "status": "draft",
+  "prep": {
+    "kit": "Basic kit includes a kitchen scale, measuring cups and spoons, knife, cutting board, strainer and food thermometer.",
+    "seasoning": "Use only the listed oil. Salt and black pepper are optional on savory dishes. Water and these seasonings are untracked.",
+    "spices": "Use a precision scale for small spices, or split 1 g into four equal piles. Use one for 0.25 g or two for 0.5 g.",
+    "shared": "Keep each diner’s oil and dressing separate. Share a pan only when every ingredient going into it has equal portions, including the oil used for cooking. Otherwise use separate pans or cook in turns and serve as ready.",
+    "handling": "Raw bag weights are estimates. Unpack before cooking. Keep raw meat and seafood separate from ready-to-eat food. Check temperatures in the thickest part with a food thermometer.",
+    "cooked": "Weigh ingredients marked cooked after cooking and draining. Scale dry batches for all plates. Serve warm dishes fresh or reheat leftovers with a splash of water in a covered saucepan over medium heat. Check for 165°F (74°C) throughout with a food thermometer.",
+    "storage": "Chill cold dishes and leftovers in shallow containers at 40°F (4°C) or below within 2 hours, or 1 hour above 90°F (32°C).",
+    "egg": "Cook whole eggs until whites and yolks are firm. For a fraction, cook one extra separately and cut through yolk and white. For mixed dishes, weigh the fraction of a beaten egg before adding it. Check for 160°F (71°C) with a thermometer, or 165°F (74°C) for casseroles and leftovers.",
+    "pita": "For part of a pita, warm it whole, then cut off the listed share and serve any extra filling alongside.",
+    "components": {
+      "rice": "Bring 1 cup dry brown rice and 2½ cups water to a boil in a saucepan. Cover and simmer on low for 35–45 minutes until tender, or follow the package.",
+      "quinoa": "Rinse in a fine strainer. Bring 1 cup dry quinoa and 2 cups water to a boil in a saucepan. Cover and simmer on low for 12–15 minutes until tender. Fluff.",
+      "bulgur": "Bring 1 cup dry bulgur and 2 cups water to a boil in a saucepan. Cover and simmer on low for 10–12 minutes until tender. Follow the package for finer grinds.",
+      "pasta": "Boil whole wheat pasta in a large pot of water, about 6 cups per cup of dry pasta. Stir often. Cook until just tender, about 8–12 minutes or as directed on the package. Drain.",
+      "lentils": "Rinse and drain no-salt-added canned lentils. Or sort and rinse dry lentils, bring 1 cup to a boil in 3 cups water in a saucepan and simmer on low for 15–25 minutes until tender. Drain.",
+      "chickpeas": "Rinse and drain no-salt-added canned chickpeas. Or soak sorted, rinsed dry chickpeas overnight in plenty of water in the refrigerator. Drain, cover with fresh water in a pot, bring to a boil and simmer until tender, about 1–2 hours. Drain.",
+      "beans": "Rinse and drain no-salt-added canned white beans. Or sort and rinse dry beans, then soak overnight in plenty of water in the refrigerator. Drain and boil in fresh water in a pot as directed on the package for that variety. Simmer until tender, then drain.",
+      "chicken": "Roast thawed boneless, skinless chicken breast on a sheet pan at 400°F (205°C) to 165°F (74°C) inside. Start checking at 18 minutes.",
+      "salmon": "For fish labeled to stay frozen until use, remove vacuum packaging before refrigerator thawing. Bake thawed salmon on a sheet pan at 400°F (205°C) to 145°F (63°C) inside. Start checking at 10 minutes.",
+      "steak": "Grill thawed whole sirloin steak over medium-high heat, turning halfway. Start checking at 3 minutes per side. Reach 145°F (63°C) inside, then rest at least 3 minutes before slicing.",
+      "shrimp": "For shrimp labeled to stay frozen until use, remove vacuum packaging before refrigerator thawing. Bring a saucepan of water to a boil. Add thawed, peeled shrimp. Simmer over medium heat for about 2–4 minutes until the flesh is pearly white and opaque throughout. Drain."
+    },
+    "spiceKeys": [
+      "cumin",
+      "oregano",
+      "paprika",
+      "cinnamon"
+    ],
+    "fishCode": "https://www.fda.gov/media/194741/download#page=98"
+  },
   "recipes": {
     "berry": {
       "mealVersion": 1,
-      "tools": "Small saucepan, bowl and spoon",
+      "tools": "Small saucepan, knife, bowl and spoon",
       "steps": [
-        {"uses": ["oats", "chia", "yogurt"], "text": "Weigh dry oats per diner and cook each portion separately in water as directed on the package. Let the steam subside. Stir chia into the yogurt in each person’s bowl."},
+        {"uses": ["oats", "chia", "yogurt"], "text": "Weigh dry oats per diner and cook each portion separately in water as directed on the package. For 20 g or less, use the smallest pan on low heat, stir often and add water if needed. Let the steam subside. Stir chia into the yogurt in each person’s bowl."},
         {"uses": ["blueberries", "walnuts"], "text": "Fold in the oats. If the mixture is stiff, loosen with a spoonful of water. Scatter blueberries and coarsely chopped walnuts on top."}
       ]
     },
     "pita": {
       "mealVersion": 1,
-      "tools": "Nonstick skillet, bowl, spatula and fork",
+      "tools": "Nonstick skillet, dry skillet, spatula, bowl, fork, knife and food thermometer",
       "steps": [
         {"uses": ["chickpeas", "tomato", "feta"], "text": "Weigh cooked chickpeas into a bowl per diner. Mash each portion with a splash of water until most hold together. Dice the tomato and crumble the feta."},
-        {"uses": ["egg", "oil", "spinach"], "text": "Wilt the spinach in the measured oil. Beat the eggs, pour over the spinach and gently fold with a spatula until firm with no liquid egg left."},
-        {"uses": ["pita"], "text": "Warm the pita, halve it and gently open the pockets. Spread chickpeas inside, then add the eggs, tomato and feta. Serve any overflow alongside."}
+        {"uses": ["egg", "oil", "spinach"], "text": "Wilt spinach in the oil over medium heat for 1–2 minutes. Lower to medium-low. Add beaten eggs and gently fold for 3–5 minutes until firm with no liquid egg left. Check for 160°F (71°C) in the center with a food thermometer."},
+        {"uses": ["pita"], "text": "Warm the whole pita in a second dry skillet over medium heat for 30–60 seconds per side. Halve and open the pockets. Spread chickpeas inside, then add the eggs, tomato and feta. Serve any extra alongside."}
       ]
     },
     "lentil": {
       "mealVersion": 1,
-      "tools": "Saucepan, mixing bowl, whisk and fork",
+      "tools": "Saucepan, mixing bowls, whisk, fork, knife, strainer and skillet",
       "steps": [
-        {"uses": ["egg"], "text": "Cover the eggs with water in a saucepan. Bring to a boil, then simmer until both whites and yolks are firm. Cool in cold water and peel."},
+        {"uses": ["egg"], "text": "Cover the eggs with cold water in a saucepan. Bring to a boil, then simmer gently for 10–12 minutes for large eggs, until whites and yolks are firm. Cool in cold water and peel."},
         {"uses": ["lentils", "lemon", "oil"], "text": "Whisk lemon juice and oil in a bowl per diner. Drain the cooked lentils well. Weigh each portion and stir it into the matching dressing."},
         {"uses": ["tomato", "cucumber", "feta"], "text": "Cut the tomato and cucumber into lentil-sized dice. Fold them in gently and crumble feta on top."},
-        {"uses": ["pita"], "text": "Quarter the hard-cooked eggs. Arrange on the salad and serve with warm pita wedges."}
+        {"uses": ["pita"], "text": "Quarter the hard-cooked eggs and arrange on the salad. Warm the whole pita in a dry skillet over medium heat for 30–60 seconds per side. Cut into wedges and serve alongside."}
       ]
     },
     "brunch": {
       "mealVersion": 1,
-      "tools": "Nonstick skillet, spatula, bowl and toaster",
+      "tools": "Nonstick skillet, spatula, bowl, fork, knife and food thermometer",
       "steps": [
         {"uses": ["yogurt", "blueberries"], "text": "Weigh the yogurt into a small bowl per diner. Top with blueberries and set aside."},
-        {"uses": ["pita", "avocado", "tomato"], "text": "Toast the pita whole in a dry skillet or a toaster that fits it. Cut into triangles afterward. Slice the avocado and tomato and fan them across a plate."},
-        {"uses": ["egg", "oil", "spinach"], "text": "Wilt the spinach in the oil. Add beaten eggs and slowly draw a spatula across the pan, folding the curds until firm throughout. Serve with the pita and yogurt."}
+        {"uses": ["pita", "avocado", "tomato"], "text": "Toast each pita whole in a dry skillet over medium heat for 1–2 minutes per side until crisp. Cut into triangles. Slice avocado and tomato onto the plates."},
+        {"uses": ["egg", "oil", "spinach"], "text": "Wilt spinach in the oil over medium heat for 1–2 minutes. Lower to medium-low. Add beaten eggs and gently fold for 3–5 minutes until firm with no liquid egg left. Check for 160°F (71°C) in the center with a food thermometer. Serve with the pita and yogurt."}
       ]
     },
     "tuna_toast": {
       "mealVersion": 1,
-      "tools": "Toaster, bowl and fork",
+      "tools": "Toaster, knife, strainer, bowls and fork",
       "steps": [
         {"uses": ["beans", "lemon", "oil"], "text": "Drain the cooked beans and weigh a portion per diner. In separate bowls, mash half of each portion with its lemon juice and oil until spreadable."},
         {"uses": ["tuna", "tomato", "parsley"], "text": "Flake the drained tuna into large pieces. Dice and drain the tomato. Fold both into the whole beans with chopped parsley."},
@@ -49,96 +80,96 @@
     },
     "shakshuka": {
       "mealVersion": 1,
-      "tools": "Lidded skillet, mug and spoon",
+      "tools": "Lidded skillet per diner, dry skillet, mug, knife and spoon",
       "steps": [
-        {"uses": ["onion", "pepper", "oil"], "text": "Cook one serving at a time or use a separate skillet per diner. Finely dice onion and sweet pepper. Soften in the oil until the onion looks translucent and the pepper bends under a spoon."},
-        {"uses": ["cumin", "paprika", "tomato"], "text": "Crush the cumin seeds with the bottom of a mug. Stir in the cumin and paprika, then add chopped tomatoes and their juice. Simmer uncovered, crushing the pieces."},
-        {"uses": ["chickpeas"], "text": "Stir in only that diner’s weighed cooked chickpeas. Add water a spoonful at a time until the sauce is loose enough to nestle the eggs in. Return to a gentle simmer."},
-        {"uses": ["egg", "pita"], "text": "Make a shallow well for each egg. Crack one into each well, cover and cook until both whites and yolks are firm. Scoop up the sauce with warm pita."}
+        {"uses": ["onion", "pepper", "oil"], "text": "Use one small pan per diner on parallel burners. Finely dice onion and sweet pepper. Soften in the oil over medium heat for 5–7 minutes until the onion looks translucent."},
+        {"uses": ["cumin", "paprika", "tomato"], "text": "Crush cumin seeds with a mug. Stir in cumin and paprika over medium heat for 20 seconds. Add chopped tomatoes and juice. Simmer uncovered for 6–8 minutes, crushing the pieces."},
+        {"uses": ["chickpeas"], "text": "Stir in that diner’s weighed cooked chickpeas. Add water by the spoonful to loosen the sauce. Simmer for 2–3 minutes."},
+        {"uses": ["egg", "pita"], "text": "Crack each egg into a shallow well. Cover and cook on low for 7–10 minutes until whites and yolks are firm. Warm the whole pita in a dry skillet over medium heat for 30–60 seconds per side. Serve with the eggs."}
       ]
     },
     "pear_oats": {
       "mealVersion": 1,
       "tools": "Saucepan, grater, knife and spoon",
       "steps": [
-        {"uses": ["oats", "cinnamon"], "text": "Weigh dry oats per diner and cook each portion separately in water following the package. Stir in the cinnamon while the oats are still warm."},
+        {"uses": ["oats", "cinnamon"], "text": "Weigh dry oats per diner and cook each portion separately in water following the package. For 20 g or less, use the smallest pan on low heat, stir often and add water if needed. Stir in the cinnamon while the oats are still warm."},
         {"uses": ["pear", "ricotta"], "text": "Core the pear. Grate half into the oats and dice the rest. Fold in the ricotta just enough to leave creamy streaks."},
         {"uses": ["walnuts"], "text": "Spoon into a bowl and finish with the diced pear and roughly chopped walnuts."}
       ]
     },
     "mushroom_oats": {
       "mealVersion": 1,
-      "tools": "Saucepan, nonstick skillet and grater",
+      "tools": "Saucepan, lidded nonstick skillet, knife and grater",
       "steps": [
-        {"uses": ["oats", "parmesan"], "text": "Weigh dry oats per diner and cook each portion separately in water as directed on the package. Stir grated Parmesan into each portion until creamy."},
-        {"uses": ["mushroom", "oil", "garlic", "spinach"], "text": "Reserve half the oil for the eggs. Brown sliced mushrooms in the rest in a single layer. Stir in minced garlic and spinach. As the leaves wilt, fold the vegetables into the oats."},
-        {"uses": ["egg", "orange"], "text": "Wipe out the skillet, add the reserved oil and cook the eggs over gentle heat until whites and yolks are firm. Slide onto the oats and serve with orange wedges."}
+        {"uses": ["oats", "parmesan"], "text": "Weigh dry oats per diner and cook each portion separately in water as directed on the package. For 20 g or less, use the smallest pan on low heat, stir often and add water if needed. Stir grated Parmesan into each portion until creamy."},
+        {"uses": ["mushroom", "oil", "garlic", "spinach"], "text": "Reserve half the oil for the eggs. Brown sliced mushrooms in the rest over medium heat for 5–7 minutes in one layer. Stir in minced garlic and spinach and cook for 1–2 minutes until wilted. Fold into the oats."},
+        {"uses": ["egg", "orange"], "text": "Wipe out the skillet, add the reserved oil and cook the eggs covered over medium-low heat for 5–7 minutes until whites and yolks are firm. Slide onto the oats. Weigh the peeled orange and serve in wedges."}
       ]
     },
     "frittata": {
       "mealVersion": 1,
-      "tools": "Lidded nonstick skillet and food thermometer",
+      "tools": "Lidded nonstick skillet, dry skillet, knife, fork and food thermometer",
       "steps": [
         {"uses": ["tomato", "lentils"], "text": "Dice tomato into a bowl per diner to catch the juices. Stir in each diner’s weighed, drained cooked lentils. Keep this salad separate from the eggs."},
-        {"uses": ["zucchini", "onion", "oil"], "text": "Slice the zucchini into thin half-moons and dice the onion. Soften both in the oil until no puddles remain. Spread evenly across the skillet."},
-        {"uses": ["egg", "feta"], "text": "Beat the eggs and stir in crumbled feta. Pour over the vegetables, cover and cook gently until a food thermometer reads 160°F (71°C) in the center."},
-        {"uses": ["pita"], "text": "Slide the frittata onto a clean plate. Cut into wedges and serve with the tomato lentils and warm pita."}
+        {"uses": ["zucchini", "onion", "oil"], "text": "Thinly slice zucchini and dice onion. Soften both in the oil over medium heat for 6–8 minutes until no puddles remain. Spread evenly."},
+        {"uses": ["egg", "feta"], "text": "Beat eggs with crumbled feta. Pour over vegetables. Cover and cook on low for 8–12 minutes until a food thermometer reads 160°F (71°C) in the center."},
+        {"uses": ["pita"], "text": "Slide onto a clean plate. Warm the whole pita in a dry skillet over medium heat for 30–60 seconds per side. Cut the frittata into wedges and serve with the tomato lentils and pita."}
       ]
     },
     "mezze": {
       "mealVersion": 1,
-      "tools": "Blender or sturdy fork",
+      "tools": "Knife, bowls, spoon, skillet and a blender or sturdy fork",
       "steps": [
         {"uses": ["tahini", "lemon", "chickpeas"], "text": "Make one dip per diner. Stir tahini and lemon juice together. Beat in water a spoonful at a time until smooth, then blend or mash in that diner’s weighed cooked chickpeas."},
         {"uses": ["cucumber", "pepper"], "text": "Cut the cucumber into spears and the sweet pepper into wide strips. Keep them thick enough to scoop up the dip."},
-        {"uses": ["pita", "cottage"], "text": "Spread the dip across a plate with the back of a spoon. Arrange warm pita wedges and vegetables around it. Serve the cottage cheese separately."}
+        {"uses": ["pita", "cottage"], "text": "Warm the whole pita in a dry skillet over medium heat for 30–60 seconds per side. Slice into wedges. Spread the dip over a plate and arrange the pita wedges and vegetables around it. Serve cottage cheese separately."}
       ]
     },
     "basil_toast": {
       "mealVersion": 1,
-      "tools": "Toaster and skillet",
+      "tools": "Toaster, knife, strainer, skillet and covered saucepan",
       "steps": [
-        {"uses": ["oil", "garlic", "spinach", "lentils"], "text": "Cook one serving at a time. Warm minced garlic in the oil over low heat. Add spinach when the garlic smells fragrant. Fold in that diner’s weighed cooked lentils as the leaves wilt."},
+        {"uses": ["oil", "garlic", "spinach", "lentils"], "text": "Reheat leftover lentils to 165°F (74°C) first. Warm minced garlic in the oil over low heat for 30 seconds until fragrant. Wilt spinach over medium heat for 1–2 minutes. Split a shared pan evenly, including garlic and oil. Fold in each diner’s own weighed warm cooked lentils."},
         {"uses": ["tomato", "basil"], "text": "Dice the tomato and let excess juice drain into the lentils. Tear basil leaves into small pieces and mix with the tomato."},
         {"uses": ["bread", "ricotta"], "text": "Toast the bread until crisp. Spread with ricotta and add just enough tomato to cover. Serve extra topping beside the toast with the lentils."}
       ]
     },
     "orange_chia": {
       "mealVersion": 1,
-      "tools": "Mixing bowl, knife and spoon",
+      "tools": "Covered bowls, knife, spoon and refrigerator",
       "steps": [
-        {"uses": ["oats", "chia", "yogurt"], "text": "Use rolled oats labeled ready to eat. Weigh dry oats into a bowl per diner. Stir in yogurt and chia. Add a little water if thick. Cover and refrigerate until the oats soften."},
-        {"uses": ["orange", "date"], "text": "Peel the orange and cut the segments into small chunks. Pit the dates before weighing, then chop. Fold in the dates and half the orange."},
+        {"uses": ["oats", "chia", "yogurt"], "text": "Make ahead. Weigh dry rolled oats labeled ready to eat into a bowl per diner. Stir in yogurt and chia. Loosen with water if needed. Cover and refrigerate for at least 4 hours or overnight until the oats soften."},
+        {"uses": ["orange", "date"], "text": "Weigh the peeled orange and cut into small chunks. Pit the dates before weighing, then chop. Fold in the dates and half the orange."},
         {"uses": ["pistachios"], "text": "Top each bowl with the remaining orange and crushed pistachios."}
       ]
     },
     "tortilla": {
       "mealVersion": 1,
-      "tools": "Saucepan, small lidded nonstick skillet, toaster and thermometer",
+      "tools": "Saucepan, lidded nonstick skillet per diner, knife, strainer, toaster and thermometer",
       "steps": [
-        {"uses": ["potato", "onion", "oil"], "text": "Weigh raw potatoes per diner. Slice thinly and simmer each portion separately in water until tender. Drain onto matching plates. For one tortilla at a time, soften sliced onion in half that diner’s oil in a small nonstick skillet."},
-        {"uses": ["egg"], "text": "Use a shallow potato layer. Reserve excess slices for the side. Pour in beaten eggs and cover. Cook on low until the center reaches 160°F (71°C) on a food thermometer."},
-        {"uses": ["garlic", "spinach", "beans", "paprika"], "text": "Slide onto a clean plate. Gently warm minced garlic in the remaining oil. Wilt the spinach and fold in cooked beans, paprika and any extra potato slices."},
-        {"uses": ["bread"], "text": "Cut into wedges and serve with the beans, greens and toasted bread."}
+        {"uses": ["potato", "onion", "oil"], "text": "Use parallel pans. Weigh raw potatoes per diner. Slice thinly and simmer each portion separately in water for 6–8 minutes until tender. Drain. Soften sliced onion in half that diner’s oil over medium heat for 5 minutes."},
+        {"uses": ["egg"], "text": "Add potatoes in a shallow layer. Save excess for the side. Pour in beaten eggs and cover. Cook on low for 8–12 minutes until a food thermometer reads 160°F (71°C) in the center."},
+        {"uses": ["garlic", "spinach", "beans", "paprika"], "text": "Slide onto a clean plate. Warm minced garlic in remaining oil over low heat for 30 seconds. Wilt spinach over medium heat for 1–2 minutes. Add hot cooked beans, paprika and extra potato slices."},
+        {"uses": ["bread"], "text": "Toast the bread. Cut the tortilla into wedges and serve with the beans, greens and toast."}
       ]
     },
     "strawberry_toast": {
       "mealVersion": 1,
-      "tools": "Shallow dish, nonstick skillet and thermometer",
+      "tools": "Whisk, shallow dish, knife, nonstick skillet and food thermometer",
       "steps": [
         {"uses": ["ricotta", "strawberries", "banana", "pistachios"], "text": "Weigh ricotta per diner. Whisk each portion with a splash of water until spreadable. Slice the fruit and chop the pistachios. Set aside on a clean plate."},
         {"uses": ["egg", "cinnamon", "bread"], "text": "Whisk cinnamon with a splash of water, then beat in the eggs. Soak both sides of each slice of bread, dividing all the mixture between slices."},
-        {"uses": ["oil"], "text": "Brush the skillet with the measured oil. Cook in a single layer over medium-low heat. Turn to brown both sides and check the center reaches 160°F (71°C) with a food thermometer."},
+        {"uses": ["oil"], "text": "Spread the measured oil over the skillet. Cook in a single layer over medium-low heat for 3–4 minutes per side until golden. Check the center reaches 160°F (71°C) with a food thermometer."},
         {"uses": [], "text": "Transfer to a clean plate. Layer the toast with ricotta, strawberries and banana. Scatter the pistachios over the top."}
       ]
     },
     "tuna_pita": {
       "mealVersion": 1,
-      "tools": "Two bowls and fork",
+      "tools": "Two bowls, fork, knife, strainer and skillet",
       "steps": [
         {"uses": ["tuna", "avocado", "cucumber", "lemon"], "text": "Drain the tuna, then flake it. Mash avocado with half the lemon juice and fold in the tuna. Slice the cucumber into thin rounds."},
         {"uses": ["tahini", "chickpeas", "parsley", "tomato"], "text": "Whisk tahini with the remaining lemon and a splash of water until pourable. Weigh cooked chickpeas per diner. Toss each portion separately with its dressing, chopped parsley and diced tomato."},
-        {"uses": ["pita"], "text": "Warm and halve the pitas. Ease open the pockets and fill with the tuna mixture and cucumber. Spoon the chickpea salad alongside."}
+        {"uses": ["pita"], "text": "Warm the whole pita in a dry skillet over medium heat for 30–60 seconds per side. Halve and gently open the pockets. Fill with the tuna mixture and cucumber. Spoon the chickpea salad alongside."}
       ]
     },
     "banana": {
@@ -151,7 +182,7 @@
     },
     "raspberry": {
       "mealVersion": 1,
-      "tools": "Bowl and fork",
+      "tools": "Bowl, knife and fork",
       "steps": [
         {"uses": ["raspberries", "yogurt"], "text": "Reserve a few whole berries. Crush the rest against the side of the bowl with a fork. Add yogurt and fold once or twice to leave bright streaks."},
         {"uses": ["walnuts"], "text": "Chop the walnuts. Spoon the remaining whole berries over the yogurt and finish with walnuts."}
@@ -159,15 +190,15 @@
     },
     "oat_snack": {
       "mealVersion": 1,
-      "tools": "Small saucepan, wide bowl and spoon",
+      "tools": "Small saucepan, wide bowl, knife and spoon",
       "steps": [
-        {"uses": ["oats", "chia", "yogurt"], "text": "Weigh dry oats per diner and cook each portion separately in water following the package. Let the steam subside. Stir the chia into the yogurt."},
+        {"uses": ["oats", "chia", "yogurt"], "text": "Weigh dry oats per diner and cook each portion separately in water following the package. For 20 g or less, use the smallest pan on low heat, stir often and add water if needed. Let the steam subside. Stir chia into yogurt."},
         {"uses": ["banana", "almonds"], "text": "Slice the banana. Alternate spoonfuls of oats, yogurt and banana in a wide bowl. Finish each bowl with its own measured almonds, chopped."}
       ]
     },
     "ricotta_berries": {
       "mealVersion": 1,
-      "tools": "Bowl and whisk",
+      "tools": "Bowl, knife and whisk",
       "steps": [
         {"uses": ["ricotta", "cinnamon"], "text": "Whisk the ricotta with cinnamon, adding a splash of water if needed, until light enough to mound on a spoon."},
         {"uses": ["strawberries", "pistachios"], "text": "Remove the strawberry tops and quarter the berries. Fold half into the ricotta. Top with the remaining berries and chopped shelled pistachios."}
@@ -175,19 +206,19 @@
     },
     "pea_dip": {
       "mealVersion": 1,
-      "tools": "Bowl, mug and sturdy fork",
+      "tools": "Bowl, mug, sturdy fork, knife, strainer and skillet",
       "steps": [
         {"uses": ["tahini", "lemon", "cumin"], "text": "Crush the cumin seeds with the base of a mug. Beat tahini, lemon and cumin together. Add water a spoonful at a time until the paste loosens."},
         {"uses": ["chickpeas"], "text": "Drain the cooked chickpeas and mash them into the tahini. Press the mixture against the bowl to break up any whole chickpeas."},
-        {"uses": ["cucumber", "pita"], "text": "Cut the cucumber into thick diagonal slices. Warm the pita and cut into triangles. Serve both around the hummus for dipping."}
+        {"uses": ["cucumber", "pita"], "text": "Cut cucumber into thick diagonal slices. Warm the whole pita in a dry skillet over medium heat for 30–60 seconds per side. Cut into triangles. Serve both around the hummus."}
       ]
     },
     "olive_cottage": {
       "mealVersion": 1,
-      "tools": "Toaster, knife and bowl",
+      "tools": "Toaster, knife, strainer and bowl",
       "steps": [
         {"uses": ["cucumber", "tomato", "olives"], "text": "Dice cucumber and tomato. Drain and pit the olives before weighing, then slice them into rings. Tip off excess liquid so the bowl stays creamy."},
-        {"uses": ["cottage", "oregano", "bread"], "text": "Spoon the vegetables and olives over cottage cheese. Crumble the oregano and distribute it across the bowl and toast."}
+        {"uses": ["cottage", "oregano", "bread"], "text": "Toast the bread until crisp. Spoon vegetables and olives over cottage cheese. Crumble the oregano and scatter over the bowl and toast."}
       ]
     },
     "date_boats": {
@@ -196,14 +227,14 @@
       "steps": [
         {"uses": ["date"], "text": "Slit each date down one long side. Remove the pit before weighing. Open the dates like little boats, keeping the opposite side intact."},
         {"uses": ["ricotta", "walnuts"], "text": "Stir the ricotta until smooth. Spread most on a plate, then fill the dates with small spoonfuls. Press chopped walnuts into the filling."},
-        {"uses": ["orange"], "text": "Peel and slice the orange. Arrange the orange and dates over the ricotta and scatter any remaining walnuts on top."}
+        {"uses": ["orange"], "text": "Weigh the peeled orange and slice it. Arrange the orange and dates over the ricotta and scatter any remaining walnuts on top."}
       ]
     },
     "egg_toast": {
       "mealVersion": 1,
       "tools": "Saucepan, toaster, knife and fork",
       "steps": [
-        {"uses": ["egg"], "text": "Cover the eggs with water in a saucepan. Bring to a boil, then simmer until both whites and yolks are firm. Cool in cold water and peel."},
+        {"uses": ["egg"], "text": "Cover the eggs with cold water in a saucepan. Bring to a boil, then simmer gently for 10–12 minutes for large eggs, until whites and yolks are firm. Cool in cold water and peel."},
         {"uses": ["bread", "avocado", "lemon"], "text": "Mash avocado with the lemon juice, leaving a few small chunks. Toast the bread just before assembling and spread the avocado to the edges."},
         {"uses": ["paprika", "parsley"], "text": "Slice the hard-cooked eggs and overlap the rounds on the toast. Distribute the measured paprika and chopped parsley over both the eggs and avocado."}
       ]
@@ -218,19 +249,19 @@
     },
     "bean_dip": {
       "mealVersion": 1,
-      "tools": "Bowl, grater and fork",
+      "tools": "Bowl, knife, grater and fork",
       "steps": [
-        {"uses": ["garlic", "lemon", "beans", "oil"], "text": "Grate the garlic into the lemon juice. Add drained cooked beans and olive oil. Mash against the side of the bowl, adding a splash of water if stiff."},
+        {"uses": ["garlic", "lemon", "beans", "oil"], "text": "Finely mince the garlic and stir into the lemon juice. Add drained cooked beans and olive oil. Mash against the side of the bowl, adding a splash of water if stiff."},
         {"uses": ["basil", "parmesan"], "text": "Finely slice the basil and grate the Parmesan. Fold both into the bean mixture. Leave a few coarse pieces for texture."},
         {"uses": ["pepper"], "text": "Remove the seeds and white ribs from the pepper. Cut into wide strips and use them to scoop up the dip."}
       ]
     },
     "tahini_oats": {
       "mealVersion": 1,
-      "tools": "Bowl, fork and two spoons",
+      "tools": "Covered bowl, fork, knife, two spoons and refrigerator",
       "steps": [
         {"uses": ["oats"], "text": "Use rolled oats labeled ready to eat. Weigh them dry and crush them lightly with a fork."},
-        {"uses": ["banana", "tahini", "cinnamon", "chia"], "text": "Mash the banana with the tahini and cinnamon. Stir the dry oats and chia directly into the mash. Cover and chill in the refrigerator until thick."},
+        {"uses": ["banana", "tahini", "cinnamon", "chia"], "text": "Mash the banana with tahini and cinnamon. Stir the dry oats and chia into the mash. Cover and chill in the refrigerator for 20–30 minutes until thick."},
         {"uses": ["strawberries"], "text": "Use two spoons to shape small bites. If soft, spoon into a serving bowl. Hull and slice the strawberries to serve alongside."}
       ]
     },
@@ -238,206 +269,206 @@
       "mealVersion": 1,
       "tools": "Small saucepan, bowl and knife",
       "steps": [
-        {"uses": ["oats", "yogurt"], "text": "Weigh dry oats per diner and cook each portion separately in water following the package. Let the steam subside. Spoon each portion over half that diner’s yogurt."},
-        {"uses": ["orange", "date"], "text": "Peel the orange and cut the segments into small chunks. Pit the dates before weighing each portion, then chop them. Layer each diner’s fruit over their oats."},
+        {"uses": ["oats", "yogurt"], "text": "Weigh dry oats per diner and cook each portion separately in water following the package. For 20 g or less, use the smallest pan on low heat, stir often and add water if needed. Let the steam subside. Spoon each portion over half that diner’s yogurt."},
+        {"uses": ["orange", "date"], "text": "Weigh the peeled orange and cut it into small chunks. Pit dates before weighing, then chop. Layer each diner’s fruit over their oats."},
         {"uses": ["almonds"], "text": "Top each bowl with the rest of its yogurt and its measured almonds, coarsely chopped."}
       ]
     },
     "lemon": {
       "mealVersion": 1,
-      "tools": "Lidded skillet, small bowls and whisk",
+      "tools": "Lidded skillet, knife, peeler, strainer, bowls and whisk",
       "steps": [
-        {"uses": ["broccoli"], "text": "Cut the broccoli into small, even florets. Peel and slice the stem. Steam both until bright green and just tender when pierced with a fork. Drain well."},
+        {"uses": ["broccoli"], "text": "Cut broccoli into small florets and thinly slice the peeled stalk. Bring ¼ cup water to a simmer over medium heat in the skillet. Add broccoli, cover and steam for 4–6 minutes until fork-tender. Drain well."},
         {"uses": ["garlic", "oil", "lemon"], "text": "Make a dressing in a separate bowl for each diner. Mince the garlic finely, stir into the lemon juice and whisk in just that diner’s olive oil."},
-        {"uses": ["chicken", "rice"], "text": "Weigh warm cooked rice and sliced cooked chicken onto each plate. Add the broccoli and drizzle each portion with its own dressing."}
+        {"uses": ["chicken", "rice"], "text": "Reheat leftovers to 165°F (74°C) first. Weigh the warm cooked rice and sliced cooked chicken onto each plate. Add broccoli and drizzle with each diner’s dressing."}
       ]
     },
     "pepper": {
       "mealVersion": 1,
-      "tools": "Skillet and sharp knife",
+      "tools": "Wide skillet and sharp knife",
       "steps": [
-        {"uses": ["pepper", "oil"], "text": "Seed the pepper and cut into strips. Cook one portion at a time in its own measured oil until the edges begin to brown."},
-        {"uses": ["garlic", "spinach"], "text": "Add minced garlic and stir until fragrant. Add spinach by the handful, turning it through the peppers until the leaves collapse."},
-        {"uses": ["steak", "quinoa"], "text": "Slice warm cooked sirloin thinly across the grain. Weigh cooked quinoa and steak onto each plate. Top with the matching vegetables and pan juices."}
+        {"uses": ["pepper", "oil"], "text": "Seed the pepper and cut into strips. Share a pan only for equal portions with 1 tsp oil each. Otherwise cook separately with 1 tsp or the smaller amount listed. Brown the strips over medium heat for 5–7 minutes."},
+        {"uses": ["garlic", "spinach"], "text": "Stir in minced garlic over medium heat for 30 seconds until fragrant. Add spinach and stir for 1–2 minutes until wilted."},
+        {"uses": ["steak", "quinoa"], "text": "Reheat leftovers to 165°F (74°C) first. Thinly slice warm cooked sirloin across the grain. Weigh with hot cooked quinoa per plate. Split a shared pan of vegetables and juices evenly. Drizzle each plate with its remaining oil."}
       ]
     },
     "greek": {
       "mealVersion": 1,
-      "tools": "Mixing bowls, fork and whisk",
+      "tools": "Two covered saucepans, knife, mixing bowls, fork and whisk",
       "steps": [
         {"uses": ["oregano", "lemon", "oil"], "text": "Place a dressing bowl beside each diner’s plate. Rub dried oregano into the lemon juice in each bowl and whisk in that person’s oil until cloudy."},
         {"uses": ["tomato", "cucumber"], "text": "Dice tomatoes and cucumber. Toss each portion with half its dressing and let the vegetables release a little juice."},
-        {"uses": ["quinoa", "chicken", "feta"], "text": "Fluff and weigh the cooked quinoa. Add each person’s sliced cooked chicken, vegetables and juices. Crumble feta on top and spoon over their remaining dressing."}
+        {"uses": ["quinoa", "chicken", "feta"], "text": "Serve cooked quinoa and chicken chilled, or reheat leftovers separately in covered pans to 165°F (74°C) for a warm bowl. Weigh both per plate. Top fluffed quinoa with sliced chicken, vegetables, juices, feta and the remaining dressing."}
       ]
     },
     "shrimp": {
       "mealVersion": 1,
-      "tools": "Wide skillet and bowl",
+      "tools": "Wide skillet, knife and bowls",
       "steps": [
-        {"uses": ["pepper", "garlic", "oil"], "text": "Slice the pepper into strips. Work one plate at a time. Soften the strips in that diner’s oil. Add minced garlic and stir until fragrant without browning it."},
-        {"uses": ["spinach", "lemon"], "text": "Turn spinach through the peppers until wilted. Remove from the heat and stir in the lemon juice, scraping up the browned bits."},
-        {"uses": ["shrimp", "rice"], "text": "Toss the warm cooked peeled shrimp in the garlicky vegetables and pan juices. Spoon over that diner’s weighed cooked rice."}
+        {"uses": ["pepper", "garlic", "oil"], "text": "Share a pan only for equal portions with 1 tsp oil each. Otherwise cook separately with 1 tsp or the smaller amount listed. Slice pepper into strips and soften in the oil over medium heat for 5–7 minutes. Stir in minced garlic for 30 seconds until fragrant."},
+        {"uses": ["spinach", "lemon"], "text": "Turn spinach through the peppers over medium heat for 1–2 minutes until wilted. Off the heat, stir in lemon juice and scrape up the browned bits."},
+        {"uses": ["shrimp", "rice"], "text": "Reheat leftovers to 165°F (74°C) first. Split a shared pan of vegetables and juices evenly between bowls. Toss with each diner’s weighed warm cooked peeled shrimp. Spoon over the matching hot cooked rice. Drizzle each plate with its remaining oil."}
       ]
     },
     "salmon": {
       "mealVersion": 1,
-      "tools": "Lidded skillet, bowls and whisk",
+      "tools": "Lidded skillet, knife, peeler, strainer, bowls and whisk",
       "steps": [
-        {"uses": ["broccoli", "spinach"], "text": "Cut broccoli into small florets and thinly slice the peeled stalk. Steam until just fork-tender. Lay spinach on top to wilt, then drain well."},
+        {"uses": ["broccoli", "spinach"], "text": "Cut broccoli into small florets and thinly slice the peeled stalk. Bring ¼ cup water to a simmer over medium heat in the skillet. Add broccoli, cover and steam for 4–6 minutes until fork-tender. Add spinach and cover over medium heat for 1 minute to wilt. Drain well."},
         {"uses": ["lemon", "oil"], "text": "Whisk lemon juice with each diner’s oil in separate bowls. Toss the portioned greens with half their matching dressing."},
-        {"uses": ["salmon", "rice"], "text": "Weigh the cooked rice and salmon onto each plate. Check the fish for bones. Add the greens and finish with the rest of each diner’s dressing."}
+        {"uses": ["salmon", "rice"], "text": "Reheat leftovers to 165°F (74°C) first. Check the cooked salmon for bones. Weigh hot cooked rice and salmon onto each plate. Add the greens and finish with each diner’s remaining dressing."}
       ]
     },
     "steak": {
       "mealVersion": 1,
-      "tools": "Skillet and sharp knife",
+      "tools": "Wide skillet, knife and strainer",
       "steps": [
-        {"uses": ["pepper", "oil", "chickpeas", "oregano"], "text": "Cook one portion at a time. Dice the seeded pepper. Soften in that person’s oil until lightly browned. Stir in drained cooked chickpeas and crumbled oregano."},
-        {"uses": ["steak", "rice"], "text": "Slice warm cooked sirloin thinly across the grain. Weigh cooked rice and steak onto each plate."},
-        {"uses": ["feta"], "text": "Add the matching warm chickpea and pepper mixture. Crumble feta over the vegetables."}
+        {"uses": ["pepper", "oil", "chickpeas", "oregano"], "text": "Share a pan only for equal portions with 1 tsp oil each. Otherwise cook separately with 1 tsp or the smaller amount listed. Dice the seeded pepper. Soften in the oil over medium heat for 5–7 minutes until lightly browned. Stir in drained hot cooked chickpeas and crumbled oregano."},
+        {"uses": ["steak", "rice"], "text": "Reheat leftovers to 165°F (74°C) first. Slice warm cooked sirloin thinly across the grain. Weigh hot cooked rice and steak onto each plate."},
+        {"uses": ["feta"], "text": "Split a shared pan of chickpeas and peppers evenly. Crumble feta over the vegetables. Drizzle each plate with its remaining oil."}
       ]
     },
     "herb": {
       "mealVersion": 1,
-      "tools": "Mixing bowls, knife and spoon",
+      "tools": "Two covered saucepans, mixing bowls, knife and spoon",
       "steps": [
         {"uses": ["tomato", "oregano", "oil"], "text": "Dice tomatoes into a separate bowl for each diner, catching the juices. Crumble in the oregano, add that diner’s oil and toss."},
-        {"uses": ["chicken", "rice", "spinach"], "text": "Weigh cooked rice and sliced cooked chicken onto each plate. Toss each spinach portion in its own tomato dressing just before serving."},
+        {"uses": ["chicken", "rice", "spinach"], "text": "Serve cooked rice and chicken chilled, or reheat leftovers separately in covered pans to 165°F (74°C) for a warm bowl. Weigh rice and sliced chicken per plate. Toss spinach with each diner’s tomato dressing."},
         {"uses": ["feta"], "text": "Pile the salad on top of each bowl. Spoon the remaining juices over the rice and crumble the feta over the greens."}
       ]
     },
     "shawarma": {
       "mealVersion": 1,
-      "tools": "Bowls, fork, mug, whisk and small skillet",
+      "tools": "Bowls, knife, fork, mug, whisk and small skillet",
       "steps": [
-        {"uses": ["bulgur", "parsley", "cucumber", "tomato", "lemon"], "text": "Weigh cooked bulgur into a bowl per diner. Toss each portion with its chopped parsley, diced cucumber and tomato and half its lemon juice."},
+        {"uses": ["bulgur", "parsley", "cucumber", "tomato", "lemon"], "text": "Weigh chilled cooked bulgur into a bowl per diner. Toss with chopped parsley, diced cucumber and tomato and half that diner’s lemon juice."},
         {"uses": ["tahini"], "text": "Stir the remaining lemon into the tahini. If it seizes into a paste, whisk in water one spoonful at a time until it falls in ribbons."},
-        {"uses": ["cumin", "paprika", "oil"], "text": "Crush cumin with a mug and toast briefly in a dry skillet. Take off the heat. Divide cumin and paprika among separate bowls and whisk in each diner’s oil with a splash of water."},
-        {"uses": ["chicken"], "text": "Slice and weigh cooked chicken per diner. Coat each serving in its own spiced oil. Lay over the matching tabbouleh and drizzle with tahini sauce."}
+        {"uses": ["cumin", "paprika", "oil"], "text": "Toast whole cumin seeds in a dry skillet over medium-low heat for 30–60 seconds until fragrant. Tip onto a board and crush with a mug. Measure cumin and paprika into each diner’s bowl and whisk in each diner’s oil and a splash of water."},
+        {"uses": ["chicken"], "text": "Slice and weigh chilled cooked chicken per diner. Coat each serving with its own spiced oil. Lay over the matching tabbouleh and drizzle with tahini sauce. Serve cold."}
       ]
     },
     "chicken_pasta": {
       "mealVersion": 1,
-      "tools": "Wide skillet and grater",
+      "tools": "Wide skillet, knife, bowls and grater",
       "steps": [
-        {"uses": ["zucchini", "oil", "garlic"], "text": "Cook each sauce separately. Brown thin half-moons of zucchini in that diner’s oil in a single layer. Stir in finely chopped garlic until fragrant."},
-        {"uses": ["tomato", "basil"], "text": "Add chopped tomatoes with their juice and half the torn basil. Simmer uncovered, pressing the tomatoes with a spoon until they form a loose sauce."},
-        {"uses": ["pasta", "chicken"], "text": "Weigh cooked pasta and sliced cooked chicken separately for each plate. Toss each portion with its sauce, adding a splash of water if needed to coat the pasta."},
-        {"uses": ["parmesan"], "text": "Grate Parmesan over each serving. Tear the remaining basil over the top just before serving."}
+        {"uses": ["zucchini", "oil", "garlic"], "text": "Share a pan only for equal portions with 1 tsp oil each. Otherwise cook separately with 1 tsp or the smaller amount listed. Brown thin half-moons of zucchini in one layer over medium heat for 4–6 minutes. Stir in chopped garlic for 30 seconds until fragrant."},
+        {"uses": ["tomato", "basil"], "text": "Add chopped tomatoes with juice and half the torn basil. Simmer uncovered for 6–8 minutes, pressing tomatoes with a spoon to form a loose sauce."},
+        {"uses": ["pasta", "chicken"], "text": "Reheat leftovers to 165°F (74°C) first. Weigh hot cooked pasta and sliced cooked chicken separately per plate. Split a shared pan of sauce evenly. Toss each portion with its sauce and a splash of water if needed."},
+        {"uses": ["parmesan"], "text": "Grate Parmesan over each serving. Add remaining basil. Drizzle each plate with its remaining oil."}
       ]
     },
     "chicken_tray": {
       "mealVersion": 1,
-      "tools": "Sheet pan, baking parchment and bowls",
+      "tools": "Sheet pan, baking parchment, knife, bowls and saucepan",
       "steps": [
-        {"uses": ["potato", "paprika", "oil"], "text": "Heat oven to 425°F (220°C). Weigh raw potatoes per diner. Cut narrow wedges and toss each portion with paprika and most of its oil. Roast in separate groups on parchment rated for this heat."},
-        {"uses": ["pepper", "onion", "garlic"], "text": "Slice pepper and onion into strips. Toss each share with its remaining oil and minced garlic. When the wedges color underneath, turn them and add the matching vegetables."},
-        {"uses": [], "text": "Roast until the peppers soften and a fork slips easily into the thickest wedge. Keep each portion together."},
-        {"uses": ["chicken", "parsley", "lemon"], "text": "Weigh warm cooked chicken onto each plate and add its vegetables. Spoon lemon juice and chopped parsley over the top."}
+        {"uses": ["potato", "paprika", "oil"], "text": "Heat oven to 425°F (220°C). Weigh raw potatoes per diner. Cut narrow wedges. Toss each portion with paprika and most of its oil. With 1 tsp oil or less, add 1 tbsp water to help coat. Roast in separate groups on parchment rated for this heat for 15–20 minutes."},
+        {"uses": ["pepper", "onion", "garlic"], "text": "Slice pepper and onion into strips. Toss each share with its remaining oil and minced garlic. Carefully turn wedges when golden underneath and add matching vegetables."},
+        {"uses": [], "text": "Roast for another 12–18 minutes until peppers soften and the thickest wedge is fork-tender."},
+        {"uses": ["chicken", "parsley", "lemon"], "text": "Reheat leftovers to 165°F (74°C) first. Weigh warm cooked chicken onto each plate. Add its vegetables, lemon juice and chopped parsley."}
       ]
     },
     "chicken_caponata": {
       "mealVersion": 1,
-      "tools": "Wide skillet with lid",
+      "tools": "Wide lidded skillet, knife and strainer",
       "steps": [
-        {"uses": ["eggplant", "onion", "oil"], "text": "Cook one portion at a time. Dice the eggplant and onion. Soften them in that diner’s oil. Add a splash of water and cover if the pan dries out."},
-        {"uses": ["tomato", "olives"], "text": "Drain and pit the olives before weighing and slicing. When the eggplant softens, add chopped tomatoes and olives. Simmer uncovered until glossy and thick."},
+        {"uses": ["eggplant", "onion", "oil"], "text": "Share a pan only for equal portions with 1 tsp oil each. Otherwise cook separately with 1 tsp or the smaller amount listed. Dice eggplant and onion. Soften in the oil over medium heat for 8–10 minutes. Add a splash of water and cover if the pan dries out."},
+        {"uses": ["tomato", "olives"], "text": "Drain and pit olives before weighing and slicing. Add chopped tomatoes and olives to the softened eggplant. Simmer uncovered for 6–8 minutes until glossy and thick."},
         {"uses": ["lemon", "basil"], "text": "Take the pan off the heat. Stir in lemon juice and torn basil. The relish should have some chunks of eggplant left."},
-        {"uses": ["chicken", "quinoa"], "text": "Weigh cooked quinoa and sliced cooked chicken for each diner. Add their caponata and all its juices."}
+        {"uses": ["chicken", "quinoa"], "text": "Reheat leftovers to 165°F (74°C) first. Weigh hot cooked quinoa and sliced cooked chicken per diner. Split a shared pan of relish and juices evenly. Drizzle each plate with its remaining oil."}
       ]
     },
     "salmon_citrus": {
       "mealVersion": 1,
-      "tools": "Mixing bowls, whisk and fork",
+      "tools": "Two covered saucepans, knife, mixing bowls, whisk and fork",
       "steps": [
-        {"uses": ["orange", "lemon", "oil"], "text": "Section the peeled orange over a bowl to catch the juice. Set aside the segments. Divide the juice among separate dressing bowls and whisk in each diner’s lemon juice and oil."},
-        {"uses": ["bulgur", "spinach"], "text": "Fluff and weigh cooked bulgur per bowl. Tear spinach into bite-size pieces. Toss each portion with half its own dressing."},
-        {"uses": ["salmon", "pistachios"], "text": "Break cooked salmon into large flakes, checking for bones. Tuck orange segments between the flakes and finish with chopped pistachios and the remaining dressing."}
+        {"uses": ["orange", "lemon", "oil"], "text": "Weigh the peeled orange. Section over a bowl to catch the juice. Set aside segments. Whisk each diner’s orange juice with their lemon juice and oil in separate bowls."},
+        {"uses": ["bulgur", "spinach"], "text": "Serve cooked bulgur chilled, or reheat leftovers to 165°F (74°C) in a covered pan. Fluff and weigh per bowl. Toss with torn spinach and half its dressing."},
+        {"uses": ["salmon", "pistachios"], "text": "Serve cooked salmon chilled, or reheat leftovers to 165°F (74°C) in a second covered pan. Weigh and flake, checking for bones. Tuck orange segments between flakes. Finish with chopped pistachios and remaining dressing."}
       ]
     },
     "salmon_potato": {
       "mealVersion": 1,
-      "tools": "Saucepan, colander, whisk and bowls",
+      "tools": "Saucepan per diner, knife, colander, whisk and bowls",
       "steps": [
-        {"uses": ["potato"], "text": "Weigh raw potatoes separately. Cut into even chunks. Cook each portion in its own saucepan or in turns. Cover with water and simmer until fork-tender. Drain into separate bowls."},
-        {"uses": ["lemon", "oil", "parsley", "beans"], "text": "Whisk each diner’s lemon juice, oil and chopped parsley separately. Fold into the matching warm potatoes with the drained cooked beans."},
+        {"uses": ["potato"], "text": "Weigh raw potatoes separately. Cut into even 1-inch chunks. Cover each portion with water in its own saucepan. Bring to a boil, then simmer for 10–15 minutes until fork-tender. Drain into separate bowls."},
+        {"uses": ["lemon", "oil", "parsley", "beans"], "text": "Whisk each diner’s lemon juice, oil and chopped parsley separately. Reserve half of each dressing for the final step. Fold the other half into the matching warm potatoes and drained cooked beans."},
         {"uses": ["cucumber", "olives"], "text": "Dice cucumber. Drain and pit olives before weighing, then slice. Fold both into each salad."},
-        {"uses": ["salmon"], "text": "Check cooked salmon for bones. Lay each weighed portion over its salad and spoon its dressing over the fish."}
+        {"uses": ["salmon"], "text": "Reheat leftovers to 165°F (74°C) first. Check warm cooked salmon for bones. Lay each weighed portion over its salad and spoon its reserved dressing over the fish."}
       ]
     },
     "shrimp_saganaki": {
       "mealVersion": 1,
-      "tools": "Wide skillet and wooden spoon",
+      "tools": "Wide skillet, knife, bowls and wooden spoon",
       "steps": [
-        {"uses": ["onion", "oil", "garlic", "oregano"], "text": "Make each serving separately. Soften finely diced onion in that diner’s oil. Stir in minced garlic and crushed oregano just until fragrant."},
-        {"uses": ["tomato"], "text": "Add chopped tomatoes with all their juice. Simmer uncovered, pressing the pieces with a spoon. When you drag the spoon through, the trail should close slowly."},
-        {"uses": ["bulgur", "shrimp"], "text": "Weigh warm cooked bulgur and cooked peeled shrimp for that plate. Take the sauce off the heat. Fold in the warm shrimp and spoon over the bulgur."},
-        {"uses": ["feta"], "text": "Break the feta into rough chunks over the hot sauce so some edges soften and some stay crumbly."}
+        {"uses": ["onion", "oil", "garlic", "oregano"], "text": "Share a pan only for equal portions with 1 tsp oil each. Otherwise cook separately with 1 tsp or the smaller amount listed. Soften finely diced onion in the oil over medium heat for 4–6 minutes. Stir in minced garlic and crushed oregano for 30 seconds until fragrant."},
+        {"uses": ["tomato"], "text": "Add chopped tomatoes with their juice. Simmer uncovered for 8–10 minutes, pressing the pieces with a spoon until a trail in the sauce closes slowly."},
+        {"uses": ["bulgur", "shrimp"], "text": "Reheat leftovers to 165°F (74°C) first. Weigh warm cooked bulgur and cooked peeled shrimp separately per diner. Split a shared pan of hot sauce evenly among bowls. Fold in each portion of shrimp and spoon over the bulgur."},
+        {"uses": ["feta"], "text": "Break feta into chunks over the sauce. Drizzle each plate with its remaining oil."}
       ]
     },
     "shrimp_pasta": {
       "mealVersion": 1,
-      "tools": "Vegetable peeler and wide skillet",
+      "tools": "Vegetable peeler, wide skillet, knife and bowls",
       "steps": [
-        {"uses": ["almonds", "zucchini"], "text": "Toast chopped almonds in a dry skillet until fragrant, then tip onto a plate. Use a peeler to shave long ribbons down the zucchini, slicing the core thinly."},
-        {"uses": ["oil", "garlic", "lemon"], "text": "Cook one serving at a time. Warm minced garlic gently in that diner’s oil. Add the zucchini and toss until the ribbons bend. Take off the heat and stir in lemon juice."},
-        {"uses": ["pasta", "shrimp", "parsley"], "text": "Toss that plate’s weighed warm cooked pasta and cooked shrimp with its ribbons. Add a splash of water if needed. Finish with parsley and almonds."}
+        {"uses": ["almonds", "zucchini"], "text": "Toast chopped almonds in a dry skillet over medium-low heat for 2–3 minutes until fragrant, stirring often. Tip onto a plate. Shave zucchini into ribbons with a peeler. Thinly slice the core."},
+        {"uses": ["oil", "garlic", "lemon"], "text": "Share a pan only for equal portions with 1 tsp oil each. Otherwise cook separately with 1 tsp or the smaller amount listed. Warm minced garlic in the oil over low heat for 30 seconds. Toss in zucchini over medium heat for 2–3 minutes until flexible. Off the heat, stir in lemon juice."},
+        {"uses": ["pasta", "shrimp", "parsley"], "text": "Reheat leftovers to 165°F (74°C) first. Split a shared pan of ribbons evenly. Toss each share with that diner’s weighed hot cooked pasta and shrimp. Add a splash of water if needed. Top with parsley and almonds. Drizzle each plate with its remaining oil."}
       ]
     },
     "steak_tagliata": {
       "mealVersion": 1,
-      "tools": "Sheet pan, parchment, peeler, bowls and whisk",
+      "tools": "Sheet pan, parchment, knife, peeler, bowls, whisk and covered saucepan",
       "steps": [
-        {"uses": ["potato", "oregano", "oil"], "text": "Heat oven to 425°F (220°C). Line a sheet pan with parchment rated for this heat. Weigh raw potatoes per diner. Cut thin wedges and toss each portion with oregano and half its oil. Roast in separate groups, turning until tender."},
+        {"uses": ["potato", "oregano", "oil"], "text": "Heat oven to 425°F (220°C). Line a sheet pan with parchment rated for this heat. Weigh raw potatoes per diner. Cut thin wedges. Toss each portion with oregano and half its oil. With 1 tsp oil or less, add 1 tbsp water to coat. Roast in separate groups for 25–35 minutes until tender, turning gently halfway."},
         {"uses": ["spinach", "tomato", "lemon"], "text": "Fan sliced tomatoes over spinach. Whisk each diner’s remaining oil and lemon juice separately. Spoon half of each dressing over the matching salad."},
-        {"uses": ["steak", "parmesan"], "text": "Slice warm cooked sirloin thinly across the grain. Weigh onto the salads. Add each plate’s remaining dressing, shaved Parmesan and wedges."}
+        {"uses": ["steak", "parmesan"], "text": "Reheat leftovers to 165°F (74°C) first. Slice warm cooked sirloin thinly across the grain. Weigh onto salads. Add each plate’s remaining dressing, shaved Parmesan and wedges."}
       ]
     },
     "steak_tahini": {
       "mealVersion": 1,
-      "tools": "Wide skillet and small whisk",
+      "tools": "Wide skillet, knife and small whisk",
       "steps": [
         {"uses": ["tahini", "lemon"], "text": "Stir lemon juice into the tahini. It will thicken at first. Whisk in water a spoonful at a time until the sauce runs off the whisk in a ribbon."},
-        {"uses": ["mushroom", "onion", "oil"], "text": "Slice mushrooms and onion. Cook one portion at a time. Brown mushrooms in a single layer in that diner’s oil. When their liquid evaporates, add onion and cook until golden."},
-        {"uses": ["steak", "bulgur", "parsley"], "text": "Weigh warm cooked bulgur and cooked sirloin per plate. Slice the meat across the grain and add it with the matching mushrooms. Finish with tahini sauce and parsley."}
+        {"uses": ["mushroom", "onion", "oil"], "text": "Share a pan only for equal portions with 1 tsp oil each. Otherwise cook separately with 1 tsp or the smaller amount listed. Slice mushrooms and onion. Brown mushrooms in one layer in the oil over medium heat for 5–7 minutes. When dry, add onion and cook for 4–6 minutes until golden."},
+        {"uses": ["steak", "bulgur", "parsley"], "text": "Reheat leftovers to 165°F (74°C) first. Weigh warm cooked bulgur and cooked sirloin per plate. Slice meat across the grain. Split a shared pan of vegetables evenly. Drizzle each plate with its remaining oil. Finish with tahini sauce and parsley."}
       ]
     },
     "tuna_pasta": {
       "mealVersion": 1,
-      "tools": "Skillet and fork",
+      "tools": "Wide skillet, knife, strainer and fork",
       "steps": [
-        {"uses": ["garlic", "oil", "tomato", "olives"], "text": "Drain and pit the olives before weighing and slicing. For each plate, gently soften minced garlic in that diner’s oil. Add diced tomatoes with their juice and the olives. Simmer until soft."},
-        {"uses": ["pasta"], "text": "Weigh the warm cooked pasta. Coat each serving with its own sauce, adding a splash of water if needed."},
-        {"uses": ["tuna", "parsley", "lemon"], "text": "Drain the tuna and weigh each portion. Gently fold large flakes into the matching pasta off the heat. Finish with chopped parsley and lemon juice."}
+        {"uses": ["garlic", "oil", "tomato", "olives"], "text": "Drain and pit olives before weighing and slicing. Share a pan only for equal portions with 1 tsp oil each. Otherwise cook separately with 1 tsp or the smaller amount listed. Soften minced garlic in the oil over low heat for 30 seconds. Add diced tomatoes, their juice and olives. Simmer for 6–8 minutes until soft."},
+        {"uses": ["pasta"], "text": "Reheat leftovers to 165°F (74°C) first. Weigh hot cooked pasta per plate. Split a shared pan of sauce evenly. Toss each portion with its sauce and a splash of water if needed."},
+        {"uses": ["tuna", "parsley", "lemon"], "text": "Drain tuna and weigh each portion. Fold large flakes into the matching pasta off the heat. Add chopped parsley and lemon juice. Drizzle each plate with its remaining oil."}
       ]
     },
     "stuffed_pepper": {
       "mealVersion": 1,
-      "tools": "Lidded skillet and broiler-safe dishes",
+      "tools": "Lidded skillet, knife, strainer, bowls and broiler-safe dishes",
       "steps": [
-        {"uses": ["pepper"], "text": "Halve each pepper from stem to base and remove the seeds and white ribs. Steam cut side down in a covered skillet with a little water until the walls just start to bend."},
-        {"uses": ["tomato", "garlic", "oil", "oregano"], "text": "Drain the peppers. Soften minced garlic in the oil, then add diced tomato and oregano. Simmer until almost all the loose tomato juice is gone."},
-        {"uses": ["lentils", "quinoa"], "text": "Fold each diner’s cooked lentils and quinoa into their tomato mixture. In separate broiler-safe dishes, mound most of the filling beside each pepper and spoon a little into the halves."},
-        {"uses": ["feta"], "text": "Crumble each diner’s feta over both. Set the rack for broiling as directed by the oven manual, about 6 inches from the heat if allowed. Broil until lightly golden, watching closely."}
+        {"uses": ["pepper"], "text": "Halve peppers lengthwise and remove seeds and ribs. Steam cut side down with ¼ cup water in a covered skillet over medium heat for 5–7 minutes until flexible."},
+        {"uses": ["tomato", "garlic", "oil", "oregano"], "text": "Drain peppers and dry skillet. Soften minced garlic in oil over low heat for 30 seconds. Add diced tomato and oregano. Simmer for 5–7 minutes until thick."},
+        {"uses": ["lentils", "quinoa"], "text": "Reheat leftovers to 165°F (74°C) first. Split a shared pan of tomato sauce evenly among bowls. Fold in each diner’s hot cooked lentils and quinoa. Spoon into pepper halves in separate broiler-safe dishes. Mound extra filling alongside."},
+        {"uses": ["feta"], "text": "Top both with each diner’s crumbled feta. Set rack per oven manual, about 6 inches from heat if allowed. Broil for 2–4 minutes until lightly golden, watching closely."}
       ]
     },
     "eggplant_pasta": {
       "mealVersion": 1,
-      "tools": "Sheet pan, parchment, skillet, dishes, grater and thermometer",
+      "tools": "Sheet pan, parchment, knife, skillet, dishes, grater and thermometer",
       "steps": [
-        {"uses": ["eggplant", "oil"], "text": "Heat oven to 425°F (220°C). Toss diced eggplant with each diner’s oil separately. Roast in distinct groups on parchment rated for this heat. Turn when browned and cook until tender."},
-        {"uses": ["tomato", "spinach", "basil"], "text": "Reduce oven to 375°F (190°C). Simmer diced tomatoes in a skillet until thickened. Wilt spinach in the sauce and stir in torn basil."},
-        {"uses": ["pasta", "ricotta"], "text": "Use an ovenproof dish per diner. Toss warm cooked pasta with its share of sauce and matching eggplant. Layer with that portion of ricotta."},
-        {"uses": ["parmesan"], "text": "Grate Parmesan on top. Bake until golden and a food thermometer reads at least 165°F (74°C) in the center of each dish."}
+        {"uses": ["eggplant", "oil"], "text": "Heat oven to 425°F (220°C). Toss diced eggplant with each diner’s oil separately. Roast in distinct groups on parchment rated for this heat for 15–20 minutes until tender, turning halfway."},
+        {"uses": ["tomato", "spinach", "basil"], "text": "Reduce oven to 375°F (190°C). Simmer diced tomatoes in a skillet over medium heat for 6–8 minutes until thickened. Wilt spinach for 1–2 minutes and stir in torn basil."},
+        {"uses": ["pasta", "ricotta"], "text": "Reheat leftovers to 165°F (74°C) first. Use one ovenproof dish per diner. Toss hot cooked pasta with its share of sauce and matching eggplant. Layer with that portion of ricotta."},
+        {"uses": ["parmesan"], "text": "Grate Parmesan on top. Bake for 15–25 minutes until golden and a food thermometer reads at least 165°F (74°C) in the center of each dish."}
       ]
     },
     "bean_skillet": {
       "mealVersion": 1,
-      "tools": "Lidded skillet, mug, spoon and toaster",
+      "tools": "Lidded skillet per diner, knife, mug, spoon and toaster",
       "steps": [
-        {"uses": ["cumin", "garlic", "oil", "tomato"], "text": "Use a separate small skillet for each diner or cook in turns. Crush cumin with a mug. Stir with minced garlic in that person’s oil over low heat until fragrant. Add chopped tomato and simmer until pulpy."},
-        {"uses": ["beans", "spinach"], "text": "Fold in that diner’s weighed cooked beans. Mash a spoonful to thicken the sauce. Stir in spinach to wilt."},
-        {"uses": ["egg"], "text": "Make shallow hollows in the beans. Crack an egg into each hollow, cover and cook until both whites and yolks are firm."},
+        {"uses": ["cumin", "garlic", "oil", "tomato"], "text": "Use separate skillets on parallel burners. Crush cumin with a mug. Stir with minced garlic in each diner’s oil over low heat for 30 seconds until fragrant. Add chopped tomato and simmer for 6–8 minutes until pulpy."},
+        {"uses": ["beans", "spinach"], "text": "Fold in that diner’s weighed hot cooked beans. Mash a spoonful to thicken the sauce. Wilt spinach over medium heat for 1–2 minutes."},
+        {"uses": ["egg"], "text": "Make shallow hollows in the beans. Crack an egg into each hollow. Cover and cook on low for 7–10 minutes until whites and yolks are firm."},
         {"uses": ["bread"], "text": "Toast the bread and cut into wide strips. Serve with the skillet beans, using the toast to scoop up sauce."}
       ]
     }

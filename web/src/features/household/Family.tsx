@@ -6,6 +6,7 @@ import { familyServing } from '../../domain/nutrition/family'
 import { catalog } from '../../domain/catalog/generated'
 import { Exclusions } from './ProfileForm'
 import { Field } from './Fields'
+import { YoungDinerNote } from './YoungDinerNote'
 import type { Diner } from '../../domain/nutrition/types'
 
 const chart =
@@ -167,18 +168,7 @@ export function ServingGuide({ band }: { band: NonNullable<Diner['ageBand']> }) 
         </a>
         . {band === '13-17' ? 'Teens may need larger portions.' : ''}
       </p>
-      {(band === '1-2' || band === '3-5') && (
-        <p>
-          Check texture and size before serving. Avoid whole nuts and hard chunks.{' '}
-          <a
-            href="https://www.cdc.gov/infant-toddler-nutrition/foods-and-drinks/choking-hazards.html"
-            target="_blank"
-            rel="noreferrer"
-          >
-            CDC choking prevention
-          </a>
-        </p>
-      )}
+      <YoungDinerNote bands={[band]} />
     </div>
   )
 }

@@ -510,7 +510,7 @@ All categories obey quiet hours, including windows that cross midnight. Skip ale
 
 ### 7.4 Two-device distribution
 
-Build a signed Android App Bundle and distribute through Google Play Internal Testing. Verify install, update, permission denial, offline delivery, reconnection and cancellation of stale reminders on both testers' phones. Remote push can be evaluated separately after the pilot.
+Start with the signed APK on the [authenticated Android download page](https://meal-tally.turntally-family.workers.dev/android). Verify installation, updates, permission denial, offline delivery, reconnection and cancellation of stale reminders on both phones. Evaluate remote push in Phase 2. Repeat the device tests with a Play-signed installation through Google Play Internal Testing in Phase 3.
 
 ---
 
@@ -527,6 +527,8 @@ Add each check when its component lands and keep it on every subsequent push and
 
 ## 9. Implementation roadmap
 
+The [three-phase release roadmap](docs/roadmap.md) determines delivery order. The original milestone numbers below identify the work and its tests. Phase 1 covers direct Android distribution, Phase 2 covers remaining product work including Milestone 6, and Phase 3 covers Play distribution.
+
 Milestone 0 is a short proof before the original five milestones. Its purpose is to find the first meal the household cannot practically portion, buy or prepare.
 
 | Milestone | Deliverable | Exit criteria |
@@ -537,7 +539,7 @@ Milestone 0 is a short proof before the original five milestones. Its purpose is
 | **3. Household sync and tracking** | Supabase migrations, authentication, adult invites, plan revisions, shared checks, offline viewing, intake and weigh-ins. | Both phones retain concurrent shopping changes. Stale edits are recoverable. Access tests pass. A complete 21-day example yields the expected estimate and an incomplete one explains the missing inputs. |
 | **4. Custom library and family preferences** | Versioned ingredient and recipe editor, recipe imports, household dish ratings and preference-aware weekly menus. | Changes apply to future drafts. Historical quantities and logged intake stay fixed. An incompatible shared recipe cannot be published. See the Milestone 4 progress below. |
 | **5. Android** | Capacitor project, six notification categories, preference controls and signed internal test release. | Complete §7.4 on both devices. Missing cooking evidence suppresses timers. A replacement plan cancels stale alerts after refresh. |
-| **6. Recipe variety and custom imports · Proposed** | First update after Android. Make custom recipes easier to find, add cuisine filters and more dishes, and help people import drafts from their own AI chats. | A tester can find a new cuisine, add a family recipe and review an AI draft. Unknown foods stay in draft. Verify available swaps, grocery totals and unchanged saved weeks on both phones. See the [rollout and trial recipes](docs/recipe-expansion/README.md). |
+| **6. Recipe variety and custom imports · Proposed** | Phase 2, before Play. Make custom recipes easier to find, add cuisine filters and more dishes, and help people import drafts from their own AI chats. | A tester can find a new cuisine, add a family recipe and review an AI draft. Unknown foods stay in draft. Verify available swaps, grocery totals and unchanged saved weeks on both phones. See the [rollout and trial recipes](docs/recipe-expansion/README.md). |
 
 ### Milestone 3 delivery
 
@@ -559,5 +561,5 @@ Milestone 0 is a short proof before the original five milestones. Its purpose is
 
 **Next on the roadmap**
 
-* **5 · Android distribution and reminders · Pilot build ready.** The [Android guide](docs/android-capacitor.md) covers the signed APK and App Bundle, verified links, notification settings and seven-day schedule. Complete the installed-app checks on both phones and the Google Play Internal Testing rollout in §7.4. Cooking alerts remain unavailable without verified schedules.
-* **6 · Recipe variety and custom imports · Proposed for the first post-launch update.** Use the [catalog review](docs/review/receipe_review.md) and [trial recipes](docs/recipe-expansion/README.md#current-catalog-review) during the Android pilot. Test preparation for unequal portions and optional meal limits. Verify that existing plans, history and backups survive a catalog upgrade before adding dishes or ingredients. Use household feedback to choose cuisines and build on the editor, import review and approval flow from 4A.
+* **5 · Android distribution and reminders · Pilot build ready.** The [Android guide](docs/android-capacitor.md) covers the signed APK and App Bundle, verified links, notification settings and seven-day schedule. Complete the installed-app checks on both phones in Phase 1. Google Play Internal Testing follows in Phase 3. Cooking alerts remain unavailable without verified schedules.
+* **6 · Recipe variety and custom imports · Phase 2.** Use the [catalog review](docs/review/receipe_review.md) and [trial recipes](docs/recipe-expansion/README.md#current-catalog-review) during the Android pilot. Test preparation for unequal portions and optional meal limits. Verify that existing plans, history and backups survive a catalog upgrade before adding dishes or ingredients. Use household feedback to choose cuisines and build on the editor, import review and approval flow from 4A.

@@ -3,6 +3,7 @@ import { delivery, removeAccount } from '../../../supabase/functions/household-a
 import { afterEach, expect, it, vi } from 'vitest'
 import { cartEndpoint } from '../../../supabase/functions/kroger-cart/handler'
 import { route, ShopperSession } from './worker'
+import release from '../../android-release.json'
 import { project, type Bindings, type State } from './http'
 import { recordFor, sample } from '../../src/data/planRecord'
 
@@ -146,6 +147,70 @@ function fixture() {
   }
   return { env, vendor, send, browser, ...browser() }
 }
+
+it('serves the private Android installer only for an active web login', async () => {
+  const { env, send, call } = fixture()
+  const apk = vi.fn(async (_digest: string) => new Response('installer'))
+  env.ANDROID_INSTALLER = { apk }
+  const get = (cookie = '', tag = '') =>
+    route(new Request(origin + '/api/android/download', {
+      headers: { cookie, 'X-Meal-Session': tag, 'X-Meal-Tally': 'android' },
+    }), env, send)
+  expect((await get()).status).toBe(401)
+  const info = () => call('android/release', undefined, { 'x-meal-tally': 'android' })
+  expect((await info()).status).toBe(401)
+  await call('auth/link', { email, download: true })
+  const callbackResult = await call(callback)
+  expect(callbackResult.location).toBe('/android#')
+  const cookie = callbackResult.set!.split(';')[0]
+  const tag = (await call('auth/session')).result.tag
+  expect((await info()).result).toEqual(release)
+  expect((await get(cookie)).status).toBe(401)
+  expect(apk).not.toHaveBeenCalled()
+  const file = await get(cookie, tag)
+  expect(file.status).toBe(200)
+  expect(file.headers.get('Content-Type')).toBe('application/vnd.android.package-archive')
+  expect(file.headers.get('Content-Disposition')).toBe('attachment; filename="Meal-Tally-' + release.version + '.apk"')
+  expect(file.headers.get('Cache-Control')).toContain('no-store')
+  expect(await file.text()).toBe('installer')
+  expect(apk).toHaveBeenCalledWith(release.sha256)
+  apk.mockResolvedValueOnce(new Response(null, { status: 404 }))
+  expect((await get(cookie, tag)).status).toBe(503)
+  await call('auth/logout', {})
+  expect((await get(cookie, tag)).status).toBe(401)
+  expect(apk).toHaveBeenCalledTimes(2)
+})
+
+it.each(['limited', 'unconfigured', 'interrupted'])(
+  'keeps the web installer destination after a %s email callback',
+  async (failure) => {
+    const { env, call } = fixture()
+    await call('auth/link', { email, download: true })
+    if (failure === 'limited') env.AUTH_LIMIT.limit = async () => ({ success: false })
+    if (failure === 'unconfigured') env.SUPABASE_PUBLISHABLE_KEY = undefined
+    if (failure === 'interrupted') env.SHOPPERS.get = () => { throw Error('Unavailable') }
+    expect(await call(callback)).toMatchObject({ status: 303, location: '/android?signin=retry#', set: null })
+    expect((await call('auth/android?code=example')).location).toBe('/?signin=retry#')
+  },
+)
+
+it('keeps the install destination on a new signup without automatically creating a household', async () => {
+  const { env, send, call } = fixture()
+  env.HOUSEHOLD_ACCESS_TOKEN = 'test'
+  env.SELF_SIGNUP = 'true'
+  const apk = vi.fn(async () => new Response('installer'))
+  env.ANDROID_INSTALLER = { apk }
+  await call('auth/link', { email, signup: true, download: true })
+  expect((await call('auth/session')).result.pendingSignup).toBe(true)
+  send.mockResolvedValueOnce(Response.json(access))
+  send.mockResolvedValueOnce(Response.json({ status: 'unlinked' }))
+  expect((await call(callback)).location).toBe('/android#')
+  send.mockResolvedValueOnce(Response.json({ status: 'unlinked' }))
+  expect((await call('auth/session')).result.membership.status).toBe('unlinked')
+  send.mockResolvedValueOnce(Response.json({ status: 'unlinked' }))
+  expect((await call('android/download', undefined, { 'x-meal-tally': 'android' })).status).toBe(200)
+  expect(apk).toHaveBeenCalledOnce()
+})
 
 it('only provisions after an approved reservation and sends invitations through Auth', async () => {
   const send = vi.fn<typeof fetch>()

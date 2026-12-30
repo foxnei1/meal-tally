@@ -1,5 +1,6 @@
 node_modules/
 dist/
+installer/artifact/
 public/cove/
 .env*
 !.env.example

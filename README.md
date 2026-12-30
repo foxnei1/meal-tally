@@ -4,6 +4,12 @@
 
 [15-minute phone check](docs/web-pilot/phone-check.md) · [Fillable checklist](docs/web-pilot/phone-check.pdf) · [Full walkthrough](docs/web-pilot/two-phone-testing.md) · [4D results](docs/stabilization.md) · [Review of Milestones 0–4](docs/milestone-review.md) · [Targeted testing](docs/fuzzing.md)
 
+## [Release roadmap](docs/roadmap.md)
+
+1. **Direct Android pilot.** [Get the Android app](https://meal-tally.turntally-family.workers.dev/android) in your phone’s browser. Sign in with a Meal Tally account, download the signed APK and open it to install or update. The app signs in separately.
+2. **Remaining product work.** Test recipes in the kitchen, expand cuisines and ingredients, improve custom recipes and AI-assisted drafts, and finish the remaining household and Android features.
+3. **Google Play.** Complete publisher verification, Play signing, testing and store release.
+
 ## Milestone 5 · Android pilot
 
 The [Google Play worksheet](docs/google-play.md) covers store copy, disclosures and remaining submission checks. The [Android guide](docs/android-capacitor.md) covers installation, verified sign-in links, device reminders, backups and Google Play Internal Testing. Test the signed APK on both phones. The hosted app and installed app have separate sessions and device settings.
@@ -164,9 +170,9 @@ The 120 fictional solo profiles and 30 mismatched pairs each tried all three men
 
 [Open the Cove library](docs/library/meal-library.html) · [Print the recipe booklet](docs/library/recipes.pdf)
 
-Choose a dish and select **How to make it**. For a planned dinner, use **Three weeks**, choose the week and dish, then **Print recipe**. The single sheet uses the displayed portions. For example, **Week 2 → Sunday → Lentil and feta stuffed peppers** gives A and B separate quantities of lentils, quinoa and feta. Keep the two fillings separate and serve any extra beside the peppers. The 25-page booklet uses one base serving per dish and the same numbers as the weekly guide.
+Choose a dish and select **How to make it**. For a planned dinner, use **Three weeks**, choose the week and dish, then **Print recipe**. The single sheet uses the displayed portions. For example, **Week 2 → Sunday → Lentil and feta stuffed peppers** gives A and B separate quantities of lentils, quinoa and feta. Keep the two fillings separate and serve any extra beside the peppers. The 26-page booklet uses one base serving per dish and the same numbers as the weekly guide.
 
-These 48 methods are kitchen drafts. Each [recipe](reference/python/recipes.json) references its meal version. Each ingredient appears in the step where it is first used. The library checks that every item is accounted for, including oil. Water is the only unlisted addition. The step amounts come from the selected portion. Start with fully cooked meat, chicken and seafood. The shopping list records the raw weights for bags. No bag schedules or timers have been verified. Refer to [FDA safe handling](https://www.fda.gov/food/buy-store-serve-safe-food/safe-food-handling), [FDA egg guidance](https://www.fda.gov/food/buy-store-serve-safe-food/what-you-need-know-about-egg-safety) and the [FoodSafety.gov thermometer chart](https://www.foodsafety.gov/food-safety-charts/safe-minimum-internal-temperatures) for doneness and reheating.
+These 48 methods are kitchen drafts. Each [recipe](reference/python/recipes.json) references its meal version. Each ingredient appears in the step where it is first used. The library checks that every item is accounted for, including oil. Water and optional salt and black pepper are outside the measured ingredient list and nutrition totals. The step amounts come from the selected portion. Follow the [component prep notes](docs/review/kitchen-directions-1.3.md) to cook raw proteins, grains and legumes, then weigh the listed cooked servings. The shopping list records raw weights for bags. No bag schedules or timers have been verified. Refer to [FDA safe handling](https://www.fda.gov/food/buy-store-serve-safe-food/safe-food-handling), [FDA egg guidance](https://www.fda.gov/food/buy-store-serve-safe-food/what-you-need-know-about-egg-safety) and the [FoodSafety.gov thermometer chart](https://www.foodsafety.gov/food-safety-charts/safe-minimum-internal-temperatures) for doneness and reheating.
 
 ## Milestone 1B · Personal energy targets
 

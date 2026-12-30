@@ -48,6 +48,7 @@ it('puts individual amounts before cooking steps on the shared dinner printout',
   expect(Array.from(chicken.querySelectorAll('td'), (c) => c.textContent).slice(-3))
     .toEqual(['14 oz', '6 oz', '8 oz'])
   expect(paper.textContent).toContain('165°F (74°C)')
+  expect(paper.textContent).not.toContain('For young children')
   expect(paper.querySelector('a[href*="foodsafety.gov"]')).toBeTruthy()
 })
 
@@ -57,8 +58,35 @@ it('shows the egg temperature and sources in the library and on paper', async ()
   await user.click(button('Open Spanish potato tortilla'))
   for (const view of [screen.getByRole('dialog'), document.querySelector('.recipe-paper')!]) {
     expect(view.textContent).toContain('160°F (71°C)')
+    expect(view.textContent).toContain('fraction of a beaten egg')
     expect(view.querySelector('a[href*="fda.gov"][href*="egg-safety"]')).toBeTruthy()
     expect(view.querySelector('a[href*="foodsafety.gov"]')).toBeTruthy()
+  }
+})
+
+it('shows the shrimp thawing instructions and storage limits in the dialog and on paper', async () => {
+  const user = userEvent.setup()
+  await user.click(button('Recipes'))
+  await user.click(button('Open Garlic shrimp'))
+  for (const view of [screen.getByRole('dialog'), document.querySelector('.recipe-paper')!]) {
+    expect(view.textContent).toContain('Peeled shrimp · cooked weight')
+    expect(view.textContent).toContain('remove vacuum packaging before refrigerator thawing')
+    expect(view.textContent).toContain('1 hour above 90°F')
+    expect(view.querySelector('a[href*="fda.gov"][href*="page=98"]')).toBeTruthy()
+  }
+})
+
+it('prints the matching cooked ingredients and thawing warning for salmon', async () => {
+  const user = userEvent.setup()
+  await user.click(button('Recipes'))
+  await user.click(button('Open Salmon + greens'))
+  for (const view of [screen.getByRole('dialog'), document.querySelector('.recipe-paper')!]) {
+    expect(view.textContent).toContain('remove vacuum packaging before refrigerator thawing')
+    expect(view.textContent).toContain('145°F (63°C)')
+    expect(view.textContent).toContain('1 cup dry brown rice')
+    expect(view.textContent).not.toContain('1 cup dry quinoa')
+    expect(view.textContent).toContain('black pepper')
+    expect(view.querySelector('a[href*="fda.gov"][href*="page=98"]')).toBeTruthy()
   }
 })
 
@@ -272,7 +300,7 @@ it('retains flexible family portions without putting children in the adult plann
   await user.click(button('Edit Child 1'))
   expect(screen.queryByRole('switch', { name: 'Fast day' })).toBeNull()
   expect(screen.queryByText('Daily energy')).toBeNull()
-  await user.selectOptions(select('Age group'), '6-12')
+  await user.selectOptions(select('Age group'), '3-5')
   expect(screen.getByText(/USDA program minimums/)).toBeTruthy()
   await user.selectOptions(select('Extra per shared dish'), '2')
   await user.click(button('Review plan'))
@@ -294,6 +322,14 @@ it('retains flexible family portions without putting children in the adult plann
   await user.click(button('Monday, June 15'))
   expect(screen.getByText(/Family meals/)).toBeTruthy()
   expect(button(/Dinner · 3 people/)).toBeTruthy()
+  await user.click(button(/Dinner · 3 people/))
+  for (const view of [screen.getByRole('dialog'), document.querySelector('.recipe-paper')!]) {
+    expect(view.textContent).toContain('For young children')
+    expect(view.textContent).toContain('whole or chopped nuts')
+    expect(view.textContent).toContain('whole olives and dried dates')
+    expect(view.textContent).toContain('Thin tahini')
+    expect(view.querySelector('a[href*="cdc.gov"]')).toBeTruthy()
+  }
 })
 
 it('lets the household remove either original profile and change lead without orphaning an exception', async () => {

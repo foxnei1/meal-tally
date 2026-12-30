@@ -5,15 +5,18 @@ import { join, sharing, setup } from '../sync/accessClient'
 
 export function Invitation({
   pending,
+  installer = false,
   canDecline,
   refresh,
   changed,
 }: {
+  installer?: boolean
   canDecline?: boolean
   pending?: Extract<Access, { status: 'pending' }>
   refresh: () => Promise<void>
   changed: (session: Session) => void
 }) {
+  const destination = installer ? '/android' : '/'
   const [email, setEmail] = useState('')
   const [token, setToken] = useState('')
   const [declining, setDeclining] = useState(false)
@@ -32,7 +35,7 @@ export function Invitation({
       } else {
         const session = await auth('invite', { email, token })
         if (!session || session.status !== 'active') throw new Error()
-        history.replaceState(null, '', '/')
+        history.replaceState(null, '', destination)
         changed(session)
       }
     } catch (e) {
@@ -70,7 +73,7 @@ export function Invitation({
         </>
       ) : (
         <>
-          <h1>Review your invitation</h1>
+          {installer ? <h2>Sign in with your invitation</h2> : <h1>Review your invitation</h1>}
           <p className="muted">
             Use the exact email and one-time code in your invitation. You can review what’s shared before
             joining.
@@ -108,7 +111,7 @@ export function Invitation({
       )}
       <button className="primary" disabled={busy || (!!pending && !agreed)}>
         <UsersRound size={18} />
-        {busy ? 'Please wait…' : pending ? 'Join household' : 'Review invitation'}
+        {busy ? 'Please wait…' : pending ? 'Join household' : installer ? 'Sign in to download' : 'Review invitation'}
       </button>
       {pending && canDecline && (
         <>
@@ -145,7 +148,7 @@ export function Invitation({
       {!pending && (
         <>
           <p className="sign-in-note">Code expired? Ask the household owner to resend it.</p>
-          <a className="switch-account" href="/">
+          <a className="switch-account" href={destination}>
             Already joined? Sign in
           </a>
         </>

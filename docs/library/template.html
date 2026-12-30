@@ -101,14 +101,15 @@ footer{font-size:12px;line-height:1.6;color:var(--sub);padding:18px 0 0;border-t
 .method li small{font-size:12px;color:var(--sea);font-weight:730;margin-top:4px}
 .method .prep{color:#194861;background:#f0f7fb;padding:10px 12px;border-radius:10px;margin:10px 0}
 @media print{
- @page{margin:13mm}
+ @page{margin:11mm}
  html,body{background:white}header,#list,#filters,footer,.actions,.mobileBack,.tags,.stats,.card details,.method li small,.card h2+p{display:none!important}
  main{width:100%;padding:0}.grid,#detail,.viewing #detail{display:block;position:static}
  #detail .box{box-shadow:none;border:none;padding:0;max-height:none;overflow:visible}
- .card h2{font-size:19pt}.card table{font-size:10pt}.card td,.card th{padding:3pt 0}
+ .card h2{font-size:19pt}.card table{font-size:10pt;margin:6pt 0}.card td,.card th{padding:2pt 0}
  .card .note,.method .prep{padding:4pt 0;margin:3pt 0}
- .method{margin-top:9pt;padding-top:8pt}.method li{padding:4pt 0 4pt 26pt;font-size:11pt;line-height:1.4;break-inside:avoid}
- .method p,.card p{font-size:10pt;line-height:1.35}.method ol{margin:3pt 0}
+ .method{margin-top:6pt;padding-top:4pt}.method li{padding:3pt 0 3pt 26pt;font-size:10pt;line-height:1.25;break-inside:avoid}
+ .method p,.card p{font-size:10pt;line-height:1.25;margin:3pt 0;break-inside:avoid}.method ol{margin:3pt 0}
+ .method small,.card small{font-size:9pt;line-height:1.2}
 }
 </style></head>
 <body><header><svg class="waves" viewBox="0 0 760 145" fill="none" stroke="#93ddf1" preserveAspectRatio="none" aria-hidden="true"></svg>
@@ -119,7 +120,7 @@ footer{font-size:12px;line-height:1.6;color:var(--sub);padding:18px 0 0;border-t
 <div class="summary"><div><b>48</b>Meals</div><div><b>54</b>Ingredients</div><div><b>21</b>Dinners</div></div></div></div></header>
 <main><div id="filters"></div>
 <div class="grid"><div id="list"></div><aside id="detail" aria-label="Meal details"></aside></div>
-<footer>Fictional household · Serving estimates from <a href="https://fdc.nal.usda.gov/download-datasets/">USDA FoodData Central, SR Legacy</a>. Ingredient tags cover the listed foods. Check package labels and cross-contact separately. Remove fish labeled to stay frozen until use from vacuum packaging before refrigerator thawing. <a href="https://www.fda.gov/media/194741/download#page=98">FDA Food Code §3-501.13(E)</a>.</footer>
+<footer>Fictional household · Serving estimates from <a href="https://fdc.nal.usda.gov/download-datasets/">USDA FoodData Central, SR Legacy</a>. Ingredient tags cover the listed foods. Check package labels and cross-contact separately. Remove salmon or shrimp labeled to stay frozen until use from vacuum packaging before refrigerator thawing. <a href="https://www.fda.gov/media/194741/download#page=98">FDA Food Code §3-501.13(E)</a>.</footer>
 </main>
 <script type="text/plain" id="license">__LICENSE__</script>
 <script>
@@ -185,11 +186,16 @@ const back='<button class="mobileBack" data-back>‹ Back to list</button>'
 function directions(m,serving){
  const recipe=data.book.recipes[m.key], keys=Object.keys(m.base)
  const diners=serving?Object.keys(serving).filter(d=>Object.keys(serving[d]).length):[]
+ const guide=data.book.prep
+ const components=Object.entries(guide.components).filter(([key])=>keys.includes(key))
  const prep=[]
- if(diners.length>1)prep.push('Measure A and B separately before mixing. Keep different portions in separate bowls or pans.')
+ if(diners.length>1)prep.push(guide.shared)
  if(diners.length===1)prep.push('Make one portion for Adult '+diners[0]+'.')
- if(keys.some(k=>foods[k].yield))prep.push('Start with fully cooked meat or seafood. Weigh it cooked. Raw bag weights are for prep only.')
- if(keys.some(k=>foods[k].state==='cooked'))prep.push('For warm dishes, start with freshly cooked food or reheat leftovers to 165°F (74°C). Check with a food thermometer.')
+ if(components.length)prep.push(guide.cooked,guide.storage)
+ if(keys.some(k=>foods[k].yield))prep.push(guide.handling)
+ if(keys.includes('egg'))prep.push(guide.egg)
+ if(keys.includes('pita'))prep.push(guide.pita)
+ if(keys.some(k=>guide.spiceKeys.includes(k)))prep.push(guide.spices)
  if(keys.includes('potato'))prep.push('Measure potatoes before cooking.')
  const portion=k=>{
    if(!serving)return qty(k,m.base[k])
@@ -201,11 +207,13 @@ function directions(m,serving){
  if(keys.some(k=>foods[k].state==='cooked')||keys.includes('egg')){
   safety+='Check the <a href="https://www.foodsafety.gov/food-safety-charts/safe-minimum-internal-temperatures">FoodSafety.gov thermometer chart</a> for doneness and reheating. '
  }
- if(keys.includes('salmon'))safety+='Remove fish labeled to stay frozen until use from vacuum packaging before refrigerator thawing. '
+ if(keys.includes('salmon')||keys.includes('shrimp'))safety+='<a href="'+guide.fishCode+'">FDA Food Code §3-501.13(E)</a>. '
  if(keys.some(k=>foods[k].yield))safety+='No verified bag cooking schedule. '
- return '<section class="method" tabindex="-1"><h3>How to make it</h3><p>'+recipe.tools+'</p>'+
-  (prep.length?'<p class="prep">'+prep.join(' ')+'</p>':'')+'<ol>'+recipe.steps.map(step).join('')+
-  '</ol><small>'+safety+'Recipe draft '+data.book.version+' · Untested in the kitchen.</small></section>'
+ return '<section class="method" tabindex="-1"><h3>How to make it</h3><p>'+recipe.tools+'. '+guide.kit+'</p>'+
+  (prep.length?'<p class="prep">'+prep.join(' ')+'</p>':'')+
+  components.map(([k,text])=>'<p><b>'+label(k)+' · cooked weight</b> · '+text+'</p>').join('')+
+  '<ol>'+recipe.steps.map(step).join('')+'</ol><small>'+guide.seasoning+' '+safety+
+  'Recipe draft '+data.book.version+' · Untested in the kitchen.</small></section>'
 }
 function detail(m,preview=null){
  let keys=Object.keys(m.base)

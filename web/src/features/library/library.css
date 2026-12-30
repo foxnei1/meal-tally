@@ -671,6 +671,11 @@
   color: var(--sea);
   text-decoration: underline;
 }
+.directions .component-prep {
+  border-left: 3px solid var(--sea);
+  padding-left: 12px;
+  margin: 14px 0;
+}
 .recipe-paper {
   display: none;
 }
@@ -688,7 +693,7 @@
   .recipe-paper {
     display: block;
     font:
-      11pt Arial,
+      10pt Arial,
       sans-serif;
     color: #111;
   }
@@ -698,12 +703,16 @@
   }
   .recipe-paper p,
   .recipe-paper li {
+    margin: 3pt 0;
+    line-height: 1.2;
+  }
+  .recipe-paper ol {
     margin: 6pt 0;
-    line-height: 1.35;
+    padding-left: 14pt;
   }
   .recipe-paper table {
     width: 100%;
-    margin: 12pt 0;
+    margin: 6pt 0;
   }
   .recipe-paper th,
   .recipe-paper td {
@@ -711,7 +720,7 @@
     font:
       10pt Arial,
       sans-serif;
-    padding: 4pt;
+    padding: 2pt 4pt;
     text-align: right;
     color: #111;
     border-bottom: 1px solid #cbdfe8;

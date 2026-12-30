@@ -21,13 +21,18 @@ const otp = v.strictObject({
   email,
   signup: v.optional(v.literal(true)),
   android: v.optional(v.literal(true)),
+  download: v.optional(v.literal(true)),
 })
 export const linkCookie = '__Host-meal-link'
-// The timestamp and signup flag only restore the inbox prompt. Older links can omit both.
+// The optional flags restore the inbox prompt and a fixed web destination.
+// Older links can omit the timestamp and both flags.
 function linkProof(request: Request) {
   return request.headers
     .get('cookie')
-    ?.match(/(?:^|;\s*)__Host-meal-link=([\w-]{43})\.([\w-]{43})(?:\.(\d{10})(\.signup)?)?(?:;|$)/)
+    ?.match(/(?:^|;\s*)__Host-meal-link=([\w-]{43})\.([\w-]{43})(?:\.(\d{10})(\.signup)?(\.download)?)?(?:;|$)/)
+}
+export function downloadReturn(request: Request) {
+  return !!linkProof(request)?.[5]
 }
 export function pendingLink(request: Request) {
   const proof = linkProof(request)
@@ -158,6 +163,7 @@ export function authApi(env: Bindings, send: typeof fetch) {
           '.' +
           Math.floor(Date.now() / 1000) +
           (signup ? '.signup' : '') +
+          (input.output.download && !input.output.android ? '.download' : '') +
           '; Secure; HttpOnly; SameSite=Lax; Path=/; Max-Age=3600',
       )
       return response

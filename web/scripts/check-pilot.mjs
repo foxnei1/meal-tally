@@ -15,7 +15,7 @@ function get(path, purpose, extra = {}) {
 const index = await readFile('dist/index.html', 'utf8')
 const bundle = index.match(/src="(\/assets\/index-[\w-]+\.js)"/)?.[1]
 assert(bundle, 'Build the app first')
-for (const path of ['/', '/groceries/next-week']) {
+for (const path of ['/', '/groceries/next-week', '/android']) {
   const response = await get(path, undefined, { 'Sec-Fetch-Mode': 'navigate', Accept: 'text/html' })
   assert.equal(response.status, 200, path)
   assert.match(response.headers.get('content-type') ?? '', /text\/html/)
@@ -38,6 +38,8 @@ assert.equal(script.status, 200)
 assert.match(script.headers.get('content-type') ?? '', /javascript/)
 for (const [path, kind, expected] of [
   ['/api/auth/session', 'auth', 200],
+  ['/api/android/release', 'android', 401],
+  ['/api/android/download', 'android', 401],
   ['/api/kroger/status', 'pricing', 401],
   ['/api/kroger/cart/status', 'cart', 401],
   ['/api/unavailable', 'auth', 404],

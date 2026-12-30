@@ -1,8 +1,10 @@
 // @vitest-environment jsdom
 // @vitest-environment-options {"url":"https://meal-tally.turntally-family.workers.dev/"}
 import { afterEach, it, expect, vi } from 'vitest'
+import { createHash, webcrypto } from 'node:crypto'
 import { cleanup, render, screen, fireEvent, within } from '@testing-library/react'
 import { openLink } from '../../native/links'
+import release from '../../../android-release.json'
 import { Invitation } from './Invitation'
 import { recordFor, sample } from '../../data/planRecord'
 import { cacheCopy, readCopy, offlineKey, forgetCopy } from '../../data/offline'
@@ -142,6 +144,170 @@ const verified = {
   expires: Date.now() + 3600000,
   registration: true,
 }
+it('offers the Android link on the website and asks for real sign-in at the download page', async () => {
+  const u = userEvent.setup()
+  const request = vi.fn(async (url: string, _init: RequestInit) =>
+    Response.json(url.endsWith('/link') ? { status: 'sent' } : { status: 'signed-out', review: true }),
+  )
+  vi.stubGlobal('fetch', request)
+  render(<HostedApp />)
+  await screen.findByLabelText('Email address')
+  const path = screen.getByRole('link', { name: 'Get the Android app' }).getAttribute('href')!
+  expect(path).toBe('/android')
+  cleanup()
+  window.history.replaceState(null, '', path)
+  try {
+    render(<HostedApp />)
+    const email = await screen.findByLabelText('Email address')
+    expect(screen.getByText(/Google Advanced Protection/)).toBeTruthy()
+    expect(screen.getByRole('link', { name: 'use Meal Tally in your browser' }).getAttribute('href')).toBe('/')
+    expect(screen.queryByRole('button', { name: /Download APK|Reviewer demo/ })).toBeNull()
+    fireEvent.change(email, { target: { value: 'test@example.test' } })
+    await u.click(button('Email me a link'))
+    expect(JSON.parse(String(request.mock.calls.at(-1)![1].body)).download).toBe(true)
+  } finally {
+    window.history.replaceState(null, '', '/')
+  }
+})
+
+it('redeems an invitation on the website without joining or leaving the installer', async () => {
+  window.history.replaceState(null, '', '/android')
+  const requests: string[] = []
+  vi.stubGlobal('fetch', async (url: string) => {
+    requests.push(url)
+    if (url === '/api/auth/session') return Response.json({ status: 'signed-out', registration: true })
+    if (url === '/api/auth/invite') return Response.json({
+      ...verified,
+      membership: {
+        status: 'pending', id: '33333333-3333-4333-8333-333333333333',
+        owner: 'owner@example.test', expires: '2027-05-01',
+      },
+    })
+    if (url === '/api/android/release') return Response.json(release)
+    throw Error('Unexpected request')
+  })
+  try {
+    render(<HostedApp />)
+    const invite = await screen.findByRole('link', { name: 'Have an invitation code?' })
+    expect(invite.getAttribute('href')).toBe('/android?invite')
+    cleanup()
+    window.history.replaceState(null, '', invite.getAttribute('href'))
+    render(<HostedApp />)
+    fireEvent.change(await screen.findByLabelText('Email address'), { target: { value: verified.email } })
+    fireEvent.change(screen.getByLabelText('Invitation code'), { target: { value: '123456' } })
+    fireEvent.click(button('Sign in to download'))
+    await screen.findByRole('button', { name: /Download APK/ })
+    expect(location.pathname + location.search).toBe('/android')
+    expect(screen.getByRole('link', { name: 'Review household sharing' }).getAttribute('href')).toBe('/')
+    expect(requests).toEqual(['/api/auth/session', '/api/auth/session', '/api/auth/invite', '/api/android/release'])
+  } finally {
+    window.history.replaceState(null, '', '/')
+  }
+})
+
+it('opens the planner from account help on the standalone installer', async () => {
+  window.history.replaceState(null, '', '/android')
+  vi.stubGlobal('fetch', async (url: string) =>
+    Response.json(url === '/api/android/release' ? release : { ...verified, membership: { status: 'unlinked' } }),
+  )
+  const navigate = vi.fn((event: Event) => {
+    const allowed = !event.defaultPrevented
+    event.preventDefault() // jsdom cannot navigate
+    return allowed
+  })
+  try {
+    render(<HostedApp />)
+    fireEvent.click(await screen.findByRole('button', { name: 'Account' }))
+    const account = within(screen.getByRole('dialog', { name: 'Your account' }))
+    fireEvent.click(account.getByRole('link', { name: 'Privacy policy' }))
+    const planner = screen.getByRole('link', { name: 'Open planner' })
+    expect(planner.getAttribute('href')).toBe('/')
+    window.addEventListener('click', navigate, { once: true })
+    fireEvent.click(planner)
+    expect(navigate).toHaveReturnedWith(true)
+  } finally {
+    window.removeEventListener('click', navigate)
+    window.history.replaceState(null, '', '/')
+  }
+})
+
+it('checks the full APK digest before saving and cancels an in-flight download on sign-out', async () => {
+  const user = userEvent.setup()
+  window.history.replaceState(null, '', '/android')
+  const metadata = { ...release, bytes: 3, sha256: createHash('sha256').update('apk').digest('hex') }
+  const clicked = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {})
+  const create = vi.fn(() => 'blob:verified')
+  vi.stubGlobal('crypto', webcrypto)
+  vi.stubGlobal('URL', class extends URL {
+    static createObjectURL = create
+    static revokeObjectURL = vi.fn()
+  })
+  const apk = (body: string) => new Response(body, {
+    headers: { 'Content-Type': 'application/vnd.android.package-archive' },
+  })
+  let attempts = 0
+  let signal: AbortSignal | null | undefined
+  vi.stubGlobal('fetch', async (url: string, init: RequestInit) => {
+    if (url === '/api/auth/session') return Response.json({ ...verified, membership: { status: 'unlinked' } })
+    if (url === '/api/auth/logout') return Response.json({ status: 'signed-out' })
+    if (url === '/api/android/release') return Response.json(metadata)
+    if (url !== '/api/android/download') throw Error('Unexpected request')
+    if (++attempts === 1) return apk('bad')
+    if (attempts === 2) return apk('apk')
+    signal = init.signal
+    return new Promise<Response>((_, reject) =>
+      init.signal?.addEventListener('abort', () => reject(Error('Canceled')), { once: true }),
+    )
+  })
+  try {
+    render(<HostedApp />)
+    const get = await screen.findByRole('button', { name: /Download APK/ })
+    expect(screen.getByRole('link', { name: 'use Meal Tally in your browser' }).getAttribute('href')).toBe('/')
+    await user.click(get)
+    expect((await screen.findByRole('alert')).textContent).toContain('verify the installer')
+    expect(create).not.toHaveBeenCalled()
+    await user.click(get)
+    await screen.findByText(/File verified/)
+    expect(clicked).toHaveBeenCalledOnce()
+    expect(clicked.mock.instances[0]).toMatchObject({ download: 'Meal-Tally-' + release.version + '.apk' })
+    await user.click(get)
+    await user.click(button('Sign out'))
+    await screen.findByLabelText('Email address')
+    expect(signal?.aborted).toBe(true)
+    expect(create).toHaveBeenCalledOnce()
+  } finally {
+    window.history.replaceState(null, '', '/')
+  }
+})
+
+it('rejects an incomplete installer and returns to sign-in on expiry', async () => {
+  window.history.replaceState(null, '', '/android/')
+  let requests = 0
+  vi.stubGlobal('fetch', async (url: string, options: RequestInit) => {
+    if (url === '/api/auth/session')
+      return Response.json(requests === 2 ? { status: 'signed-out' } : { ...verified, membership: { status: 'unlinked' } })
+    if (url === '/api/android/release') return Response.json(release)
+    expect(url).toBe('/api/android/download')
+    expect(new Headers(options.headers).get('X-Meal-Session')).toBe(verified.tag)
+    requests++
+    return requests === 1
+      ? new Response('incomplete', { headers: { 'content-type': 'application/vnd.android.package-archive' } })
+      : Response.json({}, { status: 401 })
+  })
+  try {
+    render(<HostedApp />)
+    const apk = await screen.findByRole('button', { name: /Download APK/ })
+    fireEvent.click(apk)
+    expect((await screen.findByRole('alert')).textContent).toContain('verify the installer')
+    fireEvent.click(apk)
+    await screen.findByLabelText('Email address')
+    expect(screen.queryByRole('button', { name: /Download APK/ })).toBeNull()
+    expect(requests).toBe(2)
+  } finally {
+    window.history.replaceState(null, '', '/')
+  }
+})
+
 it('waits for an explicit household choice and lets a verified adult decline a pending invitation', async () => {
   const u = userEvent.setup()
   let pending = true

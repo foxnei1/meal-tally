@@ -65,12 +65,13 @@ def test_kitchen_directions_stand_alone(catalog):
     instructions = {
         key: " ".join(step["text"] for step in method["steps"]) for key, method in methods.items()
     }
-    for key in ["frittata", "tortilla", "strawberry_toast"]:
+    for key in ["frittata", "tortilla", "strawberry_toast", "pita", "brunch"]:
         assert "160°F (71°C)" in instructions[key]
         assert "thermometer" in methods[key]["tools"]
     for key in ["egg_toast", "lentil"]:
         assert "saucepan" in methods[key]["tools"].lower()
         assert "whites and yolks are firm" in instructions[key]
+        assert "10–12 minutes" in instructions[key]
     for key in ["chicken_tray", "steak_tagliata", "eggplant_pasta"]:
         assert "425°F (220°C)" in instructions[key]
     assert "375°F (190°C)" in instructions["eggplant_pasta"]
@@ -83,10 +84,25 @@ def test_kitchen_directions_stand_alone(catalog):
         assert "dry oats per diner" in first and "cook each portion separately" in first, key
     assert "simmer each portion separately" in instructions["tortilla"]
     assert "nonstick" in methods["tortilla"]["tools"]
-    for key in ["shakshuka", "basil_toast"]:
-        assert "one serving at a time" in methods[key]["steps"][0]["text"], key
-        assert "that diner’s" in instructions[key], key
+    for key in ["shakshuka", "bean_skillet", "tortilla"]:
+        assert "parallel" in instructions[key], key
+        assert "per diner" in methods[key]["tools"], key
+    assert "each diner’s own" in instructions["basil_toast"]
+    for key in ["lemon", "salmon"]:
+        steam = methods[key]["steps"][0]["text"]
+        assert "¼ cup water" in steam and "medium heat" in steam and "4–6 minutes" in steam
+    assert "4 hours or overnight" in instructions["orange_chia"]
+    assert "20–30 minutes" in instructions["tahini_oats"]
+    assert "Toast the bread" in instructions["olive_cottage"]
+    assert "Reserve half" in methods["salmon_potato"]["steps"][1]["text"]
+    assert "reserved dressing" in methods["salmon_potato"]["steps"][-1]["text"]
+    assert "Split a shared pan of tomato sauce evenly among bowls" in instructions["stuffed_pepper"]
+    assert instructions["shawarma"].index("Toast whole cumin") < instructions["shawarma"].index("crush")
     for key, meal in catalog["meals"].items():
+        if "pita" in meal["lines"]:
+            assert "dry skillet" in instructions[key] and "skillet" in methods[key]["tools"]
+        if "orange" in meal["lines"]:
+            assert "Weigh the peeled orange" in instructions[key]
         if meal["tier"] == "D":
             assert any(
                 cue in instructions[key]
@@ -116,7 +132,59 @@ def test_reject_bad_seeds(catalog, defect):
         validate_catalog(catalog)
 
 
-@pytest.mark.parametrize("defect", ["missing", "stale", "ingredient", "duplicate", "empty"])
+def test_component_prep_and_shared_oil(catalog):
+    book = recipe_book(catalog)
+    prep = book["prep"]
+    components = prep["components"]
+    assert "165°F (74°C)" in components["chicken"]
+    assert "145°F (63°C)" in components["steak"] and "rest at least 3 minutes" in components["steak"]
+    assert "145°F (63°C)" in components["salmon"]
+    for seafood in ["salmon", "shrimp"]:
+        assert "remove vacuum packaging before refrigerator thawing" in components[seafood]
+    assert "opaque throughout" in components["shrimp"]
+    assert "black pepper" in prep["seasoning"] and "0.5 g" in prep["spices"]
+    assert "0.25 g" in prep["spices"] and "cut off the listed share" in prep["pita"]
+    assert "through yolk and white" in prep["egg"] and "fraction of a beaten egg" in prep["egg"]
+    assert "2 hours" in prep["storage"] and "1 hour above 90°F" in prep["storage"]
+    assert "equal portions" in prep["shared"] and "separate pans" in prep["shared"]
+    oil_pans = {
+        "pepper", "shrimp", "steak", "chicken_pasta", "chicken_caponata",
+        "shrimp_saganaki", "shrimp_pasta", "steak_tahini", "tuna_pasta",
+    }
+    for key, method in book["recipes"].items():
+        steps = " ".join(step["text"] for step in method["steps"])
+        if key in oil_pans:
+            oil_step = next(step["text"] for step in method["steps"] if "oil" in step["uses"])
+            assert catalog["meals"][key]["lines"]["oil"]["min"] == 1
+            assert "only for equal portions with 1 tsp oil each" in oil_step, key
+            assert "Otherwise cook separately" in oil_step and "the smaller amount listed" in oil_step, key
+            assert steps.index(oil_step) < steps.index("Split a shared pan") < steps.index("remaining oil")
+        if "dry oats per diner" in steps:
+            assert "20 g or less" in steps
+        if key in {"greek", "herb", "salmon_citrus"}:
+            assert "Two covered saucepans" in method["tools"]
+            assert "chilled, or reheat leftovers" in steps
+
+
+def test_reheating_equipment_and_step_order(catalog):
+    book = recipe_book(catalog)
+    assert "food thermometer" in book["prep"]["kit"]
+    recipes = book["recipes"]
+    for key, method in recipes.items():
+        if any("reheat" in step["text"].lower() for step in method["steps"]):
+            assert any(vessel in method["tools"].lower() for vessel in ("saucepan", "skillet")), key
+    for key in ["steak_tagliata", "basil_toast"]:
+        assert "covered saucepan" in recipes[key]["tools"], key
+    lentils = recipes["basil_toast"]["steps"][0]["text"]
+    assert lentils.index("Reheat") < lentils.index("Fold in")
+    citrus = recipes["salmon_citrus"]["steps"]
+    assert [i for i, step in enumerate(citrus) if "salmon" in step["uses"]] == [2]
+    assert "salmon" not in citrus[1]["text"].lower()
+    assert "Weigh and flake" in citrus[2]["text"]
+    assert all("165°F (74°C)" in step["text"] for step in citrus[1:])
+
+
+@pytest.mark.parametrize("defect", ["missing", "stale", "ingredient", "duplicate", "empty", "prep"])
 def test_recipe_coverage(catalog, defect):
     book = recipe_book(catalog)
     recipes = book["recipes"]
@@ -132,6 +200,8 @@ def test_recipe_coverage(catalog, defect):
         method["steps"][0]["uses"].append("chicken")
     if defect == "empty":
         method["steps"][0]["text"] = " "
+    if defect == "prep":
+        del book["prep"]["components"]["chicken"]
     with pytest.raises(ValueError):
         recipe_book(catalog, book)
 

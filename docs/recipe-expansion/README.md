@@ -1,6 +1,6 @@
 # More recipes and easier imports
 
-Proposed for the [first update after Android](../../meal_tally_technical_specification.md#9-implementation-roadmap). Start testing recipes with households during the Android pilot. The starter files work with the existing app.
+Planned for [Phase 2](../roadmap.md#phase-2--remaining-product-work), after direct Android distribution and before Google Play. Start testing recipes with households during the Android pilot. The starter files work with the existing app.
 
 ## Try it now
 
@@ -10,7 +10,7 @@ The library has 48 built-in dishes and 54 ingredients. A household can already w
 
 ## Current catalog review
 
-The [review of 48 recipes](../review/receipe_review.md) and the external follow-up led to the following changes in catalog m1a.2 and [recipe drafts 1.2](../library/recipes.pdf). The cooking directions still need kitchen testing with individual households.
+The [review of 48 recipes](../review/receipe_review.md) and the external follow-up led to the following changes in catalog m1a.2 and recipe drafts 1.2. [Drafts 1.3.1](../review/kitchen-directions-1.3.md) add raw-to-cooked preparation, timing and seasoning guidance to the [booklet](../library/recipes.pdf). The cooking directions still need kitchen testing with individual households.
 
 1. **Measure before mixing.** Across the three [reference rotations](../../reference/python/meal_library.py), both adults ate 18 dinners and all 18 assigned different quantities of at least one ingredient. Twelve assigned unequal amounts of oil. An equal split of pooled oil would change each plate by more than 15 kcal on six nights. For lemon chicken, 1½ and 3½ tsp become 2½ tsp each, a difference of 39.78 kcal per plate. The new steps separate dressings and portions. The printout shows each plate before the cooking steps.
 2. **Use self-contained directions.** The library, planned meals, saved weeks and printouts share [the same directions and guidance](../../web/src/features/library/RecipeMethod.tsx). The [FoodSafety.gov chart](https://www.foodsafety.gov/food-safety-charts/safe-minimum-internal-temperatures) lists 160°F (71°C) for egg dishes such as frittatas and 165°F (74°C) for casseroles and reheated leftovers. See also [FDA egg guidance](https://www.fda.gov/food/buy-store-serve-safe-food/what-you-need-know-about-egg-safety). Check the techniques at both portion extremes, including eggs, oven dishes, ready-to-eat oats and small family servings.
@@ -34,9 +34,9 @@ The optional [parfait](recipes/banana-oat-parfait.json) and [orange yogurt](reci
 | When | What people can do | How to check it |
 | --- | --- | --- |
 | During the Android pilot | Try the six dishes and two snack variations, import a family dish and name two cuisines to add next. | Check that a cook can prepare two different planned plates. Ask which dishes they would cook again, which ingredients blocked them and whether they found Add recipe without coaching. |
-| First update after launch | Find **Add your own** in Recipes, including a route from the swap screen. Choose **Write**, **Copy a dish**, **Paste or upload** or **Use my AI chat**. Filter by cuisine in Browse and Swaps. | Try each path on both phones. Return to the original meal after saving. An incomplete recipe remains a draft. Approval alone never replaces a meal. |
+| Phase 2, first release | Find **Add your own** in Recipes, including a route from the swap screen. Choose **Write**, **Copy a dish**, **Paste or upload** or **Use my AI chat**. Filter by cuisine in Browse and Swaps. | Try each path on both phones. Return to the original meal after saving. An incomplete recipe remains a draft. Approval alone never replaces a meal. |
 | Same update | Choose from eight additional built-ins across the two most requested cuisines. Add the ingredients needed to make those dishes and the most requested family recipes. | Test one first meal, one snack and two dinners per cuisine. Confirm preparation, portions, swaps, shopping and exclusions with a household. |
-| Following updates | Grow to six additional cuisines and 24 new dishes in total, bringing the library to 72. Offer optional cuisine preferences for weekly planning. | Measure whether a week actually includes more distinct dishes. Keep diner exclusions and meal limits in force, and explain when a requested cuisine cannot fit. |
+| Phase 2, later releases | Grow to six additional cuisines and 24 new dishes in total, bringing the library to 72. Offer optional cuisine preferences for weekly planning. | Measure whether a week actually includes more distinct dishes. Keep diner exclusions and meal limits in force, and explain when a requested cuisine cannot fit. |
 
 The counts are proposals. All eight trial files are household imports for feedback and still need kitchen testing. Include dishes from different regional traditions and offer multiple tags for dishes with mixed influences. Keep an **All cuisines** option and preserve existing untagged household dishes.
 

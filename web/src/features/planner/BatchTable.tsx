@@ -5,6 +5,7 @@ import type { PlannedWeek } from '../../app/calendar'
 import { addAmounts, exact } from '../../domain/nutrition/exact'
 import type { batch } from '../../domain/nutrition/family'
 import { ServingGuide } from '../household/Family'
+import { YoungDinerNote } from '../household/YoungDinerNote'
 
 type Batch = ReturnType<typeof batch>
 export function BatchTable({
@@ -35,7 +36,6 @@ export function BatchTable({
   const familyMember = data.week.family?.[current]
   const amount = meal.servings[current]?.quantities
   const bags = data.prep.filter((b) => b.day === day && b.recipe === recipe && !!b.breakfast === breakfast)
-  const young = family.some((id) => ['1-2', '3-5'].includes(data.week.family![id].ageBand ?? ''))
   return (
     <>
       {group && (
@@ -151,18 +151,7 @@ export function BatchTable({
               </p>
             )
           )}
-          {young && (
-            <p>
-              For young children, check texture and size. Avoid whole nuts and hard chunks.{' '}
-              <a
-                href="https://www.cdc.gov/infant-toddler-nutrition/foods-and-drinks/choking-hazards.html"
-                target="_blank"
-                rel="noreferrer"
-              >
-                Choking prevention
-              </a>
-            </p>
-          )}
+          <YoungDinerNote bands={family.map((id) => data.week.family![id].ageBand)} />
           {familyMember?.ageBand && (
             <details>
               <summary>Serving guide · {familyMember.name}</summary>

@@ -1,0 +1,9 @@
+{
+  "name": "meal-tally-android-installer",
+  "main": "worker.mjs",
+  "build": { "command": "node scripts/stage-android.mjs --check" },
+  "compatibility_date": "2026-01-01",
+  "workers_dev": false,
+  "preview_urls": false,
+  "assets": { "directory": "./artifact", "binding": "FILES", "run_worker_first": true }
+}

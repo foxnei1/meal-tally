@@ -48,6 +48,7 @@ export async function readInput(request: Request, limit: number) {
 }
 
 export type Bindings = {
+  ANDROID_INSTALLER?: { apk(sha256: string): Promise<Response> }
   PLAY_REVIEW_CODE?: string
   APP_ORIGIN?: string
   SUPABASE_PUBLISHABLE_KEY?: string

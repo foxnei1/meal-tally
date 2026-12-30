@@ -4,6 +4,7 @@ import { methodFor } from '../../domain/catalog/library'
 import { useCookbook } from './Ratings'
 import { useNames } from '../../app/names'
 import { RecipeMethod } from './RecipeMethod'
+import { YoungDinerNote } from '../household/YoungDinerNote'
 import { food, portions, recipe } from '../../app/sample'
 import { baseMeal, nutrition } from '../../app/swaps'
 import { type batch } from '../../domain/nutrition/family'
@@ -93,6 +94,9 @@ export function RecipePrint({ id, scheduled }: { id: string; scheduled?: Schedul
                 </div>
               ))}
             </>
+          )}
+          {scheduled && (
+            <YoungDinerNote bands={Object.keys(scheduled.meal.family).map((id) => scheduled.family[id].ageBand)} />
           )}
           <h2>How to make it</h2>
           <RecipeMethod method={method} ingredients={ingredients} shared={diners.length > 1} />
